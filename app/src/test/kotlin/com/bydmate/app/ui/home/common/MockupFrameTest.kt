@@ -6,8 +6,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class MockupFrameTest {
-    private fun check(w: Float, h: Float, want: FluidFrame, base: Float, minExtra: Float = 0f) {
-        val f = fluidFrame(w, h, base, minExtraPx = minExtra)
+    private fun check(w: Float, h: Float, want: FluidFrame, base: Float) {
+        val f = fluidFrame(w, h, base)
         assertEquals(want.scale, f.scale, 0.0001f)
         assertEquals(want.heightPx, f.heightPx, 0.001f)
         assertEquals(want.extraPx, f.extraPx, 0.001f)
@@ -34,19 +34,6 @@ class MockupFrameTest {
     @Test fun `base 1080 - above the max the rest letterboxes`() = check(1280f, 700f, FluidFrame(1f, 1312f, 232f), 1080f)
 
     @Test fun `base 1080 - too short keeps the min scale`() = check(1280f, 500f, FluidFrame(500f / 540f, 1080f, 0f), 1080f)
-
-    // compression on (minExtra -80): a window a little shorter than the car's fills the width and
-    // compresses the design height instead of letterboxing
-    @Test fun `base 1080 - a short window fills the width and compresses`() =
-        check(1280f, 520f, FluidFrame(1f, 1040f, -40f), 1080f, minExtra = -80f)
-
-    // past the compress floor it falls back to the min scale, now at the floor height (1000)
-    @Test fun `base 1080 - below the compress floor keeps the min scale`() =
-        check(1280f, 480f, FluidFrame(480f / 500f, 1000f, -80f), 1080f, minExtra = -80f)
-
-    // compression is off by default: the same short window still letterboxes at the base height
-    @Test fun `base 1080 - compression off by default still letterboxes`() =
-        check(1280f, 520f, FluidFrame(520f / 540f, 1080f, 0f), 1080f)
 
     @Test fun `a zero area never gives NaN`() = check(0f, 0f, FluidFrame(0f, 1080f, 0f), 1080f)
 

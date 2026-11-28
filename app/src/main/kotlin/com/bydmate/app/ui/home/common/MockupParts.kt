@@ -88,12 +88,11 @@ private val DesignW = px(2560)
 internal fun MockupFrame(
     designH: Int = 1208,
     letterbox: Color = MockupInk.Letterbox,
-    fillHeight: Boolean = false, // fork: fluid height, [designH - compressPx .. designH + 232], scaled by width
-    compressPx: Float = 0f, // fork: how far the fluid home may compress below designH to fill a short window
+    fillHeight: Boolean = false, // fork: fluid height, designH..designH + 232 design px, scaled by width
     content: @Composable BoxScope.() -> Unit,
 ) {
     if (fillHeight) { // fork: the fluid frame; the default path below is untouched
-        FluidMockupFrame(designH.toFloat(), compressPx, letterbox, content)
+        FluidMockupFrame(designH.toFloat(), letterbox, content)
         return
     }
     val designHDp = px(designH)
@@ -108,8 +107,7 @@ internal fun MockupFrame(
     }
 }
 
-// fork: fluid frame. The mockup floats from 2560 x (baseH - compressPx) up to 2560 x (baseH + 232)
-// design px with the height, filling the width; past either end it letterboxes at the min scale.
+// fork: fluid frame. The mockup grows from 2560 x baseH up to 2560 x (baseH + 232) design px with the height.
 
 private const val DESIGN_W_PX = 2560f
 private const val DESIGN_MAX_EXTRA_PX = 232f
@@ -118,27 +116,21 @@ private const val DESIGN_MAX_EXTRA_PX = 232f
 internal data class FluidFrame(val scale: Float, val heightPx: Float, val extraPx: Float)
 
 /**
- * The frame for an area of [maxWidthDp] x [maxHeightDp] over a [baseHPx]-px home. While the width
- * fills, the design height floats in [[baseHPx] + [minExtraPx] .. [baseHPx] + [maxExtraPx]]: a
- * taller area grows the home up to the max, a shorter one compresses it down to the min
- * ([minExtraPx] <= 0; 0 = off, today's behaviour). Only past the compress floor does it fall back
- * to today's uniform min scale (letterboxed).
+ * The frame for an area of [maxWidthDp] x [maxHeightDp] over a [baseHPx]-px home: too short keeps
+ * today's min scale; the height grows up to [baseHPx] + [maxExtraPx].
  */
 internal fun fluidFrame(
     maxWidthDp: Float,
     maxHeightDp: Float,
     baseHPx: Float,
     maxExtraPx: Float = DESIGN_MAX_EXTRA_PX,
-    minExtraPx: Float = 0f,
 ): FluidFrame {
     // a 0 x 0 (or negative) area: scale 0, no extra, as the fixed frame does (never NaN)
     if (maxWidthDp <= 0f || maxHeightDp <= 0f) return FluidFrame(0f, baseHPx, 0f)
     val sw = maxWidthDp / (DESIGN_W_PX * K)
-    val floorHPx = baseHPx + minExtraPx // minExtraPx <= 0, so the floor is at or below the base
-    val sh = maxHeightDp / (floorHPx * K)
-    // too short even for the compress floor: keep today's min scale, letterboxed at the floor height
-    if (sh < sw) return FluidFrame(sh, floorHPx, minExtraPx)
-    val h = (maxHeightDp / sw / K).coerceIn(floorHPx, baseHPx + maxExtraPx)
+    val sh = maxHeightDp / (baseHPx * K)
+    if (sh < sw) return FluidFrame(sh, baseHPx, 0f)
+    val h = (maxHeightDp / sw / K).coerceIn(baseHPx, baseHPx + maxExtraPx)
     return FluidFrame(sw, h, h - baseHPx)
 }
 
@@ -164,11 +156,11 @@ internal fun insetsPending(composeTop: Int, composeBottom: Int, viewTop: Int?, v
 }
 
 @Composable
-private fun FluidMockupFrame(baseHPx: Float, compressPx: Float, letterbox: Color, content: @Composable BoxScope.() -> Unit) {
+private fun FluidMockupFrame(baseHPx: Float, letterbox: Color, content: @Composable BoxScope.() -> Unit) {
     BoxWithConstraints(Modifier.fillMaxSize().background(letterbox), contentAlignment = Alignment.Center) {
         val w = if (constraints.hasBoundedWidth) maxWidth.value else DESIGN_W_PX * K
         val h = if (constraints.hasBoundedHeight) maxHeight.value else baseHPx * K
-        val frame = fluidFrame(w, h, baseHPx, minExtraPx = -compressPx)
+        val frame = fluidFrame(w, h, baseHPx)
         val base = LocalDensity.current
         val bars = WindowInsets.systemBars
         val root = ViewCompat.getRootWindowInsets(LocalView.current)?.getInsets(WindowInsetsCompat.Type.systemBars())
