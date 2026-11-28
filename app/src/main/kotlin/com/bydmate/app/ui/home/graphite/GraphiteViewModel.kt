@@ -12,6 +12,10 @@ import com.bydmate.app.data.repository.SettingsRepository
 import com.bydmate.app.demo.DemoMode
 import com.bydmate.app.domain.battery.BatteryStateRepository
 import com.bydmate.app.fork.ledger.data.LedgerRepository
+import com.bydmate.app.fork.range.ConsumptionModel
+import com.bydmate.app.fork.range.ConsumptionStore
+import com.bydmate.app.fork.range.RangeEstimator
+import com.bydmate.app.fork.range.toConsumption
 import com.bydmate.app.ui.home.cdrive.ChartBuckets
 import com.bydmate.app.ui.home.cdrive.ChartPeriod
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -180,8 +184,25 @@ class GraphiteViewModel @Inject constructor(
         .flowOn(Dispatchers.IO)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), GraphiteWarm.capacityKwh)
 
+    /** EV reserve floor (%), set in «Мой автомобиль»; used by the honest range estimate. */
+    val batteryReservePct: StateFlow<Int> = flow { emit(runCatching { settings.getBatteryReservePct() }.getOrDefault(18)) }
+        .flowOn(Dispatchers.IO)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 18)
+
+    private val consumptionStore = ConsumptionStore(prefs)
+
+    /** The driver's learned consumption from ~90 days of trips; persisted so it's ready on the first frame. */
+    val consumption: StateFlow<ConsumptionModel> = tripDao.getByDateRange(
+        ZonedDateTime.now(ZoneId.systemDefault()).minusDays(CONSUMPTION_WINDOW_DAYS).toInstant().toEpochMilli(),
+        Long.MAX_VALUE,
+    )
+        .map { trips -> RangeEstimator.fromTrips(trips.map { it.toConsumption() }).also { consumptionStore.model = it } }
+        .flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), consumptionStore.model)
+
     private companion object {
         const val KEY = "graphite_chart_period"
+        const val CONSUMPTION_WINDOW_DAYS = 90L
         const val SOH_POLL_MS = 10 * 60_000L
         const val PM25_POLL_MS = 60_000L
         val DEMO_PM25 = Pm25(inside = 12, outside = 35, levelIn = 1, levelOut = 2)

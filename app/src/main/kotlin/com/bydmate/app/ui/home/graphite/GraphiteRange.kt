@@ -46,6 +46,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.IntOffset
 import com.bydmate.app.R
+import com.bydmate.app.fork.range.ConsumptionModel
+import com.bydmate.app.fork.range.RealRangePredictor
+import com.bydmate.app.fork.range.kwhFromPercent
 import com.bydmate.app.ui.home.HomeData
 import com.bydmate.app.ui.home.common.LocalMockupExtra
 import com.bydmate.app.ui.home.common.fs
@@ -57,11 +60,24 @@ import kotlin.math.sin
 /* ---------------------------------------------------------------- «Общий запас хода» */
 
 @Composable
-fun RangeCard(data: HomeData, sohPercent: Float?, tankL: Double?, capacityKwh: Double?, compact: Boolean, modifier: Modifier) {
+fun RangeCard(
+    data: HomeData,
+    sohPercent: Float?,
+    tankL: Double?,
+    capacityKwh: Double?,
+    consumption: ConsumptionModel,
+    floorSoc: Int,
+    compact: Boolean,
+    modifier: Modifier,
+) {
     val p = LocalGr.current
     val lang = LocalGrLang.current
     val w = lang.words
     val total = data.totalRangeKm?.takeIf { it > 0 }
+    val real = RealRangePredictor.compute(
+        consumption, data.socPercent, data.fuelPercent, capacityKwh, tankL,
+        data.evRangeKm, data.fuelRangeKm, floorSoc,
+    )
     // Compact: the card is 76 shorter (the PM2.5 line below); only the gaps shrink.
     val g = (if (compact) RangeGaps.Compact else RangeGaps.Regular).stretched(LocalMockupExtra.current)
     CardBody(modifier, bottom = g.bottom) {
@@ -87,6 +103,15 @@ fun RangeCard(data: HomeData, sohPercent: Float?, tankL: Double?, capacityKwh: D
                     modifier = Modifier.alignByBaseline(),
                 )
             }
+            // Honest forecast next to the car's number, smaller and dimmer (never above the car's).
+            real.totalKm?.let {
+                Spacer(Modifier.width(px(22)))
+                Text(
+                    stringResource(R.string.home_gr_range_real_total, grInt(it, lang)), maxLines = 1, softWrap = false,
+                    style = grStyle(26f, 400, color = p.textTertiary, tnum = false),
+                    modifier = Modifier.alignByBaseline(),
+                )
+            }
         }
         RangeBar(total, data.evRangeKm, Modifier.padding(top = px(g.bar)))
         if (total != null) RangeScaleRow(rangeScale(total).ticks, total, Modifier.padding(top = px(g.scale)))
@@ -98,9 +123,10 @@ fun RangeCard(data: HomeData, sohPercent: Float?, tankL: Double?, capacityKwh: D
                 Modifier.weight(1f), R.drawable.gr_ic_battery, R.drawable.gr_ic_bolt, stringResource(R.string.home_gr_battery),
                 data.socPercent,
                 p.electric,
-                kmLine(data.evRangeKm, null, lang),
+                kmLine(data.evRangeKm, kwhFromPercent(data.socPercent, capacityKwh)?.let { "($it ${w.kwh})" }, lang),
                 shimmer = data.chargingStatus == 2,
                 rpmSlot = rpmSlot,
+                realLine = real.evKm?.let { stringResource(R.string.home_gr_range_real, grInt(it, lang)) },
             )
             Box(Modifier.width(px(26)))
             Box(Modifier.width(px(1)).fillMaxHeight().background(p.divider))
@@ -112,6 +138,7 @@ fun RangeCard(data: HomeData, sohPercent: Float?, tankL: Double?, capacityKwh: D
                 kmLine(data.fuelRangeKm, litresFromPercent(data.fuelPercent, tankL)?.let { "($it ${w.litre})" }, lang),
                 rpm = data.engineRpm,
                 rpmSlot = rpmSlot,
+                realLine = real.fuelKm?.let { stringResource(R.string.home_gr_range_real, grInt(it, lang)) },
             )
         }
         RangeFooter(data, sohPercent, capacityKwh, g.footerPad, Modifier.padding(top = px(g.footer)))
@@ -208,6 +235,7 @@ private fun RangeGauge(
     shimmer: Boolean = false,
     rpm: Int? = null,
     rpmSlot: Boolean = false,
+    realLine: String? = null,
 ) {
     val p = LocalGr.current
     val lang = LocalGrLang.current
@@ -237,6 +265,12 @@ private fun RangeGauge(
                 grStyle(22f, 400, color = p.textSecondary, tnum = false), 22f, 18f,
                 Modifier.padding(top = px(10)), lineBox = true,
             )
+            realLine?.let {
+                FitText(
+                    it, grStyle(19f, 400, color = p.textTertiary, tnum = false), 19f, 15f,
+                    Modifier.padding(top = px(6)), lineBox = true,
+                )
+            }
             // The rpm line has a fixed slot (in both gauges), so the engine starting moves nothing.
             if (rpmSlot || engineOn) {
                 Box(Modifier.padding(top = px(6)).height(px(RPM_LINE_H)).fillMaxWidth(), contentAlignment = Alignment.CenterStart) {
