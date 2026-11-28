@@ -151,13 +151,26 @@ internal data class RangeGaps(
     }
 }
 
-/** Spreads the row's extra height (0..232 mockup px) evenly over the four gaps; the remainder goes to [bottom]. */
+/**
+ * Fits the card to the row's extra height. Growth (extra 0..232 mockup px) spreads evenly over the
+ * four gaps, the remainder to [bottom]. Compression (a short window, extra < 0) takes |extra| from
+ * the five gaps in proportion to their size, so none drops below 0 and the gauges keep their room.
+ */
 internal fun RangeGaps.stretched(extra: Float): RangeGaps {
-    val each = (extra / 4f).toInt()
-    val rest = extra.toInt() - each * 4
+    if (extra >= 0f) {
+        val each = (extra / 4f).toInt()
+        val rest = extra.toInt() - each * 4
+        return copy(
+            number = number + each, divider = divider + each,
+            gauges = gauges + each, footer = footer + each, bottom = bottom + rest,
+        )
+    }
+    val pool = (number + divider + gauges + footer + bottom).toFloat()
+    if (pool <= 0f) return this
+    val keep = (1f + extra / pool).coerceAtLeast(0f) // extra is negative; never remove more than the pool
     return copy(
-        number = number + each, divider = divider + each,
-        gauges = gauges + each, footer = footer + each, bottom = bottom + rest,
+        number = (number * keep).toInt(), divider = (divider * keep).toInt(),
+        gauges = (gauges * keep).toInt(), footer = (footer * keep).toInt(), bottom = (bottom * keep).toInt(),
     )
 }
 

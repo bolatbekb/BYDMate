@@ -62,6 +62,15 @@ internal fun topCards(mediaLeft: Boolean): Pair<SideCard, SideCard> =
 internal const val GRAPHITE_DESIGN_H = 1080
 
 /**
+ * How far the fluid home may compress below [GRAPHITE_DESIGN_H] (mockup px) to keep filling the
+ * width on a window shorter than the car's — the gaps take it, the gauges keep their size. The
+ * range card's gap budget bounds it, so the compact card (the PM2.5 line shortens it) gives less;
+ * past the floor the home letterboxes, as before.
+ */
+private const val GRAPHITE_COMPRESS_PX = 80f
+private const val GRAPHITE_COMPRESS_COMPACT_PX = 40f
+
+/**
  * The Graphite home (tools/graphite/design): top bar and six cards on the SPEC §2 grid; the app's
  * bottom bar sits below it. The palette and the card look follow GraphiteLookState (Settings);
  * live values redraw at most once a second (RetroHome samples).
@@ -95,7 +104,12 @@ fun GraphiteHome(
     ) {
         // The bands (only where the window is taller than the car's) take the scheme's background,
         // the same as the «Graphite» skin's bar below.
-        MockupFrame(designH = GRAPHITE_DESIGN_H, letterbox = LocalGr.current.bg, fillHeight = true) {
+        MockupFrame(
+            designH = GRAPHITE_DESIGN_H,
+            letterbox = LocalGr.current.bg,
+            fillHeight = true,
+            compressPx = if (pmSides != null) GRAPHITE_COMPRESS_COMPACT_PX else GRAPHITE_COMPRESS_PX,
+        ) {
             val p = LocalGr.current
             Column(
                 Modifier.fillMaxSize().grBackground(p).padding(start = px(32), top = px(22), end = px(32), bottom = px(22)),
