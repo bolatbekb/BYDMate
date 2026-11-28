@@ -64,7 +64,6 @@
     <!-- Settings: Auto and battery section -->
     <string name="settings_battery_section_header">电池与电价</string>
     <string name="settings_battery_capacity_label">电池容量（kWh）</string>
-    <string name="settings_battery_reserve_label">电池保留电量（%）</string>
     <string name="settings_tariff_home_label">家充电价（%1$s/kWh）</string>
     <string name="settings_tariff_dc_label">快充电价（%1$s/kWh）</string>
     <string name="settings_tariff_trip_label">行程电价</string>

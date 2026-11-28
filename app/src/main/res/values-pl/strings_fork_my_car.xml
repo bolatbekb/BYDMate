@@ -7,4 +7,5 @@
     <string name="fork_my_car_drive_ev">Elektryczny (wykryto automatycznie)</string>
     <string name="fork_my_car_drive_unknown">Wykrywanie…</string>
     <string name="fork_my_car_tank_label">Zbiornik, l</string>
+    <string name="fork_my_car_battery_reserve_label">Rezerwa akumulatora, %</string>
 </resources>

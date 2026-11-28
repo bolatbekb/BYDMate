@@ -156,7 +156,6 @@
     <string name="settings_smart_home_section_title">Smart home</string>
     <string name="settings_battery_section_header">Battery and tariffs</string>
     <string name="settings_battery_capacity_label">Battery capacity (kWh)</string>
-    <string name="settings_battery_reserve_label">Battery reserve (%)</string>
     <string name="settings_tariff_home_label">Home tariff (%1$s/kWh)</string>
     <string name="settings_tariff_dc_label">DC tariff (%1$s/kWh)</string>
     <string name="settings_tariff_trip_label">Trip tariff</string>

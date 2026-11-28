@@ -7,4 +7,5 @@
     <string name="fork_my_car_drive_ev">纯电（自动识别）</string>
     <string name="fork_my_car_drive_unknown">识别中…</string>
     <string name="fork_my_car_tank_label">油箱容积（升）</string>
+    <string name="fork_my_car_battery_reserve_label">电池保留电量，%</string>
 </resources>

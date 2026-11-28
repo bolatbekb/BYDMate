@@ -7,4 +7,5 @@
     <string name="fork_my_car_drive_ev">Electric (auto-detected)</string>
     <string name="fork_my_car_drive_unknown">Detecting…</string>
     <string name="fork_my_car_tank_label">Tank, L</string>
+    <string name="fork_my_car_battery_reserve_label">Battery reserve, %</string>
 </resources>

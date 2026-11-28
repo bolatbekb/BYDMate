@@ -71,7 +71,7 @@ internal fun MyCarSection(vm: MyCarViewModel = hiltViewModel()) {
                 keyboardType = KeyboardType.Decimal,
             )
             SettingsTextField(
-                label = stringResource(R.string.settings_battery_reserve_label),
+                label = stringResource(R.string.fork_my_car_battery_reserve_label),
                 value = reserve,
                 onValueChange = vm::setBatteryReserve,
                 keyboardType = KeyboardType.Number,

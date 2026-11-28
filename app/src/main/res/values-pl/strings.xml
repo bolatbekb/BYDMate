@@ -163,7 +163,6 @@
     <!-- Settings: Auto and battery section -->
     <string name="settings_battery_section_header">Akumulator i taryfy</string>
     <string name="settings_battery_capacity_label">Pojemność akumulatora (kWh)</string>
-    <string name="settings_battery_reserve_label">Rezerwa akumulatora (%)</string>
     <string name="settings_tariff_home_label">Taryfa domowa (%1$s/kWh)</string>
     <string name="settings_tariff_dc_label">Taryfa DC (%1$s/kWh)</string>
     <string name="settings_tariff_trip_label">Taryfa przejazdów</string>

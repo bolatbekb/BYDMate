@@ -7,4 +7,5 @@
     <string name="fork_my_car_drive_ev">Электро (определён автоматически)</string>
     <string name="fork_my_car_drive_unknown">Определяется…</string>
     <string name="fork_my_car_tank_label">Объём бака, л</string>
+    <string name="fork_my_car_battery_reserve_label">Резерв батареи, %</string>
 </resources>
