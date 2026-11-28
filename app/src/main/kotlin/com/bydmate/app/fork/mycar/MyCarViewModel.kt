@@ -48,11 +48,16 @@ class MyCarViewModel @Inject constructor(
     private val tankState = MutableStateFlow("")
     val tankCapacity: StateFlow<String> = tankState.asStateFlow()
 
+    private val reserveState = MutableStateFlow("")
+    val batteryReserve: StateFlow<String> = reserveState.asStateFlow()
+
     init {
         viewModelScope.launch {
             batteryState.value =
                 settings.getString(SettingsRepository.KEY_BATTERY_CAPACITY, SettingsRepository.DEFAULT_BATTERY_CAPACITY)
             tankState.value = ledger.tankCapacityL()?.let(::trimNumber) ?: ""
+            reserveState.value =
+                settings.getString(SettingsRepository.KEY_BATTERY_RESERVE_PCT, SettingsRepository.DEFAULT_BATTERY_RESERVE_PCT)
         }
         viewModelScope.launch {
             val code = withContext(Dispatchers.IO) { runCatching { CarAutoType.read(helper) }.getOrNull() }
@@ -73,6 +78,11 @@ class MyCarViewModel @Inject constructor(
     fun setBatteryCapacity(value: String) {
         batteryState.value = value
         viewModelScope.launch { settings.setString(SettingsRepository.KEY_BATTERY_CAPACITY, value) }
+    }
+
+    fun setBatteryReserve(value: String) {
+        reserveState.value = value
+        viewModelScope.launch { settings.setString(SettingsRepository.KEY_BATTERY_RESERVE_PCT, value) }
     }
 
     fun setTankCapacity(value: String) {

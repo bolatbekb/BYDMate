@@ -31,6 +31,7 @@ open class SettingsRepository @Inject constructor(
 ) {
     companion object {
         const val KEY_BATTERY_CAPACITY = "battery_capacity_kwh"
+        const val KEY_BATTERY_RESERVE_PCT = "battery_reserve_pct" // fork: realistic-range — EV reserve floor %
         const val KEY_HOME_TARIFF = "home_tariff"
         const val KEY_DC_TARIFF = "dc_tariff"
         const val KEY_UNITS = "units" // "km" or "miles"
@@ -187,6 +188,7 @@ open class SettingsRepository @Inject constructor(
         const val KEY_AGENT_ENABLED = "agent_enabled"
 
         const val DEFAULT_BATTERY_CAPACITY = "72.9"
+        const val DEFAULT_BATTERY_RESERVE_PCT = "18" // fork: realistic-range
         const val DEFAULT_HOME_TARIFF = "0.20"
         const val DEFAULT_DC_TARIFF = "0.73"
         const val DEFAULT_UNITS = "km"
@@ -262,6 +264,10 @@ open class SettingsRepository @Inject constructor(
 
     suspend fun getBatteryCapacity(): Double =
         getString(KEY_BATTERY_CAPACITY, DEFAULT_BATTERY_CAPACITY).parseNumericSetting() ?: 72.9
+
+    // fork: realistic-range — the honest EV range needs the usable SOC floor (reserve kept for the engine)
+    suspend fun getBatteryReservePct(): Int =
+        com.bydmate.app.fork.range.parseReservePct(getString(KEY_BATTERY_RESERVE_PCT, DEFAULT_BATTERY_RESERVE_PCT))
 
     suspend fun getHomeTariff(): Double =
         getString(KEY_HOME_TARIFF, DEFAULT_HOME_TARIFF).parseNumericSetting() ?: 0.20

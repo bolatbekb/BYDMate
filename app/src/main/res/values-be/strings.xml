@@ -163,6 +163,7 @@
     <!-- Settings: Auto and battery section -->
     <string name="settings_battery_section_header">Батарэя і тарыфы</string>
     <string name="settings_battery_capacity_label">Ёмістасць батарэі (кВт·гадз)</string>
+    <string name="settings_battery_reserve_label">Рэзерв батарэі (%)</string>
     <string name="settings_tariff_home_label">Тарыф дома (%1$s/кВт·гадз)</string>
     <string name="settings_tariff_dc_label">Тарыф DC (%1$s/кВт·гадз)</string>
     <string name="settings_tariff_trip_label">Тарыф паездак</string>

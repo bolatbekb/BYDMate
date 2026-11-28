@@ -157,6 +157,7 @@
     <string name="settings_smart_home_section_title">Casa inteligente</string>
     <string name="settings_battery_section_header">Bateria e tarifas</string>
     <string name="settings_battery_capacity_label">Capacidade da bateria (kWh)</string>
+    <string name="settings_battery_reserve_label">Reserva da bateria (%)</string>
     <string name="settings_tariff_home_label">Tarifa residencial (%1$s/kWh)</string>
     <string name="settings_tariff_dc_label">Tarifa DC (%1$s/kWh)</string>
     <string name="settings_tariff_trip_label">Tarifa de viagem</string>

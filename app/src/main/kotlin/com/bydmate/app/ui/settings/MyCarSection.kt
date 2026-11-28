@@ -33,6 +33,7 @@ internal fun MyCarSection(vm: MyCarViewModel = hiltViewModel()) {
     val driveKind by vm.driveKind.collectAsStateWithLifecycle()
     val profile by vm.profile.collectAsStateWithLifecycle()
     val battery by vm.batteryCapacity.collectAsStateWithLifecycle()
+    val reserve by vm.batteryReserve.collectAsStateWithLifecycle()
     val tank by vm.tankCapacity.collectAsStateWithLifecycle()
 
     SectionHeader(text = name.ifBlank { stringResource(R.string.fork_my_car_title) })
@@ -68,6 +69,12 @@ internal fun MyCarSection(vm: MyCarViewModel = hiltViewModel()) {
                 value = battery,
                 onValueChange = vm::setBatteryCapacity,
                 keyboardType = KeyboardType.Decimal,
+            )
+            SettingsTextField(
+                label = stringResource(R.string.settings_battery_reserve_label),
+                value = reserve,
+                onValueChange = vm::setBatteryReserve,
+                keyboardType = KeyboardType.Number,
             )
             if (driveKind == VehicleKind.HYBRID) {
                 SettingsTextField(
