@@ -43,4 +43,10 @@ class RealRangeTest {
         assertNull(r.fuelKm)
         assertNull(r.totalKm)
     }
+
+    @Test fun kwhFromPercentValue() {
+        assertEquals(23, kwhFromPercent(72, 31.8))
+        assertNull(kwhFromPercent(null, 31.8))
+        assertNull(kwhFromPercent(72, null))
+    }
 }

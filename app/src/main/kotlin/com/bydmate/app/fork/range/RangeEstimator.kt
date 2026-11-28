@@ -35,33 +35,27 @@ object RangeEstimator {
     val L_PER_KM = 0.03..0.25
 
     fun foldTrip(m: ConsumptionModel, t: TripConsumption): ConsumptionModel {
-        val km = t.distanceKm
-        val hev = t.hevKm
-        if (km == null || hev == null) return m // old format / unknown split → skip
-        if (hev <= HEV_KM_EPS) {
-            // Pure-electric trip: all km electric, battery drained → a clean kWh/km sample.
-            val kwh = t.kwhConsumed
-            if (km > MIN_KM && kwh != null && kwh > 0.0) {
-                val sample = kwh / km
-                if (sample in KWH_PER_KM) {
-                    val alpha = km / (km + TAU_KM)
-                    val next = m.kwhPerKm?.let { it + (sample - it) * alpha } ?: sample
-                    return m.copy(kwhPerKm = next, evKmSeen = m.evKmSeen + km)
-                }
-            }
-            return m
-        }
-        // Engine ran → fuel sample over the engine km.
-        val litres = t.fuelLiters
-        if (hev > MIN_KM && litres != null && litres > 0.0) {
-            val sample = litres / hev
-            if (sample in L_PER_KM) {
-                val alpha = hev / (hev + TAU_KM)
-                val next = m.lPerKm?.let { it + (sample - it) * alpha } ?: sample
-                return m.copy(lPerKm = next, iceKmSeen = m.iceKmSeen + hev)
-            }
-        }
-        return m
+        val km = t.distanceKm ?: return m
+        val hev = t.hevKm ?: return m // old format / unknown split → skip
+        return if (hev <= HEV_KM_EPS) foldElectric(m, km, t.kwhConsumed) else foldFuel(m, hev, t.fuelLiters)
+    }
+
+    /** Pure-electric trip: all km electric, battery drained → a clean kWh/km sample. */
+    private fun foldElectric(m: ConsumptionModel, km: Double, kwh: Double?): ConsumptionModel {
+        if (km <= MIN_KM || kwh == null || kwh <= 0.0) return m
+        val sample = kwh / km
+        if (sample !in KWH_PER_KM) return m
+        val alpha = km / (km + TAU_KM)
+        return m.copy(kwhPerKm = m.kwhPerKm?.let { it + (sample - it) * alpha } ?: sample, evKmSeen = m.evKmSeen + km)
+    }
+
+    /** Engine ran → fuel sample over the engine km. */
+    private fun foldFuel(m: ConsumptionModel, hev: Double, litres: Double?): ConsumptionModel {
+        if (hev <= MIN_KM || litres == null || litres <= 0.0) return m
+        val sample = litres / hev
+        if (sample !in L_PER_KM) return m
+        val alpha = hev / (hev + TAU_KM)
+        return m.copy(lPerKm = m.lPerKm?.let { it + (sample - it) * alpha } ?: sample, iceKmSeen = m.iceKmSeen + hev)
     }
 
     fun fromTrips(trips: List<TripConsumption>): ConsumptionModel =

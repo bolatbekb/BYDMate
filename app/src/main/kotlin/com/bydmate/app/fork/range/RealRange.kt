@@ -5,6 +5,10 @@ import kotlin.math.roundToInt
 /** Honest remaining range, by part and total; null where it cannot be known. Fork-owned. */
 data class RealRange(val evKm: Int?, val fuelKm: Int?, val totalKm: Int?)
 
+/** Energy in the pack at a given SOC, kWh (null if unknown) — the battery analogue of litres in a tank. */
+fun kwhFromPercent(percent: Int?, capacityKwh: Double?): Int? =
+    if (percent == null || capacityKwh == null) null else (percent / 100.0 * capacityKwh).roundToInt()
+
 /**
  * Blends the car's (optimistic) range with the history-based estimate by a confidence weight that
  * grows with km driven, never exceeding the car's number (owner: our forecast ≤ the car's). On a
@@ -29,27 +33,29 @@ object RealRangePredictor {
         floorSoc: Int,
     ): RealRange {
         val effFloor = if (fuelPercent != null && fuelPercent <= EMPTY_TANK_PCT) 0 else floorSoc
-
-        val histEv: Double? = run {
-            val kpk = model.kwhPerKm
-            if (soc == null || capacityKwh == null || capacityKwh <= 0.0 || kpk == null || kpk <= 0.0) return@run null
-            val usable = (soc - effFloor).coerceAtLeast(0) / 100.0
-            capacityKwh * usable / kpk
-        }
-        val wEv = (model.evKmSeen / FULL_CONFIDENCE_KM).coerceAtMost(1.0)
-        val evKm = clampToCar(blend(carEvKm, histEv, wEv), carEvKm)
-
-        val litresNow: Double? = if (fuelPercent != null && tankL != null) fuelPercent / 100.0 * tankL else null
-        val histFuel: Double? = run {
-            val lpk = model.lPerKm
-            if (lpk == null || lpk <= 0.0 || litresNow == null) return@run null
-            litresNow / lpk
-        }
-        val wFuel = (model.iceKmSeen / FULL_CONFIDENCE_KM).coerceAtMost(1.0)
-        val fuelKm = clampToCar(blend(carFuelKm, histFuel, wFuel), carFuelKm)
-
+        val evKm = clampToCar(
+            blend(carEvKm, histEvKm(model.kwhPerKm, soc, capacityKwh, effFloor), weight(model.evKmSeen)), carEvKm,
+        )
+        val fuelKm = clampToCar(
+            blend(carFuelKm, histFuelKm(model.lPerKm, fuelPercent, tankL), weight(model.iceKmSeen)), carFuelKm,
+        )
         val totalKm = if (evKm != null || fuelKm != null) (evKm ?: 0) + (fuelKm ?: 0) else null
         return RealRange(evKm, fuelKm, totalKm)
+    }
+
+    private fun weight(kmSeen: Double): Double = (kmSeen / FULL_CONFIDENCE_KM).coerceAtMost(1.0)
+
+    private fun histEvKm(kwhPerKm: Double?, soc: Int?, capacityKwh: Double?, effFloor: Int): Double? {
+        if (kwhPerKm == null || kwhPerKm <= 0.0) return null
+        if (soc == null || capacityKwh == null || capacityKwh <= 0.0) return null
+        val usable = (soc - effFloor).coerceAtLeast(0) / 100.0
+        return capacityKwh * usable / kwhPerKm
+    }
+
+    private fun histFuelKm(lPerKm: Double?, fuelPercent: Int?, tankL: Double?): Double? {
+        if (lPerKm == null || lPerKm <= 0.0) return null
+        if (fuelPercent == null || tankL == null) return null
+        return fuelPercent / 100.0 * tankL / lPerKm
     }
 
     /** machine·(1−w) + history·w; no history → the car's number; no car → history alone. */
