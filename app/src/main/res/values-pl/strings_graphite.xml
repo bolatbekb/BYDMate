@@ -4,6 +4,8 @@
 <resources>
     <string name="home_gr_offline">Brak połączenia</string>
     <string name="home_gr_range_title">Całkowity zasięg</string>
+    <string name="home_gr_range_real_total">realnie ≈ %1$s km</string>
+    <string name="home_gr_range_real">realnie %1$s km</string>
     <string name="home_gr_odometer">Przebieg %1$s</string>
     <string name="home_gr_battery">Bateria</string>
     <string name="home_gr_fuel">Benzyna</string>

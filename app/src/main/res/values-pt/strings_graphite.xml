@@ -4,6 +4,8 @@
 <resources>
     <string name="home_gr_offline">Sem conexão</string>
     <string name="home_gr_range_title">Autonomia total</string>
+    <string name="home_gr_range_real_total">real ≈ %1$s km</string>
+    <string name="home_gr_range_real">real %1$s km</string>
     <string name="home_gr_odometer">Hodômetro %1$s</string>
     <string name="home_gr_battery">Bateria</string>
     <string name="home_gr_fuel">Gasolina</string>

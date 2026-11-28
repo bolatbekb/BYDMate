@@ -4,6 +4,8 @@
 <resources>
     <string name="home_gr_offline">无连接</string>
     <string name="home_gr_range_title">总续航</string>
+    <string name="home_gr_range_real_total">实际 ≈ %1$s 公里</string>
+    <string name="home_gr_range_real">实际 %1$s 公里</string>
     <string name="home_gr_odometer">总里程 %1$s</string>
     <string name="home_gr_battery">电池</string>
     <string name="home_gr_fuel">燃油</string>
