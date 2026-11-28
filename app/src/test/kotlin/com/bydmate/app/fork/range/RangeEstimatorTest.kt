@@ -57,4 +57,15 @@ class RangeEstimatorTest {
         )
         assertTrue(m.kwhPerKm!! < 0.20)
     }
+
+    /** Order matters: the most recent (last-folded) trip weighs most. The VM must fold oldest→newest. */
+    @Test fun recentTripWeighsMore() {
+        val recentLow = RangeEstimator.fromTrips(
+            listOf(TripConsumption(50.0, 15.0, null, 0.0), TripConsumption(400.0, 60.0, null, 0.0)), // older 0.30, recent 0.15
+        )
+        val recentHigh = RangeEstimator.fromTrips(
+            listOf(TripConsumption(50.0, 7.5, null, 0.0), TripConsumption(400.0, 120.0, null, 0.0)), // older 0.15, recent 0.30
+        )
+        assertTrue(recentLow.kwhPerKm!! < recentHigh.kwhPerKm!!)
+    }
 }

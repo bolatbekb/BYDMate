@@ -196,7 +196,9 @@ class GraphiteViewModel @Inject constructor(
         ZonedDateTime.now(ZoneId.systemDefault()).minusDays(CONSUMPTION_WINDOW_DAYS).toInstant().toEpochMilli(),
         Long.MAX_VALUE,
     )
-        .map { trips -> RangeEstimator.fromTrips(trips.map { it.toConsumption() }).also { consumptionStore.model = it } }
+        // getByDateRange is newest-first (ORDER BY start_ts DESC); fold oldest→newest so the EWMA
+        // weights recent trips most.
+        .map { trips -> RangeEstimator.fromTrips(trips.asReversed().map { it.toConsumption() }).also { consumptionStore.model = it } }
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), consumptionStore.model)
 

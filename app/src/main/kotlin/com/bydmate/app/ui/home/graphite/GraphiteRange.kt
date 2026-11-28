@@ -103,8 +103,9 @@ fun RangeCard(
                     modifier = Modifier.alignByBaseline(),
                 )
             }
-            // Honest forecast next to the car's number, smaller and dimmer (never above the car's).
-            real.totalKm?.let {
+            // Honest forecast next to the car's number, smaller and dimmer (never above the car's);
+            // only when the car shows a real total, so "реально" never sits beside a "—".
+            if (total != null) real.totalKm?.let {
                 Spacer(Modifier.width(px(22)))
                 Text(
                     stringResource(R.string.home_gr_range_real_total, grInt(it, lang)), maxLines = 1, softWrap = false,
