@@ -105,7 +105,7 @@ object DemoCar {
             lightLevel = 3,
             keyBatteryStatus = 0,
             turnSignal = 1,
-            insulationKohm = 2_800,
+            insulationKohm = 12_800, // ~12,8 МОм — a healthy reading (insulation normally 12–13 МОм)
             engineRpm = rpm,
             motorTempFront = 52, motorTempRear = 61,
             inverterTempFront = 44, inverterTempRear = 47,

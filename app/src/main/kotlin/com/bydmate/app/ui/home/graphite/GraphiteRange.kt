@@ -6,7 +6,6 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -349,35 +348,28 @@ private fun RangeFooter(data: HomeData, sohPercent: Float?, capacityKwh: Double?
     }
     if (cells.isEmpty()) return
     InsetBox(22f, modifier.fillMaxWidth()) {
-        // At most two cells per row: three or four of them (SOH, 12В, изоляция, до полной) used to
-        // share one line and shrink to fit; now each keeps its own half and reads full size.
-        Column(
-            Modifier.fillMaxWidth().padding(horizontal = px(20), vertical = px(padV)),
-            verticalArrangement = Arrangement.spacedBy(px(12)),
-        ) {
-            cells.chunked(2).forEach { rowCells ->
-                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
-                    rowCells.forEachIndexed { i, (icon, label, value) ->
-                        Row(
-                            Modifier.weight(1f).fillMaxHeight(),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            if (i > 0) {
-                                Box(Modifier.width(px(1)).fillMaxHeight().background(p.divider))
-                                Spacer(Modifier.width(px(18)))
-                            }
-                            GrIcon(icon, 22f, p.textTertiary)
-                            Spacer(Modifier.width(px(10)))
-                            FitText(
-                                buildAnnotatedString {
-                                    append(label)
-                                    withStyle(SpanStyle(color = p.textPrimary, fontWeight = FontWeight(500))) { append(value) }
-                                },
-                                grStyle(19f, 400, color = p.textTertiary, tnum = false), 19f, 15f, Modifier.weight(1f),
-                                lineBox = true,
-                            )
-                        }
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).padding(horizontal = px(20), vertical = px(padV))) {
+            cells.forEachIndexed { i, (icon, label, value) ->
+                // Columns are sized by their text length (like the mockup's auto columns), so the
+                // longest cell gets the most room; FitText shrinks before anything ellipsizes.
+                Row(
+                    Modifier.weight((label.length + value.length + 5).toFloat()).fillMaxHeight(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (i > 0) {
+                        Box(Modifier.width(px(1)).fillMaxHeight().background(p.divider))
+                        Spacer(Modifier.width(px(18)))
                     }
+                    GrIcon(icon, 22f, p.textTertiary)
+                    Spacer(Modifier.width(px(10)))
+                    FitText(
+                        buildAnnotatedString {
+                            append(label)
+                            withStyle(SpanStyle(color = p.textPrimary, fontWeight = FontWeight(500))) { append(value) }
+                        },
+                        grStyle(19f, 400, color = p.textTertiary, tnum = false), 19f, 15f, Modifier.weight(1f),
+                        lineBox = true,
+                    )
                 }
             }
         }

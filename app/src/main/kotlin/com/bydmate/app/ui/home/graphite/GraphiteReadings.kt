@@ -41,6 +41,6 @@ internal fun sohText(soh: Float): String = "${soh.roundToInt()} %"
 
 internal fun voltageText(volts: Double, lang: GrLang = GrLang.RU): String = grDec(volts, lang = lang)
 
-/** kΩ as «3 500 кОм»; from 10 000 kΩ on, «12,5 МОм». */
+/** From 1 000 kΩ (1 МОм) up, «12,8 МОм» — insulation normally reads 12–13 МОм; below that «500 кОм» for a degraded reading. */
 internal fun insulationText(kohm: Int, lang: GrLang = GrLang.RU): String =
-    if (kohm >= 10_000) grDec(kohm / 1000.0, lang = lang) + " " + lang.words.mohm else grInt(kohm, lang) + " " + lang.words.kohm
+    if (kohm >= 1_000) grDec(kohm / 1000.0, lang = lang) + " " + lang.words.mohm else grInt(kohm, lang) + " " + lang.words.kohm

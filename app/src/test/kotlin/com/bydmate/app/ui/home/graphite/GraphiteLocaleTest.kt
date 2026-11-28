@@ -126,9 +126,9 @@ class GraphiteLocaleTest {
     }
 
     @Test fun footerUnits() {
-        assertEquals("3,500 kΩ", insulationText(3_500, GrLang.EN))
+        assertEquals("3.5 MΩ", insulationText(3_500, GrLang.EN))
         assertEquals("12.5 MΩ", insulationText(12_480, GrLang.EN))
-        assertEquals("3${nnbsp}500 кОм", insulationText(3_500, GrLang.BE))
+        assertEquals("3,5 МОм", insulationText(3_500, GrLang.BE))
         assertEquals("13.8", voltageText(13.84, GrLang.EN))
     }
 

@@ -77,8 +77,8 @@ class GraphiteRulesTest {
     @Test fun footerValues() {
         assertEquals("97 %", sohText(96.6f))
         assertEquals("13,8", voltageText(13.84))
-        assertEquals("3\u202F500 кОм", insulationText(3_500))
-        assertEquals("9\u202F999 кОм", insulationText(9_999))
+        assertEquals("3,5 МОм", insulationText(3_500))
+        assertEquals("500 кОм", insulationText(500)) // below 1 МОм: a degraded reading stays in кОм
         assertEquals("10,0 МОм", insulationText(10_000))
         assertEquals("12,5 МОм", insulationText(12_480))
     }
