@@ -5,8 +5,8 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -18,14 +18,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -37,14 +35,12 @@ import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.nativeCanvas
-import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.unit.IntOffset
 import com.bydmate.app.R
 import com.bydmate.app.fork.range.ConsumptionModel
 import com.bydmate.app.fork.range.RealRangePredictor
@@ -114,8 +110,6 @@ fun RangeCard(
                 )
             }
         }
-        RangeBar(total, data.evRangeKm, Modifier.padding(top = px(g.bar)))
-        if (total != null) RangeScaleRow(rangeScale(total).ticks, total, Modifier.padding(top = px(g.scale)))
         Box(Modifier.padding(top = px(g.divider)).fillMaxWidth().height(px(1)).background(p.divider))
         // A car with a tank keeps room for the rpm line under both gauges.
         val rpmSlot = data.fuelPercent != null
@@ -146,83 +140,29 @@ fun RangeCard(
     }
 }
 
-/** The range card's vertical gaps, mockup px; Compact takes 78 off (the card loses 76). */
+/** The range card's vertical gaps, mockup px; Compact takes 58 off (the card loses 76). */
 internal data class RangeGaps(
-    val number: Int, val bar: Int, val scale: Int, val divider: Int, val gauges: Int, val footer: Int,
+    val number: Int, val divider: Int, val gauges: Int, val footer: Int,
     val footerPad: Int, val bottom: Int,
 ) {
     companion object {
-        val Regular = RangeGaps(number = 10, bar = 26, scale = 12, divider = 26, gauges = 24, footer = 24, footerPad = 18, bottom = 30)
-        val Compact = RangeGaps(number = 0, bar = 16, scale = 8, divider = 14, gauges = 14, footer = 12, footerPad = 12, bottom = 22)
+        val Regular = RangeGaps(number = 10, divider = 26, gauges = 24, footer = 24, footerPad = 18, bottom = 30)
+        val Compact = RangeGaps(number = 0, divider = 14, gauges = 14, footer = 12, footerPad = 12, bottom = 22)
     }
 }
 
-/** Spreads the row's extra height (0..232 mockup px) evenly over the six gaps; the remainder goes to [bottom]. */
+/** Spreads the row's extra height (0..232 mockup px) evenly over the four gaps; the remainder goes to [bottom]. */
 internal fun RangeGaps.stretched(extra: Float): RangeGaps {
-    val each = (extra / 6f).toInt()
-    val rest = extra.toInt() - each * 6
+    val each = (extra / 4f).toInt()
+    val rest = extra.toInt() - each * 4
     return copy(
-        number = number + each, bar = bar + each, scale = scale + each, divider = divider + each,
+        number = number + each, divider = divider + each,
         gauges = gauges + each, footer = footer + each, bottom = bottom + rest,
     )
 }
 
 private fun kmLine(km: Int?, tail: String?, lang: GrLang): Pair<String, String?> =
     (if (km == null) "—" else "${grInt(km, lang)} ${lang.words.km}") to tail
-
-/** EV then fuel share of [total] with a 3 px gap, rounded ends; the split eases to new values. */
-@Composable
-private fun RangeBar(total: Int?, ev: Int?, modifier: Modifier) {
-    val p = LocalGr.current
-    val evKm = (ev ?: 0).coerceAtLeast(0)
-    val fuelKm = if (total == null) 0 else (total - evKm).coerceAtLeast(0)
-    val share by animatedValue(if (evKm + fuelKm > 0) evKm.toFloat() / (evKm + fuelKm) else null, "rangeSplit")
-    val known = total != null
-    Canvas(modifier.fillMaxWidth().height(px(14)).clip(RoundedCornerShape(px(7)))) {
-        if (!known) {
-            drawRect(p.track)
-            return@Canvas
-        }
-        val f = share
-        val gap = if (f > 0.001f && f < 0.999f) px(3).toPx() else 0f
-        val evW = (size.width - gap) * f
-        if (evW > 0f) drawRect(p.electric, size = Size(evW, size.height))
-        val fx = evW + gap
-        if (fx < size.width) {
-            drawRect(
-                Brush.horizontalGradient(listOf(p.fuel, p.fuelDeep), startX = fx, endX = size.width),
-                topLeft = Offset(fx, 0f), size = Size(size.width - fx, size.height),
-            )
-        }
-    }
-}
-
-/** Tick labels at value/total of the width; the first hugs the left edge, the last the right; a middle label too close to a neighbour is skipped. */
-@Composable
-private fun RangeScaleRow(ticks: List<Int>, total: Int, modifier: Modifier) {
-    val p = LocalGr.current
-    val lang = LocalGrLang.current
-    val style = grStyle(19f, 400, color = p.textTertiary)
-    Layout(
-        content = { ticks.forEach { Text(grInt(it, lang), maxLines = 1, softWrap = false, style = style) } },
-        modifier = modifier.fillMaxWidth(),
-    ) { measurables, c ->
-        val placeables = measurables.map { it.measure(c.copy(minWidth = 0, minHeight = 0)) }
-        val w = c.maxWidth
-        val h = placeables.maxOfOrNull { it.height } ?: 0
-        val lefts = placeables.mapIndexed { i, pl ->
-            when (i) {
-                0 -> 0
-                placeables.lastIndex -> w - pl.width
-                else -> (ticks[i].toFloat() / total * w - pl.width / 2f).toInt().coerceIn(0, w - pl.width)
-            }
-        }
-        val show = visibleTicks(lefts.map { it.toFloat() }, placeables.map { it.width.toFloat() }, px(16).toPx())
-        layout(w, h) {
-            show.forEach { placeables[it].place(IntOffset(lefts[it], 0)) }
-        }
-    }
-}
 
 @Composable
 private fun RangeGauge(
@@ -409,28 +349,35 @@ private fun RangeFooter(data: HomeData, sohPercent: Float?, capacityKwh: Double?
     }
     if (cells.isEmpty()) return
     InsetBox(22f, modifier.fillMaxWidth()) {
-        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).padding(horizontal = px(20), vertical = px(padV))) {
-            cells.forEachIndexed { i, (icon, label, value) ->
-                // Columns are sized by their text length (like the mockup's auto columns), so the
-                // longest cell gets the most room; FitText shrinks before anything ellipsizes.
-                Row(
-                    Modifier.weight((label.length + value.length + 5).toFloat()).fillMaxHeight(),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    if (i > 0) {
-                        Box(Modifier.width(px(1)).fillMaxHeight().background(p.divider))
-                        Spacer(Modifier.width(px(18)))
+        // At most two cells per row: three or four of them (SOH, 12В, изоляция, до полной) used to
+        // share one line and shrink to fit; now each keeps its own half and reads full size.
+        Column(
+            Modifier.fillMaxWidth().padding(horizontal = px(20), vertical = px(padV)),
+            verticalArrangement = Arrangement.spacedBy(px(12)),
+        ) {
+            cells.chunked(2).forEach { rowCells ->
+                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
+                    rowCells.forEachIndexed { i, (icon, label, value) ->
+                        Row(
+                            Modifier.weight(1f).fillMaxHeight(),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            if (i > 0) {
+                                Box(Modifier.width(px(1)).fillMaxHeight().background(p.divider))
+                                Spacer(Modifier.width(px(18)))
+                            }
+                            GrIcon(icon, 22f, p.textTertiary)
+                            Spacer(Modifier.width(px(10)))
+                            FitText(
+                                buildAnnotatedString {
+                                    append(label)
+                                    withStyle(SpanStyle(color = p.textPrimary, fontWeight = FontWeight(500))) { append(value) }
+                                },
+                                grStyle(19f, 400, color = p.textTertiary, tnum = false), 19f, 15f, Modifier.weight(1f),
+                                lineBox = true,
+                            )
+                        }
                     }
-                    GrIcon(icon, 22f, p.textTertiary)
-                    Spacer(Modifier.width(px(10)))
-                    FitText(
-                        buildAnnotatedString {
-                            append(label)
-                            withStyle(SpanStyle(color = p.textPrimary, fontWeight = FontWeight(500))) { append(value) }
-                        },
-                        grStyle(19f, 400, color = p.textTertiary, tnum = false), 19f, 15f, Modifier.weight(1f),
-                        lineBox = true,
-                    )
                 }
             }
         }
