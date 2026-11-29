@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fork_layers_range_forecast">续航 · 预测</string>
+    <string name="fork_layers_range_car">公里 · 车辆数据</string>
+    <string name="fork_layers_battery">动力电池</string>
+    <string name="fork_layers_fuel">燃油</string>
+    <string name="fork_layers_car_km">车辆 %1$s 公里</string>
+    <string name="fork_layers_charge">电量 %1$s</string>
+    <string name="fork_layers_kwh_line">%1$s 千瓦时 · 还可充 %2$s 千瓦时</string>
+    <string name="fork_layers_litres_line">%1$s 升 · 还可加 %2$s 升</string>
+    <string name="fork_layers_tank_pct">油箱 %1$s</string>
+    <string name="fork_layers_outside">车外</string>
+    <string name="fork_layers_inside">车内</string>
+    <string name="fork_layers_soh_12v">SOH %1$s · 12 V %2$s</string>
+    <string name="fork_layers_engines">动力</string>
+    <string name="fork_layers_ice">发动机</string>
+    <string name="fork_layers_front">前电机</string>
+    <string name="fork_layers_rear">后电机</string>
+    <string name="fork_layers_rpm">转/分</string>
+    <string name="fork_layers_coolant">冷却液 %1$s</string>
+    <string name="fork_layers_motor">电机 %1$s</string>
+    <string name="fork_layers_inverter">逆变器 %1$s</string>
+    <string name="fork_layers_km">公里</string>
+    <string name="fork_layers_litre">升</string>
+    <string name="fork_layers_board_charge">电量</string>
+    <string name="fork_layers_board_tank">油箱</string>
+</resources>

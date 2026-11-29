@@ -1,0 +1,44 @@
+package com.bydmate.app.ui.home.layers
+
+import java.util.Locale
+import kotlin.math.roundToInt
+
+/** Pure helpers of the «Слои» home: energy in the pack and the tank, the texts by the objects. */
+internal object LayersModel {
+    /** Number of scale labels by the tank: one by every odd slice of the 12. */
+    const val TANK_LABELS = 6
+
+    /** kWh in the pack: the BMS figure when it reports one, else charge × capacity; null without either. */
+    fun kwhHeld(remainKwh: Double?, socPercent: Int?, capacityKwh: Double?): Double? {
+        remainKwh?.takeIf { it.isFinite() && it > 0.0 }?.let { return capacityKwh?.let { c -> it.coerceAtMost(c) } ?: it }
+        if (socPercent == null || capacityKwh == null || capacityKwh <= 0.0) return null
+        return capacityKwh * socPercent.coerceIn(0, 100) / 100.0
+    }
+
+    /** What is missing to full: [capacity] − [held], never below zero. */
+    fun toFull(held: Double?, capacity: Double?): Double? =
+        if (held == null || capacity == null) null else (capacity - held).coerceAtLeast(0.0)
+
+    /** Litres in the tank at [percent] of [tankL]. */
+    fun litres(percent: Float?, tankL: Double?): Double? =
+        if (percent == null || tankL == null || tankL <= 0.0) null else tankL * percent.coerceIn(0f, 100f) / 100.0
+
+    /**
+     * The labels by the odd slices, bottom up: litres at the top of slices 2, 4 … 12 of [tankL], or the
+     * percentage when the tank size is unknown.
+     */
+    fun tankScale(tankL: Double?, litre: String): List<String> = List(TANK_LABELS) { i ->
+        val slices = (i + 1) * 2
+        if (tankL != null && tankL > 0.0) "${(tankL * slices / 12).roundToInt()} $litre" else "${slices * 100 / 12} %"
+    }
+
+    /** "18,8" in the app language's decimal mark; a dash when unknown. */
+    fun dec1(v: Double?, locale: Locale = Locale.getDefault()): String =
+        v?.let { String.format(locale, "%.1f", it) } ?: "—"
+
+    /** "1 850": groups of three split by a thin space (U+2009). */
+    fun rpm(v: Int?): String = v?.let { String.format(Locale.US, "%,d", it).replace(',', '\u2009') } ?: "—"
+
+    /** Share of a gauge, 0..1. */
+    fun share(v: Int?, max: Int): Float = if (v == null || max <= 0) 0f else (v.toFloat() / max).coerceIn(0f, 1f)
+}

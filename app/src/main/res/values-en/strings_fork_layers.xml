@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fork_layers_range_forecast">Range · forecast</string>
+    <string name="fork_layers_range_car">km · the car says</string>
+    <string name="fork_layers_battery">HV battery</string>
+    <string name="fork_layers_fuel">Fuel</string>
+    <string name="fork_layers_car_km">car %1$s km</string>
+    <string name="fork_layers_charge">charge %1$s</string>
+    <string name="fork_layers_kwh_line">%1$s kWh · room for %2$s kWh</string>
+    <string name="fork_layers_litres_line">%1$s L · room for %2$s L</string>
+    <string name="fork_layers_tank_pct">tank %1$s</string>
+    <string name="fork_layers_outside">outside</string>
+    <string name="fork_layers_inside">cabin</string>
+    <string name="fork_layers_soh_12v">SOH %1$s · 12 V %2$s</string>
+    <string name="fork_layers_engines">Motors</string>
+    <string name="fork_layers_ice">Engine</string>
+    <string name="fork_layers_front">Front</string>
+    <string name="fork_layers_rear">Rear</string>
+    <string name="fork_layers_rpm">rpm</string>
+    <string name="fork_layers_coolant">coolant %1$s</string>
+    <string name="fork_layers_motor">motor %1$s</string>
+    <string name="fork_layers_inverter">inv. %1$s</string>
+    <string name="fork_layers_km">km</string>
+    <string name="fork_layers_litre">L</string>
+    <string name="fork_layers_board_charge">charge</string>
+    <string name="fork_layers_board_tank">tank</string>
+</resources>
