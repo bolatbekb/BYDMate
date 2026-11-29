@@ -1,0 +1,66 @@
+package com.bydmate.app.ui.home.layers
+
+import androidx.compose.ui.geometry.Offset
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+import java.util.Locale
+
+class LayersModelTest {
+    @Test
+    fun `kwh held prefers the BMS figure, else charge times capacity`() {
+        assertEquals(18.8, LayersModel.kwhHeld(18.8, 59, 31.8)!!, 1e-9)
+        assertEquals(31.8 * 0.59, LayersModel.kwhHeld(null, 59, 31.8)!!, 1e-9)
+        assertEquals(31.8 * 0.59, LayersModel.kwhHeld(0.0, 59, 31.8)!!, 1e-9)
+        assertEquals(31.8, LayersModel.kwhHeld(40.0, 59, 31.8)!!, 1e-9)
+        assertNull(LayersModel.kwhHeld(null, 59, null))
+        assertNull(LayersModel.kwhHeld(null, null, 31.8))
+    }
+
+    @Test
+    fun `to full never goes below zero`() {
+        assertEquals(13.0, LayersModel.toFull(18.8, 31.8)!!, 1e-9)
+        assertEquals(0.0, LayersModel.toFull(33.0, 31.8)!!, 1e-9)
+        assertNull(LayersModel.toFull(null, 31.8))
+    }
+
+    @Test
+    fun `litres follow the tank size`() {
+        assertEquals(40.67, LayersModel.litres(49f, 83.0)!!, 1e-9)
+        assertNull(LayersModel.litres(49f, null))
+        assertNull(LayersModel.litres(null, 83.0))
+    }
+
+    @Test
+    fun `tank scale reads litres, or percent without a tank size`() {
+        assertEquals(listOf("14 л", "28 л", "42 л", "55 л", "69 л", "83 л"), LayersModel.tankScale(83.0, "л"))
+        assertEquals(listOf("16 %", "33 %", "50 %", "66 %", "83 %", "100 %"), LayersModel.tankScale(null, "л"))
+    }
+
+    @Test
+    fun `numbers format for the screen`() {
+        assertEquals("18,8", LayersModel.dec1(18.84, Locale("ru")))
+        assertEquals("—", LayersModel.dec1(null))
+        assertEquals("1\u2009850", LayersModel.rpm(1850))
+        assertEquals("16\u2009000", LayersModel.rpm(16000))
+        assertEquals("—", LayersModel.rpm(null))
+        assertEquals(0.5f, LayersModel.share(3000, 6000), 1e-6f)
+        assertEquals(1f, LayersModel.share(9000, 6000), 1e-6f)
+        assertEquals(0f, LayersModel.share(null, 6000), 1e-6f)
+    }
+
+    @Test
+    fun `hull keeps only the outline`() {
+        val square = listOf(Offset(0f, 0f), Offset(10f, 0f), Offset(10f, 10f), Offset(0f, 10f), Offset(5f, 5f), Offset(3f, 7f))
+        assertEquals(setOf(Offset(0f, 0f), Offset(10f, 0f), Offset(10f, 10f), Offset(0f, 10f)), hull(square).toSet())
+    }
+
+    @Test
+    fun `camera puts the floor origin at its centre and the mirror flips height`() {
+        val cam = Cam(cx = 300f, cy = 478f)
+        assertEquals(Offset(300f, 478f), cam.p(0f, 0f, 0f))
+        val up = cam.p(0f, 100f, 0f)
+        val down = cam.mirror().p(0f, 100f, 0f)
+        assertEquals(478f - (up.y - 478f), down.y, 1e-3f)
+    }
+}

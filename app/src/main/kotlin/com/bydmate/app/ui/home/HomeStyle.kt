@@ -15,6 +15,7 @@ enum class HomeStyle(val id: String, val title: String) {
     ONKYO("onkyo", "Стойка Integra"),
     CDRIVE("cdrive", "Стойка C-Drive"),
     GRAPHITE("graphite", "Graphite"),
+    LAYERS("layers", "Слои"),
     ;
 
     companion object {

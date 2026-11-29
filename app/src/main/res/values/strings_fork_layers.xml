@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fork_layers_range_forecast">Запас хода · прогноз</string>
+    <string name="fork_layers_range_car">км · по данным машины</string>
+    <string name="fork_layers_battery">ВВБ</string>
+    <string name="fork_layers_fuel">Бензин</string>
+    <string name="fork_layers_car_km">машина %1$s км</string>
+    <string name="fork_layers_charge">заряд %1$s · %2$s кВт·ч</string>
+    <string name="fork_layers_tank">бак %1$s · %2$s л</string>
+    <string name="fork_layers_tank_pct">бак %1$s</string>
+    <string name="fork_layers_outside">улица</string>
+    <string name="fork_layers_inside">салон</string>
+    <string name="fork_layers_soh_12v">SOH %1$s · 12 В %2$s</string>
+    <string name="fork_layers_engines">Двигатели</string>
+    <string name="fork_layers_ice">ДВС</string>
+    <string name="fork_layers_front">Перед.</string>
+    <string name="fork_layers_rear">Задн.</string>
+    <string name="fork_layers_rpm">об/мин</string>
+    <string name="fork_layers_coolant">ОЖ %1$s</string>
+    <string name="fork_layers_motor">мотор %1$s</string>
+    <string name="fork_layers_inverter">инв. %1$s</string>
+    <string name="fork_layers_day">За день</string>
+    <string name="fork_layers_km">км</string>
+    <string name="fork_layers_kwh">кВт·ч</string>
+    <string name="fork_layers_litre">л</string>
+    <string name="fork_layers_free">Свободно</string>
+    <string name="fork_layers_in_tank">В баке</string>
+    <string name="fork_layers_cell_sub">кВт·ч · свободно %1$s</string>
+</resources>

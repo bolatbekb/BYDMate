@@ -19,6 +19,6 @@ class HomeStyleTest {
     }
 
     @Test fun rsIsGone() {
-        assertEquals(listOf("standard", "kenwood", "onkyo", "cdrive", "graphite"), HomeStyle.entries.map { it.id })
+        assertEquals(listOf("standard", "kenwood", "onkyo", "cdrive", "graphite", "layers"), HomeStyle.entries.map { it.id })
     }
 }

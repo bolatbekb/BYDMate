@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fork_layers_range_forecast">Zasięg · prognoza</string>
+    <string name="fork_layers_range_car">km · wg auta</string>
+    <string name="fork_layers_battery">Bateria WN</string>
+    <string name="fork_layers_fuel">Benzyna</string>
+    <string name="fork_layers_car_km">auto %1$s km</string>
+    <string name="fork_layers_charge">ładunek %1$s · %2$s kWh</string>
+    <string name="fork_layers_tank">bak %1$s · %2$s l</string>
+    <string name="fork_layers_tank_pct">bak %1$s</string>
+    <string name="fork_layers_outside">na zewnątrz</string>
+    <string name="fork_layers_inside">kabina</string>
+    <string name="fork_layers_soh_12v">SOH %1$s · 12 V %2$s</string>
+    <string name="fork_layers_engines">Napędy</string>
+    <string name="fork_layers_ice">Silnik spal.</string>
+    <string name="fork_layers_front">Przód</string>
+    <string name="fork_layers_rear">Tył</string>
+    <string name="fork_layers_rpm">obr/min</string>
+    <string name="fork_layers_coolant">płyn %1$s</string>
+    <string name="fork_layers_motor">silnik %1$s</string>
+    <string name="fork_layers_inverter">inw. %1$s</string>
+    <string name="fork_layers_day">Dziś</string>
+    <string name="fork_layers_km">km</string>
+    <string name="fork_layers_kwh">kWh</string>
+    <string name="fork_layers_litre">l</string>
+    <string name="fork_layers_free">Wolne</string>
+    <string name="fork_layers_in_tank">W baku</string>
+    <string name="fork_layers_cell_sub">kWh · wolne %1$s</string>
+</resources>
