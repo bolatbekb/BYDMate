@@ -34,17 +34,16 @@ internal class SceneFonts(exo: Typeface?, manrope: Typeface?) {
     val brand = textPaint(exo, 7f, 600, Color.White.copy(alpha = .32f), spacingPx = 3f)
     val amberValue = textPaint(manrope, 32f, 300, Color(0xFFFFEBCC))
     val amberSub = textPaint(manrope, 12f, 700, Color(0xFFF2B35B), spacingPx = 2f)
-    val scale = textPaint(manrope, 10.5f, 500, Color(0xFF6F7D8C), align = android.graphics.Paint.Align.RIGHT)
+    val scale = textPaint(manrope, 10.5f, 500, Color(0xFF6F7D8C)).apply { textAlign = android.graphics.Paint.Align.RIGHT }
 }
 
-private fun textPaint(tf: Typeface?, size: Float, wght: Int, color: Color, spacingPx: Float = 0f, align: android.graphics.Paint.Align = android.graphics.Paint.Align.LEFT) =
+private fun textPaint(tf: Typeface?, size: Float, wght: Int, color: Color, spacingPx: Float = 0f) =
     android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
         typeface = tf
         textSize = size
         fontVariationSettings = "'wght' $wght"
         this.color = android.graphics.Color.argb(color.alpha, color.red, color.green, color.blue)
         letterSpacing = if (size > 0f) spacingPx / size else 0f
-        textAlign = align
     }
 
 /* ---------------------------------------------------------------- shared */
@@ -116,18 +115,23 @@ private class BoardInk(
     val lit: (pulse: Float) -> Color,
     val litStroke: Color,
     val offStroke: Color,
-    val value: android.graphics.Paint,
-    val sub: android.graphics.Paint,
+    val text: BoardPaints,
 )
 
+/** The three text paints of a board: the big value, its caption, the small brand line. */
+private class BoardPaints(val value: android.graphics.Paint, val sub: android.graphics.Paint, val brand: android.graphics.Paint)
+
+/** What a board says and how it sits: turned by [angle], [frac] of its segments lit, [value] and [sub], an optional [brand]. */
+private class BoardText(val angle: Float, val frac: Float, val value: String, val sub: String, val brand: String? = null)
+
 private val TealBoard = { f: SceneFonts ->
-    BoardInk(MatDark, { hsl(168f, 74f, 40 + 18 * it) }, rgba(210, 255, 244, .4f), rgba(127, 245, 220, .2f), f.tealValue, f.tealSub)
+    BoardInk(MatDark, { hsl(168f, 74f, 40 + 18 * it) }, rgba(210, 255, 244, .4f), rgba(127, 245, 220, .2f), BoardPaints(f.tealValue, f.tealSub, f.brand))
 }
 private val MatAmberBoard: Material = { f, s ->
     Ink3(hsl(30f, 22f, if (f == Face.PY) 12 + 20 * s else 6 + 14 * s), rgba(255, 210, 140, .45f), .8f)
 }
 private val AmberBoard = { f: SceneFonts ->
-    BoardInk(MatAmberBoard, { hsl(34f, 88f, 42 + 16 * it) }, rgba(255, 228, 185, .45f), rgba(255, 200, 120, .22f), f.amberValue, f.amberSub)
+    BoardInk(MatAmberBoard, { hsl(34f, 88f, 42 + 16 * it) }, rgba(255, 228, 185, .45f), rgba(255, 200, 120, .22f), BoardPaints(f.amberValue, f.amberSub, f.brand))
 }
 
 /** The battery board turns its face right, the tank board left: a mirrored pair. */
@@ -135,12 +139,11 @@ private const val BOARD_ANGLE_BATTERY = -.67f
 private const val BOARD_ANGLE_TANK = -1.27f
 
 /**
- * A floating board: box [b] turned by [angle] about its centre and a quarter larger, [frac] of its
- * segments lit along the long face, [value] and [sub] written on that face above them.
+ * A floating board: box [b] turned by the text's angle about its centre and a quarter larger, part of
+ * its segments lit along the long face, the value and its caption written on that face above them.
  */
-private fun DrawScope.board(
-    c: Cam, b: Box3, angle: Float, t: Float, frac: Float, value: String, sub: String, brand: String?, ink: BoardInk, fonts: SceneFonts,
-) {
+private fun DrawScope.board(c: Cam, b: Box3, t: Float, text: BoardText, ink: BoardInk) {
+    val angle = text.angle
     val hc = V3((b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2, (b.z0 + b.z1) / 2)
     val ca = cos(angle)
     val sa = sin(angle)
@@ -156,7 +159,7 @@ private fun DrawScope.board(
     val za0 = b.z0 + 10
     val za1 = b.z1 - 10
     val sw = (za1 - za0) / SEGMENTS
-    val lit = (frac * SEGMENTS).roundToInt()
+    val lit = (text.frac * SEGMENTS).roundToInt()
     for (j in 0 until SEGMENTS) {
         val za = za1 - j * sw
         val zb = za - sw + 3
@@ -179,9 +182,9 @@ private fun DrawScope.board(
     val nc = drawContext.canvas.nativeCanvas
     nc.save()
     nc.concat(m)
-    nc.drawText(value, 0f, 30f, ink.value)
-    nc.drawText(sub, ink.value.measureText(value) + 12f, 30f, ink.sub)
-    brand?.let { nc.drawText(it, 214f, 12f, fonts.brand) }
+    nc.drawText(text.value, 0f, 30f, ink.text.value)
+    nc.drawText(text.sub, ink.text.value.measureText(text.value) + 12f, 30f, ink.text.sub)
+    text.brand?.let { nc.drawText(it, 214f, 12f, ink.text.brand) }
     nc.restore()
 }
 
@@ -198,7 +201,7 @@ internal fun DrawScope.drawBattery(t: Float, look: BatteryLook, fonts: SceneFont
         val b = items.removeAt(LIFTED).b.lifted(lift)
         draw3(c, items)
         if (c.my < 0) box(c, tray, MatAlu)
-        board(c, b, BOARD_ANGLE_BATTERY, t, look.frac, look.value, look.sub, "BLADE · LFP", ink, fonts)
+        board(c, b, t, BoardText(BOARD_ANGLE_BATTERY, look.frac, look.value, look.sub, "BLADE · LFP"), ink)
     }
 
     glow(300f, 470f, 320f, 60f, rgba(50, 217, 184, .2f))
@@ -268,7 +271,7 @@ internal fun DrawScope.drawTank(t: Float, look: TankLook, fonts: SceneFonts) {
     val top = 4 + SLICES * (SLICE_TH + 10f)
     val y0 = top + TANK_BOARD_GAP - 6 * sin(t * .9f)
     val b = Box3(-CELL_T / 2, y0, -TANK_BOARD_L / 2, CELL_T / 2, y0 + CELL_H, TANK_BOARD_L / 2)
-    board(cam, b, BOARD_ANGLE_TANK, t, look.frac, look.value, look.sub, null, AmberBoard(fonts), fonts)
+    board(cam, b, t, BoardText(BOARD_ANGLE_TANK, look.frac, look.value, look.sub), AmberBoard(fonts))
 }
 
 private const val TANK_BOARD_GAP = 12f

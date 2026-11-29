@@ -134,8 +134,7 @@ internal fun DrawScope.box(cam: Cam, b: Box3, mat: Material, tf: ((V3) -> V3)? =
         val w = ix.map { v[it] }
         var nw = ((w[1] - w[0]) cross (w[3] - w[0])).norm()
         if ((nw dot (avg(w) - cw)) < 0f) nw = -nw
-        val ink = mat(face, max(0f, nw dot LIGHT)) ?: continue
-        paint(polyPath(ix.map { pv[it] }), ink)
+        mat(face, max(0f, nw dot LIGHT))?.let { paint(polyPath(ix.map { pv[it] }), it) }
     }
 }
 

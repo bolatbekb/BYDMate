@@ -1,3 +1,5 @@
+@file:Suppress("TooManyFunctions") // one screen: its blocks live together, as in the other homes
+
 package com.bydmate.app.ui.home.layers
 
 import androidx.compose.animation.core.animateFloatAsState
@@ -105,7 +107,6 @@ private fun variable(res: Int): FontFamily = FontFamily(
 )
 
 private val Manrope: FontFamily by lazy { variable(R.font.skin_manrope) }
-private val Exo: FontFamily by lazy { variable(R.font.skin_exo2) }
 
 private fun st(size: Float, weight: Int, color: Color, family: FontFamily = Manrope, spacing: Float = 0f) = TextStyle(
     fontFamily = family,
@@ -191,7 +192,7 @@ fun LayersHome(
             }
             TotalBlock(real.totalKm ?: data.totalRangeKm, data.totalRangeKm, Modifier.offset(px(80), px(56)))
             EnergyBlock(
-                caption = stringResource(R.string.fork_layers_battery), color = Teal, family = Exo,
+                caption = stringResource(R.string.fork_layers_battery), color = Teal,
                 km = real.evKm ?: data.evRangeKm, carKm = data.evRangeKm,
                 lines = listOf(
                     stringResource(R.string.fork_layers_charge, data.socPercent?.let { "$it %" } ?: "—"),
@@ -202,7 +203,7 @@ fun LayersHome(
             if (hasFuel) {
                 val litres = LayersModel.litres(data.fuelPercent?.toFloat(), tankL)
                 EnergyBlock(
-                    caption = stringResource(R.string.fork_layers_fuel), color = Amber, family = Manrope,
+                    caption = stringResource(R.string.fork_layers_fuel), color = Amber,
                     km = real.fuelKm ?: data.fuelRangeKm, carKm = data.fuelRangeKm,
                     lines = listOfNotNull(
                         stringResource(R.string.fork_layers_tank_pct, "${data.fuelPercent} %"),
@@ -283,14 +284,15 @@ private fun TotalBlock(km: Int?, carKm: Int?, modifier: Modifier) {
     }
 }
 
+/** ВВБ and fuel share one font and one grid, so their numbers and lines sit level (owner, 2026-11-30). */
 @Composable
-private fun EnergyBlock(caption: String, color: Color, family: FontFamily, km: Int?, carKm: Int?, lines: List<String>, modifier: Modifier) {
+private fun EnergyBlock(caption: String, color: Color, km: Int?, carKm: Int?, lines: List<String>, modifier: Modifier) {
     val unit = stringResource(R.string.fork_layers_km)
     Column(modifier) {
-        Text(caption.uppercase(), style = st(25f, 600, color, family, spacing = 5f))
+        Text(caption.uppercase(), style = st(25f, 600, color, spacing = 5f))
         Row(Modifier.padding(top = px(10))) {
             Text(
-                km?.toString() ?: "—", maxLines = 1, softWrap = false, style = st(116f, 300, Color.White, family, spacing = -2f),
+                km?.toString() ?: "—", maxLines = 1, softWrap = false, style = st(116f, 300, Color.White, spacing = -2f),
                 modifier = Modifier.alignByBaseline(),
             )
             Text(unit, style = st(34f, 500, Label), modifier = Modifier.padding(start = px(12)).alignByBaseline())
