@@ -27,16 +27,14 @@ import kotlin.math.PI
  * into 12 slices (variant 3 of the tank series). Port of …-gallery-blade2.html, functions blade() and TK.t3.
  */
 
-/** The canvas text paints (android Paint: the texts on the lifted cell are drawn skewed), built once. */
+/** The canvas text paints (android Paint: the texts on the floating boards are drawn skewed), built once. */
 internal class SceneFonts(exo: Typeface?, manrope: Typeface?) {
-    val cellValue = textPaint(exo, 32f, 300, Color(0xFFE9FFFA))
-    val cellSub = textPaint(exo, 12f, 500, Color(0xFF7FF5DC))
-    val cellBrand = textPaint(exo, 7f, 600, Color.White.copy(alpha = .32f), spacingPx = 3f)
+    val tealValue = textPaint(exo, 32f, 300, Color(0xFFE9FFFA))
+    val tealSub = textPaint(exo, 12f, 600, Color(0xFF7FF5DC), spacingPx = 2f)
+    val brand = textPaint(exo, 7f, 600, Color.White.copy(alpha = .32f), spacingPx = 3f)
+    val amberValue = textPaint(manrope, 32f, 300, Color(0xFFFFEBCC))
+    val amberSub = textPaint(manrope, 12f, 700, Color(0xFFF2B35B), spacingPx = 2f)
     val scale = textPaint(manrope, 10.5f, 500, Color(0xFF6F7D8C), align = android.graphics.Paint.Align.RIGHT)
-    val freeCaption = textPaint(manrope, 10.5f, 600, Color(0xFF7A8594), 2f)
-    val free = textPaint(manrope, 22f, 300, Color(0xFFD4DBE4))
-    val held = textPaint(manrope, 26f, 300, Color(0xFFFFD18A))
-    val heldCaption = textPaint(manrope, 10.5f, 600, Color(0xFFF2B35B), 2f)
 }
 
 private fun textPaint(tf: Typeface?, size: Float, wght: Int, color: Color, spacingPx: Float = 0f, align: android.graphics.Paint.Align = android.graphics.Paint.Align.LEFT) =
@@ -95,7 +93,7 @@ private const val CELL_Y0 = 10f
 private const val LIFTED = 7
 private const val SEGMENTS = 20
 
-/** What the battery shows: [frac] of the pack lit (0..1), the big [value] on the lifted cell and its [sub] line. */
+/** What the battery shows: [frac] of the pack lit (0..1); the board over it shows [value] and its [sub] caption. */
 internal class BatteryLook(val frac: Float, val value: String, val sub: String)
 
 private fun packItems(t: Float, frac: Float): List<Item3> {
@@ -112,11 +110,87 @@ private fun packItems(t: Float, frac: Float): List<Item3> {
     }
 }
 
-/** The pack on its tray with one cell lifted out, turned to the viewer, its charge on the long side. */
+/** How a floating board is painted: its body, the lit segments by their glow (0..1), the texts. */
+private class BoardInk(
+    val body: Material,
+    val lit: (pulse: Float) -> Color,
+    val litStroke: Color,
+    val offStroke: Color,
+    val value: android.graphics.Paint,
+    val sub: android.graphics.Paint,
+)
+
+private val TealBoard = { f: SceneFonts ->
+    BoardInk(MatDark, { hsl(168f, 74f, 40 + 18 * it) }, rgba(210, 255, 244, .4f), rgba(127, 245, 220, .2f), f.tealValue, f.tealSub)
+}
+private val MatAmberBoard: Material = { f, s ->
+    Ink3(hsl(30f, 22f, if (f == Face.PY) 12 + 20 * s else 6 + 14 * s), rgba(255, 210, 140, .45f), .8f)
+}
+private val AmberBoard = { f: SceneFonts ->
+    BoardInk(MatAmberBoard, { hsl(34f, 88f, 42 + 16 * it) }, rgba(255, 228, 185, .45f), rgba(255, 200, 120, .22f), f.amberValue, f.amberSub)
+}
+
+/** The battery board turns its face right, the tank board left: a mirrored pair. */
+private const val BOARD_ANGLE_BATTERY = -.67f
+private const val BOARD_ANGLE_TANK = -1.27f
+
+/**
+ * A floating board: box [b] turned by [angle] about its centre and a quarter larger, [frac] of its
+ * segments lit along the long face, [value] and [sub] written on that face above them.
+ */
+private fun DrawScope.board(
+    c: Cam, b: Box3, angle: Float, t: Float, frac: Float, value: String, sub: String, brand: String?, ink: BoardInk, fonts: SceneFonts,
+) {
+    val hc = V3((b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2, (b.z0 + b.z1) / 2)
+    val ca = cos(angle)
+    val sa = sin(angle)
+    val k = 1.25f
+    val tf: (V3) -> V3 = { p ->
+        val x0 = (p.x - hc.x) * k
+        val y0 = (p.y - hc.y) * k
+        val z0 = (p.z - hc.z) * k
+        V3(hc.x + x0 * ca + z0 * sa, hc.y + y0, hc.z - x0 * sa + z0 * ca)
+    }
+    box(c, b, ink.body, tf)
+    val x = b.x1 + .6f
+    val za0 = b.z0 + 10
+    val za1 = b.z1 - 10
+    val sw = (za1 - za0) / SEGMENTS
+    val lit = (frac * SEGMENTS).roundToInt()
+    for (j in 0 until SEGMENTS) {
+        val za = za1 - j * sw
+        val zb = za - sw + 3
+        val pts = listOf(V3(x, b.y0 + 9, za), V3(x, b.y0 + 9, zb), V3(x, b.y0 + 30, zb), V3(x, b.y0 + 30, za)).map(tf)
+        val paint = if (j < lit) {
+            Ink3(ink.lit(if (j == lit - 1) .5f + .5f * sin(t * 3) else .45f), ink.litStroke, .6f)
+        } else {
+            Ink3(stroke = ink.offStroke, width = .6f)
+        }
+        quad3(c, pts, paint)
+    }
+    // the texts lie on the board's face: an affine map from text space (x along the board, y down)
+    val o = tf(V3(x, b.y1 - 8, za1))
+    val p0 = c.p(o)
+    val pu = c.p(tf(V3(x, b.y1 - 8, za1 - 1)))
+    val pv = c.p(tf(V3(x, b.y1 - 9, za1)))
+    val m = android.graphics.Matrix().apply {
+        setValues(floatArrayOf(pu.x - p0.x, pv.x - p0.x, p0.x, pu.y - p0.y, pv.y - p0.y, p0.y, 0f, 0f, 1f))
+    }
+    val nc = drawContext.canvas.nativeCanvas
+    nc.save()
+    nc.concat(m)
+    nc.drawText(value, 0f, 30f, ink.value)
+    nc.drawText(sub, ink.value.measureText(value) + 12f, 30f, ink.sub)
+    brand?.let { nc.drawText(it, 214f, 12f, fonts.brand) }
+    nc.restore()
+}
+
+/** The pack on its tray with one cell lifted out as a board, turned to the viewer, the charge on its long side. */
 internal fun DrawScope.drawBattery(t: Float, look: BatteryLook, fonts: SceneFonts) {
     val cam = Cam(cx = 300f, cy = 478f)
     val lift = 150 + 6 * sin(t * .9f)
     val tray = Box3(-150f, 0f, -162f, 150f, 10f, 162f)
+    val ink = TealBoard(fonts)
 
     fun DrawScope.scene(c: Cam) {
         if (c.my > 0) box(c, tray, MatAlu)
@@ -124,51 +198,7 @@ internal fun DrawScope.drawBattery(t: Float, look: BatteryLook, fonts: SceneFont
         val b = items.removeAt(LIFTED).b.lifted(lift)
         draw3(c, items)
         if (c.my < 0) box(c, tray, MatAlu)
-        // the lifted cell: turned about its centre and a quarter larger
-        val hc = V3((b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2, (b.z0 + b.z1) / 2)
-        val ca = cos(-.67f)
-        val sa = sin(-.67f)
-        val k = 1.25f
-        val tf: (V3) -> V3 = { p ->
-            val x0 = (p.x - hc.x) * k
-            val y0 = (p.y - hc.y) * k
-            val z0 = (p.z - hc.z) * k
-            V3(hc.x + x0 * ca + z0 * sa, hc.y + y0, hc.z - x0 * sa + z0 * ca)
-        }
-        box(c, b, MatDark, tf)
-        val x = b.x1 + .6f
-        val za0 = b.z0 + 10
-        val za1 = b.z1 - 10
-        val sw = (za1 - za0) / SEGMENTS
-        val lit = (look.frac * SEGMENTS).roundToInt()
-        for (j in 0 until SEGMENTS) {
-            val za = za1 - j * sw
-            val zb = za - sw + 3
-            val pts = listOf(V3(x, b.y0 + 9, za), V3(x, b.y0 + 9, zb), V3(x, b.y0 + 30, zb), V3(x, b.y0 + 30, za)).map(tf)
-            val ink = when {
-                j < lit -> Ink3(
-                    hsl(168f, 74f, if (j == lit - 1) 40 + 18 * (.5f + .5f * sin(t * 3)) else 48f),
-                    rgba(210, 255, 244, .4f), .6f,
-                )
-                else -> Ink3(stroke = rgba(127, 245, 220, .2f), width = .6f)
-            }
-            quad3(c, pts, ink)
-        }
-        // the texts lie on the cell's side: an affine map from text space (x along the cell, y down)
-        val o = tf(V3(x, b.y1 - 8, za1))
-        val p0 = c.p(o)
-        val pu = c.p(tf(V3(x, b.y1 - 8, za1 - 1)))
-        val pv = c.p(tf(V3(x, b.y1 - 9, za1)))
-        val m = android.graphics.Matrix().apply {
-            setValues(floatArrayOf(pu.x - p0.x, pv.x - p0.x, p0.x, pu.y - p0.y, pv.y - p0.y, p0.y, 0f, 0f, 1f))
-        }
-        val nc = drawContext.canvas.nativeCanvas
-        nc.save()
-        nc.concat(m)
-        nc.drawText(look.value, 0f, 30f, fonts.cellValue)
-        nc.drawText(look.sub, fonts.cellValue.measureText(look.value) + 10f, 30f, fonts.cellSub)
-        nc.drawText("BLADE · LFP", 214f, 12f, fonts.cellBrand)
-        nc.restore()
+        board(c, b, BOARD_ANGLE_BATTERY, t, look.frac, look.value, look.sub, "BLADE · LFP", ink, fonts)
     }
 
     glow(300f, 470f, 320f, 60f, rgba(50, 217, 184, .2f))
@@ -187,18 +217,8 @@ internal fun DrawScope.drawBattery(t: Float, look: BatteryLook, fonts: SceneFont
 private const val SLICES = 12
 private const val SLICE_TH = 12f
 
-/**
- * What the tank shows: [frac] full (0..1); [scale] the six labels by the odd slices (bottom up);
- * [free] / [held] the two values by the surface with their captions.
- */
-internal class TankLook(
-    val frac: Float,
-    val scale: List<String>,
-    val free: String,
-    val held: String,
-    val freeCaption: String,
-    val heldCaption: String,
-)
+/** What the tank shows: [frac] full (0..1); [scale] the six labels by the odd slices (bottom up); the board's [value] and [sub]. */
+internal class TankLook(val frac: Float, val scale: List<String>, val value: String, val sub: String)
 
 /** A rounded square (superellipse) ring at height [y]. */
 private fun squircle(y: Float, r: Float): List<V3> = List(40) { k ->
@@ -208,7 +228,7 @@ private fun squircle(y: Float, r: Float): List<V3> = List(40) { k ->
     V3(r * sign(c) * abs(c).pow(.45f), y, r * .8f * sign(s) * abs(s).pow(.45f))
 }
 
-/** The tank cut into 12 glass slices; the full ones amber, the top one filled in part and moving with the level. */
+/** The tank cut into 12 glass slices, the full ones amber, the top one filled in part; a board floats above it. */
 internal fun DrawScope.drawTank(t: Float, look: TankLook, fonts: SceneFonts) {
     val cam = Cam(cx = 880f, cy = 528f)
     val gap = 7 + 3 * sin(t * .8f)
@@ -220,7 +240,6 @@ internal fun DrawScope.drawTank(t: Float, look: TankLook, fonts: SceneFonts) {
     glow(c0.x, c0.y, r * 1.5f * 1.2f, r * .45f * 1.2f, rgba(0, 0, 0, .9f))
     glow(c0.x, c0.y, r * 1.4f * 1.2f, r * .4f * 1.2f, rgba(242, 160, 60, .12f))
 
-    var surface: Float? = null
     for (k in 0 until SLICES) {
         val y0 = 4 + k * (SLICE_TH + gap)
         val fill = (f - k).coerceIn(0f, 1f)
@@ -233,7 +252,6 @@ internal fun DrawScope.drawTank(t: Float, look: TankLook, fonts: SceneFonts) {
                 polyPath(b),
                 if (part) Ink3(rgba(255, 205, 130, .9f), Color(0xFFFFE2B0), 1.2f) else Ink3(hsl(34f, 85f, 40 + k * 1.5f)),
             )
-            if (part) surface = y0 + SLICE_TH * fill
         }
         val g0 = squircle(y0, r).map { cam.p(it) }
         val g1 = squircle(y0 + SLICE_TH, r).map { cam.p(it) }
@@ -246,23 +264,12 @@ internal fun DrawScope.drawTank(t: Float, look: TankLook, fonts: SceneFonts) {
             look.scale.getOrNull(k / 2)?.let { nc.drawText(it, p.x - r - 14, p.y + 4, fonts.scale) }
         }
     }
-    val yy = surface ?: (4 + floor(f) * (SLICE_TH + gap))
-    val p = cam.p(0f, yy, 0f)
-    tags(p.x + 108, p.y, look, fonts)
+    // the board: above the top slice, bobbing against the battery's board
+    val top = 4 + SLICES * (SLICE_TH + 10f)
+    val y0 = top + TANK_BOARD_GAP - 6 * sin(t * .9f)
+    val b = Box3(-CELL_T / 2, y0, -TANK_BOARD_L / 2, CELL_T / 2, y0 + CELL_H, TANK_BOARD_L / 2)
+    board(cam, b, BOARD_ANGLE_TANK, t, look.frac, look.value, look.sub, null, AmberBoard(fonts), fonts)
 }
 
-/** The dashed lead from the surface and the two values: free above, held below. */
-private fun DrawScope.tags(x: Float, y: Float, look: TankLook, fonts: SceneFonts) {
-    val w = 30f
-    val tx = x + w + 8
-    drawLine(
-        rgba(255, 214, 150, .6f), Offset(x, y), Offset(x + w, y),
-        strokeWidth = 1f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(3f, 4f)),
-    )
-    drawCircle(Color(0xFFFFD18A), 2.5f, Offset(x, y))
-    val nc = drawContext.canvas.nativeCanvas
-    nc.drawText(look.freeCaption, tx, y - 30, fonts.freeCaption)
-    nc.drawText(look.free, tx, y - 9, fonts.free)
-    nc.drawText(look.held, tx, y + 29, fonts.held)
-    nc.drawText(look.heldCaption, tx, y + 46, fonts.heldCaption)
-}
+private const val TANK_BOARD_GAP = 12f
+private const val TANK_BOARD_L = 300f

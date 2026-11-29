@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -27,13 +26,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.platform.LocalContext
@@ -64,28 +60,29 @@ import com.bydmate.app.ui.home.common.LocalMockupExtra
 import com.bydmate.app.ui.home.common.MockupFrame
 import com.bydmate.app.ui.home.common.fs
 import com.bydmate.app.ui.home.common.px
-import com.bydmate.app.ui.home.graphite.EnergySeries
 import com.bydmate.app.ui.home.graphite.GraphiteViewModel
 import kotlinx.coroutines.delay
-import java.time.LocalTime
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /*
  * The «Слои» home (owner, 2026-11-29): the blade-series mockup «выдвинутое лезвие + бак слоями»
  * (docs/superpowers/mockups/…-gallery-blade2.html, variant 3) as a home screen. Numbers on top,
- * the Blade pack with a lifted cell and the sliced tank in the middle, motors on the right, the
- * day chart at the bottom; the app's bottom bar stays under it, as with Graphite.
+ * the Blade pack and the sliced tank below, each with a floating board (charge % / tank %), motors
+ * on the right; the app's bottom bar stays under it, as with Graphite. No day chart (owner, 2026-11-30).
  */
 
 /** Design height: the car's 1208 px content area less the app's bottom bar (as Graphite). */
 private const val DESIGN_H = 1080
 
 /** The 3D scenes are drawn in the mockup's 1280 x 720 units, this much larger. */
-private const val SCENE_SCALE = 1.3f
-private const val FLOOR_Y = 740f
-private const val BATTERY_X = 620f
-private const val TANK_X = 1440f
+private const val SCENE_SCALE = 1.6f
+
+/** The tank is taller than the pack: a smaller scale keeps its board clear of the fuel numbers above. */
+private const val TANK_SCALE = 1.4f
+private const val FLOOR_Y = 950f
+private const val BATTERY_X = 700f
+private const val TANK_X = 1530f
 private const val ENGINE_MAX_RPM = 6000
 private const val MOTOR_MAX_RPM = 16000
 
@@ -130,7 +127,6 @@ private val Chrome = Brush.verticalGradient(
 fun LayersHome(
     data: HomeData,
     gvm: GraphiteViewModel = hiltViewModel(),
-    vm: LayersViewModel = hiltViewModel(),
     motorsVm: Leopard5MotorsViewModel = hiltViewModel(),
     coolantVm: CoolantViewModel = hiltViewModel(),
 ) {
@@ -139,7 +135,6 @@ fun LayersHome(
     val capacitySet by gvm.batteryCapacityKwh.collectAsStateWithLifecycle()
     val consumption by gvm.consumption.collectAsStateWithLifecycle()
     val reserve by gvm.batteryReservePct.collectAsStateWithLifecycle()
-    val day by vm.day.collectAsStateWithLifecycle()
     val l5 by motorsVm.active.collectAsStateWithLifecycle()
     val l5Temps by motorsVm.temps.collectAsStateWithLifecycle()
     val coolant by coolantVm.tempC.collectAsStateWithLifecycle()
@@ -168,12 +163,11 @@ fun LayersHome(
     }
     val battery = BatteryLook(
         frac = (data.socPercent ?: 0) / 100f,
-        value = LayersModel.dec1(held),
-        sub = stringResource(R.string.fork_layers_cell_sub, LayersModel.dec1(toFull)),
+        value = data.socPercent?.let { "$it %" } ?: "—",
+        sub = stringResource(R.string.fork_layers_board_charge).uppercase(),
     )
     val tankScale = remember(tankL, litreUnit) { LayersModel.tankScale(tankL, litreUnit) }
-    val freeCaption = stringResource(R.string.fork_layers_free).uppercase()
-    val heldCaption = stringResource(R.string.fork_layers_in_tank).uppercase()
+    val tankSub = stringResource(R.string.fork_layers_board_tank).uppercase()
 
     MockupFrame(designH = DESIGN_H, letterbox = Bg, fillHeight = true) {
         val extra = LocalMockupExtra.current
@@ -188,17 +182,9 @@ fun LayersHome(
                     }
                     if (hasFuel) {
                         val pct = fuel.value
-                        val l = LayersModel.litres(pct, tankL)
-                        val look = TankLook(
-                            frac = pct / 100f,
-                            scale = tankScale,
-                            free = l?.let { "${LayersModel.dec1(tankL!! - it)} $litreUnit" } ?: "${(100 - pct).roundToInt()} %",
-                            held = l?.let { "${LayersModel.dec1(it)} $litreUnit" } ?: "${pct.roundToInt()} %",
-                            freeCaption = freeCaption,
-                            heldCaption = heldCaption,
-                        )
-                        translate(TANK_X - 880f * SCENE_SCALE, floorY - 528f * SCENE_SCALE) {
-                            scale(SCENE_SCALE, SCENE_SCALE, pivot = Offset.Zero) { drawTank(t, look, fonts) }
+                        val look = TankLook(frac = pct / 100f, scale = tankScale, value = "${pct.roundToInt()} %", sub = tankSub)
+                        translate(TANK_X - 880f * TANK_SCALE, floorY - 528f * TANK_SCALE) {
+                            scale(TANK_SCALE, TANK_SCALE, pivot = Offset.Zero) { drawTank(t, look, fonts) }
                         }
                     }
                 }
@@ -207,8 +193,9 @@ fun LayersHome(
             EnergyBlock(
                 caption = stringResource(R.string.fork_layers_battery), color = Teal, family = Exo,
                 km = real.evKm ?: data.evRangeKm, carKm = data.evRangeKm,
-                line = stringResource(
-                    R.string.fork_layers_charge, data.socPercent?.let { "$it %" } ?: "—", LayersModel.dec1(held),
+                lines = listOf(
+                    stringResource(R.string.fork_layers_charge, data.socPercent?.let { "$it %" } ?: "—"),
+                    stringResource(R.string.fork_layers_kwh_line, LayersModel.dec1(held), LayersModel.dec1(toFull)),
                 ),
                 modifier = Modifier.offset(px(760), px(74)),
             )
@@ -217,11 +204,12 @@ fun LayersHome(
                 EnergyBlock(
                     caption = stringResource(R.string.fork_layers_fuel), color = Amber, family = Manrope,
                     km = real.fuelKm ?: data.fuelRangeKm, carKm = data.fuelRangeKm,
-                    line = if (litres != null) {
-                        stringResource(R.string.fork_layers_tank, "${data.fuelPercent} %", LayersModel.dec1(litres))
-                    } else {
-                        stringResource(R.string.fork_layers_tank_pct, "${data.fuelPercent} %")
-                    },
+                    lines = listOfNotNull(
+                        stringResource(R.string.fork_layers_tank_pct, "${data.fuelPercent} %"),
+                        litres?.let {
+                            stringResource(R.string.fork_layers_litres_line, LayersModel.dec1(it), LayersModel.dec1(LayersModel.toFull(it, tankL)))
+                        },
+                    ),
                     modifier = Modifier.offset(px(1290), px(74)),
                 )
             }
@@ -238,10 +226,6 @@ fun LayersHome(
                 rearRpm = denoiseMotorRpm(live?.motorRpmRear),
                 temps = temps,
                 modifier = Modifier.offset(px(1980), px(410 + extra * .4f)).width(px(500)),
-            )
-            DayBlock(
-                day, litreUnit,
-                Modifier.align(Alignment.BottomStart).padding(start = px(80), bottom = px(34)).width(px(1800)),
             )
         }
     }
@@ -300,7 +284,7 @@ private fun TotalBlock(km: Int?, carKm: Int?, modifier: Modifier) {
 }
 
 @Composable
-private fun EnergyBlock(caption: String, color: Color, family: FontFamily, km: Int?, carKm: Int?, line: String, modifier: Modifier) {
+private fun EnergyBlock(caption: String, color: Color, family: FontFamily, km: Int?, carKm: Int?, lines: List<String>, modifier: Modifier) {
     val unit = stringResource(R.string.fork_layers_km)
     Column(modifier) {
         Text(caption.uppercase(), style = st(25f, 600, color, family, spacing = 5f))
@@ -315,7 +299,7 @@ private fun EnergyBlock(caption: String, color: Color, family: FontFamily, km: I
             stringResource(R.string.fork_layers_car_km, carKm?.toString() ?: "—"),
             style = st(26f, 500, Label), modifier = Modifier.padding(top = px(8)),
         )
-        Text(line, style = st(26f, 500, Soft), modifier = Modifier.padding(top = px(6)))
+        lines.forEach { Text(it, style = st(26f, 500, Soft), modifier = Modifier.padding(top = px(6))) }
     }
 }
 
@@ -406,92 +390,5 @@ private fun EngineRow(name: String, rpm: Int?, max: Int, color: Color, temps: Li
         Row(Modifier.padding(top = px(12)), horizontalArrangement = Arrangement.spacedBy(px(22))) {
             temps.forEach { Text(it, style = st(24f, 500, Soft)) }
         }
-    }
-}
-
-/** «За день»: today's kWh (teal) and litres (amber) in two-hour buckets; the dashed line is now. */
-@Composable
-private fun DayBlock(day: EnergySeries?, litreUnit: String, modifier: Modifier) {
-    val kwhUnit = stringResource(R.string.fork_layers_kwh)
-    val kmUnit = stringResource(R.string.fork_layers_km)
-    Column(modifier) {
-        Text(
-            buildAnnotatedString {
-                append(stringResource(R.string.fork_layers_day).uppercase())
-                append("  ·  ")
-                withStyle(SpanStyle(color = Color.White, letterSpacing = fs(0.8f))) {
-                    append(daySummary(day, kwhUnit, litreUnit, kmUnit))
-                }
-            },
-            style = st(23f, 600, Label, spacing = 4.6f),
-        )
-        Spacer(Modifier.height(px(18)))
-        DayBars(day, Modifier.fillMaxWidth().height(px(96)))
-        Row(Modifier.fillMaxWidth().padding(top = px(10))) {
-            val labels = day?.labels ?: List(12) { "%02d".format(it * 2) }
-            labels.forEachIndexed { i, l ->
-                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                    if (i % 2 == 0) Text("${l.trimStart('0').ifEmpty { "0" }}:00", style = st(21f, 500, Color(0xFF6F7D8C)))
-                }
-            }
-        }
-    }
-}
-
-private fun daySummary(day: EnergySeries?, kwh: String, l: String, km: String): String {
-    if (day == null || day.empty) return "—"
-    return buildList {
-        add("${LayersModel.dec1(day.totalKwh)} $kwh")
-        day.totalLitres?.let { add("${LayersModel.dec1(it)} $l") }
-        day.kwhPer100?.let { add("${LayersModel.dec1(it)}/100") }
-        add("${day.totalKm.roundToInt()} $km")
-    }.joinToString(" · ")
-}
-
-@Composable
-private fun DayBars(day: EnergySeries?, modifier: Modifier) {
-    val now = remember { LocalTime.now() }
-    Canvas(modifier) {
-        val n = day?.kwh?.size ?: 12
-        val bw = size.width / n
-        val g = bw * .26f
-        val w = bw - g
-        val h = size.height
-        val kwh = day?.kwh.orEmpty()
-        val lit = day?.litres.orEmpty()
-        val max = maxOf(kwh.maxOrNull() ?: 0.0, lit.maxOrNull() ?: 0.0, 0.5)
-        val current = day?.current ?: (now.hour / 2)
-        val energy = Brush.verticalGradient(listOf(Color(0xFF9CF7E4), Color(0xFF32D9B8), Color(0xFF0F6B5B)))
-        val fuel = Brush.verticalGradient(listOf(Color(0xFFFFD18A), Color(0xFFE8932F)))
-        for (i in 0 until n) {
-            val x = i * bw + g / 2
-            val v = kwh.getOrNull(i) ?: 0.0
-            val f = lit.getOrNull(i) ?: 0.0
-            if (i > current || (v <= 0.0 && f <= 0.0)) {
-                drawRoundRect(
-                    if (i > current) Color(0xFF13171C) else Color(0xFF222930),
-                    Offset(x, h - 6), Size(w, 6f), CornerRadius(3f),
-                )
-                continue
-            }
-            val bh = (v / max * (h - 10)).toFloat()
-            val fh = (f / max * (h - 10)).toFloat()
-            if (bh > 0f) {
-                val ch = minOf(w * .5f, bh * .4f)
-                val path = Path().apply {
-                    moveTo(x, h); lineTo(x, h - bh + ch); lineTo(x + w, h - bh); lineTo(x + w, h); close()
-                }
-                drawPath(path, energy)
-            }
-            if (fh > 0f) {
-                drawRoundRect(fuel, Offset(x, h - bh - fh - 6), Size(w, fh), CornerRadius(minOf(w, fh) / 2))
-            }
-        }
-        val nx = ((now.hour + now.minute / 60f) / 24f) * size.width
-        drawLine(
-            Color.White.copy(alpha = .7f), Offset(nx, 0f), Offset(nx, h), strokeWidth = 3f,
-            pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 8f)),
-        )
-        drawCircle(Color.White, 7f, Offset(nx, 0f))
     }
 }

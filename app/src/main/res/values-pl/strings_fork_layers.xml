@@ -5,8 +5,9 @@
     <string name="fork_layers_battery">Bateria WN</string>
     <string name="fork_layers_fuel">Benzyna</string>
     <string name="fork_layers_car_km">auto %1$s km</string>
-    <string name="fork_layers_charge">ładunek %1$s · %2$s kWh</string>
-    <string name="fork_layers_tank">bak %1$s · %2$s l</string>
+    <string name="fork_layers_charge">ładunek %1$s</string>
+    <string name="fork_layers_kwh_line">%1$s kWh · zmieści się %2$s kWh</string>
+    <string name="fork_layers_litres_line">%1$s l · zmieści się %2$s l</string>
     <string name="fork_layers_tank_pct">bak %1$s</string>
     <string name="fork_layers_outside">na zewnątrz</string>
     <string name="fork_layers_inside">kabina</string>
@@ -19,11 +20,8 @@
     <string name="fork_layers_coolant">płyn %1$s</string>
     <string name="fork_layers_motor">silnik %1$s</string>
     <string name="fork_layers_inverter">inw. %1$s</string>
-    <string name="fork_layers_day">Dziś</string>
     <string name="fork_layers_km">km</string>
-    <string name="fork_layers_kwh">kWh</string>
     <string name="fork_layers_litre">l</string>
-    <string name="fork_layers_free">Wolne</string>
-    <string name="fork_layers_in_tank">W baku</string>
-    <string name="fork_layers_cell_sub">kWh · wolne %1$s</string>
+    <string name="fork_layers_board_charge">ładunek</string>
+    <string name="fork_layers_board_tank">bak</string>
 </resources>
