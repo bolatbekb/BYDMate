@@ -9,7 +9,7 @@
     <string name="fork_layers_kwh_line">%1$s кВт·г · улезе %2$s кВт·г</string>
     <string name="fork_layers_litres_line">%1$s л · улезе %2$s л</string>
     <string name="fork_layers_tank_pct">бак %1$s</string>
-    <string name="fork_layers_outside">вуліца</string>
+    <string name="fork_layers_outside">звонку</string>
     <string name="fork_layers_inside">салон</string>
     <string name="fork_layers_soh_12v">SOH %1$s · 12 В %2$s</string>
     <string name="fork_layers_engines">Рухавікі</string>

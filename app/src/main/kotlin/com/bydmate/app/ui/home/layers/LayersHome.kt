@@ -324,7 +324,8 @@ private fun ClimateBlock(data: HomeData, soh: Float?, modifier: Modifier) {
 
 @Composable
 private fun Temp(c: Int?, caption: String) {
-    Column(horizontalAlignment = Alignment.End) {
+    // the caption starts where the number does (owner, 2026-11-30)
+    Column(horizontalAlignment = Alignment.Start) {
         Text(c?.let { "${it.toString().replace('-', '−')}°" } ?: "—", maxLines = 1, style = st(84f, 300, Color.White))
         Text(caption.uppercase(), style = st(21f, 600, Label, spacing = 4f), modifier = Modifier.padding(top = px(6)))
     }
