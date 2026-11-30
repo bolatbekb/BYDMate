@@ -32,6 +32,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.platform.LocalContext
@@ -62,7 +63,9 @@ import com.bydmate.app.ui.home.common.LocalMockupExtra
 import com.bydmate.app.ui.home.common.MockupFrame
 import com.bydmate.app.ui.home.common.fs
 import com.bydmate.app.ui.home.common.px
+import com.bydmate.app.ui.home.graphite.GraphiteLookState
 import com.bydmate.app.ui.home.graphite.GraphiteViewModel
+import com.bydmate.app.ui.home.graphite.GrPalette
 import kotlinx.coroutines.delay
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -83,7 +86,10 @@ private const val SCENE_SCALE = 1.6f
 /** The tank is taller than the pack: a smaller scale keeps its board clear of the fuel numbers above. */
 private const val TANK_SCALE = 1.4f
 private const val FLOOR_Y = 950f
-private const val BATTERY_X = 700f
+private const val BATTERY_X = 650f
+
+/** The pack sits this much above the floor line (owner, 2026-11-30: «приподнять»). */
+private const val BATTERY_LIFT = 50f
 private const val TANK_X = 1530f
 private const val ENGINE_MAX_RPM = 6000
 private const val MOTOR_MAX_RPM = 16000
@@ -91,13 +97,15 @@ private const val MOTOR_MAX_RPM = 16000
 /** Redraws of the 3D scenes: ~40 fps is smooth enough for slow motion and spares the head unit. */
 private const val FRAME_PAUSE_MS = 16L
 
-private val Bg = Color(0xFF07080B)
-private val Label = Color(0xFF7A8594)
-private val Soft = Color(0xFFAAB3C0)
-private val Teal = Color(0xFF4FE3C6)
-private val TealBar = Color(0xFF32D9B8)
-private val Amber = Color(0xFFF2B35B)
-private val Ink = Color(0xFFF4F6F9)
+/* The colours follow the Graphite colour scheme (owner, 2026-11-30); snapshot state, so a new scheme redraws live. */
+private val Pal: GrPalette get() = GraphiteLookState.scheme.palette
+private val Bg: Color get() = Pal.bg
+private val Label: Color get() = Pal.textTertiary
+private val Soft: Color get() = Pal.textSecondary
+private val Teal: Color get() = Pal.electric
+private val TealBar: Color get() = Pal.electric
+private val Amber: Color get() = Pal.fuel
+private val Ink: Color get() = Pal.textPrimary
 
 @OptIn(ExperimentalTextApi::class)
 private fun variable(res: Int): FontFamily = FontFamily(
@@ -156,10 +164,12 @@ fun LayersHome(
     val fuel = animateFloatAsState((data.fuelPercent ?: 0).toFloat(), tween(1600), label = "fuel")
     val time = rememberSceneTime()
     val ctx = LocalContext.current
-    val fonts = remember {
+    val scheme = GraphiteLookState.scheme
+    val fonts = remember(scheme) {
         SceneFonts(
             runCatching { ResourcesCompat.getFont(ctx, R.font.skin_exo2) }.getOrNull(),
             runCatching { ResourcesCompat.getFont(ctx, R.font.skin_manrope) }.getOrNull(),
+            SceneColors(scheme.palette.electric, scheme.palette.fuel, scheme.palette.textTertiary),
         )
     }
     val battery = BatteryLook(
@@ -178,14 +188,14 @@ fun LayersHome(
                 val t = time.value
                 val u = size.width / 2560f
                 scale(u, u, pivot = Offset.Zero) {
-                    translate(BATTERY_X - 300f * SCENE_SCALE, floorY - 478f * SCENE_SCALE) {
+                    translate(BATTERY_X - 300f * SCENE_SCALE, floorY - BATTERY_LIFT - 478f * SCENE_SCALE) {
                         scale(SCENE_SCALE, SCENE_SCALE, pivot = Offset.Zero) { drawBattery(t, battery, fonts) }
                     }
                     if (hasFuel) {
                         val pct = fuel.value
                         val look = TankLook(frac = pct / 100f, scale = tankScale, value = "${pct.roundToInt()} %", sub = tankSub)
                         translate(TANK_X - 880f * TANK_SCALE, floorY - 528f * TANK_SCALE) {
-                            scale(TANK_SCALE, TANK_SCALE, pivot = Offset.Zero) { drawTank(t, look, fonts) }
+                            scale(TANK_SCALE, TANK_SCALE, pivot = Offset.Zero) { drawTank(t, look, fonts, BOARD_K * SCENE_SCALE / TANK_SCALE) }
                         }
                     }
                 }
@@ -226,7 +236,7 @@ fun LayersHome(
                 frontRpm = denoiseMotorRpm(live?.motorRpmFront),
                 rearRpm = denoiseMotorRpm(live?.motorRpmRear),
                 temps = temps,
-                modifier = Modifier.offset(px(1980), px(410 + extra * .4f)).width(px(500)),
+                modifier = Modifier.offset(px(1980), px(360 + extra * .4f)).width(px(500)),
             )
         }
     }
@@ -254,7 +264,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.backdrop(floorY: Fl
     val u = size.width / 2560f
     drawRect(Bg)
     drawRect(
-        Brush.verticalGradient(listOf(Color(0xFF0A0C10), Bg), startY = (floorY - 30) * u, endY = size.height),
+        Brush.verticalGradient(listOf(lerp(Bg, Color.White, .02f), Bg), startY = (floorY - 30) * u, endY = size.height),
         topLeft = Offset(0f, (floorY - 30) * u),
         size = Size(size.width, size.height - (floorY - 30) * u),
     )
@@ -277,7 +287,7 @@ private fun TotalBlock(km: Int?, carKm: Int?, modifier: Modifier) {
             buildAnnotatedString {
                 append(stringResource(R.string.fork_layers_range_car))
                 append(" ")
-                withStyle(SpanStyle(color = Color.White, fontWeight = FontWeight(600))) { append(carKm?.toString() ?: "—") }
+                withStyle(SpanStyle(color = Ink, fontWeight = FontWeight(600))) { append(carKm?.toString() ?: "—") }
             },
             style = st(28f, 500, Label), modifier = Modifier.padding(top = px(12)),
         )
@@ -292,7 +302,7 @@ private fun EnergyBlock(caption: String, color: Color, km: Int?, carKm: Int?, li
         Text(caption.uppercase(), style = st(25f, 600, color, spacing = 5f))
         Row(Modifier.padding(top = px(10))) {
             Text(
-                km?.toString() ?: "—", maxLines = 1, softWrap = false, style = st(116f, 300, Color.White, spacing = -2f),
+                km?.toString() ?: "—", maxLines = 1, softWrap = false, style = st(116f, 300, Ink, spacing = -2f),
                 modifier = Modifier.alignByBaseline(),
             )
             Text(unit, style = st(34f, 500, Label), modifier = Modifier.padding(start = px(12)).alignByBaseline())
@@ -308,9 +318,11 @@ private fun EnergyBlock(caption: String, color: Color, km: Int?, carKm: Int?, li
 @Composable
 private fun ClimateBlock(data: HomeData, soh: Float?, modifier: Modifier) {
     Column(modifier, horizontalAlignment = Alignment.End) {
-        Row(horizontalArrangement = Arrangement.spacedBy(px(56))) {
+        Row(horizontalArrangement = Arrangement.spacedBy(px(40))) {
             Temp(data.outsideTemp, stringResource(R.string.fork_layers_outside))
+            TempDivider()
             Temp(data.insideTemp, stringResource(R.string.fork_layers_inside))
+            TempDivider()
             Temp(data.batteryTemp, stringResource(R.string.fork_layers_battery))
         }
         Text(
@@ -324,11 +336,17 @@ private fun ClimateBlock(data: HomeData, soh: Float?, modifier: Modifier) {
     }
 }
 
+/** A barely visible line between two temperatures (owner, 2026-11-30). */
+@Composable
+private fun TempDivider() {
+    Box(Modifier.padding(top = px(14)).width(px(2)).height(px(112)).background(Label.copy(alpha = .22f)))
+}
+
 @Composable
 private fun Temp(c: Int?, caption: String) {
     // the caption starts where the number does (owner, 2026-11-30)
     Column(horizontalAlignment = Alignment.Start) {
-        Text(c?.let { "${it.toString().replace('-', '−')}°" } ?: "—", maxLines = 1, style = st(84f, 300, Color.White))
+        Text(c?.let { "${it.toString().replace('-', '−')}°" } ?: "—", maxLines = 1, style = st(84f, 300, Ink))
         Text(caption.uppercase(), style = st(21f, 600, Label, spacing = 4f), modifier = Modifier.padding(top = px(6)))
     }
 }
@@ -347,7 +365,7 @@ private fun EnginesBlock(
     temps: MotorTempsView,
     modifier: Modifier,
 ) {
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(px(34))) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(px(28))) {
         Text(stringResource(R.string.fork_layers_engines).uppercase(), style = st(22f, 600, Label, spacing = 4.4f))
         if (engineRpm != null) {
             EngineRow(
@@ -377,7 +395,7 @@ private fun EngineRow(name: String, rpm: Int?, max: Int, color: Color, temps: Li
     Column {
         Text(name.uppercase(), style = st(21f, 600, Label, spacing = 3.6f))
         Row(Modifier.padding(top = px(6))) {
-            Text(LayersModel.rpm(rpm), maxLines = 1, style = st(60f, 300, Color.White), modifier = Modifier.alignByBaseline())
+            Text(LayersModel.rpm(rpm), maxLines = 1, style = st(60f, 300, Ink), modifier = Modifier.alignByBaseline())
             Text(
                 stringResource(R.string.fork_layers_rpm), style = st(24f, 500, Label),
                 modifier = Modifier.padding(start = px(10)).alignByBaseline(),
@@ -385,10 +403,11 @@ private fun EngineRow(name: String, rpm: Int?, max: Int, color: Color, temps: Li
         }
         val share = LayersModel.share(rpm, max)
         Box(
-            Modifier.padding(top = px(12)).fillMaxWidth().height(px(6))
-                .background(Color.White.copy(alpha = .1f), RoundedCornerShape(px(3))),
+            // larger and brighter than at first (owner, 2026-11-30)
+            Modifier.padding(top = px(12)).fillMaxWidth().height(px(11))
+                .background(Ink.copy(alpha = .16f), RoundedCornerShape(px(6))),
         ) {
-            Box(Modifier.fillMaxHeight().fillMaxWidth(share).background(color, RoundedCornerShape(px(3))))
+            Box(Modifier.fillMaxHeight().fillMaxWidth(share).background(lerp(color, Color.White, .18f), RoundedCornerShape(px(6))))
         }
         Row(Modifier.padding(top = px(12)), horizontalArrangement = Arrangement.spacedBy(px(22))) {
             temps.forEach { Text(it, style = st(24f, 500, Soft)) }

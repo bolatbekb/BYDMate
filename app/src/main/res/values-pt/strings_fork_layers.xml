@@ -24,4 +24,5 @@
     <string name="fork_layers_litre">L</string>
     <string name="fork_layers_board_charge">carga</string>
     <string name="fork_layers_board_tank">tanque</string>
+    <string name="fork_layers_scheme_desc">Cores da tela inicial «Две энергии»; o resto do aplicativo segue “Cores do app”</string>
 </resources>

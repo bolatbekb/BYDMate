@@ -66,29 +66,42 @@ internal fun HomeStylePickerBlock() {
  */
 @Composable
 internal fun GraphiteLookBlock() {
-    if (!graphiteLookShown(HomeStyleState.current, SkinState.selected)) return
+    val home = HomeStyleState.current
+    val skin = SkinState.selected
+    if (!graphiteLookShown(home, skin)) return
+    val only = schemeOnly(home, skin)
     // A name: the same in every language.
-    SectionHeader(text = "Graphite")
+    SectionHeader(text = if (only) HomeStyle.LAYERS.title else "Graphite")
     Card(
         shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(containerColor = CardSurfaceElevated),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            GraphiteLookRows()
+            GraphiteLookRows(only)
         }
     }
 }
 
-/** The Graphite look rows show with the Graphite home or the «Graphite» skin, which follows them. */
-internal fun graphiteLookShown(home: HomeStyle, skin: Skin): Boolean = home == HomeStyle.GRAPHITE || skin.isGraphite
+/**
+ * The Graphite look rows show with the Graphite home or the «Graphite» skin, which follows them, and with
+ * the «Две энергии» home, which takes its colours from the scheme (owner, 2026-11-30).
+ */
+internal fun graphiteLookShown(home: HomeStyle, skin: Skin): Boolean =
+    home == HomeStyle.GRAPHITE || home == HomeStyle.LAYERS || skin.isGraphite
+
+/** With the «Две энергии» home and a non-Graphite skin only the scheme applies there: that row alone. */
+internal fun schemeOnly(home: HomeStyle, skin: Skin): Boolean = home == HomeStyle.LAYERS && !skin.isGraphite
 
 /**
  * The hint under «Цветовая схема»: the scheme colours the Graphite home and, with the «Graphite»
  * skin, the whole app; with any other skin the app follows «Цвета приложения».
  */
-internal fun schemeHint(skin: Skin): Int =
-    if (skin.isGraphite) R.string.home_gr_set_scheme_desc_app else R.string.home_gr_set_scheme_desc
+internal fun schemeHint(skin: Skin, home: HomeStyle = HomeStyle.GRAPHITE): Int = when {
+    skin.isGraphite -> R.string.home_gr_set_scheme_desc_app
+    home == HomeStyle.LAYERS -> R.string.fork_layers_scheme_desc
+    else -> R.string.home_gr_set_scheme_desc
+}
 
 /** «Плеер слева» moves the Graphite home's player only, so it shows with that home alone. */
 internal fun mediaLeftShown(home: HomeStyle): Boolean = home == HomeStyle.GRAPHITE
@@ -98,7 +111,7 @@ internal fun mediaLeftShown(home: HomeStyle): Boolean = home == HomeStyle.GRAPHI
  * unless that skin is «Graphite»: then the app follows this look too.
  */
 @Composable
-private fun GraphiteLookRows() {
+private fun GraphiteLookRows(schemeOnly: Boolean) {
     val context = LocalContext.current
     val lang = rememberGrLang()
     val schemes = GrScheme.entries
@@ -106,12 +119,13 @@ private fun GraphiteLookRows() {
     val reliefs = GrRelief.entries
     SettingChipRow(
         title = stringResource(R.string.home_gr_set_scheme),
-        description = stringResource(schemeHint(SkinState.selected)),
+        description = stringResource(schemeHint(SkinState.selected, HomeStyleState.current)),
         // Scheme names are names: the same in every language.
         options = schemes.map { it.title },
         selectedIndex = schemes.indexOf(GraphiteLookState.scheme),
         onSelect = { GraphiteLookState.selectScheme(context, schemes[it]) },
     )
+    if (schemeOnly) return
     SettingChipRow(
         title = stringResource(R.string.home_gr_set_font),
         // Font names are names: the same in every language.

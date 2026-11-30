@@ -24,4 +24,5 @@
     <string name="fork_layers_litre">l</string>
     <string name="fork_layers_board_charge">ładunek</string>
     <string name="fork_layers_board_tank">bak</string>
+    <string name="fork_layers_scheme_desc">Kolory ekranu głównego «Две энергии»; reszta aplikacji według ustawienia „Kolory aplikacji”</string>
 </resources>

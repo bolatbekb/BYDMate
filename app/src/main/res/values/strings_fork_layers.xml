@@ -24,4 +24,5 @@
     <string name="fork_layers_litre">л</string>
     <string name="fork_layers_board_charge">заряд</string>
     <string name="fork_layers_board_tank">бак</string>
+    <string name="fork_layers_scheme_desc">Цвета главной «Две энергии»; остальное приложение — по «Цветам приложения»</string>
 </resources>
