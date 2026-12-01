@@ -299,22 +299,28 @@ fun BricksHome(
                     if (panelSession != null && panelBrick != null) {
                         // On the right, 5/12 of the grid, at least 360 dp, the grid's full height (ruling 18).
                         val panelW = maxOf(SETTINGS_MIN_W, maxWidth * SETTINGS_SHARE).coerceAtMost(maxWidth)
-                        SettingsPanel(
-                            instance = panelBrick,
-                            isPhev = isPhev,
-                            values = shown.value.let { if (it.page == panelSession.page) it.values else emptyMap() },
-                            deps = deps,
-                            cell = cellSize(maxWidth.value, maxHeight.value),
-                            gap = GAP,
-                            onChange = { next ->
-                                session = session?.let {
-                                    it.apply(EditOps.updateSettings(it.current, it.page, panelBrick.id, next))
-                                }
-                            },
-                            onClose = { settingsFor = null },
-                            modifier = Modifier.align(Alignment.CenterEnd).width(panelW).fillMaxHeight()
-                                .padding(GAP / 2),
-                        )
+                        val panelValues = shown.value.let {
+                            if (it.page == panelSession.page) it.values else emptyMap()
+                        }
+                        // Keyed by the brick: ⚙ on another brick starts a fresh panel (fields, scroll, open parts).
+                        key(panelBrick.id) {
+                            SettingsPanel(
+                                instance = panelBrick,
+                                isPhev = isPhev,
+                                values = panelValues,
+                                deps = deps,
+                                cell = cellSize(maxWidth.value, maxHeight.value),
+                                gap = GAP,
+                                onChange = { next ->
+                                    session = session?.let {
+                                        it.apply(EditOps.updateSettings(it.current, it.page, panelBrick.id, next))
+                                    }
+                                },
+                                onClose = { settingsFor = null },
+                                modifier = Modifier.align(Alignment.CenterEnd).width(panelW).fillMaxHeight()
+                                    .padding(GAP / 2),
+                            )
+                        }
                     }
                 }
                 if (session == null && pages.size > 1 && BricksHomeSettings.pageDots) PageDots(pages.size, pager)
