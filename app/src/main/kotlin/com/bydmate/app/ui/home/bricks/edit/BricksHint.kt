@@ -25,14 +25,14 @@ private const val HINT_MS = 2500L
 
 /**
  * A short hint inside the home, not an Android toast: a pill of the skin's card at the bottom centre,
- * gone after [HINT_MS], then [onGone]. Nothing is drawn while [text] is null. A new text starts a
- * fresh timer.
+ * gone after [HINT_MS], then [onGone]. Nothing is drawn while [text] is null. Every new [serial] (one
+ * per refusal, the same text again included) starts a fresh timer.
  */
 @Composable
-internal fun BricksHint(text: String?, onGone: () -> Unit) {
+internal fun BricksHint(text: String?, serial: Int, onGone: () -> Unit) {
     if (text == null) return
     val gone by rememberUpdatedState(onGone)
-    LaunchedEffect(text) {
+    LaunchedEffect(serial) {
         delay(HINT_MS)
         gone()
     }

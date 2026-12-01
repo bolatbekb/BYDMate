@@ -1,6 +1,18 @@
 package com.bydmate.app.ui.home.bricks.edit
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.offset
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.drawscope.Stroke
+import com.bydmate.app.ui.home.bricks.BrickBox
+import com.bydmate.app.ui.home.bricks.brickTitleRes
+import com.bydmate.bricks.CellRect
+import com.bydmate.bricks.Gaps
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -62,12 +74,20 @@ private const val DISABLED_ALPHA = 0.35f
 /** The cell lines of the edit grid: the card border at this alpha. */
 private const val LINE_ALPHA = 0.30f
 
+/** A gap's box: the accent at this alpha (Task 12). */
+private const val GAP_FILL_ALPHA = 0.08f
+
+/** A brick this car does not show is drawn this faint in edit mode. */
+private const val HIDDEN_ALPHA = 0.35f
+
 /**
- * The current page of [session] in edit mode: the cell lines behind, every brick wobbling, draggable,
- * with ✕, ⚙ and its S/M/L sizes. Every change goes to [onSession]; ⚙ calls [onSettings] with the id.
+ * The current page of [session] in edit mode: the cell lines behind, a «＋» box on every gap a brick
+ * fits ([onGap] with the gap), every brick wobbling, draggable, with ✕, ⚙ and its S/M/L sizes. A brick
+ * this car does not show (PHEV-only on an EV) is a faint placeholder with its ✕: it holds its cells.
+ * Every change goes to [onSession]; ⚙ calls [onSettings] with the id.
  */
 @Composable
-@Suppress("LongParameterList") // the session, the page's values and the home's parts, two callbacks
+@Suppress("LongParameterList") // the session, the page's values and the home's parts, three callbacks
 internal fun EditGrid(
     session: EditSession,
     values: Map<String, MetricValue?>,
@@ -75,15 +95,28 @@ internal fun EditGrid(
     gap: Dp,
     onSession: (EditSession) -> Unit,
     onSettings: (String) -> Unit,
+    onGap: (CellRect) -> Unit,
 ) {
     val now by rememberUpdatedState(session)
     val change by rememberUpdatedState(onSession)
     val page = session.current.pages.getOrNull(session.page) ?: return
     val isPhev = LocalBricksPhev.current
     val bricks = remember(page, isPhev) { visibleBricks(page, isPhev) }
+    val hidden = remember(page, bricks) { page.bricks - bricks.toSet() }
+    val gaps = remember(page) { Gaps.emptyAreas(page).filter { Gaps.fittingSizes(it).isNotEmpty() } }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val cell = cellSize(maxWidth.value, maxHeight.value)
         CellLines()
+        for (area in gaps) {
+            key("gap", area) { GapBox(brickBounds(area, cell, gap.value)) { onGap(area) } }
+        }
+        for (b in hidden) {
+            key(b.id) {
+                HiddenBrick(b, brickBounds(b.rect, cell, gap.value)) {
+                    change(now.apply(EditOps.remove(now.current, now.page, b.id)))
+                }
+            }
+        }
         for (b in bricks) {
             key(b.id) {
                 EditableBrick(
@@ -107,6 +140,58 @@ internal fun EditGrid(
                         )
                     },
                 )
+            }
+        }
+    }
+}
+
+/** A gap a brick fits: the accent at [GAP_FILL_ALPHA], a dashed card border, «＋» in the middle; a tap adds there. */
+@Composable
+private fun GapBox(box: BrickBox, onClick: () -> Unit) {
+    val p = SkinState.palette
+    val shape = LocalBrickSkin.current.card
+    Box(
+        Modifier.offset(box.x.dp, box.y.dp).size(box.w.dp, box.h.dp)
+            .clip(shape)
+            .background(p.accentGreen.copy(alpha = GAP_FILL_ALPHA))
+            .drawBehind {
+                val outline = shape.createOutline(size, layoutDirection, this)
+                drawOutline(
+                    outline, p.cardBorder,
+                    style = Stroke(width = 2.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(12f, 8f))),
+                )
+            }
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text("＋", style = brickText(p.textMuted, FontWeight.Light).copy(fontSize = 48.sp))
+    }
+}
+
+/**
+ * A brick this car does not show, in edit mode only: the skin card at [HIDDEN_ALPHA] with the brick's
+ * title, and its ✕ ([onRemove]), so the user sees what holds the cells and can free them.
+ */
+@Composable
+private fun HiddenBrick(brick: BrickInstance, box: BrickBox, onRemove: () -> Unit) {
+    val p = SkinState.palette
+    Box(Modifier.offset(box.x.dp, box.y.dp).size(box.w.dp, box.h.dp)) {
+        Card(
+            modifier = Modifier.fillMaxSize().alpha(HIDDEN_ALPHA),
+            shape = LocalBrickSkin.current.card,
+            colors = CardDefaults.cardColors(containerColor = p.cardSurface, contentColor = p.textMuted),
+        ) {
+            Box(Modifier.fillMaxSize().padding(16.dp), contentAlignment = Alignment.Center) {
+                Text(
+                    brick.settings.title ?: stringResource(brickTitleRes(brick.typeId)),
+                    style = brickText(p.textMuted, FontWeight.Medium).copy(fontSize = 22.sp),
+                    maxLines = 1,
+                )
+            }
+        }
+        Box(Modifier.fillMaxSize().padding(KEY_INSET)) {
+            ChromeKey(Modifier.align(Alignment.TopStart), stringResource(R.string.bricks_edit_delete), onRemove) {
+                Icons.Filled.Close
             }
         }
     }
@@ -192,7 +277,7 @@ private fun SizeChips(modifier: Modifier, current: BrickSize?, sizes: Set<BrickS
     }
 }
 
-private fun sizeLabel(s: BrickSize): Int = when (s) {
+internal fun sizeLabel(s: BrickSize): Int = when (s) {
     BrickSize.S -> R.string.bricks_size_s
     BrickSize.M -> R.string.bricks_size_m
     BrickSize.L -> R.string.bricks_size_l

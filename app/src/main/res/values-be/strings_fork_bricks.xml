@@ -89,4 +89,34 @@
     <string name="bricks_size_l">L</string>
     <string name="bricks_edit_delete">Выдаліць</string>
     <string name="bricks_edit_settings">Налады</string>
+    <!-- editor bar (plan 2, Task 12) -->
+    <string name="bricks_edit_add">＋ Дадаць</string>
+    <string name="bricks_edit_templates">Шаблоны</string>
+    <string name="bricks_edit_arrange">Упарадкаваць</string>
+    <string name="bricks_edit_arrange_undo">Вярнуць</string>
+    <string name="bricks_edit_add_page">＋ старонка</string>
+    <string name="bricks_edit_delete_page">Выдаліць старонку</string>
+    <string name="bricks_edit_delete_page_confirm">Выдаліць старонку разам з цаглінкамі?</string>
+    <string name="bricks_edit_page_left">Ссунуць старонку ўлева</string>
+    <string name="bricks_edit_page_right">Ссунуць старонку ўправа</string>
+    <string name="bricks_edit_done">Гатова</string>
+    <string name="bricks_edit_cancel">Адмена</string>
+    <string name="bricks_edit_no_room">На старонцы няма месца для гэтага памеру</string>
+    <string name="bricks_edit_max_pages">Не больш за 5 старонак</string>
+    <string name="bricks_edit_gap_hint">На старонцы ёсць вольнае месца — запоўніць?</string>
+    <string name="bricks_edit_fill">Запоўніць</string>
+    <string name="bricks_edit_save_anyway">Захаваць так</string>
+    <string name="bricks_edit_template_page">Замяніць гэту старонку</string>
+    <string name="bricks_edit_template_all">Замяніць усю раскладку</string>
+    <string name="bricks_edit_template_confirm">Цяперашнія цаглінкі будуць заменены. Працягнуць?</string>
+    <string name="bricks_edit_replace">Замяніць</string>
+    <string name="bricks_template_ev">EV</string>
+    <string name="bricks_template_phev">PHEV</string>
+    <string name="bricks_catalog_title">Дадаць цаглінку</string>
+    <string name="bricks_cat_energy">Энергія</string>
+    <string name="bricks_cat_climate">Клімат</string>
+    <string name="bricks_cat_trips">Паездкі</string>
+    <string name="bricks_cat_media">Медыя</string>
+    <string name="bricks_cat_buttons">Кнопкі</string>
+    <string name="bricks_cat_single">Адно значэнне</string>
 </resources>

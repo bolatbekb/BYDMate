@@ -89,4 +89,34 @@
     <string name="bricks_size_l">L</string>
     <string name="bricks_edit_delete">Usuń</string>
     <string name="bricks_edit_settings">Ustawienia</string>
+    <!-- editor bar (plan 2, Task 12) -->
+    <string name="bricks_edit_add">＋ Dodaj</string>
+    <string name="bricks_edit_templates">Szablony</string>
+    <string name="bricks_edit_arrange">Uporządkuj</string>
+    <string name="bricks_edit_arrange_undo">Cofnij</string>
+    <string name="bricks_edit_add_page">＋ strona</string>
+    <string name="bricks_edit_delete_page">Usuń stronę</string>
+    <string name="bricks_edit_delete_page_confirm">Usunąć stronę razem z kafelkami?</string>
+    <string name="bricks_edit_page_left">Przesuń stronę w lewo</string>
+    <string name="bricks_edit_page_right">Przesuń stronę w prawo</string>
+    <string name="bricks_edit_done">Gotowe</string>
+    <string name="bricks_edit_cancel">Anuluj</string>
+    <string name="bricks_edit_no_room">Brak miejsca na stronie dla tego rozmiaru</string>
+    <string name="bricks_edit_max_pages">Najwyżej 5 stron</string>
+    <string name="bricks_edit_gap_hint">Na stronie jest wolne miejsce — wypełnić?</string>
+    <string name="bricks_edit_fill">Wypełnij</string>
+    <string name="bricks_edit_save_anyway">Zapisz tak</string>
+    <string name="bricks_edit_template_page">Zastąp tę stronę</string>
+    <string name="bricks_edit_template_all">Zastąp cały układ</string>
+    <string name="bricks_edit_template_confirm">Obecne kafelki zostaną zastąpione. Kontynuować?</string>
+    <string name="bricks_edit_replace">Zastąp</string>
+    <string name="bricks_template_ev">EV</string>
+    <string name="bricks_template_phev">PHEV</string>
+    <string name="bricks_catalog_title">Dodaj kafelek</string>
+    <string name="bricks_cat_energy">Energia</string>
+    <string name="bricks_cat_climate">Klimat</string>
+    <string name="bricks_cat_trips">Podróże</string>
+    <string name="bricks_cat_media">Media</string>
+    <string name="bricks_cat_buttons">Przyciski</string>
+    <string name="bricks_cat_single">Jedna wartość</string>
 </resources>

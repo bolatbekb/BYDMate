@@ -89,4 +89,34 @@
     <string name="bricks_size_l">L</string>
     <string name="bricks_edit_delete">Excluir</string>
     <string name="bricks_edit_settings">Configurações</string>
+    <!-- editor bar (plan 2, Task 12) -->
+    <string name="bricks_edit_add">＋ Adicionar</string>
+    <string name="bricks_edit_templates">Modelos</string>
+    <string name="bricks_edit_arrange">Organizar</string>
+    <string name="bricks_edit_arrange_undo">Desfazer</string>
+    <string name="bricks_edit_add_page">＋ página</string>
+    <string name="bricks_edit_delete_page">Excluir página</string>
+    <string name="bricks_edit_delete_page_confirm">Excluir a página com os seus blocos?</string>
+    <string name="bricks_edit_page_left">Mover página para a esquerda</string>
+    <string name="bricks_edit_page_right">Mover página para a direita</string>
+    <string name="bricks_edit_done">Concluir</string>
+    <string name="bricks_edit_cancel">Cancelar</string>
+    <string name="bricks_edit_no_room">Não há espaço nesta página para este tamanho</string>
+    <string name="bricks_edit_max_pages">No máximo 5 páginas</string>
+    <string name="bricks_edit_gap_hint">Há espaço livre na página — preencher?</string>
+    <string name="bricks_edit_fill">Preencher</string>
+    <string name="bricks_edit_save_anyway">Salvar assim</string>
+    <string name="bricks_edit_template_page">Substituir esta página</string>
+    <string name="bricks_edit_template_all">Substituir todo o layout</string>
+    <string name="bricks_edit_template_confirm">Os blocos atuais serão substituídos. Continuar?</string>
+    <string name="bricks_edit_replace">Substituir</string>
+    <string name="bricks_template_ev">EV</string>
+    <string name="bricks_template_phev">PHEV</string>
+    <string name="bricks_catalog_title">Adicionar bloco</string>
+    <string name="bricks_cat_energy">Energia</string>
+    <string name="bricks_cat_climate">Clima</string>
+    <string name="bricks_cat_trips">Viagens</string>
+    <string name="bricks_cat_media">Mídia</string>
+    <string name="bricks_cat_buttons">Botões</string>
+    <string name="bricks_cat_single">Valor único</string>
 </resources>

@@ -89,4 +89,34 @@
     <string name="bricks_size_l">L</string>
     <string name="bricks_edit_delete">删除</string>
     <string name="bricks_edit_settings">设置</string>
+    <!-- editor bar (plan 2, Task 12) -->
+    <string name="bricks_edit_add">＋ 添加</string>
+    <string name="bricks_edit_templates">模板</string>
+    <string name="bricks_edit_arrange">整理</string>
+    <string name="bricks_edit_arrange_undo">撤销</string>
+    <string name="bricks_edit_add_page">＋ 页面</string>
+    <string name="bricks_edit_delete_page">删除页面</string>
+    <string name="bricks_edit_delete_page_confirm">删除页面及其中的模块？</string>
+    <string name="bricks_edit_page_left">页面左移</string>
+    <string name="bricks_edit_page_right">页面右移</string>
+    <string name="bricks_edit_done">完成</string>
+    <string name="bricks_edit_cancel">取消</string>
+    <string name="bricks_edit_no_room">此页面没有空间放置该尺寸</string>
+    <string name="bricks_edit_max_pages">最多 5 个页面</string>
+    <string name="bricks_edit_gap_hint">页面上有空闲位置 — 要填满吗？</string>
+    <string name="bricks_edit_fill">填满</string>
+    <string name="bricks_edit_save_anyway">就这样保存</string>
+    <string name="bricks_edit_template_page">替换此页面</string>
+    <string name="bricks_edit_template_all">替换整个布局</string>
+    <string name="bricks_edit_template_confirm">当前模块将被替换。继续？</string>
+    <string name="bricks_edit_replace">替换</string>
+    <string name="bricks_template_ev">EV</string>
+    <string name="bricks_template_phev">PHEV</string>
+    <string name="bricks_catalog_title">添加模块</string>
+    <string name="bricks_cat_energy">能量</string>
+    <string name="bricks_cat_climate">空调</string>
+    <string name="bricks_cat_trips">行程</string>
+    <string name="bricks_cat_media">媒体</string>
+    <string name="bricks_cat_buttons">按钮</string>
+    <string name="bricks_cat_single">单个数值</string>
 </resources>

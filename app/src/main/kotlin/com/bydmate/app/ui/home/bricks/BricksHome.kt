@@ -28,6 +28,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -43,6 +44,17 @@ import androidx.compose.ui.res.stringResource
 import com.bydmate.app.R
 import com.bydmate.app.service.TrackingService
 import com.bydmate.app.ui.home.bricks.edit.BricksHint
+import com.bydmate.app.ui.home.bricks.edit.CatalogSheet
+import com.bydmate.app.ui.home.bricks.edit.ConfirmCard
+import com.bydmate.app.ui.home.bricks.edit.EditAsk
+import com.bydmate.app.ui.home.bricks.edit.EditBar
+import com.bydmate.app.ui.home.bricks.edit.TemplatesSheet
+import com.bydmate.bricks.Catalog
+import com.bydmate.bricks.CatalogEntry
+import com.bydmate.bricks.CellRect
+import com.bydmate.bricks.EditOps
+import com.bydmate.bricks.Gaps
+import com.bydmate.bricks.Pages
 import com.bydmate.app.ui.home.bricks.edit.EditGrid
 import com.bydmate.app.ui.home.bricks.edit.longPressAnywhere
 import com.bydmate.bricks.EditSession
@@ -107,11 +119,54 @@ fun BricksHome(
     var session by remember { mutableStateOf<EditSession?>(null) }
     val layout = session?.current ?: saved
     var hint by remember { mutableStateOf<Int?>(null) }
+    var hintSerial by remember { mutableIntStateOf(0) }
+    // The editor's overlays: the catalog (for the whole page or for a gap), the templates, a question.
+    var catalog by remember { mutableStateOf<CatalogFor?>(null) }
+    var templates by remember { mutableStateOf(false) }
+    var ask by remember { mutableStateOf<EditAsk?>(null) }
+    // The fill hint on «Готово» is asked once per session (ruling 13).
+    var fillAsked by remember { mutableStateOf(false) }
+
+    /** A refusal: the pill again, its timer restarted even for the same text. */
+    fun showHint(res: Int) {
+        hint = res
+        hintSerial++
+    }
+
+    fun closeOverlays() {
+        catalog = null
+        templates = false
+        ask = null
+    }
 
     /** Ends the session as «Готово»: a changed layout is written and becomes the saved one. */
     fun done() {
         session?.finish()?.let { store.save(it); saved = it }
         session = null
+        closeOverlays()
+    }
+
+    /** «Отмена»: the session is dropped, nothing is written. */
+    fun cancel() {
+        session = null
+        closeOverlays()
+    }
+
+    /** «Готово» from the bar: first, once per session, the fill hint for a page with room (ruling 13). */
+    fun askDone() {
+        val s = session ?: return
+        val roomy = Gaps.fillHintPage(s.current)
+        if (roomy == null || fillAsked) {
+            done()
+            return
+        }
+        fillAsked = true
+        ask = EditAsk(
+            R.string.bricks_edit_gap_hint,
+            no = R.string.bricks_edit_save_anyway, yes = R.string.bricks_edit_fill,
+            onNo = { done() },
+            onYes = { session = session?.onPage(roomy) },
+        )
     }
 
     // Leaving the home (another tab, the screen stopped) ends the session as «Готово» (ruling 12).
@@ -152,8 +207,10 @@ fun BricksHome(
             val (gear, speed) = park
             if (ParkGate.canEnter(gear, speed)) {
                 session = EditSession(saved, saved).onPage(pager.currentPage)
+                fillAsked = false
+                closeOverlays()
             } else {
-                hint = R.string.bricks_edit_parked
+                showHint(R.string.bricks_edit_parked)
             }
         }
     }
@@ -176,7 +233,23 @@ fun BricksHome(
         Box(Modifier.fillMaxSize().longPressAnywhere(session == null, onLongPress)) {
             // The grid's cells keep half a gap round every brick, so the padding is the edge less that half.
             Column(Modifier.fillMaxSize().padding(horizontal = EDGE - GAP / 2, vertical = GAP / 2)) {
-                if (statusShown()) {
+                // While editing, the edit bar takes the status line's place (ruling 18).
+                val barSession = session
+                if (barSession != null) {
+                    Box(Modifier.padding(horizontal = GAP / 2)) {
+                        EditBar(
+                            session = barSession,
+                            isPhev = isPhev,
+                            onSession = { session = it },
+                            onDone = ::askDone,
+                            onCancel = ::cancel,
+                            onAdd = { catalog = CatalogFor(null) },
+                            onTemplates = { templates = true },
+                            onHint = ::showHint,
+                            onAsk = { ask = it },
+                        )
+                    }
+                } else if (statusShown()) {
                     BricksStatusBar(skin.isGraphite, Modifier.padding(horizontal = GAP / 2))
                 }
                 // A composed page is not recomposed when only the captures of the page lambda change, so the
@@ -192,16 +265,96 @@ fun BricksHome(
                     val values = if (now.page == index) now.values else emptyMap()
                     val editing = session
                     if (editing != null && editing.page == index) {
-                        EditGrid(editing, values, deps, GAP, onSession = { session = it }, onSettings = { /* Task 13 */ })
+                        EditGrid(
+                            editing, values, deps, GAP,
+                            onSession = { session = it },
+                            onSettings = { /* Task 13 */ },
+                            onGap = { catalog = CatalogFor(it) },
+                        )
                     } else {
                         val bricks = remember(page, isPhev) { visibleBricks(page, isPhev) }
                         BrickGrid(bricks, values, deps)
                     }
                 }
-                if (pages.size > 1 && BricksHomeSettings.pageDots) PageDots(pages.size, pager)
+                if (session == null && pages.size > 1 && BricksHomeSettings.pageDots) PageDots(pages.size, pager)
             }
-            BricksHint(hint?.let { stringResource(it) }) { hint = null }
+            val overSession = session
+            if (overSession != null) {
+                EditOverlays(
+                    session = overSession,
+                    isPhev = isPhev,
+                    catalog = catalog,
+                    templates = templates,
+                    values = shown.value.let { if (it.page == overSession.page) it.values else emptyMap() },
+                    deps = deps,
+                    onSession = { session = it },
+                    onHint = ::showHint,
+                    onAsk = { ask = it },
+                    onCloseCatalog = { catalog = null },
+                    onCloseTemplates = { templates = false },
+                )
+            }
+            ask?.let { a -> if (overSession != null) ConfirmCard(a) { ask = null } }
+            BricksHint(hint?.let { stringResource(it) }, hintSerial) { hint = null }
         }
+    }
+}
+
+/** What the catalog adds to: a gap ([area]) or, with null, the first free place of the page. */
+private class CatalogFor(val area: CellRect?)
+
+/**
+ * The catalog and the templates over the home while editing. A pick that has no room says so with
+ * [onHint]; a template asks first ([onAsk]) and then replaces the page or the whole layout.
+ */
+@Composable
+@Suppress("LongParameterList") // the session and what is open, what the catalog draws with, five callbacks
+private fun EditOverlays(
+    session: EditSession,
+    isPhev: Boolean,
+    catalog: CatalogFor?,
+    templates: Boolean,
+    values: Map<String, MetricValue?>,
+    deps: BrickDeps,
+    onSession: (EditSession) -> Unit,
+    onHint: (Int) -> Unit,
+    onAsk: (EditAsk) -> Unit,
+    onCloseCatalog: () -> Unit,
+    onCloseTemplates: () -> Unit,
+) {
+    val page = session.current.pages.getOrNull(session.page) ?: return
+    if (catalog != null) {
+        val area = catalog.area
+        val types = remember(isPhev, area) {
+            val all = Catalog.types(isPhev)
+            if (area != null) Catalog.forArea(all, area) else all.map { CatalogEntry(it, null) }
+        }
+        CatalogSheet(types, area, page, values, deps, onPick = { typeId, size ->
+            val added = EditOps.add(session.current, session.page, typeId, size, area = area)
+            if (added == null) {
+                onHint(R.string.bricks_edit_no_room)
+            } else {
+                onSession(session.apply(added.first))
+                onCloseCatalog()
+            }
+        }, onClose = onCloseCatalog)
+    }
+    if (templates) {
+        TemplatesSheet(isPhev, onPick = { template, whole ->
+            onAsk(
+                EditAsk(
+                    R.string.bricks_edit_template_confirm,
+                    no = R.string.bricks_edit_cancel, yes = R.string.bricks_edit_replace,
+                    onNo = {},
+                    onYes = {
+                        val next = session.apply(Pages.applyTemplate(session.current, session.page, template, whole))
+                        // After the whole layout the page may be past the template's last one.
+                        onSession(next.onPage(next.page))
+                        onCloseTemplates()
+                    },
+                ),
+            )
+        }, onClose = onCloseTemplates)
     }
 }
 

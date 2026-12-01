@@ -89,4 +89,34 @@
     <string name="bricks_size_l">L</string>
     <string name="bricks_edit_delete">Удалить</string>
     <string name="bricks_edit_settings">Настройки</string>
+    <!-- editor bar (plan 2, Task 12) -->
+    <string name="bricks_edit_add">＋ Добавить</string>
+    <string name="bricks_edit_templates">Шаблоны</string>
+    <string name="bricks_edit_arrange">Упорядочить</string>
+    <string name="bricks_edit_arrange_undo">Вернуть</string>
+    <string name="bricks_edit_add_page">＋ страница</string>
+    <string name="bricks_edit_delete_page">Удалить страницу</string>
+    <string name="bricks_edit_delete_page_confirm">Удалить страницу вместе с кирпичиками?</string>
+    <string name="bricks_edit_page_left">Сдвинуть страницу влево</string>
+    <string name="bricks_edit_page_right">Сдвинуть страницу вправо</string>
+    <string name="bricks_edit_done">Готово</string>
+    <string name="bricks_edit_cancel">Отмена</string>
+    <string name="bricks_edit_no_room">На странице нет места для этого размера</string>
+    <string name="bricks_edit_max_pages">Не больше 5 страниц</string>
+    <string name="bricks_edit_gap_hint">На странице есть свободное место — заполнить?</string>
+    <string name="bricks_edit_fill">Заполнить</string>
+    <string name="bricks_edit_save_anyway">Сохранить так</string>
+    <string name="bricks_edit_template_page">Заменить эту страницу</string>
+    <string name="bricks_edit_template_all">Заменить всю раскладку</string>
+    <string name="bricks_edit_template_confirm">Текущие кирпичики будут заменены. Продолжить?</string>
+    <string name="bricks_edit_replace">Заменить</string>
+    <string name="bricks_template_ev">EV</string>
+    <string name="bricks_template_phev">PHEV</string>
+    <string name="bricks_catalog_title">Добавить кирпичик</string>
+    <string name="bricks_cat_energy">Энергия</string>
+    <string name="bricks_cat_climate">Климат</string>
+    <string name="bricks_cat_trips">Поездки</string>
+    <string name="bricks_cat_media">Медиа</string>
+    <string name="bricks_cat_buttons">Кнопки</string>
+    <string name="bricks_cat_single">Одно значение</string>
 </resources>

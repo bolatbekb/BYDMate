@@ -38,6 +38,7 @@ import com.bydmate.app.ui.home.bricks.dropCell
 import com.bydmate.app.ui.theme.SkinState
 import com.bydmate.bricks.BrickInstance
 import com.bydmate.bricks.CellRect
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.launch
 
 /** The wobble of a brick in edit mode: ±0.5°, 300 ms per half swing (ruling 18). */
@@ -63,7 +64,10 @@ internal fun EditableBrick(
 ) {
     val density = LocalDensity.current.density
     val scope = rememberCoroutineScope()
-    val drag = remember { Animatable(Offset.Zero, Offset.VectorConverter) }
+    // The finger's offset is plain state, set at once on every move, so the drop reads the last one;
+    // only the slide back after the release is animated ([back]). The brick stands at their sum.
+    var held by remember { mutableStateOf(Offset.Zero) }
+    val back = remember { Animatable(Offset.Zero, Offset.VectorConverter) }
     var dragging by remember { mutableStateOf(false) }
     val rect by rememberUpdatedState(brick.rect)
     val land by rememberUpdatedState(canLand)
@@ -71,13 +75,23 @@ internal fun EditableBrick(
     val cellPx by rememberUpdatedState(CellSize(cell.w * density, cell.h * density))
     val wobble = rememberWobble(brick.id)
     val p = SkinState.palette
+    // Hands [rest] from the finger to the animation in one frame, then slides the brick home.
+    fun slideBack(rest: Offset) {
+        dragging = false
+        scope.launch(start = CoroutineStart.UNDISPATCHED) {
+            back.snapTo(rest)
+            held = Offset.Zero
+            back.animateTo(Offset.Zero)
+        }
+    }
 
     Box(
         Modifier.offset(box.x.dp, box.y.dp).size(box.w.dp, box.h.dp).zIndex(if (dragging) 1f else 0f)
             .drawBehind {
                 if (!dragging) return@drawBehind
                 // The target cells, relative to where the brick stands; the outline may go past its box.
-                val to = dropCell(rect, drag.value.x, drag.value.y, cellPx)
+                val at = held + back.value
+                val to = dropCell(rect, at.x, at.y, cellPx)
                 val color = if (land(to)) p.accentGreen else p.socRed
                 val stroke = 3.dp.toPx()
                 drawRoundRect(
@@ -91,8 +105,8 @@ internal fun EditableBrick(
     ) {
         Box(
             Modifier.fillMaxSize().graphicsLayer {
-                translationX = drag.value.x
-                translationY = drag.value.y
+                translationX = held.x + back.value.x
+                translationY = held.y + back.value.y
                 rotationZ = if (dragging) 0f else wobble.value
             },
         ) {
@@ -100,28 +114,29 @@ internal fun EditableBrick(
             Box(
                 Modifier.fillMaxSize().pointerInput(Unit) {
                     detectDragGestures(
-                        onDragStart = { dragging = true },
+                        onDragStart = {
+                            // A brick still sliding back is caught where it is: the slide stops, the finger adds to it.
+                            held = Offset.Zero
+                            scope.launch(start = CoroutineStart.UNDISPATCHED) { back.stop() }
+                            dragging = true
+                        },
                         onDrag = { change, amount ->
                             change.consume()
-                            scope.launch { drag.snapTo(drag.value + amount) }
+                            held += amount
                         },
                         onDragEnd = {
                             val from = rect
-                            val to = dropCell(from, drag.value.x, drag.value.y, cellPx)
-                            dragging = false
-                            scope.launch {
-                                if (to != from && drop(to)) {
-                                    // The brick now stands on its new cells: keep it where the finger left it.
-                                    val moved = Offset((to.col - from.col) * cellPx.w, (to.row - from.row) * cellPx.h)
-                                    drag.snapTo(drag.value - moved)
-                                }
-                                drag.animateTo(Offset.Zero)
+                            val at = held + back.value
+                            val to = dropCell(from, at.x, at.y, cellPx)
+                            // The brick now stands on its new cells: keep it where the finger left it.
+                            val rest = if (to != from && drop(to)) {
+                                at - Offset((to.col - from.col) * cellPx.w, (to.row - from.row) * cellPx.h)
+                            } else {
+                                at
                             }
+                            slideBack(rest)
                         },
-                        onDragCancel = {
-                            dragging = false
-                            scope.launch { drag.animateTo(Offset.Zero) }
-                        },
+                        onDragCancel = { slideBack(held + back.value) },
                     )
                 },
             )

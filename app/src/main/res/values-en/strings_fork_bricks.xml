@@ -89,4 +89,34 @@
     <string name="bricks_size_l">L</string>
     <string name="bricks_edit_delete">Delete</string>
     <string name="bricks_edit_settings">Settings</string>
+    <!-- editor bar (plan 2, Task 12) -->
+    <string name="bricks_edit_add">＋ Add</string>
+    <string name="bricks_edit_templates">Templates</string>
+    <string name="bricks_edit_arrange">Arrange</string>
+    <string name="bricks_edit_arrange_undo">Undo</string>
+    <string name="bricks_edit_add_page">＋ page</string>
+    <string name="bricks_edit_delete_page">Delete page</string>
+    <string name="bricks_edit_delete_page_confirm">Delete the page with its bricks?</string>
+    <string name="bricks_edit_page_left">Move page left</string>
+    <string name="bricks_edit_page_right">Move page right</string>
+    <string name="bricks_edit_done">Done</string>
+    <string name="bricks_edit_cancel">Cancel</string>
+    <string name="bricks_edit_no_room">No room on this page for this size</string>
+    <string name="bricks_edit_max_pages">Up to 5 pages</string>
+    <string name="bricks_edit_gap_hint">There is free space on the page — fill it?</string>
+    <string name="bricks_edit_fill">Fill</string>
+    <string name="bricks_edit_save_anyway">Save as is</string>
+    <string name="bricks_edit_template_page">Replace this page</string>
+    <string name="bricks_edit_template_all">Replace the whole layout</string>
+    <string name="bricks_edit_template_confirm">The current bricks will be replaced. Continue?</string>
+    <string name="bricks_edit_replace">Replace</string>
+    <string name="bricks_template_ev">EV</string>
+    <string name="bricks_template_phev">PHEV</string>
+    <string name="bricks_catalog_title">Add a brick</string>
+    <string name="bricks_cat_energy">Energy</string>
+    <string name="bricks_cat_climate">Climate</string>
+    <string name="bricks_cat_trips">Trips</string>
+    <string name="bricks_cat_media">Media</string>
+    <string name="bricks_cat_buttons">Buttons</string>
+    <string name="bricks_cat_single">Single value</string>
 </resources>
