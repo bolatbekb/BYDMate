@@ -40,6 +40,7 @@ class GroupSizingTest {
         eq(RowSplit(30f, 26f, 22f), rowSplit(100f, BrickSize.L, true)); eq(RowSplit(28f, 0f, 24f), rowSplit(100f, BrickSize.L, false))
     }
 
+    @Test fun fourByTwoSplitsLikeS() = eq(rowSplit(100f, BrickSize.S, false), rowSplit(100f, BrickSize.C4x2, false))
     @Test fun rowsOfNewSizes() {
         eq(RowSplit(34f, 0f, 22f), rowSplit(100f, BrickSize.C3x3, false))
         eq(RowSplit(26f, 20f, 18f), rowSplit(100f, BrickSize.C3x4, true)); eq(RowSplit(24f, 0f, 19f), rowSplit(100f, BrickSize.C3x4, false))

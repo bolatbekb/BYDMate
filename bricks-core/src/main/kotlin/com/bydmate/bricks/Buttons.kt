@@ -30,6 +30,7 @@ object Buttons {
 
     fun grid(size: BrickSize): Pair<Int, Int> = when (size) {
         BrickSize.S -> 2 to 1
+        BrickSize.C4x2 -> 3 to 1
         BrickSize.M -> 3 to 2
         BrickSize.L -> 4 to 3
         BrickSize.C1x1 -> 1 to 1

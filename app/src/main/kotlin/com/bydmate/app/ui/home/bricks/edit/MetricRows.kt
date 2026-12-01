@@ -121,10 +121,10 @@ private fun GroupMetricRow(
             val views = groupViews(def)
             val current = (settings.views[key] ?: spec.defaultViews[key])?.takeIf { it in views } ?: VIEW_NUMBER
             if (views.size > 1) {
-                ViewChips(views, current, graphsOff = size == BrickSize.S) {
+                ViewChips(views, current, graphsOff = (size == BrickSize.S || size == BrickSize.C4x2)) {
                     onChange(SettingsOps.setView(settings, key, it))
                 }
-                if (size == BrickSize.S && views.any(::isGraphView)) {
+                if ((size == BrickSize.S || size == BrickSize.C4x2) && views.any(::isGraphView)) {
                     RowNote(stringResource(R.string.bricks_set_small_number))
                 }
             }

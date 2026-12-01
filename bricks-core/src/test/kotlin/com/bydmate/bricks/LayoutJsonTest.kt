@@ -159,6 +159,11 @@ class LayoutJsonTest {
         val back = LayoutJson.decode(LayoutJson.encode(l), all, std)!!
         assertEquals(l, back); assertEquals(2, back.version)
     }
+    @Test fun fourByTwoSurvivesDecode() {
+        val l = BrickLayout(pages = listOf(BrickPage("p", listOf(
+            BrickInstance("a", "battery", STANDARD_DESIGN, CellRect(2, 1, 4, 2))))))
+        assertEquals(l, LayoutJson.decode(LayoutJson.encode(l), all, std))
+    }
     @Test fun savedSmlUnchanged() = listOf(true, false).forEach { phev ->
         val t = Templates.default(phev); assertEquals(t, LayoutJson.decode(LayoutJson.encode(t), all, std))
     }

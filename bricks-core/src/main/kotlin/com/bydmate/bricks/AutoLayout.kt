@@ -9,6 +9,7 @@ fun sizePlan(size: BrickSize, hasGraph: Boolean): SizePlan = when (size) {
     BrickSize.C1x1, BrickSize.C2x1 -> SizePlan(1, 0, false)
     BrickSize.C3x1 -> if (hasGraph) SizePlan(1, 0, true) else SizePlan(1, 1, false)
     BrickSize.S -> SizePlan(2, 1, false)
+    BrickSize.C4x2 -> SizePlan(3, 1, false)
     BrickSize.C3x3 -> SizePlan(1, 3, false)
     BrickSize.M -> SizePlan(2, 2, false)
     BrickSize.C3x4 -> if (hasGraph) SizePlan(1, 3, true, graphLast = true) else SizePlan(1, 4, false)

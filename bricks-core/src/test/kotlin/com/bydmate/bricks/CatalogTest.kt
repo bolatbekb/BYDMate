@@ -85,6 +85,6 @@ class CatalogTest {
     @Test fun areaFitFirst() {
         val onlyL = BrickTypes.byId("trip")!!.copy(id = "bigOnly", sizes = listOf(BrickSize.L))
         val e = Catalog.forArea(listOf(onlyL, BrickTypes.byId("trip")!!), CellRect(0, 4, 6, 2))
-        assertEquals(listOf("trip" to BrickSize.S, "bigOnly" to null), e.map { it.type.id to it.size })
+        assertEquals(listOf("trip" to BrickSize.C4x2, "bigOnly" to null), e.map { it.type.id to it.size })
     }
 }
