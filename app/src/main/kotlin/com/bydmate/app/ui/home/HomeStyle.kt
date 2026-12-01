@@ -47,6 +47,7 @@ object HomeStyleState {
         LiveTrip.init(context)
         GraphiteWarm.init(context)
         GraphiteLookState.init(context)
+        com.bydmate.app.fork.bricks.BricksHomeSettings.init(context)
     }
 
     fun select(context: Context, style: HomeStyle) {

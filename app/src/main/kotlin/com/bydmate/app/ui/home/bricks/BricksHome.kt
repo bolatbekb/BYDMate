@@ -41,6 +41,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.bydmate.app.data.nativestack.VehicleKind
 import com.bydmate.app.fork.bricks.BrickHistory
 import com.bydmate.app.fork.bricks.BrickLayoutStore
+import com.bydmate.app.fork.bricks.BricksHomeSettings
 import com.bydmate.app.fork.bricks.brickValuesFlow
 import com.bydmate.app.fork.bricks.graphKeys
 import com.bydmate.app.fork.bricks.visibleBricks
@@ -64,8 +65,11 @@ import kotlinx.coroutines.flow.map
 /** Whether the car is a PHEV, for the bricks that hide what an EV has not got. */
 internal val LocalBricksPhev = staticCompositionLocalOf { false }
 
-/** Space between neighbouring bricks; the page edge keeps the same margin. */
-private val GAP = 8.dp
+/** Space between neighbouring bricks: the cards of the «Машина» tab (owner, 2026-12-01). */
+private val GAP = 12.dp
+
+/** From the screen edge to a brick, as on the «Машина» tab: 16 dp. */
+private val EDGE = 16.dp
 
 /**
  * The «Конструктор» home: the saved brick layout, one swipeable page per [com.bydmate.bricks.BrickPage],
@@ -104,7 +108,11 @@ fun BricksHome(
         LocalGr provides graphitePaletteFor(skin.isGraphite),
         LocalGrLook provides graphiteLookFor(skin.isGraphite),
     ) {
-        Column(Modifier.fillMaxSize().padding(GAP / 2)) {
+        // The grid's cells keep half a gap round every brick, so the padding is the edge less that half.
+        Column(Modifier.fillMaxSize().padding(horizontal = EDGE - GAP / 2, vertical = GAP / 2)) {
+            if (statusShown()) {
+                BricksStatusBar(skin.isGraphite, Modifier.padding(horizontal = GAP / 2))
+            }
             // A composed page is not recomposed when only the captures of the page lambda change, so the
             // pages read what changes from state ([shown], [deps]), and a new layout builds a new pager
             // content (the pager state, and so the page on screen, stays).
@@ -116,7 +124,7 @@ fun BricksHome(
                     BrickGrid(bricks, if (now.page == index) now.values else emptyMap(), deps)
                 }
             }
-            if (pages.size > 1) PageDots(pages.size, pager)
+            if (pages.size > 1 && BricksHomeSettings.pageDots) PageDots(pages.size, pager)
         }
     }
 }

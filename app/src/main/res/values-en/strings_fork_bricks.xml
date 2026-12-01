@@ -69,4 +69,17 @@
     <string name="bricks_prev">Previous</string>
     <string name="bricks_play_pause">Play / pause</string>
     <string name="bricks_next">Next</string>
+    <string name="bricks_set_dots">Page dots</string>
+    <string name="bricks_set_dots_desc">Show above the tabs which page is open</string>
+    <string name="bricks_set_status_date">Date</string>
+    <string name="bricks_set_status_drive">Drive mode</string>
+    <string name="bricks_set_status_drive_desc">ECO, NORMAL or SPORT</string>
+    <string name="bricks_set_status_terrain">Off-road mode</string>
+    <string name="bricks_set_status_terrain_desc">Snow, sand, mud, mountain, rock</string>
+    <string name="bricks_terrain_snow">Snow</string>
+    <string name="bricks_terrain_sand">Sand</string>
+    <string name="bricks_terrain_mud">Mud</string>
+    <string name="bricks_terrain_mountain">Mountain</string>
+    <string name="bricks_terrain_rock">Rock</string>
+    <string name="bricks_terrain_smart">Smart</string>
 </resources>

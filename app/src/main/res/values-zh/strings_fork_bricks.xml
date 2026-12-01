@@ -69,4 +69,17 @@
     <string name="bricks_prev">上一首</string>
     <string name="bricks_play_pause">播放 / 暂停</string>
     <string name="bricks_next">下一首</string>
+    <string name="bricks_set_dots">页面圆点</string>
+    <string name="bricks_set_dots_desc">在标签栏上方显示当前页面</string>
+    <string name="bricks_set_status_date">日期</string>
+    <string name="bricks_set_status_drive">驾驶模式</string>
+    <string name="bricks_set_status_drive_desc">ECO、NORMAL 或 SPORT</string>
+    <string name="bricks_set_status_terrain">越野模式</string>
+    <string name="bricks_set_status_terrain_desc">雪地、沙地、泥地、山地、岩石</string>
+    <string name="bricks_terrain_snow">雪地</string>
+    <string name="bricks_terrain_sand">沙地</string>
+    <string name="bricks_terrain_mud">泥地</string>
+    <string name="bricks_terrain_mountain">山地</string>
+    <string name="bricks_terrain_rock">岩石</string>
+    <string name="bricks_terrain_smart">智能</string>
 </resources>
