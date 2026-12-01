@@ -124,7 +124,7 @@ class AutoBackupRunner(
      */
     private fun rotate(fresh: File) {
         val autoFiles = fresh.parentFile?.listFiles { file ->
-            file.isFile && (file.name.startsWith(AUTO_PREFIX) || file.name.startsWith(ForkBackupNames.AUTO_PREFIX)) && // fork: both names
+            file.isFile && file.name.startsWith(ForkBackupNames.AUTO_PREFIX) && // fork: only own auto files rotate, the original's bydmate_backup_auto_* are never deleted
                 file.name.endsWith(ZIP_SUFFIX) && file.name != fresh.name
         } ?: return
         val deleted = autoFiles.sortedByDescending { it.lastModified() }

@@ -25,7 +25,7 @@ object ForkBackupNames {
     private const val ORIGINAL_PREFIX = "bydmate_backup_"
 
     /** A file made by the original app (or by an older fork build): the restore list marks it. */
-    fun isOriginal(fileName: String): Boolean = fileName.startsWith(ORIGINAL_PREFIX)
+    private fun isOriginal(fileName: String): Boolean = fileName.startsWith(ORIGINAL_PREFIX)
 
     private const val MANIFEST = "manifest.json"
     private const val MAX_MANIFEST_BYTES = 4096
