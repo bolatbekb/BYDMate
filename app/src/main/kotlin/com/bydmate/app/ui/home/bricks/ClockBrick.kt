@@ -37,6 +37,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -174,11 +175,12 @@ fun ClockBrick(instance: BrickInstance) {
     }
     BrickCard {
         AnimatedContent(
-            targetState = size.shape,
+            targetState = size,
             transitionSpec = { fadeIn() togetherWith fadeOut() },
+            contentKey = { it.shape },
             label = "clockShape",
-        ) { shape ->
-            ClockFace(shape, clockShow(size), style, minute, is24, sun)
+        ) { s ->
+            ClockFace(s.shape, clockShow(s), style, minute, is24, sun)
         }
     }
 }
@@ -312,7 +314,7 @@ private fun DigitalTime(style: ClockStyle, parts: ClockParts, tiny: Boolean, c: 
         grStyle(GR_DIGIT_SIZE, GR_DIGIT_WEIGHT, color = c.primary)
     } else {
         brickNumber("88:88", GR_DIGIT_SIZE, c.primary, hero = true)
-    }
+    }.copy(lineHeight = TextUnit.Unspecified) // grStyle's fixed line height would clip the fitted digits
     val glow = if (style == ClockStyle.GRAPHITE) rememberStepClock(true) else null
     BoxWithConstraints(
         modifier.drawBehind {
@@ -330,7 +332,7 @@ private fun DigitalTime(style: ClockStyle, parts: ClockParts, tiny: Boolean, c: 
         val h = constraints.maxHeight.toFloat()
         val share = if (mark != null) MARK_SHARE else 1f
         if (style == ClockStyle.STACKED) {
-            val st = base.copy(fontSize = fitSize("88", base, w, h * share / 2f), lineHeight = TextUnit.Unspecified)
+            val st = base.copy(fontSize = fitSize("88", base, w, h * share / 2f))
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Digits(parts.hours, st)
                 Digits(parts.minutes, st)
@@ -403,7 +405,8 @@ private fun Dial(style: ClockStyle, minute: LocalDateTime, seconds: Boolean, c: 
             drawCircle(c.primary, radius = r * HUB_R)
         }
         if (seconds) {
-            Canvas(Modifier.fillMaxHeight().aspectRatio(1f, matchHeightConstraintsFirst = true)) {
+            // its own layer: each frame redraws only the second hand
+            Canvas(Modifier.fillMaxHeight().aspectRatio(1f, matchHeightConstraintsFirst = true).graphicsLayer()) {
                 val r = size.minDimension / 2f
                 val a = (frame.value % MS_PER_MINUTE.toLong()) / MS_PER_MINUTE
                 drawLine(c.accent, polar(a + 0.5f, r * SEC_TAIL), polar(a, r * SEC_LEN), r * SEC_W, StrokeCap.Round)
