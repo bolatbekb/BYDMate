@@ -21,7 +21,6 @@ app/src/main/kotlin/com/bydmate/app/ui/settings/SettingsSplit.kt               #
 app/src/main/kotlin/com/bydmate/app/ui/settings/SettingsWidgetDisplay.kt       # Card, TextButton, RoundedCornerShape
 app/src/main/kotlin/com/bydmate/app/ui/settings/TariffPeriodsScreen.kt         # Button, OutlinedTextField, TextButton, RoundedCornerShape
 app/src/main/kotlin/com/bydmate/app/ui/settings/UpdateDialog.kt                # Button, Card, OutlinedButton, RoundedCornerShape
-app/src/main/kotlin/com/bydmate/app/ui/settings/VoiceUserPhrasesScreen.kt      # Card, OutlinedTextField, TextButton, RoundedCornerShape
 
 # stage 3: every other author screen under the app theme (MainActivity's BYDMateTheme)
 # automation
@@ -83,7 +82,6 @@ app/src/main/kotlin/com/bydmate/app/ui/dashboard/DashboardScreen.kt
 app/src/main/kotlin/com/bydmate/app/ui/debug/AgentChatScreen.kt
 app/src/main/kotlin/com/bydmate/app/ui/settings/SettingsScreen.kt
 app/src/main/kotlin/com/bydmate/app/ui/settings/TariffPeriodsScreen.kt
-app/src/main/kotlin/com/bydmate/app/ui/settings/VoiceUserPhrasesScreen.kt
 app/src/main/kotlin/com/bydmate/app/ui/tech/TechPanelScreen.kt
 app/src/main/kotlin/com/bydmate/app/ui/trips/TripTemperatureScreen.kt
 app/src/main/kotlin/com/bydmate/app/ui/trips/TripsScreen.kt
