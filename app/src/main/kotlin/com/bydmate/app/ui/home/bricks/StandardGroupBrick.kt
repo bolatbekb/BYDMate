@@ -151,28 +151,35 @@ fun StandardGroupBrick(instance: BrickInstance, spec: BrickTypeSpec, values: Map
     Column(Modifier.fillMaxSize().brickCard().padding(horizontal = 18.dp, vertical = 14.dp)) {
         BrickHeader(s.title ?: stringResource(brickTitleRes(instance.typeId)), lay.hidden)
         Spacer(Modifier.height(6.dp))
-        val hero = lay.hero
-        if (hero != null) {
-            MetricCell(
-                hero, values[hero], viewOf(hero, s), s.thresholds[hero], hero = true,
-                modifier = Modifier.fillMaxWidth().weight(lay.heroRows.toFloat()),
-            )
-        }
-        for (row in lay.small.chunked(lay.columns)) {
-            Row(
-                Modifier.fillMaxWidth().weight(1f).padding(top = 6.dp),
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                for (key in row) {
+        // Rows are sized by the brick's grid rows, not stretched over what is left: the hero of every
+        // brick of one height gets the same row (so the same size), small cells one row each, top down.
+        BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
+            val row = maxHeight / maxOf(1, instance.rect.h)
+            Column(Modifier.fillMaxSize()) {
+                val hero = lay.hero
+                if (hero != null) {
+                    val h = row * lay.heroRows
                     MetricCell(
-                        key, values[key], viewOf(key, s), s.thresholds[key], hero = false,
-                        modifier = Modifier.weight(1f).fillMaxHeight(),
+                        hero, values[hero], viewOf(hero, s), s.thresholds[hero], hero = true, height = h,
+                        modifier = Modifier.fillMaxWidth().height(h),
                     )
                 }
-                repeat(lay.columns - row.size) { Spacer(Modifier.weight(1f)) }
+                for (keys in lay.small.chunked(lay.columns)) {
+                    Row(
+                        Modifier.fillMaxWidth().height(row).padding(top = ROW_GAP),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    ) {
+                        for (key in keys) {
+                            MetricCell(
+                                key, values[key], viewOf(key, s), s.thresholds[key], hero = false, height = row - ROW_GAP,
+                                modifier = Modifier.weight(1f).fillMaxHeight(),
+                            )
+                        }
+                        repeat(lay.columns - keys.size) { Spacer(Modifier.weight(1f)) }
+                    }
+                }
             }
         }
-        if (hero == null && lay.small.isEmpty()) Spacer(Modifier.weight(1f))
     }
 }
 
@@ -202,7 +209,10 @@ private fun BrickHeader(title: String, hidden: Int) {
     }
 }
 
-/** One metric: its label, then the value (sized to the space) with a bar under it or a ring beside it. */
+/**
+ * One metric in a cell [height] tall: its label with the value right under it (sized to the cell's
+ * height, capped, shrunk only when the width needs it), with a bar under it or a ring beside it.
+ */
 @Composable
 @Suppress("LongParameterList")
 private fun MetricCell(
@@ -211,6 +221,7 @@ private fun MetricCell(
     view: String,
     thresholds: Thresholds?,
     hero: Boolean,
+    height: Dp,
     modifier: Modifier,
 ) {
     val p = SkinState.palette
@@ -225,39 +236,39 @@ private fun MetricCell(
     val text = metricText(key, v)
     val sample = def?.let(::widestSample)
     val fitTo = widerMask(text, sample?.let { metricText(key, it) })
+    val labelMax = if (hero) HERO_LABEL else SMALL_LABEL
+    // The label's line at its largest: the value's room does not depend on how far the label shrank.
+    val labelH = (labelMax * K * LINE_FACTOR).dp
+    val barH = if (hero) 8.dp else 5.dp
+    val bar = view == VIEW_BAR && def != null
+    val valueH = (height - labelH).coerceAtLeast(0.dp)
+    val textH = if (bar) (valueH - barH - 6.dp).coerceAtLeast(0.dp) else valueH
+    val valueStyle = TextStyle(
+        color = alert ?: p.textPrimary,
+        fontWeight = if (hero) FontWeight.Bold else FontWeight.SemiBold,
+        letterSpacing = if (hero) (-0.5).sp else 0.sp,
+    ).withTnum()
     Column(modifier) {
         FitText(
             text = stringResource(metricLabelRes(key)),
             style = TextStyle(color = p.textMuted, fontWeight = FontWeight.Medium),
-            maxSize = if (hero) 26f else 22f, minSize = 18f, modifier = Modifier.fillMaxWidth(),
+            maxSize = labelMax, minSize = 18f, modifier = Modifier.fillMaxWidth(),
         )
-        BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
-            val barH = if (hero) 8.dp else 5.dp
-            val bar = view == VIEW_BAR && def != null
-            val textH = if (bar) maxHeight - barH - 6.dp else maxHeight
-            val valueStyle = TextStyle(
-                color = alert ?: p.textPrimary,
-                fontWeight = if (hero) FontWeight.Bold else FontWeight.SemiBold,
-                letterSpacing = if (hero) (-0.5).sp else 0.sp,
-            ).withTnum()
-            if (view == VIEW_RING && def != null) {
-                Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
-                    Ring(
-                        fraction = (v as? MetricValue.Num)?.let { def.fraction(it.v) },
-                        color = gaugeColor, track = p.cardBorder,
-                        modifier = Modifier.fillMaxHeight().padding(vertical = 4.dp).aspectRatio(1f, true),
-                    )
-                    Spacer(Modifier.width(12.dp))
-                    ValueText(text, fitTo, valueStyle, textH, hero, Modifier.weight(1f))
-                }
-            } else {
-                Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center) {
-                    ValueText(text, fitTo, valueStyle, textH, hero, Modifier.fillMaxWidth())
-                    if (bar) {
-                        Spacer(Modifier.height(6.dp))
-                        Bar(def.span(v), gaugeColor, p.cardBorder, Modifier.fillMaxWidth().height(barH))
-                    }
-                }
+        if (view == VIEW_RING && def != null) {
+            Row(Modifier.fillMaxWidth().height(valueH), verticalAlignment = Alignment.CenterVertically) {
+                Ring(
+                    fraction = (v as? MetricValue.Num)?.let { def.fraction(it.v) },
+                    color = gaugeColor, track = p.cardBorder,
+                    modifier = Modifier.fillMaxHeight().padding(vertical = 4.dp).aspectRatio(1f, true),
+                )
+                Spacer(Modifier.width(12.dp))
+                ValueText(text, fitTo, valueStyle, textH, hero, Modifier.weight(1f))
+            }
+        } else {
+            ValueText(text, fitTo, valueStyle, textH, hero, Modifier.fillMaxWidth())
+            if (bar) {
+                Spacer(Modifier.height(6.dp))
+                Bar(def.span(v), gaugeColor, p.cardBorder, Modifier.fillMaxWidth().height(barH))
             }
         }
     }
@@ -317,6 +328,11 @@ internal fun Ring(
 
 /** A line of text is about this much taller than its font size. */
 private const val LINE_FACTOR = 1.25f
+
+/** Largest label sizes (mockup px) of the hero and of a small cell. */
+private const val HERO_LABEL = 26f
+private const val SMALL_LABEL = 22f
+private val ROW_GAP = 6.dp
 private const val HERO_MAX_SP = 72f
 private const val SMALL_MAX_SP = 30f
 private const val MIN_SP = 12f

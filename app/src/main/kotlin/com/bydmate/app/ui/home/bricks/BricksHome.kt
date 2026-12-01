@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
@@ -24,14 +25,19 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import com.bydmate.app.data.nativestack.VehicleKind
 import com.bydmate.app.fork.bricks.BrickHistory
 import com.bydmate.app.fork.bricks.BrickLayoutStore
@@ -44,8 +50,10 @@ import com.bydmate.app.ui.home.NowPlaying
 import com.bydmate.app.ui.home.RetroTab
 import com.bydmate.app.ui.theme.SkinState
 import com.bydmate.bricks.BrickInstance
+import com.bydmate.bricks.BrickPage
 import com.bydmate.bricks.MetricValue
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 
@@ -79,24 +87,55 @@ fun BricksHome(
 
     val pageCount by rememberUpdatedState(pages.size)
     val pager = rememberPagerState { pageCount }
-    val current = pager.currentPage.coerceIn(0, pages.lastIndex)
-    // One subscription, for the page on screen; a swipe to another page starts a fresh one.
-    val values = key(current, isPhev, layout) {
-        val keys = remember { pageKeys(pages[current], isPhev) }
-        remember { brickValuesFlow(state, keys) }.collectAsStateWithLifecycle(emptyMap())
-    }
-    val deps = remember(music, controls, tabs, onTab) { BrickDeps(music, controls, tabs, onTab) }
+    val shown = rememberPageValues(state, pager, pages, isPhev)
+    val deps by rememberUpdatedState(remember(music, controls, tabs, onTab) { BrickDeps(music, controls, tabs, onTab) })
 
     CompositionLocalProvider(LocalBricksPhev provides isPhev) {
         Column(Modifier.fillMaxSize().padding(GAP / 2)) {
-            HorizontalPager(state = pager, modifier = Modifier.fillMaxWidth().weight(1f)) { index ->
-                val page = pages.getOrNull(index) ?: return@HorizontalPager
-                val bricks = remember(page, isPhev) { visibleBricks(page, isPhev) }
-                BrickGrid(bricks, if (index == current) values.value else emptyMap(), deps)
+            // A composed page is not recomposed when only the captures of the page lambda change, so the
+            // pages read what changes from state ([shown], [deps]), and a new layout builds a new pager
+            // content (the pager state, and so the page on screen, stays).
+            key(layout) {
+                HorizontalPager(state = pager, modifier = Modifier.fillMaxWidth().weight(1f)) { index ->
+                    val page = pages.getOrNull(index) ?: return@HorizontalPager
+                    val bricks = remember(page, isPhev) { visibleBricks(page, isPhev) }
+                    val now = shown.value
+                    BrickGrid(bricks, if (now.page == index) now.values else emptyMap(), deps)
+                }
             }
-            if (pages.size > 1) PageDots(pages.size, current)
+            if (pages.size > 1) PageDots(pages.size, pager)
         }
     }
+}
+
+/** The values of one page: [page] is the index they belong to, -1 before the first. */
+private class PageValues(val page: Int, val values: Map<String, MetricValue?>)
+
+/**
+ * One subscription to the car's values, for the page on screen: the page comes from the pager's state
+ * (a snapshot flow, not a recomposition), a swipe to another page starts a fresh one; it runs while
+ * the screen is started.
+ */
+@Composable
+private fun rememberPageValues(
+    state: StateFlow<DashboardUiState>,
+    pager: PagerState,
+    pages: List<BrickPage>,
+    isPhev: Boolean,
+): State<PageValues> {
+    val out = remember { mutableStateOf(PageValues(-1, emptyMap())) }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(state, pager, pages, isPhev, lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            snapshotFlow { pager.currentPage.coerceIn(0, pages.lastIndex) }
+                .distinctUntilChanged()
+                .collectLatest { page ->
+                    if (out.value.page != page) out.value = PageValues(page, emptyMap())
+                    brickValuesFlow(state, pageKeys(pages[page], isPhev)).collect { out.value = PageValues(page, it) }
+                }
+        }
+    }
+    return out
 }
 
 /** The bricks of one page, each placed on its cells of the grid. */
@@ -115,10 +154,11 @@ private fun BrickGrid(bricks: List<BrickInstance>, values: Map<String, MetricVal
     }
 }
 
-/** Which page is on screen: a short pill for the current one, dots for the rest. */
+/** Which page is on screen: a short pill for the current one, dots for the rest. Reads the pager itself. */
 @Composable
-private fun PageDots(count: Int, current: Int) {
+private fun PageDots(count: Int, pager: PagerState) {
     val p = SkinState.palette
+    val current = pager.currentPage
     Row(
         Modifier.fillMaxWidth().height(20.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
