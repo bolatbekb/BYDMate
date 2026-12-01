@@ -30,8 +30,8 @@ android {
         // on DiLink Android 12 (requestLegacyExternalStorage works).
         // targetSdk 30+ would break listFiles() on /storage/emulated/0/energydata/
         targetSdk = 29
-        versionCode = 5284  // fork: author's code * 10 + fork build, never below an official build
-        versionName = "4.5.1.4"  // fork: author's version + fork build number
+        versionCode = 5301  // fork: author's code * 10 + fork build, never below an official build
+        versionName = "4.6.0.1"  // fork: author's version + fork build number
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -258,6 +258,9 @@ dependencies {
     implementation(files("libs/sherpa-onnx-static-link-onnxruntime-1.13.3.aar"))
     // tar.bz2 unpack for downloaded piper voice archives
     implementation("org.apache.commons:commons-compress:1.27.1")
+
+    // Pure-Java QR code encoder for phone key-entry and setup links
+    implementation("io.nayuki:qrcodegen:1.8.0")
 }
 
 // Coverage report only — no verification rule, nothing fails on a low number.

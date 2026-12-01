@@ -88,16 +88,13 @@ internal enum class SettingsSection(@StringRes val labelRes: Int, val icon: Imag
 
 internal val PrimaryColor get() = AccentGreen // fork: a getter, so it follows the skin
 
-/** Own phrases for built-in commands are hidden while the built-in phrase list settles. */
-internal const val SHOW_VOICE_USER_PHRASES = false
-
 @Composable
 fun SettingsScreen(
     viewModel: SettingsViewModel = hiltViewModel(),
     onNavigateToAgentChat: () -> Unit = {},
     onNavigateToVoiceJournal: () -> Unit = {},
-    onNavigateToVoiceUserPhrases: () -> Unit = {},
     onNavigateToTariffPeriods: () -> Unit = {},
+    onOpenAssistantSetup: () -> Unit = {},
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -185,10 +182,11 @@ fun SettingsScreen(
                 colors = CardDefaults.cardColors(containerColor = CardSurface),
                 modifier = Modifier.weight(1f).fillMaxSize(),
             ) {
+                val paneScrollState = rememberScrollState()
                 Column(
                     modifier = Modifier
                         .padding(20.dp)
-                        .verticalScroll(rememberScrollState()),
+                        .verticalScroll(paneScrollState),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     when (safeSelected) {
@@ -197,7 +195,8 @@ fun SettingsScreen(
                         SettingsSection.ALERTS -> AlertsSection() // fork: problem-alerts (Предупреждения)
                         SettingsSection.INTEGRATIONS -> IntegrationsSection(state, viewModel)
                         SettingsSection.VOICE -> VoiceSettingsContent(
-                            state, viewModel, onNavigateToVoiceJournal, onNavigateToAgentChat, onNavigateToVoiceUserPhrases,
+                            state, viewModel, onNavigateToVoiceJournal, onNavigateToAgentChat, onOpenAssistantSetup,
+                            paneScrollState = paneScrollState,
                         )
                         SettingsSection.WIDGET -> WidgetSection()
                         SettingsSection.DISPLAY -> DisplaySection()
