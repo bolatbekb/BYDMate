@@ -82,23 +82,4 @@ class BrickLayoutStoreTest {
         assertEquals(listOf(bat), visibleBricks(page, false))
         assertEquals(listOf(phev, bat), visibleBricks(page, true))
     }
-
-    @Test fun graphKeysCollectsAllPages() {
-        val graph = brick(
-            "s1", BrickTypes.SINGLE,
-            BrickSettings(metrics = listOf("bat.power"), views = mapOf("bat.power" to VIEW_GRAPH15)),
-        )
-        val number = brick(
-            "s2", BrickTypes.SINGLE,
-            BrickSettings(metrics = listOf("bat.soc"), views = mapOf("bat.soc" to VIEW_NUMBER)),
-        )
-        val layout = BrickLayout(pages = listOf(BrickPage("a", listOf(number)), BrickPage("b", listOf(graph))))
-        assertEquals(setOf("bat.power"), graphKeys(layout))
-        val notGraphable = brick(
-            "s3", BrickTypes.SINGLE,
-            BrickSettings(metrics = listOf("trip.consumption"), views = mapOf("trip.consumption" to VIEW_GRAPH15)),
-        )
-        assertEquals(emptySet<String>(), graphKeys(BrickLayout(pages = listOf(BrickPage("a", listOf(notGraphable))))))
-        assertEquals(emptySet<String>(), graphKeys(BrickLayout(pages = listOf(BrickPage("a", listOf(number))))))
-    }
 }

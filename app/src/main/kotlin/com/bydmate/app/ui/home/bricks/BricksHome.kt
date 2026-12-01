@@ -43,7 +43,6 @@ import com.bydmate.app.fork.bricks.BrickHistory
 import com.bydmate.app.fork.bricks.BrickLayoutStore
 import com.bydmate.app.fork.bricks.BricksHomeSettings
 import com.bydmate.app.fork.bricks.brickValuesFlow
-import com.bydmate.app.fork.bricks.graphKeys
 import com.bydmate.app.fork.bricks.visibleBricks
 import com.bydmate.app.ui.dashboard.DashboardUiState
 import com.bydmate.app.ui.home.MusicControls
@@ -57,6 +56,8 @@ import com.bydmate.app.ui.theme.SkinState
 import com.bydmate.bricks.BrickInstance
 import com.bydmate.bricks.BrickPage
 import com.bydmate.bricks.MetricValue
+import com.bydmate.bricks.Metrics
+import com.bydmate.bricks.graphKeys
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -89,7 +90,14 @@ fun BricksHome(
     val layout = remember(isPhev) {
         BrickLayoutStore(context.getSharedPreferences(BrickLayoutStore.PREFS_NAME, Context.MODE_PRIVATE)).load(isPhev)
     }
-    LaunchedEffect(layout) { BrickHistory.track(graphKeys(layout)) }
+    LaunchedEffect(layout, isPhev) {
+        // The core keys do not filter a single brick's metric by availability; do it here.
+        BrickHistory.track(
+            graphKeys(layout, isPhev).filterTo(linkedSetOf()) { k ->
+                Metrics.byKey(k)?.let { Metrics.available(it, isPhev, leopard5 = false) } == true
+            },
+        )
+    }
     val pages = layout.pages
     if (pages.isEmpty()) return
 

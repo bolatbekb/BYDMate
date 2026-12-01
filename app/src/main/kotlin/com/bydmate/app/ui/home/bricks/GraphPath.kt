@@ -35,6 +35,13 @@ fun graphSegments(points: List<HistoryPoint>, nowMs: Long, minutes: Int, w: Floa
     return out
 }
 
+/** Lowest and highest non-null value of [points]; null when there is none. */
+internal fun windowRange(points: List<HistoryPoint>): Pair<Double, Double>? {
+    val values = points.mapNotNull { it.v }
+    if (values.isEmpty()) return null
+    return values.min() to values.max()
+}
+
 /**
  * A value's text split into the number and what follows it («12.5 кВт» → «12.5», « кВт»), so the unit
  * can be drawn smaller. Text that does not start with a number (a state, a dash) is all number.
