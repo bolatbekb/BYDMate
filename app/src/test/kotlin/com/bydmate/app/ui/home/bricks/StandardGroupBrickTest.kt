@@ -54,3 +54,18 @@ class StandardGroupBrickTest {
         assertNull(widerMask("On", null))
     }
 }
+
+class BarVisibleTest {
+    @Test fun zeroBarHidden() {
+        org.junit.Assert.assertFalse(barVisible(0f to 0f))
+        org.junit.Assert.assertFalse(barVisible(null))
+        org.junit.Assert.assertTrue(barVisible(0f to 0.3f))
+    }
+}
+
+class PanelSplitTest {
+    @Test fun gapIsReservedForLines() {
+        val s = panelSplit(200f, status = true, week = false, lines = 3, gapDp = 6f)
+        org.junit.Assert.assertEquals(200f, s.status + s.cells + s.line * 3 + 6f, 0.001f)
+    }
+}

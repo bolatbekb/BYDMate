@@ -62,7 +62,6 @@
     <string name="bricks_title_single">Wartość</string>
     <string name="bricks_title_player">Odtwarzacz</string>
     <string name="bricks_title_buttons">Przyciski</string>
-    <string name="bricks_constructor">Konstruktor</string>
     <string name="bricks_collecting">Zbieramy dane…</string>
     <string name="bricks_plus_n">+%d</string>
     <string name="bricks_no_music">Brak muzyki</string>

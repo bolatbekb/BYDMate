@@ -62,7 +62,6 @@
     <string name="bricks_title_single">数值</string>
     <string name="bricks_title_player">播放器</string>
     <string name="bricks_title_buttons">按钮</string>
-    <string name="bricks_constructor">自定义主页</string>
     <string name="bricks_collecting">正在收集数据…</string>
     <string name="bricks_plus_n">+%d</string>
     <string name="bricks_no_music">没有音乐</string>

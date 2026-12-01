@@ -67,6 +67,7 @@ fun HealthBrick(instance: BrickInstance, spec: BrickTypeSpec, values: Map<String
     PanelFrame(
         instance, spec, values, show,
         status = { h -> HealthStatus(problems, h) },
+        belowGap = PANEL_GAP,
     ) { split ->
         if (show.lines <= 0) return@PanelFrame
         val p = SkinState.palette

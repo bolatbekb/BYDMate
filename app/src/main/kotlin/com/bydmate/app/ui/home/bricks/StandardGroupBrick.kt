@@ -501,11 +501,15 @@ private fun ValueText(text: String, fitTo: String?, color: Color, f: CellFonts, 
     )
 }
 
+/** A bar draws a fill only for a span with a visible width. */
+internal fun barVisible(span: Pair<Float, Float>?): Boolean = span != null && span.second - span.first > 0.001f
+
 @Composable
 internal fun Bar(span: Pair<Float, Float>?, color: Color, track: Color, modifier: Modifier) {
     Canvas(modifier) {
         val r = CornerRadius(size.height / 2f)
         drawRoundRect(track, cornerRadius = r)
+        if (!barVisible(span)) return@Canvas
         val (a, b) = span ?: return@Canvas
         val from = minOf(a, b) * size.width
         val to = maxOf(a, b) * size.width

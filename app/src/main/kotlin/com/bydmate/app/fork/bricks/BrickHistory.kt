@@ -1,5 +1,6 @@
 package com.bydmate.app.fork.bricks
 
+import android.util.Log
 import com.bydmate.app.service.TrackingService
 import com.bydmate.app.ui.dashboard.DashboardUiState
 import com.bydmate.app.ui.home.HOME_SAMPLE_MS
@@ -10,6 +11,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.launch
 
 /**
@@ -28,9 +30,9 @@ object BrickHistory {
         buffer.retain(keys)
         if (keys.isEmpty()) return
         synchronized(this) {
-            if (job != null) return
-            job = scope.launch {
-                TrackingService.lastData.throttleLatest(HOME_SAMPLE_MS).collect { live ->
+            if (!needsStart(job)) return
+            val started = scope.launch {
+                TrackingService.lastData.throttleLatest(HOME_SAMPLE_MS).catch { Log.w(TAG, "history collector failed", it) }.collect { live ->
                     val now = System.currentTimeMillis()
                     val inputs = BrickInputs(DashboardUiState(), live, null, null, null, now)
                     for (key in this@BrickHistory.keys) {
@@ -39,6 +41,13 @@ object BrickHistory {
                     }
                 }
             }
+            started.invokeOnCompletion { synchronized(this) { if (job === started) job = null } }
+            job = started
         }
     }
+
+    private const val TAG = "BrickHistory"
 }
+
+/** True when no collector runs: never started, or it ended (failed, cancelled). */
+internal fun needsStart(job: Job?): Boolean = job == null || !job.isActive

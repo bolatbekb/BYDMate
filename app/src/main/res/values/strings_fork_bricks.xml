@@ -62,7 +62,6 @@
     <string name="bricks_title_single">Значение</string>
     <string name="bricks_title_player">Плеер</string>
     <string name="bricks_title_buttons">Кнопки</string>
-    <string name="bricks_constructor">Конструктор</string>
     <string name="bricks_collecting">Копим данные…</string>
     <string name="bricks_plus_n">+%d</string>
     <string name="bricks_no_music">Нет музыки</string>
