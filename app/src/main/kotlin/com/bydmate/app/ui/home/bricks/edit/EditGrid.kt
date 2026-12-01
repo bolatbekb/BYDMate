@@ -57,7 +57,6 @@ import com.bydmate.app.ui.home.bricks.cellSize
 import com.bydmate.app.ui.skin.Card
 import com.bydmate.app.ui.theme.SkinState
 import com.bydmate.bricks.BrickInstance
-import com.bydmate.bricks.BrickSize
 import com.bydmate.bricks.BrickTypes
 import com.bydmate.bricks.EditOps
 import com.bydmate.bricks.EditSession

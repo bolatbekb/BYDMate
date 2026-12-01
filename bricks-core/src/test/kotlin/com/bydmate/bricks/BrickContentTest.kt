@@ -47,4 +47,30 @@ class BrickContentTest {
         assertEquals(emptySet<String>(), trackedGraphKeys(rpm, null, isPhev = false))
         assertEquals(setOf("phev.rpm"), trackedGraphKeys(rpm, null, isPhev = true))
     }
+
+    @Test fun groupViewsBySize() {
+        val s = BrickSettings()
+        assertEquals(VIEW_NUMBER, groupView(s, bat, "bat.soc", BrickSize.C1x1))
+        assertEquals(VIEW_NUMBER, groupView(s, bat, "bat.power", BrickSize.C2x1))
+        assertEquals(VIEW_GRAPH15, groupView(s, bat, "bat.power", BrickSize.C3x1))
+        assertEquals(VIEW_NUMBER, groupView(s, bat, "bat.soc", BrickSize.C3x1))
+        assertEquals(VIEW_GRAPH15, groupView(s, bat, "bat.power", BrickSize.C3x3))
+        assertEquals(VIEW_RING, groupView(s, bat, "bat.soc", BrickSize.C4x4))
+    }
+    @Test fun singleViewsBySize() {
+        val p = Metrics.byKey("bat.power")!!
+        assertEquals(listOf(VIEW_NUMBER), singleViewsFor(p, BrickSize.C1x1))
+        assertEquals(listOf(VIEW_NUMBER), singleViewsFor(p, BrickSize.C2x1))
+        assertEquals(listOf(VIEW_NUMBER, VIEW_GRAPH5, VIEW_GRAPH15, VIEW_GRAPH60), singleViewsFor(p, BrickSize.C3x1))
+        assertEquals(singleViews(p), singleViewsFor(p, BrickSize.C3x4))
+    }
+    @Test fun graphKeysBySize() {
+        fun batAt(r: CellRect) = BrickLayout(pages = listOf(BrickPage("p", listOf(BrickInstance("b", "battery", STANDARD_DESIGN, r)))))
+        assertEquals(emptySet<String>(), graphKeys(batAt(CellRect(0, 0, 1, 1)), false))
+        assertEquals(emptySet<String>(), graphKeys(batAt(CellRect(0, 0, 2, 1)), false))
+        assertEquals(setOf("bat.power"), graphKeys(batAt(CellRect(0, 0, 3, 1)), false))
+        assertEquals(emptySet<String>(), graphKeys(batAt(CellRect(0, 0, 3, 2)), false))
+        assertEquals(setOf("bat.power"), graphKeys(batAt(CellRect(0, 0, 3, 3)), false))
+        assertEquals(setOf("bat.power"), graphKeys(batAt(CellRect(0, 0, 4, 4)), false))
+    }
 }

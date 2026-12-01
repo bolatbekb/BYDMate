@@ -21,5 +21,10 @@ class SizesTest {
     @Test fun snapOrderExactFirst() {
         assertEquals(C3x3, snapOrder(3, 3).first()); assertEquals(listOf(C1x1, C2x1), snapOrder(1, 1).take(2))
     }
+    @Test fun shapes() = assertEquals(
+        listOf(SizeShape.TINY, SizeShape.ROW, SizeShape.ROW, SizeShape.BOX, SizeShape.TALL, SizeShape.BOX, SizeShape.TALL, SizeShape.BOX, SizeShape.BOX),
+        BrickSize.entries.map { it.shape })
+    @Test fun graphRoomBySize() = assertEquals(
+        listOf(false, false, true, false, true, true, true, true, true), BrickSize.entries.map(::graphRoom))
     @Test fun withSizeKeepsCorner() = assertEquals(CellRect(6, 2, 3, 2), CellRect(6, 2, 6, 4).withSize(S))
 }

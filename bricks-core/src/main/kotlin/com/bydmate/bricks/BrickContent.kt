@@ -11,7 +11,9 @@ fun groupView(s: BrickSettings, spec: BrickTypeSpec, key: String, size: BrickSiz
     val view = s.views[key] ?: spec.defaultViews[key] ?: VIEW_NUMBER
     return when {
         view !in groupViews(def) -> VIEW_NUMBER
-        size == BrickSize.S && isGraphView(view) -> VIEW_NUMBER
+        size.shape == SizeShape.TINY || size == BrickSize.C2x1 -> VIEW_NUMBER
+        size == BrickSize.C3x1 && !isGraphView(view) -> VIEW_NUMBER
+        !graphRoom(size) && isGraphView(view) -> VIEW_NUMBER
         else -> view
     }
 }
@@ -46,10 +48,12 @@ private fun brickGraphKeys(b: BrickInstance, isPhev: Boolean): List<String> {
         return if (def.graphable && isGraphView(singleView(b.settings, def, size))) listOf(def.key) else emptyList()
     }
     val spec = BrickTypes.byId(b.typeId) ?: return emptyList()
-    if (spec.metrics.isEmpty() || size == BrickSize.S) return emptyList()
+    if (spec.metrics.isEmpty() || (!graphRoom(size) && size.shape == SizeShape.BOX)) return emptyList()
     val enabled = enabledKeys(b.settings, spec, isPhev)
     val lay = sizedLayout(enabled, b.settings.hero, size, { groupView(b.settings, spec, it, size) })
-    return (listOfNotNull(lay.hero, lay.graph) + lay.small).filter { k ->
+    val shown = if (size.shape == SizeShape.TINY || size.shape == SizeShape.ROW) listOfNotNull(lay.graph)
+    else listOfNotNull(lay.hero, lay.graph) + lay.small
+    return shown.filter { k ->
         Metrics.byKey(k)?.graphable == true && isGraphView(groupView(b.settings, spec, k, size))
     }
 }

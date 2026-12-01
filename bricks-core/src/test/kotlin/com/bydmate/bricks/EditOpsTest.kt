@@ -37,7 +37,7 @@ class EditOpsTest {
         assertEquals(AnchoredSnap(BrickSize.C4x4, false), EditOps.snapAnchored(free, 0, "a", Corner.TOP_LEFT, 4, 4))
         assertEquals(AnchoredSnap(L, false), EditOps.snapAnchored(free, 0, "a", Corner.TOP_LEFT, 9, 5))
         assertEquals(AnchoredSnap(BrickSize.C1x1, false), EditOps.snapAnchored(free, 0, "a", Corner.TOP_LEFT, 1, 1))
-        // L is wanted but a neighbour at col 5 blocks it; M still fits, so M is shown and the want is blocked.
+        // L is wanted but a neighbour at col 5 blocks it; 4x4 still fits, so it is shown and the want is blocked.
         val tight = lay(b("a", 0, 0, S), b("b", 5, 0, S))
         assertEquals(AnchoredSnap(BrickSize.C4x4, true), EditOps.snapAnchored(tight, 0, "a", Corner.TOP_LEFT, 6, 4))
     }
