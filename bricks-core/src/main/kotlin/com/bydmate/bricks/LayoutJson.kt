@@ -4,6 +4,19 @@ import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
 
+fun newBrickId(taken: Set<String>, typeId: String): String {
+    var n = 1
+    while ("b-$typeId-$n" in taken) n++
+    return "b-$typeId-$n"
+}
+
+fun newPageId(taken: Set<String>): String {
+    var n = 1
+    while ("page-$n" in taken) n++
+    return "page-$n"
+}
+
+@Suppress("TooManyFunctions") // one codec: encode/decode of layout, page, brick and settings
 object LayoutJson {
     fun encode(layout: BrickLayout): String {
         val root = JSONObject()
@@ -49,31 +62,43 @@ object LayoutJson {
         if (raw.isNullOrBlank()) return null
         return try {
             val root = JSONObject(raw)
-            val version = root.optInt("version", LAYOUT_VERSION)
-            if (version > LAYOUT_VERSION) return null
+            if (root.optInt("version", LAYOUT_VERSION) > LAYOUT_VERSION) return null
             val pagesJson = root.optJSONArray("pages") ?: return null
+            val st = DecodeState()
             val pages = ArrayList<BrickPage>()
             for (i in 0 until pagesJson.length()) {
                 if (pages.size >= Grid.MAX_PAGES) break
-                pagesJson.optJSONObject(i)?.let { pages.add(decodePage(it, knownTypes, knownDesigns)) }
+                pagesJson.optJSONObject(i)?.let { pages.add(decodePage(it, knownTypes, knownDesigns, st)) }
             }
-            if (pages.all { it.bricks.isEmpty() }) return null
-            BrickLayout(version = version, pages = pages)
+            if (pages.isEmpty()) return null
+            if (st.dropped > 0 && pages.all { it.bricks.isEmpty() }) return null
+            BrickLayout(version = LAYOUT_VERSION, pages = pages)
         } catch (@Suppress("SwallowedException") e: JSONException) {
             null // malformed stored layout: the caller falls back to the template
         }
+    }
+
+    private class DecodeState {
+        val brickIds = HashSet<String>()
+        val pageIds = HashSet<String>()
+        var dropped = 0
     }
 
     private fun decodePage(
         pj: JSONObject,
         knownTypes: Set<String>,
         knownDesigns: (String) -> Set<String>,
+        st: DecodeState,
     ): BrickPage {
-        var page = BrickPage(pj.optString("id"), emptyList())
+        val rawId = pj.optString("id")
+        val id = if (rawId.isBlank() || rawId in st.pageIds) newPageId(st.pageIds) else rawId
+        st.pageIds.add(id)
+        var page = BrickPage(id, emptyList())
         val arr = pj.optJSONArray("bricks") ?: return page
         for (i in 0 until arr.length()) {
-            val brick = arr.optJSONObject(i)?.let { decodeBrick(it, page, knownTypes, knownDesigns) } ?: continue
-            page = page.copy(bricks = page.bricks + brick)
+            val bj = arr.optJSONObject(i) ?: continue
+            val brick = decodeBrick(bj, page, knownTypes, knownDesigns, st)
+            if (brick == null) st.dropped++ else page = page.copy(bricks = page.bricks + brick)
         }
         return page
     }
@@ -83,6 +108,7 @@ object LayoutJson {
         page: BrickPage,
         knownTypes: Set<String>,
         knownDesigns: (String) -> Set<String>,
+        st: DecodeState,
     ): BrickInstance? {
         val type = bj.optString("type")
         if (type !in knownTypes) return null
@@ -90,8 +116,23 @@ object LayoutJson {
             if (it in knownDesigns(type)) it else STANDARD_DESIGN
         }
         val rect = CellRect(bj.optInt("col", -1), bj.optInt("row", -1), bj.optInt("w", 0), bj.optInt("h", 0))
-        if (!Grid.inBounds(rect) || !Grid.canPlace(page, rect)) return null
-        return BrickInstance(bj.optString("id"), type, design, rect, decodeSettings(bj.optJSONObject("settings")))
+        val placed = place(page, rect) ?: return null
+        val rawId = bj.optString("id")
+        val id = if (rawId.isBlank() || rawId in st.brickIds) newBrickId(st.brickIds, type) else rawId
+        st.brickIds.add(id)
+        return BrickInstance(id, type, design, placed, decodeSettings(bj.optJSONObject("settings")))
+    }
+
+    /** Ruling 2: keep an S/M/L rect that fits; otherwise snap, at its own top-left first, then first free. */
+    private fun place(page: BrickPage, rect: CellRect): CellRect? {
+        if (sizeOf(rect) != null && Grid.inBounds(rect) && Grid.canPlace(page, rect)) return rect
+        val order = snapOrder(rect.w, rect.h)
+        for (s in order) {
+            val r = rect.withSize(s)
+            if (Grid.inBounds(r) && Grid.canPlace(page, r)) return r
+        }
+        for (s in order) Grid.firstFree(page, s.w, s.h)?.let { return it }
+        return null
     }
 
     private fun decodeSettings(sj: JSONObject?): BrickSettings {
@@ -110,7 +151,7 @@ object LayoutJson {
     }
 
     private fun optString(o: JSONObject, key: String): String? =
-        if (o.has(key) && !o.isNull(key)) o.optString(key) else null
+        o.opt(key) as? String
 
     private fun optFinite(o: JSONObject, key: String): Double? =
         if (o.has(key) && !o.isNull(key)) o.optDouble(key).takeIf { it.isFinite() } else null

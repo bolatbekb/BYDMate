@@ -38,4 +38,18 @@ class HistoryBufferTest {
         assertEquals(listOf(HistoryPoint(0, 1.0)), b.window("a", 0, 5))
         assertEquals(emptyList<HistoryPoint>(), b.window("b", 0, 5))
     }
+
+    @Test fun clockBackClearsSeries() {
+        val b = HistoryBuffer()
+        b.add("k", 10_000, 1.0)
+        b.add("k", 5_000, 2.0)
+        assertEquals(listOf(HistoryPoint(5_000, 2.0)), b.window("k", 5_000, 60))
+    }
+
+    @Test fun windowIncludesExactStart() {
+        val b = HistoryBuffer()
+        b.add("k", 0, 1.0)
+        b.add("k", 60_000, 2.0)
+        assertEquals(listOf(HistoryPoint(60_000, 2.0)), b.window("k", 360_000, 5))
+    }
 }

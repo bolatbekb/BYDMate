@@ -25,25 +25,57 @@ class CatalogTest {
         assertEquals(listOf("number", "bar"), singleViews(Metrics.byKey("bat.temp")!!))
         assertEquals(listOf("number"), singleViews(Metrics.byKey("climate.ac")!!))
         assertEquals(listOf("number", "graph5", "graph15", "graph60"), singleViews(Metrics.byKey("bat.voltage")!!))
-        assertEquals(listOf("number", "gauge", "bar", "ring"), groupViews(Metrics.byKey("bat.soc")!!))
+        assertEquals(listOf("number", "graph5", "graph15", "graph60", "bar", "ring"), groupViews(Metrics.byKey("bat.soc")!!))
     }
 
-    @Test fun templatesFitTheGridAndRoundTrip() {
+    @Test fun templatesAreFullSmlTilings() {
         for (phev in listOf(false, true)) {
             val l = Templates.default(phev)
-            l.pages.forEach { p -> p.bricks.forEach { b ->
-                assertTrue(Grid.inBounds(b.rect)); assertTrue(Grid.canPlace(p, b.rect, ignoreId = b.id))
-                val t = BrickTypes.byId(b.typeId)!!
-                assertTrue(b.rect.w in t.minW..t.maxW && b.rect.h in t.minH..t.maxH)
-            } }
-            assertEquals(l, LayoutJson.decode(LayoutJson.encode(l), BrickTypes.ALL.map { it.id }.toSet()) { setOf("standard") })
+            assertEquals(2, l.pages.size)
+            l.pages.forEach { p ->
+                assertEquals(72, p.bricks.sumOf { it.rect.w * it.rect.h }) // every cell used
+                p.bricks.forEach { b -> assertNotNull(sizeOf(b.rect)); assertTrue(Grid.inBounds(b.rect)); assertTrue(Grid.canPlace(p, b.rect, b.id)) }
+            }
+            val ids = l.pages.flatMap { p -> p.bricks.map { it.id } }
+            assertEquals(ids.size, ids.toSet().size)
+            assertEquals(l, LayoutJson.decode(LayoutJson.encode(l), BrickTypes.ALL.map { it.id }.toSet()) { setOf(STANDARD_DESIGN) })
         }
     }
+
+    @Test fun evPageOneExact() = assertEquals(
+        listOf("battery" to CellRect(0, 0, 4, 3), "climate" to CellRect(4, 0, 4, 3), "trip" to CellRect(8, 0, 4, 3),
+            "player" to CellRect(0, 3, 4, 3), "single" to CellRect(4, 3, 4, 3), "buttons" to CellRect(8, 3, 4, 3)),
+        Templates.default(false).pages[0].bricks.map { it.typeId to it.rect })
+
+    @Test fun secondOfATypeGetsSuffix() = assertEquals("t-battery-2", Templates.default(true).pages[1].bricks.first().id)
 
     @Test fun evTemplateHasNoPhevAndNoWeather() {
         val ev = Templates.default(false).pages.flatMap { it.bricks }.map { it.typeId }
         assertFalse(ev.contains("phev")); assertFalse(ev.contains("weather"))
         val ph = Templates.default(true).pages.flatMap { it.bricks }.map { it.typeId }
         assertTrue(ph.contains("phev")); assertFalse(ph.contains("weather"))
+    }
+
+    @Test fun typeTablePinned() {
+        assertEquals(listOf("battery", "climate", "trip", "phev", "single", "player", "buttons"), BrickTypes.ALL.map { it.id })
+        BrickTypes.ALL.forEach { assertEquals(BrickSize.entries, it.sizes) }
+        assertEquals(listOf("phev"), BrickTypes.ALL.filter { it.phevOnly }.map { it.id })
+        assertEquals("graph15", BrickTypes.byId("battery")!!.defaultViews["bat.power"])
+        assertEquals(8, BrickTypes.byId("battery")!!.defaults.size)
+    }
+
+    @Test fun defaultViewsAreValidGroupViews() = BrickTypes.ALL.forEach { t ->
+        t.defaultViews.forEach { (k, v) -> assertTrue("$k=$v", v in groupViews(Metrics.byKey(k)!!)) }
+    }
+
+    @Test fun catalogOrderAndPhev() {
+        assertEquals(listOf("battery", "climate", "trip", "player", "buttons", "single"), Catalog.types(false).map { it.id })
+        assertEquals(listOf("battery", "phev", "climate", "trip", "player", "buttons", "single"), Catalog.types(true).map { it.id })
+    }
+
+    @Test fun areaFitFirst() {
+        val onlyL = BrickTypes.byId("trip")!!.copy(id = "bigOnly", sizes = listOf(BrickSize.L))
+        val e = Catalog.forArea(listOf(onlyL, BrickTypes.byId("trip")!!), CellRect(0, 4, 6, 2))
+        assertEquals(listOf("trip" to BrickSize.S, "bigOnly" to null), e.map { it.type.id to it.size })
     }
 }

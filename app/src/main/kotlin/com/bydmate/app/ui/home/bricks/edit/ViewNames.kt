@@ -1,0 +1,34 @@
+package com.bydmate.app.ui.home.bricks.edit
+
+import androidx.annotation.StringRes
+import com.bydmate.app.R
+import com.bydmate.bricks.MetricGroup
+import com.bydmate.bricks.VIEW_BAR
+import com.bydmate.bricks.VIEW_GAUGE
+import com.bydmate.bricks.VIEW_GRAPH15
+import com.bydmate.bricks.VIEW_GRAPH5
+import com.bydmate.bricks.VIEW_GRAPH60
+import com.bydmate.bricks.VIEW_RING
+
+/** The name of a metric's view on its chip; an unknown view is a number. */
+@StringRes
+internal fun viewNameRes(view: String): Int = when (view) {
+    VIEW_GRAPH5 -> R.string.bricks_view_graph5
+    VIEW_GRAPH15 -> R.string.bricks_view_graph15
+    VIEW_GRAPH60 -> R.string.bricks_view_graph60
+    VIEW_GAUGE -> R.string.bricks_view_gauge
+    VIEW_BAR -> R.string.bricks_view_bar
+    VIEW_RING -> R.string.bricks_view_ring
+    else -> R.string.bricks_view_number
+}
+
+/** The header of a metric group in the single brick's list; groups with no metric yet get the dash. */
+@StringRes
+internal fun metricGroupRes(g: MetricGroup): Int = when (g) {
+    MetricGroup.BATTERY -> R.string.bricks_title_battery
+    MetricGroup.CLIMATE -> R.string.bricks_title_climate
+    MetricGroup.TRIP -> R.string.bricks_title_trip
+    MetricGroup.DRIVE -> R.string.bricks_group_drive
+    MetricGroup.PHEV -> R.string.bricks_title_phev
+    else -> R.string.bricks_label_unknown
+}

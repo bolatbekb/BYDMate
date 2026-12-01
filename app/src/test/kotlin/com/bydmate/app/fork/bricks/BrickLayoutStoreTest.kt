@@ -7,6 +7,7 @@ import com.bydmate.bricks.BrickPage
 import com.bydmate.bricks.BrickSettings
 import com.bydmate.bricks.BrickTypes
 import com.bydmate.bricks.CellRect
+import com.bydmate.bricks.LayoutJson
 import com.bydmate.bricks.STANDARD_DESIGN
 import com.bydmate.bricks.Templates
 import com.bydmate.bricks.VIEW_GRAPH15
@@ -67,6 +68,22 @@ class BrickLayoutStoreTest {
         assertEquals("{oops", prefs.map[BrickLayoutStore.KEY_LAYOUT])
     }
 
+    @Test fun v1SavedLayoutLoadsSnappedAndUntouched() {
+        val v1 = LayoutJson.encode(BrickLayout(1, listOf(BrickPage("page-1", listOf(
+            Triple("t-battery", "battery", CellRect(0, 0, 4, 3)), Triple("t-climate", "climate", CellRect(4, 0, 4, 3)),
+            Triple("t-trip", "trip", CellRect(8, 0, 4, 3)), Triple("t-player", "player", CellRect(0, 3, 6, 3)),
+            Triple("t-single", "single", CellRect(6, 3, 3, 3)), Triple("t-buttons", "buttons", CellRect(9, 3, 3, 3)),
+        ).map { BrickInstance(it.first, it.second, STANDARD_DESIGN, it.third) }))))
+        val prefs = FakePrefs()
+        prefs.map[BrickLayoutStore.KEY_LAYOUT] = v1
+        val loaded = BrickLayoutStore(prefs).load(false)
+        assertEquals(listOf(
+            CellRect(0, 0, 4, 3), CellRect(4, 0, 4, 3), CellRect(8, 0, 4, 3),
+            CellRect(0, 3, 4, 3), CellRect(6, 3, 3, 2), CellRect(9, 3, 3, 2),
+        ), loaded.pages[0].bricks.map { it.rect })
+        assertEquals(v1, prefs.map[BrickLayoutStore.KEY_LAYOUT])
+    }
+
     @Test fun savedLayoutLoads() {
         val prefs = FakePrefs()
         val store = BrickLayoutStore(prefs)
@@ -81,24 +98,5 @@ class BrickLayoutStoreTest {
         val page = BrickPage("pg", listOf(phev, bat))
         assertEquals(listOf(bat), visibleBricks(page, false))
         assertEquals(listOf(phev, bat), visibleBricks(page, true))
-    }
-
-    @Test fun graphKeysCollectsAllPages() {
-        val graph = brick(
-            "s1", BrickTypes.SINGLE,
-            BrickSettings(metrics = listOf("bat.power"), views = mapOf("bat.power" to VIEW_GRAPH15)),
-        )
-        val number = brick(
-            "s2", BrickTypes.SINGLE,
-            BrickSettings(metrics = listOf("bat.soc"), views = mapOf("bat.soc" to VIEW_NUMBER)),
-        )
-        val layout = BrickLayout(pages = listOf(BrickPage("a", listOf(number)), BrickPage("b", listOf(graph))))
-        assertEquals(setOf("bat.power"), graphKeys(layout))
-        val notGraphable = brick(
-            "s3", BrickTypes.SINGLE,
-            BrickSettings(metrics = listOf("trip.consumption"), views = mapOf("trip.consumption" to VIEW_GRAPH15)),
-        )
-        assertEquals(emptySet<String>(), graphKeys(BrickLayout(pages = listOf(BrickPage("a", listOf(notGraphable))))))
-        assertEquals(emptySet<String>(), graphKeys(BrickLayout(pages = listOf(BrickPage("a", listOf(number))))))
     }
 }

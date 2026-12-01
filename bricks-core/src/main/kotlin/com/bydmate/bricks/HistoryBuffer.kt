@@ -9,6 +9,7 @@ class HistoryBuffer(private val keepMs: Long = 60 * 60_000L) {
     @Synchronized
     fun add(key: String, tMs: Long, v: Double?) {
         val q = series.getOrPut(key) { ArrayDeque() }
+        if (q.isNotEmpty() && tMs < q.last().tMs) q.clear() // the wall clock went back
         q.addLast(HistoryPoint(tMs, v))
         while (q.isNotEmpty() && q.first().tMs < tMs - keepMs) q.removeFirst()
     }

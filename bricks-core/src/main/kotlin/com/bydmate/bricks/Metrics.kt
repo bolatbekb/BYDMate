@@ -44,8 +44,21 @@ fun singleViews(def: MetricDef): List<String> = when (def.kind) {
     MetricKind.STATE -> listOf(VIEW_NUMBER)
 }
 
-fun groupViews(def: MetricDef): List<String> =
-    singleViews(def).filter { it != VIEW_GRAPH5 && it != VIEW_GRAPH15 && it != VIEW_GRAPH60 }
+fun groupViews(def: MetricDef): List<String> = singleViews(def) - VIEW_GAUGE
+
+fun isGraphView(view: String): Boolean = view == VIEW_GRAPH5 || view == VIEW_GRAPH15 || view == VIEW_GRAPH60
+
+/** Minutes of history a graph view shows; 0 for a view that is not a graph. */
+fun graphMinutes(view: String): Int = when (view) {
+    VIEW_GRAPH5 -> 5
+    VIEW_GRAPH15 -> 15
+    VIEW_GRAPH60 -> 60
+    else -> 0
+}
+
+/** Views of a single-value brick at [size]: S has no room for graphs. */
+fun singleViewsFor(def: MetricDef, size: BrickSize): List<String> =
+    if (size == BrickSize.S) singleViews(def).filterNot(::isGraphView) else singleViews(def)
 
 object Metrics {
     @Suppress("LongParameterList") // a private catalog builder, defaults for most

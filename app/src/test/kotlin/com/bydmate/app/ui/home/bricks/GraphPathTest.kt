@@ -48,4 +48,13 @@ class GraphPathTest {
         assertEquals("—" to "", splitValue("—"))
         assertEquals("EV" to "", splitValue("EV"))
     }
+
+    @Test fun windowRangeIsMinAndMaxOfValues() {
+        val pts = listOf(HistoryPoint(0, 3.0), HistoryPoint(1, null), HistoryPoint(2, -1.0))
+        assertEquals(-1.0 to 3.0, windowRange(pts))
+    }
+
+    @Test fun windowRangeOfNothingIsNull() {
+        assertEquals(null, windowRange(listOf(HistoryPoint(0, null))))
+    }
 }

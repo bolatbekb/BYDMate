@@ -41,7 +41,7 @@ internal fun HomeStylePickerBlock() {
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            SettingChipRow(
+            SettingChipColumn(
                 title = stringResource(R.string.settings_home_title),
                 description = stringResource(R.string.settings_home_desc),
                 options = styles.map { it.title },
@@ -150,7 +150,7 @@ private fun GraphiteLookRows(schemeOnly: Boolean) {
     val schemes = GrScheme.entries
     val materials = GrMaterial.entries
     val reliefs = GrRelief.entries
-    SettingChipRow(
+    SettingChipColumn(
         title = stringResource(R.string.home_gr_set_scheme),
         description = stringResource(schemeHint(SkinState.selected, HomeStyleState.current)),
         // Scheme names are names: the same in every language.
@@ -166,7 +166,7 @@ private fun GraphiteLookRows(schemeOnly: Boolean) {
         selectedIndex = GrFont.entries.indexOf(GraphiteLookState.font),
         onSelect = { GraphiteLookState.selectFont(context, GrFont.entries[it]) },
     )
-    SettingChipRow(
+    SettingChipColumn(
         title = stringResource(R.string.home_gr_set_material),
         description = stringResource(R.string.home_gr_set_material_desc),
         options = materials.map { it.title(lang) },

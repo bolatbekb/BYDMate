@@ -100,6 +100,8 @@ CWEBP_DIR=<папка с cwebp и dwebp> tools/webp.sh
 
 «Конструктор» — главная из кирпичей: сетка 12×6, до 5 страниц, у каждого кирпича тип, дизайн, настройки. Чистая логика (модель раскладки, правила сетки) лежит в модуле `bricks-core` (plain Kotlin/JVM); код приложения — `fork/bricks` и `ui/home/bricks`. Спецификация: `docs/superpowers/specs/` (локально, не в git).
 
+**Редактор и размеры (план 2).** Долгое нажатие на главной на стоянке (передача P или скорость 0) включает режим правки: сетка, перетаскивание, размеры S/M/L (S 3×2, M 4×3, L 6×4; размер выводится из прямоугольника, в JSON остаются `col,row,w,h`), удаление, ⚙ настройки кирпича с живым предпросмотром, каталог «＋», «Упорядочить» с «Вернуть», страницы (до 5), шаблоны и подсказка «заполнить». На ходу правка сама закрывается и сохраняется. Мини-графики (`BrickHistory`) рисуются в кирпичах размера M и L. Раскладка теперь версии 2: старые (v1) прямоугольники при чтении подгоняются под S/M/L, а на диск пишутся только после первого «Готово». Файлов автора план 2 не трогал: весь код в `bricks-core`, `fork/bricks` и `ui/home/bricks`, строки в `strings_fork_bricks.xml` на шести языках.
+
 ## Скины
 
 **Статус: в `main` с релиза 4.4.1.20 (2026-11-20).** Вид скинов окончательный; этапы 1–3 владелец проверил в машине, окончательный вид — ещё нет.
@@ -248,6 +250,7 @@ git grep -n "fork" -- app/src/main/kotlin | grep -v "/fork/\|/demo/\|/ui/home/"
 | `ui/settings/DonateDialog.kt` | скины: импорты `Button`, `Card`, `OutlinedButton`, `Text`, `TextButton`, `RoundedCornerShape` из `ui/skin` | +6/−6 | `57389ce2` → `3d12fefc` (2026-11-19) |
 | `ui/settings/ManualRangeTableDialog.kt` | скины: импорты `Button`, `Card`, `OutlinedButton`, `OutlinedTextField`, `Text`, `RoundedCornerShape` из `ui/skin` | +6/−6 | `57389ce2` → `3d12fefc` (2026-11-19) |
 | `ui/settings/SettingRows.kt` | скины: импорты `Button`, `Card`, `FilterChip`, `HorizontalDivider`, `OutlinedButton`, `Slider`, `Switch`, `Text`, `RoundedCornerShape` из `ui/skin` | +9/−9 | `57389ce2` → `3d12fefc` (2026-11-19) |
+| `ui/settings/SettingRows.kt` | `SettingChipColumn`: описание над вариантами для длинных рядов (стиль главной, схема и материал Graphite) | +34 | `ecc2a68b` (2026-12-01) |
 | `ui/settings/SettingsBatteryIntegrations.kt` | скины: импорты `Card`, `Text`, `RoundedCornerShape` из `ui/skin` | +3/−3 | `57389ce2` → `3d12fefc` (2026-11-19) |
 | `ui/settings/SettingsService.kt` | скины: импорты `Button`, `Card`, `Checkbox`, `OutlinedButton`, `Text`, `TextButton`, `RoundedCornerShape` из `ui/skin`; проверка батареи: `BatteryCheckBlock()` после карточки «Система машины» (`// fork: battery check`) | +8/−7 | `57389ce2` → `90c707fd` (2026-11-23) |
 | `helper/HelperDaemon.kt` | проверка батареи: ветка `in CellTx.RANGE -> CellTapDaemon.onTransact(...)` перед `else` и `@Suppress("LargeClass") // fork:`; коды помощника форка — 0x00F0C001..0x00F0C00F (`// fork: battery check`) | +2/−0 | `a8565080` (2026-11-23) |

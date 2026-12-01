@@ -1,6 +1,5 @@
 package com.bydmate.app.ui.home.bricks
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -14,35 +13,22 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.repeatOnLifecycle
 import com.bydmate.app.R
-import com.bydmate.app.fork.bricks.BrickHistory
 import com.bydmate.app.ui.home.common.K
 import com.bydmate.app.ui.home.graphite.FitText
 import com.bydmate.app.ui.theme.SkinState
 import com.bydmate.bricks.BrickInstance
-import com.bydmate.bricks.HistoryPoint
+import com.bydmate.bricks.BrickSize
 import com.bydmate.bricks.MetricDef
 import com.bydmate.bricks.MetricValue
 import com.bydmate.bricks.Metrics
@@ -51,10 +37,10 @@ import com.bydmate.bricks.VIEW_GAUGE
 import com.bydmate.bricks.VIEW_GRAPH15
 import com.bydmate.bricks.VIEW_GRAPH5
 import com.bydmate.bricks.VIEW_GRAPH60
-import com.bydmate.bricks.VIEW_NUMBER
 import com.bydmate.bricks.VIEW_RING
-import com.bydmate.bricks.singleViews
-import kotlinx.coroutines.delay
+import com.bydmate.bricks.graphMinutes
+import com.bydmate.bricks.singleView
+import com.bydmate.bricks.sizeOf
 
 /**
  * One metric in one of its single-brick views: a large number, a 5/15/60-minute graph, a gauge, a bar or
@@ -73,7 +59,8 @@ fun SingleValueBrick(instance: BrickInstance, values: Map<String, MetricValue?>)
                 if (key == null || def == null) {
                     BigValue(DASH, null, p.textMuted, Modifier.fillMaxSize())
                 } else {
-                    SingleView(key, def, values[key], singleViewOf(def, s.views[key]), instance)
+                    val size = sizeOf(instance.rect) ?: BrickSize.M
+                    SingleView(key, def, values[key], singleView(s, def, size), instance, size)
                 }
             }
             Spacer(Modifier.height(4.dp))
@@ -86,12 +73,9 @@ fun SingleValueBrick(instance: BrickInstance, values: Map<String, MetricValue?>)
     }
 }
 
-/** The view a single brick draws [def] in: [want] when the metric has it, else the number. */
-internal fun singleViewOf(def: MetricDef, want: String?): String =
-    want?.takeIf { it in singleViews(def) } ?: VIEW_NUMBER
-
 @Composable
-private fun SingleView(key: String, def: MetricDef, v: MetricValue?, view: String, instance: BrickInstance) {
+@Suppress("LongParameterList")
+private fun SingleView(key: String, def: MetricDef, v: MetricValue?, view: String, instance: BrickInstance, size: BrickSize) {
     val p = SkinState.palette
     val level = thresholdLevel(instance.settings.thresholds[key], v)
     val alert = when (level) {
@@ -106,7 +90,7 @@ private fun SingleView(key: String, def: MetricDef, v: MetricValue?, view: Strin
     val gaugeColor = alert ?: p.accentGreen
     val num = (v as? MetricValue.Num)?.v
     when (view) {
-        VIEW_GRAPH5, VIEW_GRAPH15, VIEW_GRAPH60 -> Graph(key, graphMinutes(view), text, fitTo, valueColor, alert)
+        VIEW_GRAPH5, VIEW_GRAPH15, VIEW_GRAPH60 -> Graph(key, graphMinutes(view), text, fitTo, valueColor, alert, showRange = size == BrickSize.L)
         VIEW_GAUGE, VIEW_RING -> {
             val gauge = view == VIEW_GAUGE
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -133,79 +117,44 @@ private fun SingleView(key: String, def: MetricDef, v: MetricValue?, view: Strin
     }
 }
 
-private fun graphMinutes(view: String): Int = when (view) {
-    VIEW_GRAPH5 -> 5
-    VIEW_GRAPH15 -> 15
-    else -> 60
-}
-
 /**
  * The last [minutes] of [key] from [BrickHistory], redrawn once a second while the screen is started:
- * the current value on top, the line under it; fewer than two values say «Копим данные…».
+ * the current value on top, the line under it; fewer than two values say «Копим данные…». [showRange]
+ * writes the window's min/max at the line's right edge (the large graph of an L brick).
  */
 @Composable
 @Suppress("LongParameterList")
-private fun Graph(key: String, minutes: Int, text: String, fitTo: String?, valueColor: Color, alert: Color?) {
+private fun Graph(
+    key: String,
+    minutes: Int,
+    text: String,
+    fitTo: String?,
+    valueColor: Color,
+    alert: Color?,
+    showRange: Boolean,
+) {
     val p = SkinState.palette
-    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    val owner = LocalLifecycleOwner.current
-    LaunchedEffect(owner) {
-        owner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
-            while (true) {
-                now = System.currentTimeMillis()
-                delay(TICK_MS)
-            }
-        }
-    }
-    val points = remember(key, minutes, now) { BrickHistory.buffer.window(key, now, minutes) }
+    // One ticker for the graph: the yes/no below and the line share it.
+    val tick = rememberGraphTick()
+    // Only the yes/no is read in composition: it recomposes when it flips, not every second.
+    val enough by rememberEnoughPoints(key, minutes, tick)
     Column(Modifier.fillMaxSize()) {
         BigValue(text, fitTo, valueColor, Modifier.fillMaxWidth().weight(VALUE_WEIGHT))
         Spacer(Modifier.height(6.dp))
         Box(Modifier.fillMaxWidth().weight(1f - VALUE_WEIGHT), contentAlignment = Alignment.Center) {
-            if (points.count { it.v != null } < 2) {
+            if (!enough) {
                 FitText(
                     text = stringResource(R.string.bricks_collecting),
                     style = brickText(p.textMuted, FontWeight.Medium),
                     maxSize = 24f, minSize = 18f, modifier = Modifier,
                 )
             } else {
-                GraphLine(points, now, minutes, p.accentGreen, alert ?: p.accentGreen, p.cardBorder)
+                Sparkline(
+                    key, minutes, p.accentGreen, alert ?: p.accentGreen, p.cardBorder, Modifier.fillMaxSize(),
+                    showRange = showRange, rangeColor = p.textMuted, tick = tick,
+                )
             }
         }
-    }
-}
-
-@Composable
-@Suppress("LongParameterList")
-private fun GraphLine(
-    points: List<HistoryPoint>,
-    now: Long,
-    minutes: Int,
-    line: Color,
-    last: Color,
-    grid: Color,
-) {
-    Canvas(Modifier.fillMaxSize()) {
-        val stroke = 2.5.dp.toPx()
-        val dot = 4.dp.toPx()
-        // Room for the stroke and the end dot, so neither is cut at the edges.
-        val pad = dot
-        val w = size.width - 2 * pad
-        val h = size.height - 2 * pad
-        drawLine(grid, Offset(0f, size.height - 0.5f), Offset(size.width, size.height - 0.5f), 1.dp.toPx())
-        val segs = graphSegments(points, now, minutes, w, h)
-        for (seg in segs) {
-            if (seg.size == 1) {
-                drawCircle(line, stroke, Offset(pad + seg[0].x, pad + seg[0].y))
-                continue
-            }
-            val path = Path()
-            seg.forEachIndexed { i, g ->
-                if (i == 0) path.moveTo(pad + g.x, pad + g.y) else path.lineTo(pad + g.x, pad + g.y)
-            }
-            drawPath(path, line, style = Stroke(stroke, cap = StrokeCap.Round, join = StrokeJoin.Round))
-        }
-        segs.lastOrNull()?.lastOrNull()?.let { drawCircle(last, dot, Offset(pad + it.x, pad + it.y)) }
     }
 }
 
@@ -219,7 +168,7 @@ private fun BigValue(text: String, fitTo: String?, color: Color, modifier: Modif
     BoxWithConstraints(modifier, contentAlignment = if (center) Alignment.Center else Alignment.CenterStart) {
         val max = sizeFor(maxHeight)
         val unitPad = (maxHeight * 0.04f).coerceAtMost(8.dp)
-        val style = brickNumber(number, max, color, FontWeight.Bold, (-0.5).sp)
+        val style = brickNumber(number, max, color, hero = true, letterSpacing = (-0.5).sp)
         Row(verticalAlignment = Alignment.Bottom) {
             FitText(
                 text = AnnotatedString(number), style = style, maxSize = max, minSize = minOf(max, MIN_SP / K),
@@ -242,7 +191,6 @@ private fun BigValue(text: String, fitTo: String?, color: Color, modifier: Modif
 private fun sizeFor(height: Dp): Float = (height.value / LINE_FACTOR).coerceIn(MIN_SP, MAX_SP) / K
 
 private const val DASH = "—"
-private const val TICK_MS = 1000L
 private const val VALUE_WEIGHT = 0.38f
 private const val LINE_FACTOR = 1.25f
 private const val MIN_SP = 12f

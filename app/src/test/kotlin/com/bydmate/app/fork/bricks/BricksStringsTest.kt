@@ -8,10 +8,11 @@ import org.junit.Test
 class BricksStringsTest {
     private val locales = listOf("values", "values-en", "values-zh", "values-pt", "values-pl", "values-be")
 
-    // Single characters that are legitimate: units and the dash placeholder.
+    // Single characters that are legitimate: units, the dash placeholder and the S/M/L size chips.
     private val shortOk = setOf(
         "bricks_unit_pct", "bricks_unit_deg", "bricks_unit_v", "bricks_unit_a", "bricks_unit_l",
         "bricks_label_unknown", "bricks_state_on", "bricks_state_off",
+        "bricks_size_s", "bricks_size_m", "bricks_size_l",
     )
 
     private fun load(dir: String): Map<String, String> {

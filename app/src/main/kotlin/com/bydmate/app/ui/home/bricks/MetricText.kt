@@ -2,6 +2,7 @@ package com.bydmate.app.ui.home.bricks
 
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.res.stringResource
 import com.bydmate.app.R
 import com.bydmate.bricks.BrickTypes
@@ -170,4 +171,18 @@ fun metricText(key: String, v: MetricValue?): String {
     if (v == null) return DASH
     val strings = METRIC_STRING_NAMES.associateWith { stringResource(resFor(it)) }
     return formatMetric(key, v, { strings.getValue(it) })
+}
+
+/**
+ * A number of [key] as [metricText] writes it (its unit and decimals, the device locale), as a plain
+ * function for a draw phase: the strings are resolved here, in composition.
+ */
+@Composable
+internal fun rememberNumberText(key: String): (Double) -> String {
+    val strings = METRIC_STRING_NAMES.map { stringResource(resFor(it)) }
+    return remember(key, strings) {
+        val byName = METRIC_STRING_NAMES.zip(strings).toMap()
+        val fmt: (Double) -> String = { x -> formatMetric(key, MetricValue.Num(x), { byName.getValue(it) }) }
+        fmt
+    }
 }
