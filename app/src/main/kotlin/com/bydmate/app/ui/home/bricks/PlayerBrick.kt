@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.MusicNote
@@ -22,6 +21,7 @@ import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -44,6 +44,7 @@ fun PlayerBrick(instance: BrickInstance, deps: BrickDeps) {
     val p = SkinState.palette
     val np = deps.music.value
     val showArt = instance.rect.w >= ART_MIN_CELLS
+    val artBmp = remember(np.art) { np.art?.asImageBitmap() }
     Row(
         Modifier.fillMaxSize().brickCard().padding(14.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -55,9 +56,8 @@ fun PlayerBrick(instance: BrickInstance, deps: BrickDeps) {
                 Modifier.fillMaxHeight().aspectRatio(1f, true).clip(shape).background(p.cardBorder.copy(alpha = 0.35f)),
                 contentAlignment = Alignment.Center,
             ) {
-                val art = np.art
-                if (art != null) {
-                    Image(art.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                if (artBmp != null) {
+                    Image(artBmp, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                 } else {
                     Icon(Icons.Rounded.MusicNote, null, tint = p.textMuted, modifier = Modifier.size(40.dp))
                 }
@@ -95,7 +95,7 @@ fun PlayerBrick(instance: BrickInstance, deps: BrickDeps) {
 private fun PlayerButton(icon: ImageVector, description: String, glyph: Dp, onClick: () -> Unit) {
     val p = SkinState.palette
     Box(
-        Modifier.size(MIN_TAP.coerceAtLeast(glyph + 8.dp)).widthIn(min = MIN_TAP).clip(RoundedCornerShape(50)).clickable(onClick = onClick),
+        Modifier.size(MIN_TAP.coerceAtLeast(glyph + 8.dp)).clip(RoundedCornerShape(50)).clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Icon(icon, description, tint = p.textPrimary, modifier = Modifier.size(glyph))
