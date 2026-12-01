@@ -82,8 +82,9 @@ fun BrickHost(instance: BrickInstance, values: Map<String, MetricValue?>, cells:
         BrickKind.BUTTONS -> ButtonsBrick(instance, deps)
         BrickKind.CLOCK -> ClockBrick(instance)
         BrickKind.WEATHER -> WeatherBrick(instance)
-        // Their own designs arrive in the next tasks (navigator, photo slider).
-        BrickKind.NAVIGATOR, BrickKind.PHOTOS, BrickKind.UNKNOWN -> PlaceholderBrick(instance)
+        BrickKind.NAVIGATOR -> NavigatorBrick(instance)
+        // The photo slider's own design arrives in the next task.
+        BrickKind.PHOTOS, BrickKind.UNKNOWN -> PlaceholderBrick(instance)
     }
 }
 

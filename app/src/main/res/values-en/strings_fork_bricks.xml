@@ -285,4 +285,7 @@
     <string name="bricks_body_open">Open: %1$d</string>
     <string name="bricks_cabin_all_buckled">All buckled up</string>
     <string name="bricks_cabin_unbuckled">Unbuckled: %1$d</string>
+    <string name="bricks_nav_idle">No route</string>
+    <string name="bricks_nav_arrive">Arrival %1$s</string>
+    <string name="bricks_nav_left">Remaining %1$s</string>
 </resources>

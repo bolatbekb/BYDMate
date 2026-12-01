@@ -2,6 +2,7 @@ package com.bydmate.app.fork.bricks.data
 
 import android.content.Context
 import com.bydmate.app.data.local.entity.TripEntity
+import com.bydmate.app.fork.bricks.nav.NavSource
 import com.bydmate.app.ui.dashboard.DashboardUiState
 import com.bydmate.app.ui.home.bricks.BrickData
 import com.bydmate.bricks.TripLite
@@ -38,8 +39,8 @@ private fun weekStarts(): Flow<Long> = flow {
 
 /**
  * The live [BrickData] (Ruling 16): the active alerts ([com.bydmate.app.fork.alerts.center.AlertCenter.active]),
- * the trips since local midnight six days ago, and the dashboard's currency. Nothing here is collected until a
- * brick that draws it is on screen. The navigator's guidance arrives with the navigator brick.
+ * the trips since local midnight six days ago, the dashboard's currency and the navigator's guidance
+ * ([NavSource]). Nothing here is collected until a brick that draws it is on screen.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 fun bricksData(context: Context, state: Flow<DashboardUiState>): BrickData {
@@ -47,6 +48,7 @@ fun bricksData(context: Context, state: Flow<DashboardUiState>): BrickData {
     val alerts = ep.alertCenter()
     val trips = ep.tripRepository()
     return BrickData(
+        nav = NavSource.flow(context),
         alerts = alerts.active,
         weekTrips = weekStarts().distinctUntilChanged()
             .flatMapLatest { from -> trips.getTripsByDateRange(from, Long.MAX_VALUE).map { it.map(::tripLite) } }

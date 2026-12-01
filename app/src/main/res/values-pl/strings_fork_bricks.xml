@@ -285,4 +285,7 @@
     <string name="bricks_body_open">Otwarte: %1$d</string>
     <string name="bricks_cabin_all_buckled">Wszyscy zapięci</string>
     <string name="bricks_cabin_unbuckled">Niezapięte: %1$d</string>
+    <string name="bricks_nav_idle">Brak trasy</string>
+    <string name="bricks_nav_arrive">Przyjazd %1$s</string>
+    <string name="bricks_nav_left">Pozostało %1$s</string>
 </resources>

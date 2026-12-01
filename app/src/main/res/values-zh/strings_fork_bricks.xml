@@ -285,4 +285,7 @@
     <string name="bricks_body_open">打开：%1$d</string>
     <string name="bricks_cabin_all_buckled">全部已系好</string>
     <string name="bricks_cabin_unbuckled">未系：%1$d</string>
+    <string name="bricks_nav_idle">无路线</string>
+    <string name="bricks_nav_arrive">到达 %1$s</string>
+    <string name="bricks_nav_left">剩余 %1$s</string>
 </resources>

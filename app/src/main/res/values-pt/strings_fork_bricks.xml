@@ -285,4 +285,7 @@
     <string name="bricks_body_open">Aberto: %1$d</string>
     <string name="bricks_cabin_all_buckled">Todos com cinto</string>
     <string name="bricks_cabin_unbuckled">Sem cinto: %1$d</string>
+    <string name="bricks_nav_idle">Sem rota</string>
+    <string name="bricks_nav_arrive">Chegada %1$s</string>
+    <string name="bricks_nav_left">Faltam %1$s</string>
 </resources>
