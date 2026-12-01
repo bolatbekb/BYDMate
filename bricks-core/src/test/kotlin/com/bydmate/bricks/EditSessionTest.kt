@@ -31,4 +31,8 @@ class EditSessionTest {
         val o = lay(b("a", 0, 0, S)); val s = EditSession(o, o)
         assertSame(s, s.arrange()); assertFalse(s.arrange().canUndoArrange)
     }
+    @Test fun noOpEditKeepsUndo() {
+        val o = lay(b("a", 6, 4, S)); val s1 = EditSession(o, o).arrange()
+        assertSame(s1, s1.apply(s1.current)); assertTrue(s1.apply(s1.current).canUndoArrange)
+    }
 }

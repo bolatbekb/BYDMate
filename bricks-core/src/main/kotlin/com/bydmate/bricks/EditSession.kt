@@ -6,8 +6,9 @@ data class EditSession(
     val page: Int = 0,
     val arrangeUndo: BrickLayout? = null,
 ) {
+    /** A failed edit ([next] null) or one that changes nothing keeps the session, the arrange undo included. */
     fun apply(next: BrickLayout?): EditSession =
-        if (next == null) this else copy(current = next, arrangeUndo = null)
+        if (next == null || next == current) this else copy(current = next, arrangeUndo = null)
 
     fun arrange(): EditSession {
         val next = EditOps.arrange(current, page)

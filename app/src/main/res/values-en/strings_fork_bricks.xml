@@ -142,5 +142,5 @@
     <string name="bricks_view_gauge">Gauge</string>
     <string name="bricks_view_bar">Bar</string>
     <string name="bricks_view_ring">Ring</string>
-    <string name="bricks_group_drive">Drive</string>
+    <string name="bricks_group_drive">Driving</string>
 </resources>

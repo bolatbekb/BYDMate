@@ -142,5 +142,5 @@
     <string name="bricks_view_gauge">Прибор</string>
     <string name="bricks_view_bar">Шкала</string>
     <string name="bricks_view_ring">Кольцо</string>
-    <string name="bricks_group_drive">Привод</string>
+    <string name="bricks_group_drive">Движение</string>
 </resources>

@@ -1,5 +1,6 @@
 package com.bydmate.app.ui.home.bricks.edit
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -70,7 +71,8 @@ private val ROW_KEY = 44.dp
 /**
  * The settings of one brick (ruling 18), a skin card filling [modifier]'s place on the right of the
  * grid: a live preview (the brick at its real cell size, [cell] and [gap] as on the grid, scaled to the
- * panel's width; [values] from the page on screen), the caption, then by type the metrics of a group,
+ * panel's width; [values] from the page on screen, read by the preview alone so their updates recompose
+ * only it), the caption, then by type the metrics of a group,
  * the one metric of a single brick, or the keys of a buttons brick, and «Закрыть» ([onClose]).
  * Every change goes to [onChange] at once, so the brick on the grid changes with the preview.
  */
@@ -79,7 +81,7 @@ private val ROW_KEY = 44.dp
 internal fun SettingsPanel(
     instance: BrickInstance,
     isPhev: Boolean,
-    values: Map<String, MetricValue?>,
+    values: () -> Map<String, MetricValue?>,
     deps: BrickDeps,
     cell: CellSize,
     gap: Dp,
@@ -121,7 +123,7 @@ internal fun SettingsPanel(
 @Composable
 private fun SettingsPreview(
     instance: BrickInstance,
-    values: Map<String, MetricValue?>,
+    values: () -> Map<String, MetricValue?>,
     deps: BrickDeps,
     cell: CellSize,
     gap: Dp,
@@ -136,7 +138,7 @@ private fun SettingsPreview(
                     scaleY = scale
                 },
             ) {
-                BrickHost(instance, values, instance.rect, deps)
+                BrickHost(instance, values(), instance.rect, deps)
             }
             Box(Modifier.matchParentSize().clickable(remember { MutableInteractionSource() }, indication = null) {})
         }
@@ -193,8 +195,8 @@ internal fun RowNote(text: String) {
 }
 
 /**
- * A one-line text field in the skin's colours: the card's raised colour, its border, or [error] in the
- * skin's red; the [placeholder] muted while it is empty.
+ * A one-line text field in the skin's colours: filled with the card's raised colour (as the row keys),
+ * edged with its border, or [error] in the skin's red; the [placeholder] muted while it is empty.
  */
 @Composable
 internal fun SkinField(
@@ -215,6 +217,7 @@ internal fun SkinField(
         cursorBrush = SolidColor(p.accentGreen),
         keyboardOptions = if (number) KeyboardOptions(keyboardType = KeyboardType.Decimal) else KeyboardOptions.Default,
         modifier = modifier.fillMaxWidth().height(EDIT_KEY_H)
+            .background(p.cardSurfaceElevated, shape)
             .border(if (error) 2.dp else 1.dp, if (error) p.socRed else p.cardBorder, shape),
         decorationBox = { inner ->
             Box(Modifier.fillMaxSize().padding(horizontal = 14.dp), contentAlignment = Alignment.CenterStart) {

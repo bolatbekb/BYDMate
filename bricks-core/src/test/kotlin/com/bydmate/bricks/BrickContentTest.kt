@@ -28,4 +28,23 @@ class BrickContentTest {
         assertEquals(emptySet<String>(), graphKeys(single(CellRect(0, 0, 3, 2), "bat.power", VIEW_GRAPH15), true))
         assertEquals(emptySet<String>(), graphKeys(single(CellRect(0, 0, 4, 3), "trip.consumption", VIEW_GRAPH15), true))
     }
+    @Test fun trackedKeysKeepSavedGraphsWhileEditing() {
+        fun single(r: CellRect, key: String, view: String) = BrickLayout(pages = listOf(BrickPage("p", listOf(
+            BrickInstance("s", "single", STANDARD_DESIGN, r, BrickSettings(listOf(key), views = mapOf(key to view)))))))
+        val saved = single(CellRect(0, 0, 4, 3), "bat.power", VIEW_GRAPH15)
+        // Shrunk to S (no graph), shown as a number, or replaced by another graph: the saved graph stays tracked.
+        val shrunk = single(CellRect(0, 0, 3, 2), "bat.power", VIEW_GRAPH15)
+        val number = single(CellRect(0, 0, 4, 3), "bat.power", VIEW_NUMBER)
+        val other = single(CellRect(0, 0, 4, 3), "bat.soc", VIEW_GRAPH15)
+        assertEquals(setOf("bat.power"), trackedGraphKeys(saved, shrunk, isPhev = false))
+        assertEquals(setOf("bat.power"), trackedGraphKeys(saved, number, isPhev = false))
+        assertEquals(setOf("bat.power", "bat.soc"), trackedGraphKeys(saved, other, isPhev = false))
+        // No session: only the saved layout; after «Готово» the new saved one narrows the set.
+        assertEquals(setOf("bat.power"), trackedGraphKeys(saved, null, isPhev = false))
+        assertEquals(emptySet<String>(), trackedGraphKeys(number, null, isPhev = false))
+        // A single brick's PHEV-only metric is left out on an EV.
+        val rpm = single(CellRect(0, 0, 4, 3), "phev.rpm", VIEW_GRAPH15)
+        assertEquals(emptySet<String>(), trackedGraphKeys(rpm, null, isPhev = false))
+        assertEquals(setOf("phev.rpm"), trackedGraphKeys(rpm, null, isPhev = true))
+    }
 }

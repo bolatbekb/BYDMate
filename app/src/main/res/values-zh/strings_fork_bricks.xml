@@ -142,5 +142,5 @@
     <string name="bricks_view_gauge">仪表</string>
     <string name="bricks_view_bar">条形</string>
     <string name="bricks_view_ring">圆环</string>
-    <string name="bricks_group_drive">驱动</string>
+    <string name="bricks_group_drive">行驶</string>
 </resources>

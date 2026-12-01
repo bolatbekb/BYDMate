@@ -142,5 +142,5 @@
     <string name="bricks_view_gauge">Mostrador</string>
     <string name="bricks_view_bar">Barra</string>
     <string name="bricks_view_ring">Anel</string>
-    <string name="bricks_group_drive">Tração</string>
+    <string name="bricks_group_drive">Condução</string>
 </resources>

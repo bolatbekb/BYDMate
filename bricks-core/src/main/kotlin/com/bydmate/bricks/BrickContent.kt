@@ -26,6 +26,19 @@ fun graphKeys(layout: BrickLayout, isPhev: Boolean): Set<String> =
         .filter { isPhev || BrickTypes.byId(it.typeId)?.phevOnly != true }
         .flatMapTo(linkedSetOf()) { brickGraphKeys(it, isPhev) }
 
+/**
+ * The keys whose history the app collects: the graphs of [saved] and, while an edit
+ * session runs, of its [current] layout too, so an edit (a size, a view, a template, then «Отмена») never
+ * drops the history of a graph the saved layout still shows. Metrics this car has not got are left out
+ * (a single brick's metric is not filtered by [graphKeys] itself).
+ */
+fun trackedGraphKeys(saved: BrickLayout, current: BrickLayout?, isPhev: Boolean): Set<String> {
+    val keys = graphKeys(saved, isPhev) + (current?.let { graphKeys(it, isPhev) } ?: emptySet())
+    return keys.filterTo(linkedSetOf()) { k ->
+        Metrics.byKey(k)?.let { Metrics.available(it, isPhev, leopard5 = false) } == true
+    }
+}
+
 private fun brickGraphKeys(b: BrickInstance, isPhev: Boolean): List<String> {
     val size = sizeOf(b.rect) ?: return emptyList()
     if (b.typeId == BrickTypes.SINGLE) {

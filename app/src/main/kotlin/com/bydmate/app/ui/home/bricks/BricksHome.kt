@@ -85,8 +85,7 @@ import com.bydmate.app.ui.theme.SkinState
 import com.bydmate.bricks.BrickInstance
 import com.bydmate.bricks.BrickPage
 import com.bydmate.bricks.MetricValue
-import com.bydmate.bricks.Metrics
-import com.bydmate.bricks.graphKeys
+import com.bydmate.bricks.trackedGraphKeys
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -189,19 +188,20 @@ fun BricksHome(
             doneNow()
         }
     }
-    // The park gate: gear and speed; the car moving off ends the session as «Готово» (ruling 12).
-    val parkFlow = remember { TrackingService.lastData.map { it?.gear to it?.speed }.distinctUntilChanged() }
-    val park by parkFlow.collectAsStateWithLifecycle(remember { startsPark() })
-    LaunchedEffect(session != null, park) {
-        if (session != null && ParkGate.mustLeave(park.first, park.second)) done()
+    // The park gate: the car moving off ends the session as «Готово» (ruling 12). Gear and speed are
+    // collected only while a session runs, in the effect, so they never recompose the home.
+    val inSession = session != null
+    LaunchedEffect(inSession) {
+        if (!inSession) return@LaunchedEffect
+        TrackingService.lastData.map { it?.gear to it?.speed }.distinctUntilChanged().collect { (gear, speed) ->
+            if (ParkGate.mustLeave(gear, speed)) doneNow()
+        }
     }
-    LaunchedEffect(layout, isPhev) {
-        // The core keys do not filter a single brick's metric by availability; do it here.
-        BrickHistory.track(
-            graphKeys(layout, isPhev).filterTo(linkedSetOf()) { k ->
-                Metrics.byKey(k)?.let { Metrics.available(it, isPhev, leopard5 = false) } == true
-            },
-        )
+    // While editing, the saved layout's graphs keep their history too: an edit, then «Отмена», loses none.
+    // After «Готово» or «Отмена» the set narrows to the (new) saved layout.
+    val editLayout = session?.current
+    LaunchedEffect(saved, editLayout, isPhev) {
+        BrickHistory.track(trackedGraphKeys(saved, editLayout, isPhev))
     }
     val pages = layout.pages
     if (pages.isEmpty()) return
@@ -217,7 +217,7 @@ fun BricksHome(
     }
     val onLongPress = remember(pager, isPhev) {
         {
-            val (gear, speed) = park
+            val (gear, speed) = parkNow()
             if (ParkGate.canEnter(gear, speed)) {
                 session = EditSession(saved, saved).onPage(pager.currentPage)
                 fillAsked = false
@@ -299,15 +299,13 @@ fun BricksHome(
                     if (panelSession != null && panelBrick != null) {
                         // On the right, 5/12 of the grid, at least 360 dp, the grid's full height (ruling 18).
                         val panelW = maxOf(SETTINGS_MIN_W, maxWidth * SETTINGS_SHARE).coerceAtMost(maxWidth)
-                        val panelValues = shown.value.let {
-                            if (it.page == panelSession.page) it.values else emptyMap()
-                        }
                         // Keyed by the brick: ⚙ on another brick starts a fresh panel (fields, scroll, open parts).
                         key(panelBrick.id) {
                             SettingsPanel(
                                 instance = panelBrick,
                                 isPhev = isPhev,
-                                values = panelValues,
+                                // Read in the panel's preview, so a values update recomposes only it.
+                                values = { shown.value.let { if (it.page == panelSession.page) it.values else emptyMap() } },
                                 deps = deps,
                                 cell = cellSize(maxWidth.value, maxHeight.value),
                                 gap = GAP,
@@ -332,7 +330,7 @@ fun BricksHome(
                     isPhev = isPhev,
                     catalog = catalog,
                     templates = templates,
-                    values = shown.value.let { if (it.page == overSession.page) it.values else emptyMap() },
+                    values = shown,
                     deps = deps,
                     onSession = { session = it },
                     onHint = ::showHint,
@@ -361,7 +359,7 @@ private fun EditOverlays(
     isPhev: Boolean,
     catalog: CatalogFor?,
     templates: Boolean,
-    values: Map<String, MetricValue?>,
+    values: State<PageValues>,
     deps: BrickDeps,
     onSession: (EditSession) -> Unit,
     onHint: (Int) -> Unit,
@@ -376,7 +374,10 @@ private fun EditOverlays(
             val all = Catalog.types(isPhev)
             if (area != null) Catalog.forArea(all, area) else all.map { CatalogEntry(it, null) }
         }
-        CatalogSheet(types, area, page, values, deps, onPick = { typeId, size ->
+        // The values are read here, not by the home, so their updates recompose only the overlays.
+        val now = values.value
+        val pageValues = if (now.page == session.page) now.values else emptyMap()
+        CatalogSheet(types, area, page, pageValues, deps, onPick = { typeId, size ->
             val added = EditOps.add(session.current, session.page, typeId, size, area = area)
             if (added == null) {
                 onHint(R.string.bricks_edit_no_room)
@@ -482,5 +483,5 @@ private fun appLauncher(context: Context): (String) -> Unit = { pkg ->
 /** The car type the first frame uses, so a PHEV never flashes the EV template; later changes come from the flow. */
 private fun startsPhev(state: StateFlow<DashboardUiState>): Boolean = state.value.vehicleKind == VehicleKind.HYBRID
 
-/** Gear and speed for the first frame of the park gate; later changes come from the flow. */
-private fun startsPark(): Pair<Int?, Int?> = TrackingService.lastData.value.let { it?.gear to it?.speed }
+/** Gear and speed right now, for the park gate at a long press (read at the press, not in composition). */
+private fun parkNow(): Pair<Int?, Int?> = TrackingService.lastData.value.let { it?.gear to it?.speed }
