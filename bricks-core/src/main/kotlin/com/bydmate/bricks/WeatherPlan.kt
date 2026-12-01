@@ -67,9 +67,9 @@ object WeatherSchedule {
     const val STALE_MS = 2_400_000L
 
     fun due(fetchedAtMs: Long?, lastTryMs: Long?, nowMs: Long): Boolean {
-        if (fetchedAtMs != null && nowMs < fetchedAtMs) return true
-        return (fetchedAtMs == null || nowMs - fetchedAtMs >= REFRESH_MS) &&
-            (lastTryMs == null || lastTryMs > nowMs || nowMs - lastTryMs >= RETRY_MS)
+        val retryOk = lastTryMs == null || lastTryMs > nowMs || nowMs - lastTryMs >= RETRY_MS
+        if (fetchedAtMs != null && nowMs < fetchedAtMs) return retryOk
+        return (fetchedAtMs == null || nowMs - fetchedAtMs >= REFRESH_MS) && retryOk
     }
 
     fun steps(queries: Set<WeatherQuery>, states: Map<String, WeatherState>, gps: Pair<Double, Double>?, nowMs: Long): List<WeatherStep> =

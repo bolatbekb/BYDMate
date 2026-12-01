@@ -171,7 +171,7 @@
     <string name="bricks_weather_updated">Zaktualizowano %1$s</string>
     <string name="bricks_weather_evening">Wieczorem</string>
     <string name="bricks_weather_morning">Rano</string>
-    <string name="bricks_weather_net_note">Współrzędne zaokrąglone do ~1 km trafiają do Open-Meteo co 30 minut, gdy kafelek jest na ekranie głównym</string>
+    <string name="bricks_weather_net_note">Współrzędne zaokrąglone do ~1 km trafiają do Open-Meteo co 30 minut, gdy kafelek jest na ekranie głównym; nazwa miasta tylko po naciśnięciu „Szukaj”</string>
     <string name="bricks_wx_clear">Bezchmurnie</string>
     <string name="bricks_wx_partly">Częściowe zachmurzenie</string>
     <string name="bricks_wx_cloudy">Pochmurno</string>

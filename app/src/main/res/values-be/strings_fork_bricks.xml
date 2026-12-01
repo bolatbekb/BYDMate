@@ -171,7 +171,7 @@
     <string name="bricks_weather_updated">Абноўлена %1$s</string>
     <string name="bricks_weather_evening">Увечары</string>
     <string name="bricks_weather_morning">Раніцай</string>
-    <string name="bricks_weather_net_note">Каардынаты, акругленыя да ~1 км, ідуць у Open-Meteo раз у 30 хвілін, пакуль цаглінка на галоўнай</string>
+    <string name="bricks_weather_net_note">Каардынаты, акругленыя да ~1 км, ідуць у Open-Meteo раз у 30 хвілін, пакуль цаглінка на галоўнай; назва горада — толькі калі вы націскаеце «Знайсці»</string>
     <string name="bricks_wx_clear">Ясна</string>
     <string name="bricks_wx_partly">Пераменная воблачнасць</string>
     <string name="bricks_wx_cloudy">Хмурна</string>

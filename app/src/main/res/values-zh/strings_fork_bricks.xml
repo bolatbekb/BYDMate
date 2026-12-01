@@ -171,7 +171,7 @@
     <string name="bricks_weather_updated">更新于 %1$s</string>
     <string name="bricks_weather_evening">晚上</string>
     <string name="bricks_weather_morning">早上</string>
-    <string name="bricks_weather_net_note">模块在主页上时，约 1 公里精度的坐标每 30 分钟发送给 Open-Meteo 一次</string>
+    <string name="bricks_weather_net_note">模块在主页上时，约 1 公里精度的坐标每 30 分钟发送给 Open-Meteo 一次；城市名称仅在您点击“查找”时发送</string>
     <string name="bricks_wx_clear">晴朗</string>
     <string name="bricks_wx_partly">多云间晴</string>
     <string name="bricks_wx_cloudy">阴天</string>

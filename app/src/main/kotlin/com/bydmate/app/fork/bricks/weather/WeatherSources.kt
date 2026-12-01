@@ -25,28 +25,34 @@ fun interface WeatherSource {
 
 /**
  * Open-Meteo (keyless): the brick's own request (hourly + 6 days), built and parsed in core. The call
- * runs on OkHttp's own threads and is cancelled with the coroutine, so a cancelled refresh frees it.
+ * runs through [getBody], so a cancelled refresh frees it.
  */
 class OpenMeteoSource(private val http: OkHttpClient, private val base: String = WeatherUrls.OPEN_METEO) : WeatherSource {
-    override suspend fun fetch(lat: Double, lon: Double, nowMs: Long): WeatherReport {
-        val call = http.newCall(Request.Builder().url(WeatherUrls.openMeteo(lat, lon, base)).build())
-        return suspendCancellableCoroutine { cont ->
-            cont.invokeOnCancellation { call.cancel() }
-            call.enqueue(object : Callback {
-                override fun onFailure(call: Call, e: IOException) = cont.resumeWithException(e)
+    override suspend fun fetch(lat: Double, lon: Double, nowMs: Long): WeatherReport =
+        http.getBody(WeatherUrls.openMeteo(lat, lon, base)) { WeatherProvider.OPEN_METEO.parse(it, nowMs) }
+}
 
-                override fun onResponse(call: Call, response: Response) {
-                    val result = runCatching {
-                        response.use { resp ->
-                            if (!resp.isSuccessful) throw IOException("HTTP ${resp.code}")
-                            val body = resp.body?.string().takeUnless { it.isNullOrBlank() } ?: throw IOException("empty body")
-                            WeatherProvider.OPEN_METEO.parse(body, nowMs)
-                        }
+/**
+ * GETs [url] and reads its body with [read]. The call runs on OkHttp's own threads and is cancelled with
+ * the coroutine. [IOException] on the network, a non-2xx answer or an empty body; whatever [read] throws.
+ */
+internal suspend fun <T> OkHttpClient.getBody(url: String, read: (String) -> T): T {
+    val call = newCall(Request.Builder().url(url).build())
+    return suspendCancellableCoroutine { cont ->
+        cont.invokeOnCancellation { call.cancel() }
+        call.enqueue(object : Callback {
+            override fun onFailure(call: Call, e: IOException) = cont.resumeWithException(e)
+
+            override fun onResponse(call: Call, response: Response) {
+                val result = runCatching {
+                    response.use { resp ->
+                        if (!resp.isSuccessful) throw IOException("HTTP ${resp.code}")
+                        read(resp.body?.string().takeUnless { it.isNullOrBlank() } ?: throw IOException("empty body"))
                     }
-                    result.fold({ cont.resume(it) }, { cont.resumeWithException(it) })
                 }
-            })
-        }
+                result.fold({ cont.resume(it) }, { cont.resumeWithException(it) })
+            }
+        })
     }
 }
 

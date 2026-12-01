@@ -17,6 +17,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -88,6 +89,8 @@ private sealed interface FindResult {
 private fun WeatherCityRow(instance: BrickInstance, onChange: (BrickSettings) -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    // The app language (per-app locale) for city names.
+    val language = LocalConfiguration.current.locales[0].toLanguageTag()
     val latest by rememberUpdatedState(instance)
     val change by rememberUpdatedState(onChange)
     val city = WeatherExtra.read(instance.settings.extra).city
@@ -112,9 +115,9 @@ private fun WeatherCityRow(instance: BrickInstance, onChange: (BrickSettings) ->
             EditTextKey(stringResource(R.string.bricks_weather_find), accent = true, enabled = !busy && text.isNotBlank()) {
                 busy = true
                 scope.launch {
-                    val client = EntryPointAccessors.fromApplication(context.applicationContext, BricksWeatherEntryPoint::class.java)
-                        .weatherClient()
-                    val found = WeatherPlaces(client).find(text)
+                    val http = EntryPointAccessors.fromApplication(context.applicationContext, BricksWeatherEntryPoint::class.java)
+                        .http()
+                    val found = WeatherPlaces(http).find(text, language)
                     busy = false
                     result = found.fold(
                         onSuccess = { c ->

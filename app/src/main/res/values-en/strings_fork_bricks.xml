@@ -171,7 +171,7 @@
     <string name="bricks_weather_updated">Updated %1$s</string>
     <string name="bricks_weather_evening">Evening</string>
     <string name="bricks_weather_morning">Morning</string>
-    <string name="bricks_weather_net_note">Coordinates rounded to ~1 km go to Open-Meteo every 30 minutes while the brick is on the home</string>
+    <string name="bricks_weather_net_note">Coordinates rounded to ~1 km go to Open-Meteo every 30 minutes while the brick is on the home; the city name only when you tap Find</string>
     <string name="bricks_wx_clear">Clear</string>
     <string name="bricks_wx_partly">Partly cloudy</string>
     <string name="bricks_wx_cloudy">Cloudy</string>

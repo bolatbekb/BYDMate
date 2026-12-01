@@ -1,38 +1,31 @@
 package com.bydmate.app.fork.bricks.weather
 
-import com.bydmate.app.agent.WeatherClient
+import com.bydmate.bricks.OpenMeteoGeocoding
 import com.bydmate.bricks.WeatherCity
-import kotlin.math.roundToLong
+import kotlinx.coroutines.CancellationException
+import okhttp3.OkHttpClient
 
 /**
- * The one adapter over the author's [WeatherClient] (keyless Open-Meteo geocoding, Russian names).
- * The agent's behaviour is untouched; coordinates come back rounded to 2 decimals (about 1 km).
+ * The brick's own city search (Open-Meteo geocoding, keyless) with names in the app language; the
+ * author's agent geocoding is untouched. Built and parsed in core: name only, coordinates rounded to
+ * 2 decimals (about 1 km).
  */
-class WeatherPlaces(private val client: WeatherClient) {
+class WeatherPlaces(private val http: OkHttpClient, private val base: String = OpenMeteoGeocoding.BASE) {
     /** No such city (or a blank name): an answer, not a network failure. */
     class NotFound : Exception("city not found")
 
-    suspend fun find(city: String): Result<WeatherCity> {
+    /** [languageTag] is the app language (`ru`, `zh-CN`, …); one Open-Meteo lacks becomes English. */
+    suspend fun find(city: String, languageTag: String): Result<WeatherCity> {
         val name = city.trim()
         if (name.isEmpty()) return Result.failure(NotFound())
-        return client.geocode(name).fold(
-            onSuccess = { p ->
-                if (!validCoords(p.lat, p.lon)) {
-                    Result.failure(NotFound())
-                } else {
-                    Result.success(WeatherCity(p.name.trim().ifEmpty { name }, round2(p.lat), round2(p.lon)))
-                }
-            },
-            onFailure = { e -> Result.failure(if (e is WeatherClient.UserError) NotFound() else e) },
-        )
-    }
-
-    private fun validCoords(lat: Double, lon: Double) =
-        lat.isFinite() && lon.isFinite() && lat in -90.0..90.0 && lon in -180.0..180.0
-
-    private fun round2(x: Double): Double = (x * HUNDRED).roundToLong() / HUNDRED
-
-    private companion object {
-        const val HUNDRED = 100.0
+        val url = OpenMeteoGeocoding.url(name, OpenMeteoGeocoding.language(languageTag), base)
+        return try {
+            Result.success(http.getBody(url) { OpenMeteoGeocoding.parse(it, name) } ?: throw NotFound())
+        } catch (e: CancellationException) {
+            throw e
+        } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+            // NotFound, IOException, WeatherParseException, or anything OkHttp throws.
+            Result.failure(e)
+        }
     }
 }

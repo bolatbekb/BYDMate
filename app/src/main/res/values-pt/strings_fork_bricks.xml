@@ -171,7 +171,7 @@
     <string name="bricks_weather_updated">Atualizado %1$s</string>
     <string name="bricks_weather_evening">À noite</string>
     <string name="bricks_weather_morning">De manhã</string>
-    <string name="bricks_weather_net_note">Coordenadas arredondadas a ~1 km vão para o Open-Meteo a cada 30 minutos enquanto o bloco está no início</string>
+    <string name="bricks_weather_net_note">Coordenadas arredondadas a ~1 km vão para o Open-Meteo a cada 30 minutos enquanto o bloco está no início; o nome da cidade só quando você toca em Procurar</string>
     <string name="bricks_wx_clear">Limpo</string>
     <string name="bricks_wx_partly">Parcialmente nublado</string>
     <string name="bricks_wx_cloudy">Nublado</string>

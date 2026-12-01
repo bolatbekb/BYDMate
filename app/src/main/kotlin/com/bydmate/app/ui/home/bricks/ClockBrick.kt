@@ -134,9 +134,12 @@ private fun rememberIs24(minute: LocalDateTime): Boolean {
     return remember(minute, context) { DateFormat.is24HourFormat(context) }
 }
 
+/** At most one second-hand redraw per this many ms (about 12 fps): smooth enough, light on the head unit. */
+internal const val SMOOTH_FRAME_MS = 83L
+
 /**
- * The wall clock in milliseconds, set once per frame while [running] and the screen is STARTED.
- * Read `.value` only in a draw lambda, so a frame redraws without recomposing.
+ * The wall clock in milliseconds, set on a frame at most every [SMOOTH_FRAME_MS] while [running] and
+ * the screen is STARTED. Read `.value` only in a draw lambda, so an update redraws without recomposing.
  */
 @Composable
 internal fun rememberFrameMillis(running: Boolean): State<Long> {
@@ -145,7 +148,10 @@ internal fun rememberFrameMillis(running: Boolean): State<Long> {
     LaunchedEffect(running, owner) {
         if (running) {
             owner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                while (true) withFrameMillis { ms.longValue = System.currentTimeMillis() }
+                while (true) {
+                    withFrameMillis { ms.longValue = System.currentTimeMillis() }
+                    delay(SMOOTH_FRAME_MS)
+                }
             }
         }
     }
@@ -252,10 +258,10 @@ private fun DateLine(style: ClockStyle, minute: LocalDateTime, c: ClockColors, m
 private fun SunLine(sun: SunTimes, is24: Boolean, style: ClockStyle, c: ClockColors) {
     val am = stringResource(R.string.bricks_clock_am)
     val pm = stringResource(R.string.bricks_clock_pm)
+    val language = appLanguage()
     fun fmt(t: LocalTime): String {
         val parts = clockParts(t.hour, t.minute, is24)
-        val mark = parts.pm?.let { if (it) " $pm" else " $am" }.orEmpty()
-        return "${parts.hours}:${parts.minutes}$mark"
+        return withAmPm("${parts.hours}:${parts.minutes}", parts.pm?.let { if (it) pm else am }, language)
     }
     val rise = sun.sunrise
     val set = sun.sunset
@@ -342,11 +348,14 @@ private fun DigitalTime(style: ClockStyle, parts: ClockParts, tiny: Boolean, c: 
             }
         } else {
             val st = base.copy(fontSize = fitSize("88:88", base, w * share, h))
+            val markStyle = st.copy(fontSize = st.fontSize * MARK_SCALE, color = c.secondary)
+            val markFirst = amPmFirst(appLanguage())
             Row(verticalAlignment = Alignment.CenterVertically) {
+                if (mark != null && markFirst) Text(mark, style = markStyle)
                 Digits(parts.hours, st)
                 Text(":", style = st)
                 Digits(parts.minutes, st)
-                if (mark != null) Text(" $mark", style = st.copy(fontSize = st.fontSize * MARK_SCALE, color = c.secondary))
+                if (mark != null && !markFirst) Text(" $mark", style = markStyle)
             }
         }
     }
@@ -407,7 +416,7 @@ private fun Dial(style: ClockStyle, minute: LocalDateTime, seconds: Boolean, c: 
             drawCircle(c.primary, radius = r * HUB_R)
         }
         if (seconds) {
-            // its own layer: each frame redraws only the second hand
+            // its own layer: each update (about 12 a second) redraws only the second hand
             Canvas(Modifier.fillMaxHeight().aspectRatio(1f, matchHeightConstraintsFirst = true).graphicsLayer()) {
                 val r = size.minDimension / 2f
                 val a = (frame.value % MS_PER_MINUTE.toLong()) / MS_PER_MINUTE

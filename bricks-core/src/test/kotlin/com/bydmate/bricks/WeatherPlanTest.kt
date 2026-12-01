@@ -38,6 +38,11 @@ class WeatherPlanTest {
         assertTrue(WeatherSchedule.due(0, 0, 1_800_000)); assertFalse(WeatherSchedule.due(0, 1_800_000, 1_860_000))
         assertTrue(WeatherSchedule.due(0, 1_800_000, 2_100_000)); assertTrue(WeatherSchedule.due(600_000, null, 0))
     }
+    @Test fun clockBehindReportStillHonoursRetryGate() {
+        assertFalse(WeatherSchedule.due(10_000_000, 5_000_000, 5_060_000))
+        assertTrue(WeatherSchedule.due(10_000_000, 5_000_000, 5_300_000))
+        assertTrue(WeatherSchedule.due(10_000_000, null, 5_000_000))
+    }
     @Test fun stepsNeedPlace() = assertEquals(listOf(WeatherStep.Mark(auto, WeatherIssue.NO_PLACE)),
         WeatherSchedule.steps(setOf(auto), emptyMap(), null, 0))
     @Test fun gpsWinsAndIsRounded() {

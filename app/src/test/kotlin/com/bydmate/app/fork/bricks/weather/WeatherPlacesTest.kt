@@ -1,42 +1,56 @@
 package com.bydmate.app.fork.bricks.weather
 
-import com.bydmate.app.agent.WeatherClient
 import com.bydmate.bricks.WeatherCity
-import io.mockk.coEvery
-import io.mockk.coVerify
-import io.mockk.mockk
 import kotlinx.coroutines.runBlocking
+import okhttp3.OkHttpClient
+import okhttp3.mockwebserver.MockResponse
+import okhttp3.mockwebserver.MockWebServer
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 import java.io.IOException
 
 class WeatherPlacesTest {
-    private val client = mockk<WeatherClient>()
+    private val server = MockWebServer()
+    @After fun stop() = server.shutdown()
+    private val places get() = WeatherPlaces(OkHttpClient(), server.url("/").toString().trimEnd('/'))
+    private fun fixture() = File("../bricks-core/src/test/resources/weather/open-meteo-geocoding.json").readText()
 
-    @Test fun roundsToTwoDecimals() = runBlocking {
-        coEvery { client.geocode("Москва") } returns Result.success(WeatherClient.GeoPoint(55.75583, 37.61730, "Москва"))
-        assertEquals(WeatherCity("Москва", 55.76, 37.62), WeatherPlaces(client).find("  Москва ").getOrThrow())
+    @Test fun asksInTheAppLanguageAndRounds() = runBlocking {
+        server.enqueue(MockResponse().setBody(fixture()))
+        assertEquals(WeatherCity("Moscow", 55.75, 37.62), places.find("  Москва ", "en").getOrThrow())
+        val url = server.takeRequest().requestUrl!!
+        assertEquals("/v1/search", url.encodedPath)
+        assertEquals("Москва", url.queryParameter("name"))
+        assertEquals("en", url.queryParameter("language"))
+        assertEquals("5", url.queryParameter("count"))
+        assertEquals(setOf("name", "count", "language", "format"), url.queryParameterNames)
     }
 
-    @Test fun userErrorIsNotFound() = runBlocking {
-        coEvery { client.geocode(any()) } returns Result.failure(WeatherClient.UserError("город не найден"))
-        assertTrue(WeatherPlaces(client).find("Zzz").exceptionOrNull() is WeatherPlaces.NotFound)
+    @Test fun eachAppLanguageGoesOutAndOthersFallBackToEnglish() = runBlocking {
+        val sent = listOf("ru", "zh-CN", "pt", "pl", "be", "de").map { tag ->
+            server.enqueue(MockResponse().setBody(fixture()))
+            places.find("Minsk", tag)
+            server.takeRequest().requestUrl!!.queryParameter("language")
+        }
+        assertEquals(listOf("ru", "zh", "pt", "pl", "be", "en"), sent)
+    }
+
+    @Test fun noResultsIsNotFound() = runBlocking {
+        server.enqueue(MockResponse().setBody("{\"generationtime_ms\":0.4}"))
+        assertTrue(places.find("Zzz", "ru").exceptionOrNull() is WeatherPlaces.NotFound)
     }
 
     @Test fun networkErrorStaysNetwork() = runBlocking {
-        coEvery { client.geocode(any()) } returns Result.failure(WeatherClient.HttpError(503))
-        val e = WeatherPlaces(client).find("Казань").exceptionOrNull()
-        assertTrue("$e", e is IOException && e !is WeatherPlaces.NotFound)
+        server.enqueue(MockResponse().setResponseCode(503))
+        val e = places.find("Казань", "ru").exceptionOrNull()
+        assertTrue("$e", e is IOException)
     }
 
     @Test fun blankNameAsksNothing() = runBlocking {
-        assertTrue(WeatherPlaces(client).find("   ").exceptionOrNull() is WeatherPlaces.NotFound)
-        coVerify(exactly = 0) { client.geocode(any()) }
-    }
-
-    @Test fun emptyNameFallsBackToTheQuery() = runBlocking {
-        coEvery { client.geocode(any()) } returns Result.success(WeatherClient.GeoPoint(1.0, 2.0, ""))
-        assertEquals("Тверь", WeatherPlaces(client).find("Тверь").getOrThrow().name)
+        assertTrue(places.find("   ", "ru").exceptionOrNull() is WeatherPlaces.NotFound)
+        assertEquals(0, server.requestCount)
     }
 }

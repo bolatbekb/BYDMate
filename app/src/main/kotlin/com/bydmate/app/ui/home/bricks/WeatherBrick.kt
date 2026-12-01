@@ -179,15 +179,11 @@ private fun Words(text: String, maxSize: Float, modifier: Modifier, color: Color
 
 private fun minMax(d: WeatherDay): String = "${tempText(d.minC)}…${tempText(d.maxC)}"
 
-/** «15:00» or «3 PM» as the system clock is set. */
+/** «15:00», «3 PM» or «下午3» as the system clock is set. */
 @Composable
 private fun hourText(hour: Int, is24: Boolean): String {
     val parts = clockParts(hour, 0, is24)
-    return when (parts.pm) {
-        null -> "${parts.hours}:${parts.minutes}"
-        true -> "${parts.hours} ${stringResource(R.string.bricks_clock_pm)}"
-        false -> "${parts.hours} ${stringResource(R.string.bricks_clock_am)}"
-    }
+    return amPmText(if (parts.pm == null) "${parts.hours}:${parts.minutes}" else parts.hours, parts.pm)
 }
 
 @Composable
@@ -263,11 +259,7 @@ private fun NowBlock(d: WxData, today: WeatherDay?, show: WeatherShow, modifier:
             }
             if (d.stale) {
                 val stamp = wxStamp(r.fetchedAtMs, d.nowMs, ZoneId.systemDefault())
-                val clock = clockParts(stamp.at.hour, stamp.at.minute, d.is24).let { pt ->
-                    "${pt.hours}:${pt.minutes}" + pt.pm?.let {
-                        " " + stringResource(if (it) R.string.bricks_clock_pm else R.string.bricks_clock_am)
-                    }.orEmpty()
-                }
+                val clock = clockParts(stamp.at.hour, stamp.at.minute, d.is24).let { pt -> amPmText("${pt.hours}:${pt.minutes}", pt.pm) }
                 val time = wxUpdatedText(stamp, clock, Locale.getDefault())
                 Words(stringResource(R.string.bricks_weather_updated, time), 22f, Modifier.fillMaxWidth().weight(LINE_WEIGHT))
             }
