@@ -1,6 +1,6 @@
 package com.bydmate.bricks
 
-const val LAYOUT_VERSION = 1
+const val LAYOUT_VERSION = 2
 const val STANDARD_DESIGN = "standard"
 
 data class CellRect(val col: Int, val row: Int, val w: Int, val h: Int)
