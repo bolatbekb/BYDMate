@@ -161,7 +161,7 @@ private fun BigValue(text: String, fitTo: String?, color: Color, modifier: Modif
     BoxWithConstraints(modifier, contentAlignment = if (center) Alignment.Center else Alignment.CenterStart) {
         val max = sizeFor(maxHeight)
         val unitPad = (maxHeight * 0.04f).coerceAtMost(8.dp)
-        val style = brickNumber(number, max, color, FontWeight.Bold, (-0.5).sp)
+        val style = brickNumber(number, max, color, hero = true, letterSpacing = (-0.5).sp)
         Row(verticalAlignment = Alignment.Bottom) {
             FitText(
                 text = AnnotatedString(number), style = style, maxSize = max, minSize = minOf(max, MIN_SP / K),

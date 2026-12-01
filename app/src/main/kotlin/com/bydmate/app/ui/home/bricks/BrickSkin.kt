@@ -37,12 +37,13 @@ internal data class BrickSkin(
     val numeric: SkinFont?,
     val card: CornerBasedShape,
     val key: CornerBasedShape,
+    val graphite: Boolean = false,
 )
 
 /** The bricks' skin of [kit]: its fonts, and its corners for the author's 12 dp card and 8 dp key. */
-internal fun brickSkin(kit: SkinKit): BrickSkin {
+internal fun brickSkin(kit: SkinKit, graphite: Boolean = false): BrickSkin {
     val shapes = skinShapes(kit.corners)
-    return BrickSkin(kit.fonts.text, kit.fonts.numeric, shapes.medium, shapes.small)
+    return BrickSkin(kit.fonts.text, kit.fonts.numeric, shapes.medium, shapes.small, graphite)
 }
 
 /** The skin of the bricks around this point; BricksHome provides the one in effect. */
@@ -70,14 +71,14 @@ internal fun brickNumber(
     text: CharSequence,
     maxSize: Float,
     color: Color,
-    weight: FontWeight,
+    hero: Boolean,
     letterSpacing: TextUnit = TextUnit.Unspecified,
 ): TextStyle {
     val skin = LocalBrickSkin.current
     val font = brickNumberFont(skin, text, fs(maxSize))
     return TextStyle(
         color = color,
-        fontWeight = if (font == SkinFont.RAJDHANI) RAJDHANI_MAX_WEIGHT else weight,
+        fontWeight = brickValueWeight(skin, font, hero),
         fontFamily = font.family(),
         letterSpacing = letterSpacing,
     ).withTnum()
@@ -93,4 +94,15 @@ internal fun brickNumberFont(skin: BrickSkin, text: CharSequence, size: TextUnit
     val numeric = skin.numeric ?: return skin.text
     if (!isNumericOnly(splitValue(text.toString()).first)) return skin.text
     return numeric.forNumber(size, RAJDHANI_MAX_WEIGHT, numberFallback(skin.text))
+}
+
+/**
+ * The weight of a value drawn in [font]: Rajdhani has one file (Medium), and the words and small
+ * numbers of a Rajdhani skin match it; Graphite's numerals are light (300 big, 400 small); else bold.
+ */
+internal fun brickValueWeight(skin: BrickSkin, font: SkinFont, hero: Boolean): FontWeight = when {
+    font == SkinFont.RAJDHANI -> RAJDHANI_MAX_WEIGHT
+    skin.numeric == SkinFont.RAJDHANI -> RAJDHANI_MAX_WEIGHT
+    skin.graphite -> if (hero) FontWeight.Light else FontWeight.Normal
+    else -> if (hero) FontWeight.Bold else FontWeight.SemiBold
 }

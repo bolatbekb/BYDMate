@@ -1,0 +1,49 @@
+package com.bydmate.app.ui.home.bricks
+
+import com.bydmate.app.ui.home.common.K
+import com.bydmate.bricks.BrickSize
+import kotlin.math.floor
+import kotlin.math.max
+import kotlin.math.min
+
+/** Font sizes (sp) of a group cell: its label, its value, and the least the value may shrink to. */
+internal data class CellFonts(val labelSp: Float, val valueSp: Float, val minValueSp: Float)
+
+private const val LINE = 1.25f
+private const val LABEL_SHARE = 0.30f
+private const val HERO_LABEL_MAX = 26f
+private const val SMALL_LABEL_MAX = 22f
+private const val HERO_VALUE_MAX = 72f
+private const val SMALL_VALUE_MAX = 30f
+private const val MIN_VALUE = 12f
+private const val MIN_LABEL = 8f
+private const val MIN_RATIO = 1.2f
+
+/** The fonts of a cell [heightDp] tall: the value never drops below the label. */
+internal fun cellFonts(heightDp: Float, hero: Boolean): CellFonts {
+    val labelMax = (if (hero) HERO_LABEL_MAX else SMALL_LABEL_MAX) * K
+    val label = (heightDp * LABEL_SHARE / LINE).coerceIn(MIN_LABEL, labelMax)
+    val value = ((heightDp - label * LINE) / LINE).coerceIn(MIN_VALUE, if (hero) HERO_VALUE_MAX else SMALL_VALUE_MAX)
+    val minValue = max(MIN_VALUE, label * MIN_RATIO).coerceAtMost(value)
+    return CellFonts(label, value, minValue)
+}
+
+/** The heights of a group's hero, graph strip and small-cell rows out of [totalDp]. */
+internal data class RowSplit(val hero: Float, val graph: Float, val small: Float)
+
+internal fun rowSplit(totalDp: Float, size: BrickSize, graph: Boolean): RowSplit {
+    val (h, g, s) = when {
+        size == BrickSize.S -> Triple(0.58f, 0f, 0.42f)
+        size == BrickSize.M -> Triple(0.40f, 0f, 0.30f)
+        graph -> Triple(0.30f, 0.26f, 0.22f)
+        else -> Triple(0.28f, 0f, 0.24f)
+    }
+    return RowSplit(h * totalDp, g * totalDp, s * totalDp)
+}
+
+private const val MIN_COLUMN_DP = 96
+private const val COLUMN_GAP_DP = 16
+
+/** Columns of small cells: [wanted], capped so each column is at least 96 dp wide. */
+internal fun columnsFor(widthDp: Float, wanted: Int): Int =
+    max(1, min(wanted, floor((widthDp + COLUMN_GAP_DP) / (MIN_COLUMN_DP + COLUMN_GAP_DP)).toInt()))

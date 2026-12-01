@@ -202,7 +202,7 @@ private fun BrickHeader(title: String, hidden: Int) {
                 val plus = stringResource(R.string.bricks_plus_n, hidden)
                 FitText(
                     text = plus,
-                    style = brickNumber(plus, PLUS_MAX, p.textSecondary, FontWeight.SemiBold),
+                    style = brickNumber(plus, PLUS_MAX, p.textSecondary, hero = false),
                     maxSize = PLUS_MAX, minSize = 18f, modifier = Modifier,
                 )
             }
@@ -284,7 +284,7 @@ private fun ValueText(text: String, fitTo: String?, color: Color, height: Dp, he
     val max = sp / K
     val style = brickNumber(
         text, max, color,
-        weight = if (hero) FontWeight.Bold else FontWeight.SemiBold,
+        hero = hero,
         letterSpacing = if (hero) (-0.5).sp else 0.sp,
     )
     FitText(

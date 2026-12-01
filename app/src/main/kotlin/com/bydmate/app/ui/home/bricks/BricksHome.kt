@@ -109,7 +109,7 @@ fun BricksHome(
     // The skin, read here once for every brick: its fonts and corners, and for «Graphite» the Graphite
     // home's palette and card look (material, relief, 2.5D edges), live, as the skinned parts provide them.
     val skin = SkinState.current
-    val brickSkin = remember(skin.kit) { brickSkin(skin.kit) }
+    val brickSkin = remember(skin.kit, skin.isGraphite) { brickSkin(skin.kit, skin.isGraphite) }
     CompositionLocalProvider(
         LocalBricksPhev provides isPhev,
         LocalBrickSkin provides brickSkin,
