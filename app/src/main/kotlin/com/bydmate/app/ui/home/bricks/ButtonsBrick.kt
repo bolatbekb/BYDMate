@@ -1,7 +1,6 @@
 package com.bydmate.app.ui.home.bricks
 
 import android.content.Context
-import android.content.pm.PackageManager
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -41,9 +40,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /** An installed app as a key shows it: its name and its icon. */
-private class AppKey(val label: String, val icon: ImageBitmap)
+internal class AppKey(val label: String, val icon: ImageBitmap)
 
-/** Apps already looked up, by package; null: not installed. Shared by every buttons brick. */
+/** Apps already looked up, by package; null: not installed. Shared by every buttons brick and the settings. */
 private object AppKeys {
     private val known = HashMap<String, AppKey?>()
 
@@ -51,18 +50,56 @@ private object AppKeys {
 
     @Synchronized private fun put(pkg: String, key: AppKey?) { known[pkg] = key }
 
-    /** Looks [pkg] up (PackageManager; call off Main) and remembers it. */
+    /** Looks [pkg] up (PackageManager; call off Main) and remembers it; any failure counts as not installed. */
     fun load(context: Context, pkg: String): AppKey? {
         cached(pkg).let { (has, key) -> if (has) return key }
         val pm = context.packageManager
-        val key = try {
+        val key = runCatching {
             val info = pm.getApplicationInfo(pkg, 0)
             AppKey(info.loadLabel(pm).toString(), info.loadIcon(pm).toBitmap(ICON_PX, ICON_PX).asImageBitmap())
-        } catch (_: PackageManager.NameNotFoundException) {
-            null
-        }
+        }.getOrNull()
         put(pkg, key)
         return key
+    }
+}
+
+/**
+ * The apps of [pkgs] as far as they are known: a package missing from the map is still being looked
+ * up (off Main), a null value is an app that is not installed. Cached apps are there at once.
+ */
+@Composable
+internal fun rememberAppKeys(pkgs: List<String>): Map<String, AppKey?> {
+    val context = LocalContext.current
+    val apps by produceState(
+        initialValue = pkgs.mapNotNull { p -> AppKeys.cached(p).takeIf { it.first }?.let { p to it.second } }.toMap(),
+        pkgs,
+    ) {
+        value = withContext(Dispatchers.IO) { pkgs.associateWith { AppKeys.load(context.applicationContext, it) } }
+    }
+    return apps
+}
+
+/**
+ * The keys a buttons brick shows, in order: repeats count once, a tab not in [tabs] and an app known
+ * not to be installed ([installed] false) are skipped, an app still being looked up (not in
+ * [installed]) keeps its place as null; then cut to [capacity].
+ */
+internal fun buttonKeys(
+    refs: List<ButtonRef>,
+    tabs: Collection<String>,
+    installed: Map<String, Boolean>,
+    capacity: Int,
+): List<ButtonRef?> = buildList {
+    for (ref in refs.distinct()) {
+        if (size >= capacity) break
+        when (ref) {
+            is ButtonRef.Tab -> if (ref.route in tabs) add(ref)
+            is ButtonRef.App -> when (installed[ref.pkg]) {
+                true -> add(ref)
+                null -> add(null)
+                false -> Unit
+            }
+        }
     }
 }
 
@@ -79,27 +116,22 @@ private sealed interface Key {
  */
 @Composable
 fun ButtonsBrick(instance: BrickInstance, deps: BrickDeps) {
-    val context = LocalContext.current
     val size = sizeOf(instance.rect) ?: BrickSize.M
     val (cols, rows) = Buttons.grid(size)
     val refs = remember(instance.settings.extra, deps.tabs) {
-        Buttons.parse(instance.settings.extra, deps.tabs.map { it.route }).distinct()
+        Buttons.parse(instance.settings.extra, deps.tabs.map { it.route })
     }
-    val pkgs = remember(refs) { refs.filterIsInstance<ButtonRef.App>().map { it.pkg } }
-    // The apps from the cache at once; the rest are looked up off Main, then the keys fill in.
-    val apps by produceState(
-        initialValue = pkgs.associateWith { AppKeys.cached(it).second },
-        pkgs,
-    ) {
-        value = withContext(Dispatchers.IO) { pkgs.associateWith { AppKeys.load(context.applicationContext, it) } }
-    }
+    val pkgs = remember(refs) { refs.filterIsInstance<ButtonRef.App>().map { it.pkg }.distinct() }
+    val apps = rememberAppKeys(pkgs)
     val keys = remember(refs, apps, deps.tabs) {
-        refs.mapNotNull { ref ->
-            when (ref) {
-                is ButtonRef.Tab -> deps.tabs.firstOrNull { it.route == ref.route }?.let { Key.Tab(it) }
-                is ButtonRef.App -> apps[ref.pkg]?.let { Key.App(ref.pkg, it) }
+        buttonKeys(refs, deps.tabs.map { it.route }, apps.mapValues { it.value != null }, Buttons.capacity(size))
+            .map { ref ->
+                when (ref) {
+                    is ButtonRef.Tab -> deps.tabs.firstOrNull { it.route == ref.route }?.let { Key.Tab(it) }
+                    is ButtonRef.App -> apps[ref.pkg]?.let { Key.App(ref.pkg, it) }
+                    null -> null
+                }
             }
-        }.take(Buttons.capacity(size))
     }
     BrickCard {
         Column(Modifier.fillMaxSize().padding(10.dp), verticalArrangement = Arrangement.spacedBy(GAP)) {
@@ -109,7 +141,10 @@ fun ButtonsBrick(instance: BrickInstance, deps: BrickDeps) {
                         val cell = Modifier.weight(1f).fillMaxHeight()
                         when (val k = keys.getOrNull(r * cols + c)) {
                             is Key.Tab -> KeyButton(k.tab.label, { deps.onTab(k.tab) }, cell) {
-                                Icon(k.tab.icon, contentDescription = null, tint = SkinState.palette.accentGreen, modifier = Modifier.size(ICON))
+                                Icon(
+                                    k.tab.icon, contentDescription = null,
+                                    tint = SkinState.palette.accentGreen, modifier = Modifier.size(ICON),
+                                )
                             }
                             is Key.App -> KeyButton(k.app.label, { deps.launchApp(k.pkg) }, cell) {
                                 Image(k.app.icon, contentDescription = null, modifier = Modifier.size(ICON))
@@ -128,7 +163,12 @@ fun ButtonsBrick(instance: BrickInstance, deps: BrickDeps) {
  * edge of a card in a Graphite card) on the raised key colour, in the skin's key corners.
  */
 @Composable
-private fun KeyButton(label: String, onClick: () -> Unit, modifier: Modifier, icon: @Composable ColumnScope.() -> Unit) {
+private fun KeyButton(
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier,
+    icon: @Composable ColumnScope.() -> Unit,
+) {
     val p = SkinState.palette
     Card(
         onClick = onClick,

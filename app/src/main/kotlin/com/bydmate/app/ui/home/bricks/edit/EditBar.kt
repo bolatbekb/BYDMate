@@ -54,7 +54,7 @@ private val DOT = 10.dp
 @Composable
 // the session and the car type, its seven actions; the car type is for the templates list, which
 // the bar opens through onTemplates, so the bar itself draws the same keys on both
-@Suppress("LongParameterList", "UNUSED_PARAMETER")
+@Suppress("LongParameterList", "UNUSED_PARAMETER", "UnusedParameter")
 internal fun EditBar(
     session: EditSession,
     isPhev: Boolean,

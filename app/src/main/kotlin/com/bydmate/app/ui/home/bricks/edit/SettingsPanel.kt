@@ -1,0 +1,259 @@
+package com.bydmate.app.ui.home.bricks.edit
+
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.bydmate.app.R
+import com.bydmate.app.ui.home.bricks.BrickDeps
+import com.bydmate.app.ui.home.bricks.BrickHost
+import com.bydmate.app.ui.home.bricks.CellSize
+import com.bydmate.app.ui.home.bricks.LocalBrickSkin
+import com.bydmate.app.ui.home.bricks.brickBounds
+import com.bydmate.app.ui.home.bricks.brickText
+import com.bydmate.app.ui.home.bricks.brickTitleRes
+import com.bydmate.app.ui.home.bricks.metricLabelRes
+import com.bydmate.app.ui.skin.Card
+import com.bydmate.app.ui.theme.SkinState
+import com.bydmate.bricks.BrickInstance
+import com.bydmate.bricks.BrickSettings
+import com.bydmate.bricks.BrickSize
+import com.bydmate.bricks.BrickTypes
+import com.bydmate.bricks.MetricValue
+import com.bydmate.bricks.Metrics
+import com.bydmate.bricks.SettingsOps
+import com.bydmate.bricks.sizeOf
+
+/** The settings panel takes 5/12 of the grid's width, never less than this (ruling 18). */
+internal val SETTINGS_MIN_W = 360.dp
+internal const val SETTINGS_SHARE = 5f / 12f
+
+/** A caption is cut to this many characters (as [SettingsOps.setTitle] does). */
+private const val TITLE_MAX = 40
+
+/** The small square keys of a settings row (check, ★, ▲, ▼, ✕). */
+private val ROW_KEY = 44.dp
+
+/**
+ * The settings of one brick (ruling 18), a skin card filling [modifier]'s place on the right of the
+ * grid: a live preview (the brick at its real cell size, [cell] and [gap] as on the grid, scaled to the
+ * panel's width; [values] from the page on screen), the caption, then by type the metrics of a group,
+ * the one metric of a single brick, or the keys of a buttons brick, and «Закрыть» ([onClose]).
+ * Every change goes to [onChange] at once, so the brick on the grid changes with the preview.
+ */
+@Composable
+@Suppress("LongParameterList") // the brick, the car, what the preview draws with, the grid's cell, two callbacks
+internal fun SettingsPanel(
+    instance: BrickInstance,
+    isPhev: Boolean,
+    values: Map<String, MetricValue?>,
+    deps: BrickDeps,
+    cell: CellSize,
+    gap: Dp,
+    onChange: (BrickSettings) -> Unit,
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val p = SkinState.palette
+    val size = sizeOf(instance.rect) ?: BrickSize.M
+    val spec = BrickTypes.byId(instance.typeId)
+    Card(
+        // The panel takes its own taps, so they do not reach the grid under it.
+        modifier = modifier.clickable(remember { MutableInteractionSource() }, indication = null) {},
+        shape = LocalBrickSkin.current.card,
+        colors = CardDefaults.cardColors(containerColor = p.cardSurface, contentColor = p.textPrimary),
+    ) {
+        Column(Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 16.dp)) {
+            LazyColumn(Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                item(key = "preview") { SettingsPreview(instance, values, deps, cell, gap) }
+                item(key = "title") { TitleField(instance, onChange) }
+                when {
+                    instance.typeId == BrickTypes.SINGLE -> singleMetricItems(instance, isPhev, size, onChange)
+                    instance.typeId == BrickTypes.BUTTONS -> buttonsItems(instance, deps, size, onChange)
+                    spec != null && spec.metrics.isNotEmpty() ->
+                        groupMetricItems(instance, spec, isPhev, size, onChange)
+                }
+            }
+            Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.End) {
+                EditTextKey(stringResource(R.string.bricks_set_close), accent = true, onClick = onClose)
+            }
+        }
+    }
+}
+
+/**
+ * The brick drawn at its real size on the grid, scaled down to the panel's width (never up), with
+ * a cover that takes the taps of its own keys (player, buttons).
+ */
+@Composable
+private fun SettingsPreview(
+    instance: BrickInstance,
+    values: Map<String, MetricValue?>,
+    deps: BrickDeps,
+    cell: CellSize,
+    gap: Dp,
+) {
+    val box = brickBounds(instance.rect, cell, gap.value)
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val scale = if (box.w <= 0f) 1f else minOf(1f, maxWidth.value / box.w)
+        Box(Modifier.fillMaxWidth().height((box.h * scale).dp), contentAlignment = Alignment.Center) {
+            Box(
+                Modifier.requiredSize(box.w.dp, box.h.dp).graphicsLayer {
+                    scaleX = scale
+                    scaleY = scale
+                },
+            ) {
+                BrickHost(instance, values, instance.rect, deps)
+            }
+            Box(Modifier.matchParentSize().clickable(remember { MutableInteractionSource() }, indication = null) {})
+        }
+    }
+}
+
+/** «Подпись»: the brick's own caption; empty is the default one, shown as the placeholder. */
+@Composable
+private fun TitleField(instance: BrickInstance, onChange: (BrickSettings) -> Unit) {
+    val s = instance.settings
+    // The text as typed: the stored caption is trimmed, the field keeps what the finger wrote.
+    var text by remember(instance.id) { mutableStateOf(s.title.orEmpty()) }
+    val default = when (instance.typeId) {
+        BrickTypes.SINGLE -> s.metrics.firstOrNull()?.let { Metrics.byKey(it) }
+            ?.let { stringResource(metricLabelRes(it.key)) }
+            ?: stringResource(R.string.bricks_title_single)
+        else -> stringResource(brickTitleRes(instance.typeId))
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        SectionTitle(stringResource(R.string.bricks_set_title))
+        SkinField(text, placeholder = default) {
+            text = it.take(TITLE_MAX)
+            onChange(SettingsOps.setTitle(instance.settings, text))
+        }
+    }
+}
+
+/** A section's header in the panel. */
+@Composable
+internal fun SectionTitle(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text,
+        style = brickText(SkinState.palette.textMuted, FontWeight.SemiBold).copy(fontSize = 18.sp),
+        modifier = modifier.padding(top = 8.dp),
+    )
+}
+
+/** A line of text in the panel: [muted] for what is off. */
+@Composable
+internal fun RowLabel(text: String, modifier: Modifier = Modifier, muted: Boolean = false) {
+    val p = SkinState.palette
+    Text(
+        text,
+        style = brickText(if (muted) p.textMuted else p.textPrimary, FontWeight.Medium).copy(fontSize = 18.sp),
+        maxLines = 2,
+        modifier = modifier,
+    )
+}
+
+/** A small note under a row, in the muted colour. */
+@Composable
+internal fun RowNote(text: String) {
+    Text(text, style = brickText(SkinState.palette.textMuted, FontWeight.Normal).copy(fontSize = 15.sp))
+}
+
+/**
+ * A one-line text field in the skin's colours: the card's raised colour, its border, or [error] in the
+ * skin's red; the [placeholder] muted while it is empty.
+ */
+@Composable
+internal fun SkinField(
+    text: String,
+    modifier: Modifier = Modifier,
+    placeholder: String = "",
+    error: Boolean = false,
+    number: Boolean = false,
+    onText: (String) -> Unit,
+) {
+    val p = SkinState.palette
+    val shape = LocalBrickSkin.current.key
+    BasicTextField(
+        value = text,
+        onValueChange = onText,
+        singleLine = true,
+        textStyle = brickText(p.textPrimary, FontWeight.Medium).copy(fontSize = 18.sp),
+        cursorBrush = SolidColor(p.accentGreen),
+        keyboardOptions = if (number) KeyboardOptions(keyboardType = KeyboardType.Decimal) else KeyboardOptions.Default,
+        modifier = modifier.fillMaxWidth().height(EDIT_KEY_H)
+            .border(if (error) 2.dp else 1.dp, if (error) p.socRed else p.cardBorder, shape),
+        decorationBox = { inner ->
+            Box(Modifier.fillMaxSize().padding(horizontal = 14.dp), contentAlignment = Alignment.CenterStart) {
+                if (text.isEmpty()) {
+                    Text(
+                        placeholder,
+                        style = brickText(p.textMuted, FontWeight.Normal).copy(fontSize = 18.sp),
+                        maxLines = 1,
+                    )
+                }
+                inner()
+            }
+        },
+    )
+}
+
+/** A small square key of a settings row with an icon; [on] colours it in the accent; off it is faint. */
+@Composable
+internal fun RowKey(
+    icon: ImageVector,
+    label: String,
+    on: Boolean = false,
+    enabled: Boolean = true,
+    onClick: () -> Unit,
+) {
+    val p = SkinState.palette
+    val color = if (on) p.accentGreen else p.textPrimary
+    Card(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = Modifier.size(ROW_KEY).alpha(if (enabled) 1f else EDIT_OFF_ALPHA),
+        shape = LocalBrickSkin.current.key,
+        colors = CardDefaults.cardColors(
+            containerColor = p.cardSurfaceElevated, contentColor = color,
+            disabledContainerColor = p.cardSurfaceElevated, disabledContentColor = color,
+        ),
+    ) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Icon(icon, contentDescription = label, tint = color, modifier = Modifier.size(24.dp))
+        }
+    }
+}

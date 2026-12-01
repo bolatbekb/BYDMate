@@ -150,7 +150,10 @@ private fun CatalogRow(
             // The preview's own keys (player, buttons) take no taps here: a tap adds the brick.
             Box(
                 Modifier.matchParentSize().clickable(
-                    remember { MutableInteractionSource() }, indication = null, enabled = size != null, onClick = onPick,
+                    remember { MutableInteractionSource() },
+                    indication = null,
+                    enabled = size != null,
+                    onClick = onPick,
                 ),
             )
         }

@@ -77,6 +77,10 @@ private const val LINE_ALPHA = 0.30f
 /** A gap's box: the accent at this alpha (Task 12). */
 private const val GAP_FILL_ALPHA = 0.08f
 
+/** The dashes of a gap's border. */
+private val DASH_ON = 6.dp
+private val DASH_OFF = 4.dp
+
 /** A brick this car does not show is drawn this faint in edit mode. */
 private const val HIDDEN_ALPHA = 0.35f
 
@@ -158,7 +162,10 @@ private fun GapBox(box: BrickBox, onClick: () -> Unit) {
                 val outline = shape.createOutline(size, layoutDirection, this)
                 drawOutline(
                     outline, p.cardBorder,
-                    style = Stroke(width = 2.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(12f, 8f))),
+                    style = Stroke(
+                        width = 2.dp.toPx(),
+                        pathEffect = PathEffect.dashPathEffect(floatArrayOf(DASH_ON.toPx(), DASH_OFF.toPx())),
+                    ),
                 )
             }
             .clickable(onClick = onClick),

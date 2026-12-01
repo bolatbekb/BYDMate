@@ -10,12 +10,14 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
@@ -56,6 +58,9 @@ import com.bydmate.bricks.EditOps
 import com.bydmate.bricks.Gaps
 import com.bydmate.bricks.Pages
 import com.bydmate.app.ui.home.bricks.edit.EditGrid
+import com.bydmate.app.ui.home.bricks.edit.SETTINGS_MIN_W
+import com.bydmate.app.ui.home.bricks.edit.SETTINGS_SHARE
+import com.bydmate.app.ui.home.bricks.edit.SettingsPanel
 import com.bydmate.app.ui.home.bricks.edit.longPressAnywhere
 import com.bydmate.bricks.EditSession
 import com.bydmate.bricks.ParkGate
@@ -124,6 +129,8 @@ fun BricksHome(
     var catalog by remember { mutableStateOf<CatalogFor?>(null) }
     var templates by remember { mutableStateOf(false) }
     var ask by remember { mutableStateOf<EditAsk?>(null) }
+    // The brick whose settings panel is open (its id), on the session's current page.
+    var settingsFor by remember { mutableStateOf<String?>(null) }
     // The fill hint on «Готово» is asked once per session (ruling 13).
     var fillAsked by remember { mutableStateOf(false) }
 
@@ -137,6 +144,7 @@ fun BricksHome(
         catalog = null
         templates = false
         ask = null
+        settingsFor = null
     }
 
     /** Ends the session as «Готово»: a changed layout is written and becomes the saved one. */
@@ -155,7 +163,8 @@ fun BricksHome(
     /** «Готово» from the bar: first, once per session, the fill hint for a page with room (ruling 13). */
     fun askDone() {
         val s = session ?: return
-        val roomy = Gaps.fillHintPage(s.current)
+        // The hint is a light one: only when this session changed something (empty space may be meant).
+        val roomy = if (s.changed) Gaps.fillHintPage(s.current) else null
         if (roomy == null || fillAsked) {
             done()
             return
@@ -201,7 +210,11 @@ fun BricksHome(
     val pager = rememberPagerState { pageCount }
     val shownLayout by rememberUpdatedState(layout)
     val editPage = session?.page
-    LaunchedEffect(editPage) { if (editPage != null) pager.scrollToPage(editPage) }
+    LaunchedEffect(editPage) {
+        // Another page: the settings panel of a brick on the old one closes.
+        settingsFor = null
+        if (editPage != null) pager.scrollToPage(editPage)
+    }
     val onLongPress = remember(pager, isPhev) {
         {
             val (gear, speed) = park
@@ -216,7 +229,9 @@ fun BricksHome(
     }
     val shown = rememberPageValues(state, pager, pages, isPhev)
     val deps by rememberUpdatedState(
-        remember(music, controls, tabs, onTab, context) { BrickDeps(music, controls, tabs, onTab, appLauncher(context)) },
+        remember(music, controls, tabs, onTab, context) {
+            BrickDeps(music, controls, tabs, onTab, appLauncher(context))
+        },
     )
 
     // The skin, read here once for every brick: its fonts and corners, and for «Graphite» the Graphite
@@ -255,25 +270,51 @@ fun BricksHome(
                 // A composed page is not recomposed when only the captures of the page lambda change, so the
                 // pages read what changes from state ([shownLayout], [session], [shown], [deps]); the pager
                 // state, and so the page on screen, stays. No swipe while editing (ruling 14).
-                HorizontalPager(
-                    state = pager,
-                    modifier = Modifier.fillMaxWidth().weight(1f),
-                    userScrollEnabled = session == null,
-                ) { index ->
-                    val page = shownLayout.pages.getOrNull(index) ?: return@HorizontalPager
-                    val now = shown.value
-                    val values = if (now.page == index) now.values else emptyMap()
-                    val editing = session
-                    if (editing != null && editing.page == index) {
-                        EditGrid(
-                            editing, values, deps, GAP,
-                            onSession = { session = it },
-                            onSettings = { /* Task 13 */ },
-                            onGap = { catalog = CatalogFor(it) },
+                BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
+                    HorizontalPager(
+                        state = pager,
+                        modifier = Modifier.fillMaxSize(),
+                        userScrollEnabled = session == null,
+                    ) { index ->
+                        val page = shownLayout.pages.getOrNull(index) ?: return@HorizontalPager
+                        val now = shown.value
+                        val values = if (now.page == index) now.values else emptyMap()
+                        val editing = session
+                        if (editing != null && editing.page == index) {
+                            EditGrid(
+                                editing, values, deps, GAP,
+                                onSession = { session = it },
+                                onSettings = { settingsFor = it },
+                                onGap = { catalog = CatalogFor(it) },
+                            )
+                        } else {
+                            val bricks = remember(page, isPhev) { visibleBricks(page, isPhev) }
+                            BrickGrid(bricks, values, deps)
+                        }
+                    }
+                    val panelSession = session
+                    val panelBrick = settingsFor?.let { id ->
+                        panelSession?.current?.pages?.getOrNull(panelSession.page)?.bricks?.firstOrNull { it.id == id }
+                    }
+                    if (panelSession != null && panelBrick != null) {
+                        // On the right, 5/12 of the grid, at least 360 dp, the grid's full height (ruling 18).
+                        val panelW = maxOf(SETTINGS_MIN_W, maxWidth * SETTINGS_SHARE).coerceAtMost(maxWidth)
+                        SettingsPanel(
+                            instance = panelBrick,
+                            isPhev = isPhev,
+                            values = shown.value.let { if (it.page == panelSession.page) it.values else emptyMap() },
+                            deps = deps,
+                            cell = cellSize(maxWidth.value, maxHeight.value),
+                            gap = GAP,
+                            onChange = { next ->
+                                session = session?.let {
+                                    it.apply(EditOps.updateSettings(it.current, it.page, panelBrick.id, next))
+                                }
+                            },
+                            onClose = { settingsFor = null },
+                            modifier = Modifier.align(Alignment.CenterEnd).width(panelW).fillMaxHeight()
+                                .padding(GAP / 2),
                         )
-                    } else {
-                        val bricks = remember(page, isPhev) { visibleBricks(page, isPhev) }
-                        BrickGrid(bricks, values, deps)
                     }
                 }
                 if (session == null && pages.size > 1 && BricksHomeSettings.pageDots) PageDots(pages.size, pager)
