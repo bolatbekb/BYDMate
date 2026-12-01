@@ -12,7 +12,14 @@ import com.bydmate.bricks.MetricGroup
 import com.bydmate.bricks.MetricValue
 import java.util.Locale
 
-private const val DASH = "—"
+/** What a brick writes for a value it has not got. */
+internal const val DASH = "—"
+
+/** 1×1 bricks: the icon's share of the height; the value takes the rest. */
+internal const val TINY_ICON_SHARE = 0.4f
+
+/** One-line (2×1, 3×1) bricks: the label's width weight against a value's 1. */
+internal const val ROW_LABEL_WEIGHT = 0.8f
 
 @StringRes
 @Suppress("CyclomaticComplexMethod") // a flat key to string-resource table

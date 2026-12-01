@@ -59,6 +59,23 @@ internal fun rowSplit(totalDp: Float, size: BrickSize, graph: Boolean): RowSplit
     return RowSplit(h * totalDp, g * totalDp, s * totalDp)
 }
 
+private const val MIN_LINE_VALUE = 12f
+private const val LINE_VALUE_MAX = 56f
+private const val LINE_LABEL_RATIO = 0.5f
+/** The least a one-line label shrinks to (sp). */
+internal const val MIN_LINE_LABEL = 10f
+private const val LINE_LABEL_MAX = 22f
+
+/**
+ * The fonts (sp) of a one-line value [heightDp] tall (1×1, 2×1, 3×1): the value fills the line (12..56 sp),
+ * the label is half of it (10..22 sp).
+ */
+internal fun lineFonts(heightDp: Float): CellFonts {
+    val value = (heightDp / LINE).coerceIn(MIN_LINE_VALUE, LINE_VALUE_MAX)
+    val label = (value * LINE_LABEL_RATIO).coerceIn(MIN_LINE_LABEL, LINE_LABEL_MAX)
+    return CellFonts(label, value, MIN_LINE_VALUE)
+}
+
 private const val MIN_COL_DP = 96f
 private const val COL_GAP_DP = 16f
 

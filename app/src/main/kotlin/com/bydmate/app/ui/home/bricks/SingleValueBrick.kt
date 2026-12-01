@@ -262,9 +262,6 @@ private fun BigValue(text: String, fitTo: String?, color: Color, modifier: Modif
 /** The font size (FitText units) for a line [height] tall. */
 private fun sizeFor(height: Dp): Float = (height.value / LINE_FACTOR).coerceIn(MIN_SP, MAX_SP) / K
 
-private const val DASH = "—"
-private const val TINY_ICON_SHARE = 0.4f
-private const val ROW_LABEL_WEIGHT = 0.8f
 private const val VALUE_WEIGHT = 0.38f
 private const val LINE_FACTOR = 1.25f
 private const val MIN_SP = 12f

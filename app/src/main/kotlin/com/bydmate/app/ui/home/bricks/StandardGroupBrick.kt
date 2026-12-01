@@ -183,9 +183,6 @@ fun StandardGroupBrick(instance: BrickInstance, spec: BrickTypeSpec, values: Map
 private fun TinyGroup(typeId: String, lay: SizedLayout, values: Map<String, MetricValue?>, s: BrickSettings, totalDp: Float) {
     val p = SkinState.palette
     val hero = lay.hero
-    val v = hero?.let { values[it] }
-    val text = hero?.let { metricText(it, v) } ?: DASH
-    val fitTo = hero?.let { k -> Metrics.byKey(k)?.let(::widestSample)?.let { widerMask(text, metricText(k, it)) } }
     val valueDp = totalDp * (1f - TINY_ICON_SHARE)
     Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
         Icon(
@@ -193,10 +190,7 @@ private fun TinyGroup(typeId: String, lay: SizedLayout, values: Map<String, Metr
             modifier = Modifier.fillMaxWidth().weight(TINY_ICON_SHARE).padding(bottom = 2.dp),
         )
         Box(Modifier.fillMaxWidth().weight(1f - TINY_ICON_SHARE), contentAlignment = Alignment.Center) {
-            ValueText(
-                text, fitTo, alertColor(hero?.let { s.thresholds[it] }, v) ?: p.textPrimary,
-                lineFonts(valueDp), hero = true, Modifier,
-            )
+            RowValue(hero, values, s, lineFonts(valueDp), Modifier)
         }
     }
 }
@@ -252,13 +246,6 @@ private fun RowValue(key: String?, values: Map<String, MetricValue?>, s: BrickSe
     val text = key?.let { metricText(it, v) } ?: DASH
     val fitTo = key?.let { k -> Metrics.byKey(k)?.let(::widestSample)?.let { widerMask(text, metricText(k, it)) } }
     ValueText(text, fitTo, alertColor(key?.let { s.thresholds[it] }, v) ?: p.textPrimary, f, hero = true, modifier)
-}
-
-/** The fonts of a one-line value [heightDp] tall: the value fills the line, the label is about half of it. */
-private fun lineFonts(heightDp: Float): CellFonts {
-    val value = (heightDp / LINE_FACTOR).coerceIn(MIN_LINE_VALUE, LINE_VALUE_MAX)
-    val label = (value * LINE_LABEL_RATIO).coerceIn(MIN_LINE_LABEL, LINE_LABEL_MAX * K)
-    return CellFonts(label, value, MIN_LINE_VALUE)
 }
 
 /**
@@ -401,7 +388,7 @@ private fun MetricCell(
                     Spacer(Modifier.width(12.dp))
                     ValueText(text, fitTo, valueColor, f, hero, Modifier.weight(1f))
                 }
-            graph && tick != null -> {
+            graph -> {
                 ValueText(text, fitTo, valueColor, f, hero, Modifier.fillMaxWidth())
                 GraphCellLine(key, graphMinutes(view), gaugeColor, f.labelSp, tick)
             }
@@ -557,21 +544,9 @@ private val COL_GAP = 16.dp
 private const val STRIP_LINE_SHARE = 0.34f
 private const val STRIP_VALUE_MAX = 30f
 private const val DEFAULT_DIGITS = 3
-private const val DASH = "—"
 
-/** 1×1: the icon's share of the height; the value takes the rest. */
-private const val TINY_ICON_SHARE = 0.4f
-
-/** One-line sizes: the label's and each value's share of the width, and the small value's line height share. */
-private const val ROW_LABEL_WEIGHT = 0.8f
+/** One-line sizes: each value's share of the width (the label takes [ROW_LABEL_WEIGHT]), the small value's line share. */
 private const val ROW_VALUE_WEIGHT = 1f
 private const val SMALL_RATIO = 0.7f
-
-/** One-line fonts (sp): the value's least and largest size, the label against the value. */
-private const val MIN_LINE_VALUE = 12f
-private const val LINE_VALUE_MAX = 56f
-private const val LINE_LABEL_RATIO = 0.5f
-private const val MIN_LINE_LABEL = 10f
-private const val LINE_LABEL_MAX = 22f
 private const val RING_START = 135f
 private const val RING_SWEEP = 270f
