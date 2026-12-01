@@ -49,4 +49,15 @@ class PhotosTest {
         val p = pickPhotos(docs)
         assertEquals(200, p.size); assertEquals("img_000.jpg", p.first().name); assertTrue(p.none { it.mime == "image/gif" })
     }
+    @Test fun sampleSizeDegenerate() {
+        for (n in listOf(0, -5)) { val r = sampleSize(4000, 2400, n, n); assertTrue(r >= 1 && (r and (r - 1)) == 0) }
+        assertEquals(1, sampleSize(0, 100, 10, 10)); assertEquals(1, sampleSize(100, -1, 10, 10))
+    }
+    @Test fun extraCases() {
+        assertEquals(CropRect(4000 - 100 - 200, 50, 200, 400), rawCrop(CropRect(50, 100, 400, 200), 4000, 3000, 270))
+        assertEquals(CropRect(0, 499, 1, 1), centerCrop(1, 1000, 100, 100))
+        assertEquals(PxSize(1, 1), photoTarget(0, 0))
+        assertNull(PhotoExtra.read(mapOf("dir" to "  ")).dirUri)
+        assertEquals(emptyMap<String, String>(), PhotoExtra.withDir(mapOf("dir" to "x"), " "))
+    }
 }

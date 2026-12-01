@@ -21,12 +21,12 @@ object PhotoExtra {
     const val MAX_S = 3600
 
     fun read(extra: Map<String, String>): PhotoSettings = PhotoSettings(
-        dirUri = extra[DIR]?.takeIf { it.isNotEmpty() },
+        dirUri = extra[DIR]?.takeIf { it.isNotBlank() },
         intervalS = extra[INTERVAL]?.toIntOrNull()?.coerceIn(MIN_S, MAX_S) ?: DEFAULT_INTERVAL_S,
     )
 
     fun withDir(extra: Map<String, String>, uri: String?): Map<String, String> =
-        if (uri.isNullOrEmpty()) extra - DIR else extra + (DIR to uri)
+        if (uri.isNullOrBlank()) extra - DIR else extra + (DIR to uri)
 
     fun withInterval(extra: Map<String, String>, seconds: Int): Map<String, String> =
         extra + (INTERVAL to seconds.coerceIn(MIN_S, MAX_S).toString())
@@ -45,6 +45,7 @@ fun photoTarget(brickWpx: Int, brickHpx: Int, headroom: Float = PHOTO_HEADROOM, 
     else PxSize((w * k).roundToInt().coerceAtLeast(1), sideMax)
 }
 
+/** For EXIF 90/270 pass the display (rotated) source dimensions here. */
 fun centerCrop(srcW: Int, srcH: Int, dstW: Int, dstH: Int): CropRect {
     if (srcW <= 0 || srcH <= 0 || dstW <= 0 || dstH <= 0) return CropRect(0, 0, maxOf(srcW, 0), maxOf(srcH, 0))
     // src wider than dst aspect: srcW/srcH > dstW/dstH
@@ -57,7 +58,7 @@ fun centerCrop(srcW: Int, srcH: Int, dstW: Int, dstH: Int): CropRect {
     }
 }
 
-/** A crop in rotated (display) coordinates -> raw (pre-rotation) coordinates. [degrees] is the clockwise rotation to apply for display. */
+/** A crop in rotated (display) coordinates -> raw (pre-rotation) coordinates; [srcW]/[srcH] are the RAW dimensions. [degrees] is the clockwise rotation to apply for display. */
 fun rawCrop(display: CropRect, srcW: Int, srcH: Int, degrees: Int): CropRect = with(display) {
     when (((degrees % 360) + 360) % 360) {
         90 -> CropRect(top, srcH - left - w, h, w)
@@ -68,8 +69,11 @@ fun rawCrop(display: CropRect, srcW: Int, srcH: Int, degrees: Int): CropRect = w
 }
 
 fun sampleSize(cropW: Int, cropH: Int, needW: Int, needH: Int): Int {
+    if (cropW <= 0 || cropH <= 0) return 1
+    val nw = maxOf(needW, 1)
+    val nh = maxOf(needH, 1)
     var s = 1
-    while (cropW / (s * 2) >= needW && cropH / (s * 2) >= needH) s *= 2
+    while (s < (1 shl 30) && cropW / (s * 2) >= nw && cropH / (s * 2) >= nh) s *= 2
     return s
 }
 
