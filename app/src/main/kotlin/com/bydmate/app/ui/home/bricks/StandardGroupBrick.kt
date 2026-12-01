@@ -1,0 +1,269 @@
+package com.bydmate.app.ui.home.bricks
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.bydmate.app.R
+import com.bydmate.app.ui.home.common.K
+import com.bydmate.app.ui.home.graphite.FitText
+import com.bydmate.app.ui.skin.withTnum
+import com.bydmate.app.ui.theme.SkinState
+import com.bydmate.bricks.BrickInstance
+import com.bydmate.bricks.BrickSettings
+import com.bydmate.bricks.BrickTypeSpec
+import com.bydmate.bricks.MetricDef
+import com.bydmate.bricks.MetricValue
+import com.bydmate.bricks.Metrics
+import com.bydmate.bricks.Thresholds
+import com.bydmate.bricks.VIEW_BAR
+import com.bydmate.bricks.VIEW_NUMBER
+import com.bydmate.bricks.VIEW_RING
+import com.bydmate.bricks.autoLayout
+import com.bydmate.bricks.groupViews
+
+/** How far past its thresholds a value is. */
+internal enum class Level { OK, WARN, ALARM }
+
+/**
+ * [v] against [t]: past `alarm` is [Level.ALARM], past `warn` is [Level.WARN] ("past" is above, or
+ * below when `above` is false). A range is judged by its far end.
+ */
+internal fun thresholdLevel(t: Thresholds?, v: MetricValue?): Level {
+    if (t == null) return Level.OK
+    val x = when (v) {
+        is MetricValue.Num -> v.v
+        is MetricValue.Span -> (if (t.above) v.max else v.min) ?: v.avg
+        else -> null
+    } ?: return Level.OK
+    fun past(limit: Double?) = limit != null && if (t.above) x >= limit else x <= limit
+    return when {
+        past(t.alarm) -> Level.ALARM
+        past(t.warn) -> Level.WARN
+        else -> Level.OK
+    }
+}
+
+/** The view a metric is drawn in: its setting when the group design has it, else the number. */
+internal fun viewOf(key: String, settings: BrickSettings): String {
+    val def = Metrics.byKey(key) ?: return VIEW_NUMBER
+    val want = settings.views[key] ?: return VIEW_NUMBER
+    return if (want in groupViews(def) && def.scaleMin != null && def.scaleMax != null) want else VIEW_NUMBER
+}
+
+/** Where [x] sits on [def]'s scale, 0..1. */
+private fun MetricDef.fraction(x: Double): Float {
+    val lo = scaleMin ?: return 0f
+    val hi = scaleMax ?: return 0f
+    if (hi <= lo) return 0f
+    return ((x - lo) / (hi - lo)).toFloat().coerceIn(0f, 1f)
+}
+
+/** The filled part of a bar for [v]: from..to, or null when there is nothing to show. */
+private fun MetricDef.span(v: MetricValue?): Pair<Float, Float>? = when (v) {
+    is MetricValue.Num -> 0f to fraction(v.v)
+    is MetricValue.Span -> {
+        val a = v.min ?: v.avg
+        val b = v.max ?: v.avg
+        if (a == null || b == null) null else fraction(a) to fraction(b)
+    }
+    else -> null
+}
+
+/**
+ * A metric group (battery, climate, trip, PHEV) in the standard design: the title, one hero metric
+ * large, the rest small in a grid. What does not fit is counted in a «+N» tag.
+ */
+@Composable
+fun StandardGroupBrick(instance: BrickInstance, spec: BrickTypeSpec, values: Map<String, MetricValue?>) {
+    val isPhev = LocalBricksPhev.current
+    val s = instance.settings
+    val lay = remember(instance, spec, isPhev) {
+        autoLayout(enabledMetrics(instance, spec, isPhev), s.hero, instance.rect.w, instance.rect.h)
+    }
+    Column(Modifier.fillMaxSize().brickCard().padding(horizontal = 18.dp, vertical = 14.dp)) {
+        BrickHeader(s.title ?: stringResource(brickTitleRes(instance.typeId)), lay.hidden)
+        Spacer(Modifier.height(6.dp))
+        val hero = lay.hero
+        if (hero != null) {
+            MetricCell(
+                hero, values[hero], viewOf(hero, s), s.thresholds[hero], hero = true,
+                modifier = Modifier.fillMaxWidth().weight(lay.heroRows.toFloat()),
+            )
+        }
+        for (row in lay.small.chunked(lay.columns)) {
+            Row(
+                Modifier.fillMaxWidth().weight(1f).padding(top = 6.dp),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                for (key in row) {
+                    MetricCell(
+                        key, values[key], viewOf(key, s), s.thresholds[key], hero = false,
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
+                    )
+                }
+                repeat(lay.columns - row.size) { Spacer(Modifier.weight(1f)) }
+            }
+        }
+        if (hero == null && lay.small.isEmpty()) Spacer(Modifier.weight(1f))
+    }
+}
+
+@Composable
+private fun BrickHeader(title: String, hidden: Int) {
+    val p = SkinState.palette
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(6.dp).background(p.accentGreen, CircleShape))
+        Spacer(Modifier.width(8.dp))
+        FitText(
+            text = title,
+            style = TextStyle(color = p.textSecondary, fontWeight = FontWeight.SemiBold, letterSpacing = 0.4.sp),
+            maxSize = 28f, minSize = 20f, modifier = Modifier.weight(1f),
+        )
+        if (hidden > 0) {
+            Box(
+                Modifier.background(p.cardBorder.copy(alpha = 0.7f), RoundedCornerShape(50))
+                    .padding(horizontal = 8.dp, vertical = 2.dp),
+            ) {
+                FitText(
+                    text = stringResource(R.string.bricks_plus_n, hidden),
+                    style = TextStyle(color = p.textSecondary, fontWeight = FontWeight.SemiBold).withTnum(),
+                    maxSize = 24f, minSize = 18f, modifier = Modifier,
+                )
+            }
+        }
+    }
+}
+
+/** One metric: its label, then the value (sized to the space) with a bar under it or a ring beside it. */
+@Composable
+@Suppress("LongParameterList")
+private fun MetricCell(
+    key: String,
+    v: MetricValue?,
+    view: String,
+    thresholds: Thresholds?,
+    hero: Boolean,
+    modifier: Modifier,
+) {
+    val p = SkinState.palette
+    val def = Metrics.byKey(key)
+    val level = thresholdLevel(thresholds, v)
+    val alert = when (level) {
+        Level.ALARM -> p.socRed
+        Level.WARN -> p.socYellow
+        Level.OK -> null
+    }
+    val gaugeColor = alert ?: p.accentGreen
+    val text = metricText(key, v)
+    Column(modifier) {
+        FitText(
+            text = stringResource(metricLabelRes(key)),
+            style = TextStyle(color = p.textMuted, fontWeight = FontWeight.Medium),
+            maxSize = if (hero) 26f else 22f, minSize = 18f, modifier = Modifier.fillMaxWidth(),
+        )
+        BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
+            val barH = if (hero) 8.dp else 5.dp
+            val bar = view == VIEW_BAR && def != null
+            val textH = if (bar) maxHeight - barH - 6.dp else maxHeight
+            val valueStyle = TextStyle(
+                color = alert ?: p.textPrimary,
+                fontWeight = if (hero) FontWeight.Bold else FontWeight.SemiBold,
+                letterSpacing = if (hero) (-0.5).sp else 0.sp,
+            ).withTnum()
+            if (view == VIEW_RING && def != null) {
+                Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+                    Ring(
+                        fraction = (v as? MetricValue.Num)?.let { def.fraction(it.v) },
+                        color = gaugeColor, track = p.cardBorder,
+                        modifier = Modifier.fillMaxHeight().padding(vertical = 4.dp).aspectRatio(1f, true),
+                    )
+                    Spacer(Modifier.width(12.dp))
+                    ValueText(text, valueStyle, textH, hero, Modifier.weight(1f))
+                }
+            } else {
+                Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center) {
+                    ValueText(text, valueStyle, textH, hero, Modifier.fillMaxWidth())
+                    if (bar && def != null) {
+                        Spacer(Modifier.height(6.dp))
+                        Bar(def.span(v), gaugeColor, p.cardBorder, Modifier.fillMaxWidth().height(barH))
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** The value as large as [height] allows (capped), shrunk further to fit the width, never wrapped. */
+@Composable
+private fun ValueText(text: String, style: TextStyle, height: Dp, hero: Boolean, modifier: Modifier) {
+    val cap = if (hero) HERO_MAX_SP else SMALL_MAX_SP
+    val sp = (height.value / LINE_FACTOR).coerceIn(MIN_SP, cap)
+    val max = sp / K
+    FitText(text = text, style = style, maxSize = max, minSize = minOf(max, MIN_SP / K), modifier = modifier)
+}
+
+@Composable
+private fun Bar(span: Pair<Float, Float>?, color: Color, track: Color, modifier: Modifier) {
+    Canvas(modifier) {
+        val r = CornerRadius(size.height / 2f)
+        drawRoundRect(track, cornerRadius = r)
+        val (a, b) = span ?: return@Canvas
+        val from = minOf(a, b) * size.width
+        val to = maxOf(a, b) * size.width
+        val w = maxOf(to - from, size.height)
+        drawRoundRect(color, topLeft = Offset(from.coerceAtMost(size.width - w), 0f), size = Size(w, size.height), cornerRadius = r)
+    }
+}
+
+@Composable
+private fun Ring(fraction: Float?, color: Color, track: Color, modifier: Modifier) {
+    Canvas(modifier) {
+        val stroke = size.minDimension * 0.12f
+        val inset = stroke / 2f
+        val box = Size(size.width - stroke, size.height - stroke)
+        val tl = Offset(inset, inset)
+        drawArc(track, RING_START, RING_SWEEP, false, tl, box, style = Stroke(stroke, cap = StrokeCap.Round))
+        if (fraction != null && fraction > 0f) {
+            drawArc(color, RING_START, RING_SWEEP * fraction, false, tl, box, style = Stroke(stroke, cap = StrokeCap.Round))
+        }
+    }
+}
+
+/** A line of text is about this much taller than its font size. */
+private const val LINE_FACTOR = 1.25f
+private const val HERO_MAX_SP = 72f
+private const val SMALL_MAX_SP = 30f
+private const val MIN_SP = 12f
+private const val RING_START = 135f
+private const val RING_SWEEP = 270f

@@ -1,0 +1,88 @@
+package com.bydmate.app.ui.home.bricks
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.bydmate.app.fork.bricks.visibleBricks
+import com.bydmate.app.ui.home.MusicControls
+import com.bydmate.app.ui.home.NowPlaying
+import com.bydmate.app.ui.home.RetroTab
+import com.bydmate.app.ui.home.graphite.FitText
+import com.bydmate.app.ui.theme.SkinState
+import com.bydmate.bricks.BrickInstance
+import com.bydmate.bricks.BrickPage
+import com.bydmate.bricks.BrickTypeSpec
+import com.bydmate.bricks.BrickTypes
+import com.bydmate.bricks.CellRect
+import com.bydmate.bricks.MetricValue
+import com.bydmate.bricks.Metrics
+
+/** What bricks other than the metric groups need from the home: the music and the app's tabs. */
+data class BrickDeps(
+    val music: State<NowPlaying>,
+    val controls: MusicControls,
+    val tabs: List<RetroTab>,
+    val onTab: (RetroTab) -> Unit,
+)
+
+/** The metrics a brick shows: its own choice, else the type's defaults, minus those this car has not got. */
+internal fun enabledMetrics(instance: BrickInstance, spec: BrickTypeSpec, isPhev: Boolean): List<String> =
+    instance.settings.metrics.ifEmpty { spec.defaults }
+        .filter { key -> Metrics.byKey(key)?.let { Metrics.available(it, isPhev, leopard5 = false) } == true }
+
+/** Every metric the visible bricks of [page] show: the one subscription of the current page. */
+internal fun pageKeys(page: BrickPage?, isPhev: Boolean): Set<String> =
+    (page?.let { visibleBricks(it, isPhev) }).orEmpty()
+        .flatMap { b -> BrickTypes.byId(b.typeId)?.let { enabledMetrics(b, it, isPhev) }.orEmpty() }
+        .toSet()
+
+/** One brick by its type; [cells] is where it sits on the grid. */
+@Composable
+@Suppress("UNUSED_PARAMETER") // cells and deps are for the single, player and buttons bricks (Tasks 9–10)
+fun BrickHost(instance: BrickInstance, values: Map<String, MetricValue?>, cells: CellRect, deps: BrickDeps) {
+    val spec = BrickTypes.byId(instance.typeId)
+    when (instance.typeId) {
+        BrickTypes.BATTERY, BrickTypes.CLIMATE, BrickTypes.TRIP, BrickTypes.PHEV ->
+            if (spec != null) StandardGroupBrick(instance, spec, values) else PlaceholderBrick(instance)
+        else -> PlaceholderBrick(instance)
+    }
+}
+
+/** The card every brick is drawn on: a soft top-lit fill, a hairline edge, rounded corners. */
+@Composable
+internal fun Modifier.brickCard(): Modifier {
+    val p = SkinState.palette
+    val shape = RoundedCornerShape(BRICK_RADIUS)
+    return this
+        .clip(shape)
+        .background(Brush.verticalGradient(listOf(p.cardSurfaceElevated, p.cardSurface)))
+        .border(1.dp, p.cardBorder, shape)
+}
+
+internal val BRICK_RADIUS = 20.dp
+
+/** Single value, player and buttons until their own designs arrive: a card with the brick's name. */
+@Composable
+private fun PlaceholderBrick(instance: BrickInstance) {
+    val p = SkinState.palette
+    Box(Modifier.fillMaxSize().brickCard().padding(16.dp), contentAlignment = Alignment.Center) {
+        FitText(
+            text = instance.settings.title ?: stringResource(brickTitleRes(instance.typeId)),
+            style = TextStyle(color = p.textMuted, fontWeight = FontWeight.Medium),
+            maxSize = 32f, minSize = 20f, modifier = Modifier,
+        )
+    }
+}

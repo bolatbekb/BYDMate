@@ -1,0 +1,134 @@
+package com.bydmate.app.ui.home.bricks
+
+import android.content.Context
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.bydmate.app.data.nativestack.VehicleKind
+import com.bydmate.app.fork.bricks.BrickHistory
+import com.bydmate.app.fork.bricks.BrickLayoutStore
+import com.bydmate.app.fork.bricks.brickValuesFlow
+import com.bydmate.app.fork.bricks.graphKeys
+import com.bydmate.app.fork.bricks.visibleBricks
+import com.bydmate.app.ui.dashboard.DashboardUiState
+import com.bydmate.app.ui.home.MusicControls
+import com.bydmate.app.ui.home.NowPlaying
+import com.bydmate.app.ui.home.RetroTab
+import com.bydmate.app.ui.theme.SkinState
+import com.bydmate.bricks.BrickInstance
+import com.bydmate.bricks.MetricValue
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+
+/** Whether the car is a PHEV, for the bricks that hide what an EV has not got. */
+internal val LocalBricksPhev = staticCompositionLocalOf { false }
+
+/** Space between neighbouring bricks; the page edge keeps the same margin. */
+private val GAP = 8.dp
+
+/**
+ * The «Конструктор» home: the saved brick layout, one swipeable page per [com.bydmate.bricks.BrickPage],
+ * each a 12 x 6 grid. Only the page on screen subscribes to the car's values; the others show dashes.
+ */
+@Composable
+fun BricksHome(
+    state: StateFlow<DashboardUiState>,
+    music: State<NowPlaying>,
+    controls: MusicControls,
+    tabs: List<RetroTab>,
+    onTab: (RetroTab) -> Unit,
+) {
+    val context = LocalContext.current
+    val phevFlow = remember(state) { state.map { it.vehicleKind == VehicleKind.HYBRID }.distinctUntilChanged() }
+    val isPhev by phevFlow.collectAsStateWithLifecycle(state.value.vehicleKind == VehicleKind.HYBRID)
+    val layout = remember(isPhev) {
+        BrickLayoutStore(context.getSharedPreferences(BrickLayoutStore.PREFS_NAME, Context.MODE_PRIVATE)).load(isPhev)
+    }
+    LaunchedEffect(layout) { BrickHistory.track(graphKeys(layout)) }
+    val pages = layout.pages
+    if (pages.isEmpty()) return
+
+    val pageCount by rememberUpdatedState(pages.size)
+    val pager = rememberPagerState { pageCount }
+    val current = pager.currentPage.coerceIn(0, pages.lastIndex)
+    // One subscription, for the page on screen; a swipe to another page starts a fresh one.
+    val values = key(current, isPhev, layout) {
+        val keys = remember { pageKeys(pages[current], isPhev) }
+        remember { brickValuesFlow(state, keys) }.collectAsStateWithLifecycle(emptyMap())
+    }
+    val deps = remember(music, controls, tabs, onTab) { BrickDeps(music, controls, tabs, onTab) }
+
+    CompositionLocalProvider(LocalBricksPhev provides isPhev) {
+        Column(Modifier.fillMaxSize().padding(GAP / 2)) {
+            HorizontalPager(state = pager, modifier = Modifier.fillMaxWidth().weight(1f)) { index ->
+                val page = pages.getOrNull(index) ?: return@HorizontalPager
+                val bricks = remember(page, isPhev) { visibleBricks(page, isPhev) }
+                BrickGrid(bricks, if (index == current) values.value else emptyMap(), deps)
+            }
+            if (pages.size > 1) PageDots(pages.size, current)
+        }
+    }
+}
+
+/** The bricks of one page, each placed on its cells of the grid. */
+@Composable
+private fun BrickGrid(bricks: List<BrickInstance>, values: Map<String, MetricValue?>, deps: BrickDeps) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val cell = cellSize(maxWidth.value, maxHeight.value)
+        for (b in bricks) {
+            key(b.id) {
+                val box = brickBounds(b.rect, cell, GAP.value)
+                Box(Modifier.offset(box.x.dp, box.y.dp).size(box.w.dp, box.h.dp)) {
+                    BrickHost(b, values, b.rect, deps)
+                }
+            }
+        }
+    }
+}
+
+/** Which page is on screen: a short pill for the current one, dots for the rest. */
+@Composable
+private fun PageDots(count: Int, current: Int) {
+    val p = SkinState.palette
+    Row(
+        Modifier.fillMaxWidth().height(20.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        repeat(count) { i ->
+            val on = i == current
+            val color by animateColorAsState(if (on) p.accentGreen else p.textMuted.copy(alpha = 0.45f), label = "dot")
+            val width by animateDpAsState(if (on) 22.dp else 8.dp, label = "dotW")
+            Box(Modifier.size(width, 8.dp).background(color, CircleShape))
+        }
+    }
+}
