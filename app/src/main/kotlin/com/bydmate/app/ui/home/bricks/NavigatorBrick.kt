@@ -1,5 +1,6 @@
 package com.bydmate.app.ui.home.bricks
 
+import android.text.format.DateFormat
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -17,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -32,6 +34,7 @@ import com.bydmate.bricks.NavInfo
 import com.bydmate.bricks.NavShow
 import com.bydmate.bricks.NavTurn
 import com.bydmate.bricks.SizeShape
+import com.bydmate.bricks.clockParts
 import com.bydmate.bricks.navActive
 import com.bydmate.bricks.navArrivalMs
 import com.bydmate.bricks.navDistance
@@ -41,7 +44,6 @@ import com.bydmate.bricks.shape
 import com.bydmate.bricks.sizeOf
 import java.time.Instant
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
@@ -67,7 +69,6 @@ internal fun navDistanceText(d: NavDistance, metres: String, km: String, locale:
     String.format(locale, "%.${d.decimals}f", d.amount) + " " + if (d.km) km else metres
 
 private val NO_NAV: Flow<NavInfo?> = flowOf(null)
-private val HH_MM: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
 
 /**
  * «Навигатор» (Ruling 14): the next manoeuvre's arrow and the distance to it at every size; by [navShow] the
@@ -143,19 +144,25 @@ private fun NavFace(info: NavInfo, shape: SizeShape, show: NavShow, modifier: Mo
     }
 }
 
-/** «Прибытие 14:05 · Осталось 12 км», the parts it knows; null when it knows neither. */
+/**
+ * «Прибытие 14:05 · Осталось 12 км», the parts it knows; null when it knows neither. The arrival follows the
+ * system 12/24-hour setting and the app language's AM/PM order, as the clock brick does.
+ */
 @Composable
 private fun etaText(info: NavInfo, metres: String, km: String): String? {
-    val arrival = remember(info) {
+    val context = LocalContext.current
+    val parts = remember(info, context) {
         navArrivalMs(System.currentTimeMillis(), info.etaSec)
-            ?.let { HH_MM.format(Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault())) }
+            ?.let { Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()) }
+            ?.let { clockParts(it.hour, it.minute, DateFormat.is24HourFormat(context)) }
     }
+    val arrival = parts?.let { amPmText("${it.hours}:${it.minutes}", it.pm) }
     val left = navDistance(info.remainM)?.let { navDistanceText(it, metres, km) }
-    val parts = listOfNotNull(
+    val texts = listOfNotNull(
         arrival?.let { stringResource(R.string.bricks_nav_arrive, it) },
         left?.let { stringResource(R.string.bricks_nav_left, it) },
     )
-    return parts.takeIf { it.isNotEmpty() }?.joinToString(" · ")
+    return texts.takeIf { it.isNotEmpty() }?.joinToString(" · ")
 }
 
 @Composable

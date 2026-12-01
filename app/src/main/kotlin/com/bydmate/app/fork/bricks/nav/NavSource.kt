@@ -23,10 +23,9 @@ object NavSource {
     fun flow(context: Context): Flow<NavInfo?> {
         val app = context.applicationContext
         return flow {
-            val demo = DemoMode.isOn(app)
             while (true) {
                 val now = System.currentTimeMillis()
-                emit(if (demo) demoNav(now) else fromHub(NavGuidanceHub.snapshot(now)))
+                emit(if (DemoMode.isOn(app)) demoNav(now) else fromHub(NavGuidanceHub.snapshot(now)))
                 delay(POLL_MS)
             }
         }.retrying("nav", null).flowOn(Dispatchers.Default).distinctUntilChanged()

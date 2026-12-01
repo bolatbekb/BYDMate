@@ -12,10 +12,21 @@ import org.junit.Test
 class NoBrandTest {
     private fun word(vararg cp: Int): String = cp.joinToString("") { String(Character.toChars(it)) }
 
+    private val latin = word(121, 97, 110, 100, 101, 120)
+    private val cyrillic = word(1103, 1085, 1076, 1077, 1082, 1089)
+
+    /** IGNORE_CASE in Kotlin also sets UNICODE_CASE, so Cyrillic matches in any case too. */
+    private val bad = Regex("$latin|$cyrillic|\\bDM-?[iop]\\b", RegexOption.IGNORE_CASE)
+
+    @Test fun patternCatchesEveryCase() {
+        val spellings = listOf(latin, cyrillic).flatMap { w ->
+            listOf(w, w.replaceFirstChar { it.uppercaseChar() }, w.uppercase())
+        } + listOf("DM-i", "dm-p", "DMo")
+        assertTrue(spellings.size == 9)
+        spellings.forEach { s -> assertTrue(s.length.toString(), bad.containsMatchIn("route: $s app")) }
+    }
+
     @Test fun noNavigatorBrandNorHybridType() {
-        val latin = word(121, 97, 110, 100, 101, 120)
-        val cyrillic = word(1103, 1085, 1076, 1077, 1082, 1089)
-        val bad = Regex("(?i)$latin|$cyrillic|\\bDM-?[iop]\\b")
         val roots = listOf("../bricks-core/src/main", "src/main/kotlin/com/bydmate/app/fork/bricks", "src/main/kotlin/com/bydmate/app/ui/home/bricks")
         val files = roots.flatMap { File(it).walkTopDown().filter { f -> f.isFile }.toList() } +
             File("src/main/res").walkTopDown().filter { it.isFile && (it.name == "strings_fork_bricks.xml" || it.name.startsWith("bricks_")) }
