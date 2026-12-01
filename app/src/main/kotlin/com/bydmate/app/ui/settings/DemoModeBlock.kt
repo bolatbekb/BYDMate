@@ -5,6 +5,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.CardDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -32,6 +36,19 @@ internal fun DemoModeBlock() {
                 checked = DemoMode.isOn(context),
                 onCheckedChange = { DemoMode.setAndRestart(context, it) },
             )
+            if (DemoMode.isOn(context)) {
+                var parked by remember { mutableStateOf(DemoMode.parked) }
+                SettingDivider()
+                SettingToggleRow(
+                    title = stringResource(R.string.settings_demo_parked_title),
+                    description = stringResource(R.string.settings_demo_parked_desc),
+                    checked = parked,
+                    onCheckedChange = {
+                        parked = it
+                        DemoMode.setParked(context, it)
+                    },
+                )
+            }
         }
     }
 }
