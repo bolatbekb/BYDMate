@@ -47,13 +47,33 @@ internal fun graphCellFonts(heightDp: Float, hero: Boolean): CellFonts {
 internal data class RowSplit(val hero: Float, val graph: Float, val small: Float)
 
 internal fun rowSplit(totalDp: Float, size: BrickSize, graph: Boolean): RowSplit {
-    val (h, g, s) = when {
-        size == BrickSize.S -> Triple(0.58f, 0f, 0.42f)
-        size == BrickSize.M -> Triple(0.40f, 0f, 0.30f)
-        graph -> Triple(0.30f, 0.26f, 0.22f)
-        else -> Triple(0.28f, 0f, 0.24f)
+    val (h, g, s) = when (size) {
+        // One line: the whole height is the line; there are no rows.
+        BrickSize.C1x1, BrickSize.C2x1, BrickSize.C3x1 -> Triple(1f, 0f, 0f)
+        BrickSize.S, BrickSize.C4x2 -> Triple(0.58f, 0f, 0.42f)
+        BrickSize.C3x3 -> Triple(0.34f, 0f, 0.22f)
+        BrickSize.M -> Triple(0.40f, 0f, 0.30f)
+        BrickSize.C3x4 -> if (graph) Triple(0.26f, 0.20f, 0.18f) else Triple(0.24f, 0f, 0.19f)
+        BrickSize.C4x4, BrickSize.L -> if (graph) Triple(0.30f, 0.26f, 0.22f) else Triple(0.28f, 0f, 0.24f)
     }
     return RowSplit(h * totalDp, g * totalDp, s * totalDp)
+}
+
+private const val MIN_LINE_VALUE = 12f
+private const val LINE_VALUE_MAX = 56f
+private const val LINE_LABEL_RATIO = 0.5f
+/** The least a one-line label shrinks to (sp). */
+internal const val MIN_LINE_LABEL = 10f
+private const val LINE_LABEL_MAX = 22f
+
+/**
+ * The fonts (sp) of a one-line value [heightDp] tall (1×1, 2×1, 3×1): the value fills the line (12..56 sp),
+ * the label is half of it (10..22 sp).
+ */
+internal fun lineFonts(heightDp: Float): CellFonts {
+    val value = (heightDp / LINE).coerceIn(MIN_LINE_VALUE, LINE_VALUE_MAX)
+    val label = (value * LINE_LABEL_RATIO).coerceIn(MIN_LINE_LABEL, LINE_LABEL_MAX)
+    return CellFonts(label, value, MIN_LINE_VALUE)
 }
 
 private const val MIN_COL_DP = 96f

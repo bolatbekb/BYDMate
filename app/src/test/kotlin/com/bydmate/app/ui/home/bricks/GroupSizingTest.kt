@@ -40,6 +40,27 @@ class GroupSizingTest {
         eq(RowSplit(30f, 26f, 22f), rowSplit(100f, BrickSize.L, true)); eq(RowSplit(28f, 0f, 24f), rowSplit(100f, BrickSize.L, false))
     }
 
+    @Test fun fourByTwoSplitsLikeS() = eq(rowSplit(100f, BrickSize.S, false), rowSplit(100f, BrickSize.C4x2, false))
+    @Test fun rowsOfNewSizes() {
+        eq(RowSplit(34f, 0f, 22f), rowSplit(100f, BrickSize.C3x3, false))
+        eq(RowSplit(26f, 20f, 18f), rowSplit(100f, BrickSize.C3x4, true)); eq(RowSplit(24f, 0f, 19f), rowSplit(100f, BrickSize.C3x4, false))
+        eq(RowSplit(30f, 26f, 22f), rowSplit(100f, BrickSize.C4x4, true)); eq(RowSplit(28f, 0f, 24f), rowSplit(100f, BrickSize.C4x4, false))
+        eq(RowSplit(100f, 0f, 0f), rowSplit(100f, BrickSize.C3x1, true)); eq(RowSplit(100f, 0f, 0f), rowSplit(100f, BrickSize.C3x1, false))
+        eq(RowSplit(100f, 0f, 0f), rowSplit(100f, BrickSize.C1x1, false)); eq(RowSplit(100f, 0f, 0f), rowSplit(100f, BrickSize.C2x1, false))
+    }
+
+    /** One line: the value fills it (12..56 sp), the label is half the value within 10..22 sp — all in sp. */
+    @Test fun lineFontsInSp() {
+        eq(CellFonts(10f, 12f, 12f), lineFonts(10f)) // floors
+        eq(CellFonts(16f, 32f, 12f), lineFonts(40f)) // label = value × 0.5
+        eq(CellFonts(22f, 44f, 12f), lineFonts(55f)) // label at its 22 sp cap
+        eq(CellFonts(22f, 56f, 12f), lineFonts(200f)) // value at its 56 sp cap
+        for (h in 10..200 step 5) {
+            val f = lineFonts(h.toFloat())
+            assertEquals("$h", (f.valueSp * 0.5f).coerceIn(10f, 22f), f.labelSp, 0.001f)
+        }
+    }
+
     @Test fun columnsByWidth() = assertEquals(
         listOf(3, 2, 1, 1, 2),
         listOf(columnsFor(400f, 3), columnsFor(300f, 3), columnsFor(200f, 2), columnsFor(90f, 2), columnsFor(1000f, 2)),

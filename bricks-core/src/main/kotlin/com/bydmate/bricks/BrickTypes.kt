@@ -3,7 +3,7 @@ package com.bydmate.bricks
 /** [supported] null = all metrics of the type. */
 data class DesignSpec(val id: String, val supported: Set<String>? = null)
 
-enum class CatalogGroup { ENERGY, PHEV, CLIMATE, TRIPS, MEDIA, BUTTONS, SINGLE }
+enum class CatalogGroup { ENERGY, PHEV, CLIMATE, TRIPS, INFO, MEDIA, BUTTONS, SINGLE }
 
 data class BrickTypeSpec(
     val id: String,
@@ -24,6 +24,8 @@ object BrickTypes {
     const val SINGLE = "single"
     const val PLAYER = "player"
     const val BUTTONS = "buttons"
+    const val CLOCK = "clock"
+    const val WEATHER = "weather"
 
     private val standard = listOf(DesignSpec(STANDARD_DESIGN))
 
@@ -42,8 +44,8 @@ object BrickTypes {
         defaultViews = views.mapKeys { "$prefix.${it.key}" },
     )
 
-    private fun plain(id: String, catalog: CatalogGroup) =
-        BrickTypeSpec(id, emptyList(), emptyList(), standard, catalog)
+    private fun plain(id: String, catalog: CatalogGroup, sizes: List<BrickSize> = BrickSize.entries) =
+        BrickTypeSpec(id, emptyList(), emptyList(), standard, catalog, sizes = sizes)
 
     val ALL: List<BrickTypeSpec> = listOf(
         group(
@@ -64,8 +66,10 @@ object BrickTypes {
             phevOnly = true,
         ),
         plain(SINGLE, CatalogGroup.SINGLE),
-        plain(PLAYER, CatalogGroup.MEDIA),
+        plain(PLAYER, CatalogGroup.MEDIA, BrickSize.entries - BrickSize.C1x1),
         plain(BUTTONS, CatalogGroup.BUTTONS),
+        plain(CLOCK, CatalogGroup.INFO),
+        plain(WEATHER, CatalogGroup.INFO),
     )
 
     private val index = ALL.associateBy { it.id }

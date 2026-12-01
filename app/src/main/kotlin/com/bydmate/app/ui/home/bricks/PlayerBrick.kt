@@ -49,23 +49,32 @@ import com.bydmate.bricks.BrickInstance
 import com.bydmate.bricks.BrickSize
 import com.bydmate.bricks.sizeOf
 
-/** What the player draws at a size, besides the track and ⏯. */
+/** What the player draws at a size, besides the track and ⏯; [stacked] puts the art above the text. */
 internal data class PlayerParts(
     val art: Boolean,
     val skip: Boolean,
     val artist: Boolean,
     val progress: Boolean,
     val source: Boolean,
+    val stacked: Boolean = false,
 )
 
-/** S: the track and ⏯; M: + the art, ⏮ ⏭ and the artist; L: + the progress and the source. */
+/** Ruling 10: the player's parts by size; 1×1 (not allowed for the player) draws as 2×1. */
 internal fun playerParts(size: BrickSize): PlayerParts = when (size) {
-    BrickSize.S -> PlayerParts(art = false, skip = false, artist = false, progress = false, source = false)
-    BrickSize.M -> PlayerParts(art = true, skip = true, artist = true, progress = false, source = false)
-    BrickSize.L -> PlayerParts(art = true, skip = true, artist = true, progress = true, source = true)
+    BrickSize.C1x1, BrickSize.C2x1, BrickSize.S, BrickSize.C4x2 -> PlayerParts(false, false, false, false, false)
+    BrickSize.C3x1 -> PlayerParts(false, skip = true, artist = false, progress = false, source = false)
+    BrickSize.C3x3 -> PlayerParts(true, skip = true, artist = true, progress = false, source = false, stacked = true)
+    BrickSize.M -> PlayerParts(true, skip = true, artist = true, progress = false, source = false)
+    BrickSize.C3x4 -> PlayerParts(true, skip = true, artist = true, progress = true, source = false, stacked = true)
+    BrickSize.C4x4 -> PlayerParts(true, skip = true, artist = true, progress = true, source = false)
+    BrickSize.L -> PlayerParts(true, skip = true, artist = true, progress = true, source = true)
 }
 
-/** The media player by size ([playerParts]). The music is read only here. */
+/**
+ * The media player by size ([playerParts]): without the art one line (the track, ⏯, and ⏮ ⏭ when the
+ * size has them); with it the art beside the text, or above it when [PlayerParts.stacked], then the
+ * progress and the keys. The music is read only here.
+ */
 @Composable
 fun PlayerBrick(instance: BrickInstance, deps: BrickDeps) {
     val np = deps.music.value
@@ -78,17 +87,28 @@ fun PlayerBrick(instance: BrickInstance, deps: BrickDeps) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 TrackText(np, parts, Modifier.weight(1f))
+                if (parts.skip) {
+                    PlayerButton(Icons.Rounded.SkipPrevious, stringResource(R.string.bricks_prev), 36.dp, deps.controls::previous)
+                }
                 PlayPause(np, deps)
+                if (parts.skip) {
+                    PlayerButton(Icons.Rounded.SkipNext, stringResource(R.string.bricks_next), 36.dp, deps.controls::next)
+                }
             }
         } else {
             Column(Modifier.fillMaxSize().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Row(
-                    Modifier.fillMaxWidth().weight(1f),
-                    horizontalArrangement = Arrangement.spacedBy(14.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Art(np)
-                    TrackText(np, parts, Modifier.weight(1f))
+                if (parts.stacked) {
+                    Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) { Art(np) }
+                    TrackText(np, parts, Modifier.fillMaxWidth())
+                } else {
+                    Row(
+                        Modifier.fillMaxWidth().weight(1f),
+                        horizontalArrangement = Arrangement.spacedBy(14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Art(np)
+                        TrackText(np, parts, Modifier.weight(1f))
+                    }
                 }
                 np.durationMs?.takeIf { parts.progress && np.positionMs != null && it > 0 }?.let { Progress(np, it) }
                 Row(

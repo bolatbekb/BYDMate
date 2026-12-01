@@ -57,7 +57,6 @@ import com.bydmate.app.ui.home.bricks.cellSize
 import com.bydmate.app.ui.skin.Card
 import com.bydmate.app.ui.theme.SkinState
 import com.bydmate.bricks.BrickInstance
-import com.bydmate.bricks.BrickSize
 import com.bydmate.bricks.BrickTypes
 import com.bydmate.bricks.EditOps
 import com.bydmate.bricks.EditSession
@@ -94,8 +93,9 @@ private const val HIDDEN_ALPHA = 0.35f
 
 /**
  * The current page of [session] in edit mode: the cell lines behind, a «＋» box on every gap a brick
- * fits ([onGap] with the gap), every brick wobbling, draggable, resizable by its four corner handles,
- * with ✕ and ⚙ in the middle of its top edge. A brick
+ * fits ([onGap] with the gap; every gap fits 1×1, so every gap has one), every brick wobbling, draggable,
+ * resizable by its four corner handles, with ✕ and ⚙ in the middle of its top edge (⚙ at the bottom on a
+ * brick one cell wide). A brick
  * this car does not show (PHEV-only on an EV) is a faint placeholder with its ✕: it holds its cells.
  * Every change goes to [onSession]; ⚙ calls [onSettings] with the id.
  */
@@ -228,25 +228,35 @@ private fun CellLines() {
 
 /**
  * ✕ and ⚙ (not on the player: nothing to set) side by side in the middle of the top edge, a little
- * past it: the four corners belong to the resize handles.
+ * past it: the four corners belong to the resize handles. A brick one cell wide has no room for both
+ * up there (ruling 12): ✕ stays at the top, ⚙ goes to the middle of the bottom edge.
  */
 @Composable
 private fun BrickChrome(brick: BrickInstance, onRemove: () -> Unit, onSettings: () -> Unit) {
+    val settings: @Composable () -> Unit = {
+        if (brick.typeId != BrickTypes.PLAYER) {
+            ChromeKey(stringResource(R.string.bricks_edit_settings), onSettings) { Icons.Filled.Settings }
+        }
+    }
+    val narrow = brick.rect.w == 1
     Box(Modifier.fillMaxSize()) {
         TopKeys {
             ChromeKey(stringResource(R.string.bricks_edit_delete), onRemove) { Icons.Filled.Close }
-            if (brick.typeId != BrickTypes.PLAYER) {
-                ChromeKey(stringResource(R.string.bricks_edit_settings), onSettings) { Icons.Filled.Settings }
-            }
+            if (!narrow) settings()
         }
+        if (narrow) EdgeKeys(Alignment.BottomCenter, settings)
     }
 }
 
 /** The edit keys in a row, centred on the brick's top edge and [KEY_OVERHANG] past it. */
 @Composable
-private fun BoxScope.TopKeys(keys: @Composable () -> Unit) {
+private fun BoxScope.TopKeys(keys: @Composable () -> Unit) = EdgeKeys(Alignment.TopCenter, keys)
+
+/** The edit keys in a row, centred on the brick's top or bottom edge ([at]) and [KEY_OVERHANG] past it. */
+@Composable
+private fun BoxScope.EdgeKeys(at: Alignment, keys: @Composable () -> Unit) {
     Row(
-        Modifier.align(Alignment.TopCenter).offset(y = -KEY_OVERHANG),
+        Modifier.align(at).offset(y = if (at == Alignment.TopCenter) -KEY_OVERHANG else KEY_OVERHANG),
         horizontalArrangement = Arrangement.spacedBy(KEY_SPACING),
     ) { keys() }
 }
@@ -289,9 +299,3 @@ private fun SolidKey(modifier: Modifier, content: @Composable () -> Unit) {
     ) { content() }
 }
 
-/** The «S»/«M»/«L» text of [s] (the resize outline's label). */
-internal fun sizeLabel(s: BrickSize): Int = when (s) {
-    BrickSize.S -> R.string.bricks_size_s
-    BrickSize.M -> R.string.bricks_size_m
-    BrickSize.L -> R.string.bricks_size_l
-}

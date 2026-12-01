@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
@@ -33,6 +34,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -50,7 +52,9 @@ import com.bydmate.bricks.MetricDef
 import com.bydmate.bricks.MetricKind
 import com.bydmate.bricks.MetricValue
 import com.bydmate.bricks.Metrics
+import com.bydmate.bricks.SizeShape
 import com.bydmate.bricks.SizedLayout
+import com.bydmate.bricks.shape
 import com.bydmate.bricks.Thresholds
 import com.bydmate.bricks.VIEW_BAR
 import com.bydmate.bricks.VIEW_RING
@@ -137,9 +141,10 @@ internal fun MetricDef.span(v: MetricValue?): Pair<Float, Float>? = when (v) {
 }
 
 /**
- * A metric group (battery, climate, trip, PHEV) in the standard design, by its size (S/M/L): the title,
- * one hero metric large, at L maybe a full-width graph strip, the rest small in a grid. What does not
- * fit is counted in a «+N» tag.
+ * A metric group (battery, climate, trip, PHEV) in the standard design, by its size (ruling 7). At 1×1
+ * the type's icon over the hero's value; at 2×1 and 3×1 one line (label, hero, then at 3×1 a small value
+ * or a sparkline). Larger: the title, one hero metric large, maybe a full-width graph strip (at 3×4 and
+ * 4×4 below the small cells), the rest small in a grid. What does not fit is counted in a «+N» tag.
  */
 @Composable
 fun StandardGroupBrick(instance: BrickInstance, spec: BrickTypeSpec, values: Map<String, MetricValue?>) {
@@ -149,24 +154,104 @@ fun StandardGroupBrick(instance: BrickInstance, spec: BrickTypeSpec, values: Map
     val enabled = remember(s, spec, isPhev) { enabledKeys(s, spec, isPhev) }
     // One ticker for every graph of the brick (strip and cells), only when the brick draws a graph.
     val tick = if (enabled.any { isGraphView(groupView(s, spec, it, size)) }) rememberGraphTick() else null
+    val compact = size.shape == SizeShape.TINY || size.shape == SizeShape.ROW
     BrickCard {
-        BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 14.dp)) {
+        BoxWithConstraints(
+            Modifier.fillMaxSize().padding(horizontal = if (compact) 12.dp else 18.dp, vertical = if (compact) 8.dp else 14.dp),
+        ) {
             val maxColumns = columnsFor(maxWidth.value, sizePlan(size, hasGraph = false).columns)
             val lay = remember(enabled, s, spec, size, maxColumns) {
                 sizedLayout(enabled, s.hero, size, { groupView(s, spec, it, size) }, maxColumns)
             }
-            Column(Modifier.fillMaxSize()) {
-                BrickHeader(s.title ?: stringResource(brickTitleRes(instance.typeId)), lay.hidden)
-                Spacer(Modifier.height(6.dp))
-                BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
-                    GroupRows(lay, size, maxHeight.value, values, s, spec, tick)
+            when (size.shape) {
+                SizeShape.TINY -> TinyGroup(instance.typeId, lay, values, s, maxHeight.value)
+                SizeShape.ROW -> RowGroup(lay, lay.graph?.let { groupView(s, spec, it, size) }, values, s, maxHeight.value, tick)
+                else -> Column(Modifier.fillMaxSize()) {
+                    BrickHeader(s.title ?: stringResource(brickTitleRes(instance.typeId)), lay.hidden)
+                    Spacer(Modifier.height(6.dp))
+                    BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
+                        GroupRows(lay, size, maxHeight.value, values, s, spec, tick)
+                    }
                 }
             }
         }
     }
 }
 
-/** The hero, the graph strip and the rows of small cells, each as tall as [rowSplit] gives out of [totalDp]. */
+/** 1×1: the type's line icon (ruling 11) over the hero's value; no title, no «+N». */
+@Composable
+private fun TinyGroup(typeId: String, lay: SizedLayout, values: Map<String, MetricValue?>, s: BrickSettings, totalDp: Float) {
+    val p = SkinState.palette
+    val hero = lay.hero
+    val valueDp = totalDp * (1f - TINY_ICON_SHARE)
+    Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+        Icon(
+            painterResource(brickIconRes(typeId, null)), contentDescription = null, tint = p.accentGreen,
+            modifier = Modifier.fillMaxWidth().weight(TINY_ICON_SHARE).padding(bottom = 2.dp),
+        )
+        Box(Modifier.fillMaxWidth().weight(1f - TINY_ICON_SHARE), contentAlignment = Alignment.Center) {
+            RowValue(hero, values, s, lineFonts(valueDp), Modifier)
+        }
+    }
+}
+
+/**
+ * 2×1 and 3×1: one line: the caption (else the hero's label) at the left, the hero's value; at 3×1 then
+ * the graph metric's sparkline on the brick's [tick], or else the first small value.
+ */
+@Composable
+@Suppress("LongParameterList")
+private fun RowGroup(
+    lay: SizedLayout,
+    graphView: String?,
+    values: Map<String, MetricValue?>,
+    s: BrickSettings,
+    totalDp: Float,
+    tick: State<Long>?,
+) {
+    val p = SkinState.palette
+    val hero = lay.hero
+    val f = lineFonts(totalDp)
+    Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+        val label = s.title ?: hero?.let { stringResource(metricLabelRes(it)) }
+        if (label != null) {
+            FitText(
+                text = label,
+                style = brickText(p.textMuted, FontWeight.Medium),
+                maxSize = f.labelSp / K, minSize = MIN_LINE_LABEL / K, modifier = Modifier.weight(ROW_LABEL_WEIGHT),
+            )
+            Spacer(Modifier.width(10.dp))
+        }
+        RowValue(hero, values, s, f, Modifier.weight(ROW_VALUE_WEIGHT))
+        val graph = lay.graph
+        val small = lay.small.firstOrNull()
+        if (graph != null && tick != null) {
+            Spacer(Modifier.width(10.dp))
+            val alert = alertColor(s.thresholds[graph], values[graph])
+            Sparkline(
+                graph, graphMinutes(graphView ?: ""), p.accentGreen, alert ?: p.accentGreen, p.cardBorder,
+                Modifier.weight(ROW_VALUE_WEIGHT).fillMaxHeight().padding(vertical = 4.dp), tick = tick,
+            )
+        } else if (small != null) {
+            Spacer(Modifier.width(10.dp))
+            RowValue(small, values, s, lineFonts(totalDp * SMALL_RATIO), Modifier.weight(ROW_VALUE_WEIGHT))
+        }
+    }
+}
+
+@Composable
+private fun RowValue(key: String?, values: Map<String, MetricValue?>, s: BrickSettings, f: CellFonts, modifier: Modifier) {
+    val p = SkinState.palette
+    val v = key?.let { values[it] }
+    val text = key?.let { metricText(it, v) } ?: DASH
+    val fitTo = key?.let { k -> Metrics.byKey(k)?.let(::widestSample)?.let { widerMask(text, metricText(k, it)) } }
+    ValueText(text, fitTo, alertColor(key?.let { s.thresholds[it] }, v) ?: p.textPrimary, f, hero = true, modifier)
+}
+
+/**
+ * The hero, the graph strip and the rows of small cells, each as tall as [rowSplit] gives out of [totalDp];
+ * with [SizedLayout.graphLast] the strip goes under the small rows.
+ */
 @Composable
 @Suppress("LongParameterList")
 private fun GroupRows(
@@ -188,12 +273,15 @@ private fun GroupRows(
             )
         }
         val graph = lay.graph
-        if (graph != null && tick != null) {
-            GraphStrip(
-                graph, values[graph], groupView(s, spec, graph, size), s.thresholds[graph],
-                Modifier.fillMaxWidth().height(split.graph.dp).padding(top = ROW_GAP), tick,
-            )
+        val strip: @Composable () -> Unit = {
+            if (graph != null && tick != null) {
+                GraphStrip(
+                    graph, values[graph], groupView(s, spec, graph, size), s.thresholds[graph],
+                    Modifier.fillMaxWidth().height(split.graph.dp).padding(top = ROW_GAP), tick,
+                )
+            }
         }
+        if (!lay.graphLast) strip()
         for (keys in lay.small.chunked(lay.columns)) {
             Row(
                 Modifier.fillMaxWidth().height(split.small.dp).padding(top = ROW_GAP),
@@ -208,6 +296,7 @@ private fun GroupRows(
                 repeat(lay.columns - keys.size) { Spacer(Modifier.weight(1f)) }
             }
         }
+        if (lay.graphLast) strip()
     }
 }
 
@@ -299,7 +388,7 @@ private fun MetricCell(
                     Spacer(Modifier.width(12.dp))
                     ValueText(text, fitTo, valueColor, f, hero, Modifier.weight(1f))
                 }
-            graph && tick != null -> {
+            graph -> {
                 ValueText(text, fitTo, valueColor, f, hero, Modifier.fillMaxWidth())
                 GraphCellLine(key, graphMinutes(view), gaugeColor, f.labelSp, tick)
             }
@@ -455,5 +544,9 @@ private val COL_GAP = 16.dp
 private const val STRIP_LINE_SHARE = 0.34f
 private const val STRIP_VALUE_MAX = 30f
 private const val DEFAULT_DIGITS = 3
+
+/** One-line sizes: each value's share of the width (the label takes [ROW_LABEL_WEIGHT]), the small value's line share. */
+private const val ROW_VALUE_WEIGHT = 1f
+private const val SMALL_RATIO = 0.7f
 private const val RING_START = 135f
 private const val RING_SWEEP = 270f

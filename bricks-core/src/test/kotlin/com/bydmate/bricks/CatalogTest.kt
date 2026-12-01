@@ -56,9 +56,19 @@ class CatalogTest {
         assertTrue(ph.contains("phev")); assertFalse(ph.contains("weather"))
     }
 
+    @Test fun sizesPerType() {
+        val all = BrickSize.entries
+        listOf("battery", "climate", "trip", "phev", "single", "buttons", "clock", "weather").forEach { assertEquals(it, all, BrickTypes.byId(it)!!.sizes) }
+        assertEquals(all - BrickSize.C1x1, BrickTypes.byId("player")!!.sizes)
+    }
+    @Test fun weatherIsInfo() = assertEquals(CatalogGroup.INFO, BrickTypes.byId("weather")!!.group)
+    @Test fun templatesUseAllowedSizes() = listOf(true, false).forEach { phev ->
+        Templates.default(phev).pages.flatMap { it.bricks }.forEach { b -> assertTrue(b.id, sizeOf(b.rect)!! in allowedSizes(b.typeId)) }
+    }
+
     @Test fun typeTablePinned() {
-        assertEquals(listOf("battery", "climate", "trip", "phev", "single", "player", "buttons"), BrickTypes.ALL.map { it.id })
-        BrickTypes.ALL.forEach { assertEquals(BrickSize.entries, it.sizes) }
+        assertEquals(listOf("battery", "climate", "trip", "phev", "single", "player", "buttons", "clock", "weather"), BrickTypes.ALL.map { it.id })
+        sizesPerType()
         assertEquals(listOf("phev"), BrickTypes.ALL.filter { it.phevOnly }.map { it.id })
         assertEquals("graph15", BrickTypes.byId("battery")!!.defaultViews["bat.power"])
         assertEquals(8, BrickTypes.byId("battery")!!.defaults.size)
@@ -69,13 +79,37 @@ class CatalogTest {
     }
 
     @Test fun catalogOrderAndPhev() {
-        assertEquals(listOf("battery", "climate", "trip", "player", "buttons", "single"), Catalog.types(false).map { it.id })
-        assertEquals(listOf("battery", "phev", "climate", "trip", "player", "buttons", "single"), Catalog.types(true).map { it.id })
+        assertEquals(listOf("battery", "climate", "trip", "clock", "weather", "player", "buttons", "single"), Catalog.types(false).map { it.id })
+        assertEquals(listOf("battery", "phev", "climate", "trip", "clock", "weather", "player", "buttons", "single"), Catalog.types(true).map { it.id })
     }
 
     @Test fun areaFitFirst() {
         val onlyL = BrickTypes.byId("trip")!!.copy(id = "bigOnly", sizes = listOf(BrickSize.L))
         val e = Catalog.forArea(listOf(onlyL, BrickTypes.byId("trip")!!), CellRect(0, 4, 6, 2))
-        assertEquals(listOf("trip" to BrickSize.S, "bigOnly" to null), e.map { it.type.id to it.size })
+        assertEquals(listOf("trip" to BrickSize.C4x2, "bigOnly" to null), e.map { it.type.id to it.size })
+    }
+    @Test fun roomSizesInGapAndPage() {
+        val player = BrickTypes.byId("player")!!
+        val bat = BrickTypes.byId("battery")!!
+        val empty = BrickPage("p", emptyList())
+        assertEquals(emptyList<BrickSize>(), Catalog.roomSizes(player, CellRect(11, 5, 1, 1), empty))
+        assertEquals(listOf(BrickSize.C1x1), Catalog.roomSizes(bat, CellRect(11, 5, 1, 1), empty))
+        assertEquals(BrickSize.entries, Catalog.roomSizes(bat, null, empty))
+    }
+
+    @Test fun roomSizesOnAFullishPageFollowFirstFree() {
+        val bat = BrickTypes.byId("battery")!!
+        // Everything but the last row is taken: only one-row sizes fit, in the type's order.
+        val wall = BrickInstance("w", "battery", STANDARD_DESIGN, CellRect(0, 0, 12, 5), BrickSettings())
+        val page = BrickPage("p", listOf(wall))
+        assertEquals(listOf(BrickSize.C1x1, BrickSize.C2x1, BrickSize.C3x1), Catalog.roomSizes(bat, null, page))
+        assertEquals(listOf(BrickSize.C2x1, BrickSize.C3x1), Catalog.roomSizes(BrickTypes.byId("player")!!, null, page))
+    }
+
+    @Test fun playerSkipsOneByOneGap() {
+        val e = Catalog.forArea(Catalog.types(false), CellRect(11, 5, 1, 1))
+        assertEquals(null, e.first { it.type.id == "player" }.size)
+        assertEquals(BrickSize.C1x1, e.first { it.type.id == "battery" }.size)
+        assertTrue(e.takeWhile { it.size != null }.none { it.type.id == "player" })
     }
 }

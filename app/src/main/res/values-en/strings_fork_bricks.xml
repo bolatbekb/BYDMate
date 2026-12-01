@@ -84,9 +84,6 @@
     <string name="bricks_terrain_smart">Smart</string>
     <!-- editor (plan 2, Task 11) -->
     <string name="bricks_edit_parked">Editing only when parked</string>
-    <string name="bricks_size_s">S</string>
-    <string name="bricks_size_m">M</string>
-    <string name="bricks_size_l">L</string>
     <string name="bricks_edit_delete">Delete</string>
     <string name="bricks_edit_settings">Settings</string>
     <!-- editor bar (plan 2, Task 12) -->
@@ -123,7 +120,7 @@
     <string name="bricks_set_metrics">Metrics</string>
     <string name="bricks_set_main">Main</string>
     <string name="bricks_set_view">View</string>
-    <string name="bricks_set_small_number">shown as a number in size S</string>
+    <string name="bricks_set_size_number">shown as a number in size %1$s</string>
     <string name="bricks_set_thresholds">Colour thresholds</string>
     <string name="bricks_set_warn">Yellow from</string>
     <string name="bricks_set_alarm">Red from</string>
@@ -143,4 +140,47 @@
     <string name="bricks_view_bar">Bar</string>
     <string name="bricks_view_ring">Ring</string>
     <string name="bricks_group_drive">Driving</string>
+
+    <!-- «Дата и время» (plan 3a) -->
+    <string name="bricks_cat_info">Time &amp; weather</string>
+    <string name="bricks_title_clock">Date &amp; time</string>
+    <string name="bricks_set_clock_style">Style</string>
+    <string name="bricks_clock_line">One line</string>
+    <string name="bricks_clock_stacked">Stacked</string>
+    <string name="bricks_clock_analog">Hands</string>
+    <string name="bricks_clock_dots">Hands, dots</string>
+    <string name="bricks_clock_graphite">Graphite</string>
+    <string name="bricks_clock_sunrise">Sunrise %1$s</string>
+    <string name="bricks_clock_sunset">Sunset %1$s</string>
+    <string name="bricks_clock_polar_day">Polar day</string>
+    <string name="bricks_clock_polar_night">Polar night</string>
+    <string name="bricks_clock_am">AM</string>
+    <string name="bricks_clock_pm">PM</string>
+
+    <!-- «Погода» (plan 3a) -->
+    <string name="bricks_title_weather">Weather</string>
+    <string name="bricks_set_weather_city">City (when there is no GPS)</string>
+    <string name="bricks_weather_find">Find</string>
+    <string name="bricks_weather_clear">Clear</string>
+    <string name="bricks_weather_city_found">Found: %1$s</string>
+    <string name="bricks_weather_city_not_found">City not found</string>
+    <string name="bricks_weather_place_gps">Now: by the car\'s GPS</string>
+    <string name="bricks_weather_place_city">Now: %1$s</string>
+    <string name="bricks_weather_no_place">No place: set a city</string>
+    <string name="bricks_weather_offline">Offline</string>
+    <string name="bricks_weather_updated">Updated %1$s</string>
+    <string name="bricks_weather_evening">Evening</string>
+    <string name="bricks_weather_morning">Morning</string>
+    <string name="bricks_weather_net_note">Coordinates rounded to ~1 km go to Open-Meteo every 30 minutes while the brick is on the home; the city name only when you tap Find</string>
+    <string name="bricks_wx_clear">Clear</string>
+    <string name="bricks_wx_partly">Partly cloudy</string>
+    <string name="bricks_wx_cloudy">Cloudy</string>
+    <string name="bricks_wx_fog">Fog</string>
+    <string name="bricks_wx_drizzle">Drizzle</string>
+    <string name="bricks_wx_rain">Rain</string>
+    <string name="bricks_wx_showers">Showers</string>
+    <string name="bricks_wx_sleet">Sleet</string>
+    <string name="bricks_wx_snow">Snow</string>
+    <string name="bricks_wx_thunder">Thunderstorm</string>
+    <string name="bricks_wx_unknown">No data</string>
 </resources>

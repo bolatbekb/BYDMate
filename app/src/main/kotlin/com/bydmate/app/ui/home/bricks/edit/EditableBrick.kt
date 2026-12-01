@@ -42,6 +42,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.bydmate.app.ui.home.bricks.BrickBox
@@ -54,6 +55,7 @@ import com.bydmate.app.ui.theme.SkinState
 import com.bydmate.bricks.AnchoredSnap
 import com.bydmate.bricks.BrickInstance
 import com.bydmate.bricks.BrickSize
+import com.bydmate.bricks.label
 import com.bydmate.bricks.CellRect
 import com.bydmate.bricks.Corner
 import com.bydmate.bricks.sizeOf
@@ -70,14 +72,16 @@ private const val CONTENT_ALPHA = 0.45f
 /**
  * A corner handle: a [HANDLE_TOUCH] touch target whose outer corner stands [HANDLE_OVERHANG] past the
  * brick's corner (half the 12 dp gap, so it never reaches a neighbour's box), with a [HANDLE_DOT] dot
- * whose outer edge is at that same overhang.
+ * whose outer edge is at that same overhang. On a brick one cell wide or tall the target is
+ * [HANDLE_TOUCH_SMALL] (ruling 12), so the four handles leave the middle of the edges to ✕ and ⚙.
  */
 private val HANDLE_TOUCH = 40.dp
+private val HANDLE_TOUCH_SMALL = 28.dp
 private val HANDLE_OVERHANG = 6.dp
 private val HANDLE_DOT = 16.dp
 private val HANDLE_RING = 3.dp
 
-/** The resize outline's fill, its colour at this alpha, and its «S»/«M»/«L» label size. */
+/** The resize outline's fill, its colour at this alpha, and the text size of its label («3×2»). */
 private const val OUTLINE_FILL_ALPHA = 0.12f
 private val OUTLINE_LABEL = 44.sp
 
@@ -121,7 +125,6 @@ internal fun EditableBrick(
     val snapNow by rememberUpdatedState(snap)
     val resizeNow by rememberUpdatedState(onResize)
     val measurer = rememberTextMeasurer(cacheSize = 3)
-    val labels = BrickSize.entries.associateWith { stringResource(sizeLabel(it)) }
     val labelStyle = brickText(p.textPrimary, FontWeight.Bold).copy(fontSize = OUTLINE_LABEL)
     // Hands [rest] from the finger to the animation in one frame, then slides the brick home.
     fun slideBack(rest: Offset) {
@@ -146,7 +149,7 @@ internal fun EditableBrick(
                     else -> p.textPrimary
                 }
                 val box = drawResizeOutline(rect, shown, handle.opposite, cellPx, color)
-                val label = measurer.measure(labels.getValue(shown), labelStyle.copy(color = color))
+                val label = measurer.measure(shown.label, labelStyle.copy(color = color))
                 drawText(label, topLeft = box.center - Offset(label.size.width / 2f, label.size.height / 2f))
             }
             .drawBehind {
@@ -204,9 +207,11 @@ internal fun EditableBrick(
                 },
             )
             chrome()
+            val touch = if (brick.rect.w == 1 || brick.rect.h == 1) HANDLE_TOUCH_SMALL else HANDLE_TOUCH
             for (corner in Corner.entries) {
                 ResizeHandle(
                     corner,
+                    touch,
                     Modifier.pointerInput(corner) {
                         detectDragGestures(
                             onDragStart = {
@@ -271,11 +276,11 @@ private fun DrawScope.drawResizeOutline(
 }
 
 /**
- * One corner handle in the brick's box: a [HANDLE_TOUCH] target at the [corner], [HANDLE_OVERHANG] past
- * the edge, carrying [modifier] (its drag); a solid accent dot ringed in the raised card colour on the corner.
+ * One corner handle in the brick's box: a [touch] target at the [corner], [HANDLE_OVERHANG] past the
+ * edge, carrying [modifier] (its drag); a solid accent dot ringed in the raised card colour on the corner.
  */
 @Composable
-private fun BoxScope.ResizeHandle(corner: Corner, modifier: Modifier = Modifier) {
+private fun BoxScope.ResizeHandle(corner: Corner, touch: Dp, modifier: Modifier = Modifier) {
     val p = SkinState.palette
     val align = when (corner) {
         Corner.TOP_LEFT -> Alignment.TopStart
@@ -286,7 +291,7 @@ private fun BoxScope.ResizeHandle(corner: Corner, modifier: Modifier = Modifier)
     val dx = if (corner.left) -HANDLE_OVERHANG else HANDLE_OVERHANG
     val dy = if (corner.top) -HANDLE_OVERHANG else HANDLE_OVERHANG
     val ring = p.cardSurfaceElevated.copy(alpha = 1f)
-    Box(Modifier.align(align).offset(dx, dy).size(HANDLE_TOUCH).then(modifier)) {
+    Box(Modifier.align(align).offset(dx, dy).size(touch).then(modifier)) {
         Canvas(Modifier.align(align).size(HANDLE_DOT)) {
             drawCircle(ring)
             drawCircle(p.accentGreen, radius = size.minDimension / 2f - HANDLE_RING.toPx())

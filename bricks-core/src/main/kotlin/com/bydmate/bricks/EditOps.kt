@@ -37,8 +37,11 @@ object EditOps {
     @Suppress("LongParameterList") // an edit entry point: layout + page + brick + anchor + the wanted w x h
     fun snapAnchored(layout: BrickLayout, page: Int, id: String, anchor: Corner, wantW: Int, wantH: Int): AnchoredSnap {
         val old = layout.pageOrNull(page)?.bricks?.firstOrNull { it.id == id }?.rect
-        val order = snapOrder(maxOf(1, wantW), maxOf(1, wantH))
-        val cur = old?.let { sizeOf(it) ?: snapOrder(it.w, it.h).first() } ?: return AnchoredSnap(order.first(), true)
+        val brick = layout.pageOrNull(page)?.bricks?.firstOrNull { it.id == id }
+        val allowed = brick?.let { allowedSizes(it.typeId) } ?: BrickSize.entries
+        val order = snapOrder(maxOf(1, wantW), maxOf(1, wantH), allowed)
+        val cur = old?.let { sizeOf(it)?.takeIf { s -> s in allowed } ?: order.first() }
+            ?: return AnchoredSnap(order.first(), true)
         val fit = order.firstOrNull { it == cur || resizeAnchored(layout, page, id, it, anchor) != null } ?: cur
         return AnchoredSnap(fit, fit != order.first())
     }
@@ -53,6 +56,7 @@ object EditOps {
         layout: BrickLayout, page: Int, typeId: String, size: BrickSize,
         settings: BrickSettings = BrickSettings(), area: CellRect? = null,
     ): Pair<BrickLayout, String>? {
+        if (size !in allowedSizes(typeId)) return null
         val p = layout.pageOrNull(page) ?: return null
         val rect = if (area != null) {
             val r = CellRect(area.col, area.row, size.w, size.h)

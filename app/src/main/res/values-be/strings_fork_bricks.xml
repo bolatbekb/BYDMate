@@ -84,9 +84,6 @@
     <string name="bricks_terrain_smart">Разумны</string>
     <!-- editor (plan 2, Task 11) -->
     <string name="bricks_edit_parked">Рэдагаванне — на стаянцы</string>
-    <string name="bricks_size_s">S</string>
-    <string name="bricks_size_m">M</string>
-    <string name="bricks_size_l">L</string>
     <string name="bricks_edit_delete">Выдаліць</string>
     <string name="bricks_edit_settings">Налады</string>
     <!-- editor bar (plan 2, Task 12) -->
@@ -123,7 +120,7 @@
     <string name="bricks_set_metrics">Паказчыкі</string>
     <string name="bricks_set_main">Галоўны</string>
     <string name="bricks_set_view">Выгляд</string>
-    <string name="bricks_set_small_number">у памеры S — лікам</string>
+    <string name="bricks_set_size_number">у памеры %1$s — лікам</string>
     <string name="bricks_set_thresholds">Парогі колеру</string>
     <string name="bricks_set_warn">Жоўты ад</string>
     <string name="bricks_set_alarm">Чырвоны ад</string>
@@ -143,4 +140,47 @@
     <string name="bricks_view_bar">Шкала</string>
     <string name="bricks_view_ring">Кольца</string>
     <string name="bricks_group_drive">Рух</string>
+
+    <!-- «Дата и время» (plan 3a) -->
+    <string name="bricks_cat_info">Час і надвор\'е</string>
+    <string name="bricks_title_clock">Дата і час</string>
+    <string name="bricks_set_clock_style">Стыль</string>
+    <string name="bricks_clock_line">У радок</string>
+    <string name="bricks_clock_stacked">Слупком</string>
+    <string name="bricks_clock_analog">Стрэлкі</string>
+    <string name="bricks_clock_dots">Стрэлкі, кропкі</string>
+    <string name="bricks_clock_graphite">Graphite</string>
+    <string name="bricks_clock_sunrise">Усход %1$s</string>
+    <string name="bricks_clock_sunset">Захад %1$s</string>
+    <string name="bricks_clock_polar_day">Палярны дзень</string>
+    <string name="bricks_clock_polar_night">Палярная ноч</string>
+    <string name="bricks_clock_am">AM</string>
+    <string name="bricks_clock_pm">PM</string>
+
+    <!-- «Погода» (plan 3a) -->
+    <string name="bricks_title_weather">Надвор\'е</string>
+    <string name="bricks_set_weather_city">Горад (калі няма GPS)</string>
+    <string name="bricks_weather_find">Знайсці</string>
+    <string name="bricks_weather_clear">Скінуць</string>
+    <string name="bricks_weather_city_found">Знойдзена: %1$s</string>
+    <string name="bricks_weather_city_not_found">Горад не знойдзены</string>
+    <string name="bricks_weather_place_gps">Зараз: па GPS машыны</string>
+    <string name="bricks_weather_place_city">Зараз: %1$s</string>
+    <string name="bricks_weather_no_place">Няма месца: укажыце горад</string>
+    <string name="bricks_weather_offline">Няма сувязі</string>
+    <string name="bricks_weather_updated">Абноўлена %1$s</string>
+    <string name="bricks_weather_evening">Увечары</string>
+    <string name="bricks_weather_morning">Раніцай</string>
+    <string name="bricks_weather_net_note">Каардынаты, акругленыя да ~1 км, ідуць у Open-Meteo раз у 30 хвілін, пакуль цаглінка на галоўнай; назва горада — толькі калі вы націскаеце «Знайсці»</string>
+    <string name="bricks_wx_clear">Ясна</string>
+    <string name="bricks_wx_partly">Пераменная воблачнасць</string>
+    <string name="bricks_wx_cloudy">Хмурна</string>
+    <string name="bricks_wx_fog">Туман</string>
+    <string name="bricks_wx_drizzle">Імжа</string>
+    <string name="bricks_wx_rain">Дождж</string>
+    <string name="bricks_wx_showers">Лівень</string>
+    <string name="bricks_wx_sleet">Мокры снег</string>
+    <string name="bricks_wx_snow">Снег</string>
+    <string name="bricks_wx_thunder">Навальніца</string>
+    <string name="bricks_wx_unknown">Няма даных</string>
 </resources>

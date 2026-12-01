@@ -1,15 +1,27 @@
+@file:Suppress("TooManyFunctions") // small pure text/format helpers kept together
+
 package com.bydmate.app.ui.home.bricks
 
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.res.stringResource
 import com.bydmate.app.R
 import com.bydmate.bricks.BrickTypes
+import com.bydmate.bricks.MetricDef
+import com.bydmate.bricks.MetricGroup
 import com.bydmate.bricks.MetricValue
 import java.util.Locale
 
-private const val DASH = "—"
+/** What a brick writes for a value it has not got. */
+internal const val DASH = "—"
+
+/** 1×1 bricks: the icon's share of the height; the value takes the rest. */
+internal const val TINY_ICON_SHARE = 0.4f
+
+/** One-line (2×1, 3×1) bricks: the label's width weight against a value's 1. */
+internal const val ROW_LABEL_WEIGHT = 0.8f
 
 @StringRes
 @Suppress("CyclomaticComplexMethod") // a flat key to string-resource table
@@ -60,7 +72,36 @@ fun brickTitleRes(typeId: String): Int = when (typeId) {
     BrickTypes.SINGLE -> R.string.bricks_title_single
     BrickTypes.PLAYER -> R.string.bricks_title_player
     BrickTypes.BUTTONS -> R.string.bricks_title_buttons
+    BrickTypes.CLOCK -> R.string.bricks_title_clock
+    BrickTypes.WEATHER -> R.string.bricks_title_weather
     else -> R.string.bricks_label_unknown
+}
+
+/**
+ * Ruling 11: the line icon of a 1×1 brick. A group by its type, a single by its metric's group; anything
+ * else (a single without a metric) gets the gauge.
+ */
+@DrawableRes
+@Suppress("CyclomaticComplexMethod") // a flat group to icon table
+internal fun brickIconRes(typeId: String, metric: MetricDef?): Int = when (typeId) {
+    BrickTypes.BATTERY -> R.drawable.gr_ic_battery
+    BrickTypes.CLIMATE -> R.drawable.gr_ic_therm
+    BrickTypes.TRIP -> R.drawable.gr_ic_route
+    BrickTypes.PHEV -> R.drawable.gr_ic_fuel
+    else -> when (metric?.group) {
+        MetricGroup.BATTERY -> R.drawable.gr_ic_battery
+        MetricGroup.RANGE, MetricGroup.TRIP -> R.drawable.gr_ic_route
+        MetricGroup.PHEV -> R.drawable.gr_ic_fuel
+        MetricGroup.CLIMATE -> R.drawable.gr_ic_therm
+        MetricGroup.DRIVE -> R.drawable.gr_ic_speed
+        MetricGroup.TYRES -> R.drawable.gr_ic_wheel
+        MetricGroup.BODY -> R.drawable.gr_ic_car
+        MetricGroup.CABIN -> R.drawable.gr_ic_seat
+        MetricGroup.PERIOD -> R.drawable.gr_ic_clock
+        MetricGroup.HEALTH -> R.drawable.gr_ic_heart
+        MetricGroup.CHARGING -> R.drawable.gr_ic_plug
+        null -> R.drawable.gr_ic_gauge
+    }
 }
 
 /** Names the lookup of [formatMetric] understands: unit_* and state_*. */

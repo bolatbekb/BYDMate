@@ -56,9 +56,13 @@ fun graphMinutes(view: String): Int = when (view) {
     else -> 0
 }
 
-/** Views of a single-value brick at [size]: S has no room for graphs. */
-fun singleViewsFor(def: MetricDef, size: BrickSize): List<String> =
-    if (size == BrickSize.S) singleViews(def).filterNot(::isGraphView) else singleViews(def)
+/** Views of a single-value brick at [size]: 1x1 and 2x1 a number only, 3x1 number + graphs, S and 4x2 no graphs. */
+fun singleViewsFor(def: MetricDef, size: BrickSize): List<String> = when (size) {
+    BrickSize.C1x1, BrickSize.C2x1 -> listOf(VIEW_NUMBER)
+    BrickSize.C3x1 -> listOf(VIEW_NUMBER) + singleViews(def).filter(::isGraphView)
+    BrickSize.S, BrickSize.C4x2 -> singleViews(def).filterNot(::isGraphView)
+    else -> singleViews(def)
+}
 
 object Metrics {
     @Suppress("LongParameterList") // a private catalog builder, defaults for most

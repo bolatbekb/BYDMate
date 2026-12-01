@@ -5,10 +5,35 @@ const val STANDARD_DESIGN = "standard"
 
 data class CellRect(val col: Int, val row: Int, val w: Int, val h: Int)
 
-enum class BrickSize(val w: Int, val h: Int) { S(3, 2), M(4, 3), L(6, 4) }
+/** Ten sizes by area (M before 3x4 on equal area); "C" = cells, w columns x h rows. */
+enum class BrickSize(val w: Int, val h: Int) {
+    C1x1(1, 1), C2x1(2, 1), C3x1(3, 1), S(3, 2), C4x2(4, 2), C3x3(3, 3), M(4, 3), C3x4(3, 4), C4x4(4, 4), L(6, 4)
+}
+
+/** "w×h" with U+00D7, the same in every language. */
+val BrickSize.label: String get() = "${w}\u00D7${h}"
+
+/** The sizes [typeId] may take; every type but the player takes all ten. */
+fun allowedSizes(typeId: String): List<BrickSize> = BrickTypes.byId(typeId)?.sizes ?: BrickSize.entries
 
 /** The size whose w x h equals the rect exactly; null for any other rect. */
 fun sizeOf(r: CellRect): BrickSize? = BrickSize.entries.firstOrNull { it.w == r.w && it.h == r.h }
+
+/** How a size reads: TINY 1x1, ROW 2x1 and 3x1, TALL 3x3 and 3x4, BOX S, 4x2, M, 4x4 and L. */
+enum class SizeShape { TINY, ROW, BOX, TALL }
+
+val BrickSize.shape: SizeShape get() = when (this) {
+    BrickSize.C1x1 -> SizeShape.TINY
+    BrickSize.C2x1, BrickSize.C3x1 -> SizeShape.ROW
+    BrickSize.C3x3, BrickSize.C3x4 -> SizeShape.TALL
+    BrickSize.S, BrickSize.C4x2, BrickSize.M, BrickSize.C4x4, BrickSize.L -> SizeShape.BOX
+}
+
+/** Whether a graph fits: not at 1x1, 2x1, S and 4x2. */
+fun graphRoom(size: BrickSize): Boolean = when (size) {
+    BrickSize.C1x1, BrickSize.C2x1, BrickSize.S, BrickSize.C4x2 -> false
+    else -> true
+}
 
 /** Same top-left corner, new size. */
 fun CellRect.withSize(s: BrickSize): CellRect = CellRect(col, row, s.w, s.h)
@@ -23,9 +48,10 @@ enum class Corner(val left: Boolean, val top: Boolean) {
 /** A corner drag's outline: the [size] shown, and whether the size nearest to the finger was [blocked]. */
 data class AnchoredSnap(val size: BrickSize, val blocked: Boolean)
 
-/** Sizes by |w-sw|+|h-sh| ascending; ties go to the smaller area. */
-fun snapOrder(w: Int, h: Int): List<BrickSize> =
-    BrickSize.entries.sortedWith(compareBy({ kotlin.math.abs(w - it.w) + kotlin.math.abs(h - it.h) }, { it.w * it.h }))
+/** The [allowed] sizes by |w-sw|+|h-sh| ascending; ties go to the smaller area, then enum order. */
+fun snapOrder(w: Int, h: Int, allowed: Collection<BrickSize> = BrickSize.entries): List<BrickSize> =
+    BrickSize.entries.filter { it in allowed }
+        .sortedWith(compareBy({ kotlin.math.abs(w - it.w) + kotlin.math.abs(h - it.h) }, { it.w * it.h }))
 
 data class Thresholds(val warn: Double?, val alarm: Double?, val above: Boolean = true)
 

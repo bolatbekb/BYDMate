@@ -36,6 +36,7 @@ object Gaps {
         return CellRect(col, row, w, h)
     }
 
+    /** Sizes that fit [area], largest area first; equal areas keep enum order (M before 3x4). */
     fun fittingSizes(area: CellRect): List<BrickSize> =
         BrickSize.entries.filter { it.w <= area.w && it.h <= area.h }.sortedByDescending { it.w * it.h }
 

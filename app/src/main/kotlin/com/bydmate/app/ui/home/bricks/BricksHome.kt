@@ -73,6 +73,10 @@ import com.bydmate.app.fork.bricks.BrickLayoutStore
 import com.bydmate.app.fork.bricks.BricksHomeSettings
 import com.bydmate.app.fork.bricks.brickValuesFlow
 import com.bydmate.app.fork.bricks.visibleBricks
+import com.bydmate.app.fork.bricks.weather.BrickWeather
+import com.bydmate.bricks.weatherQueries
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import com.bydmate.app.ui.dashboard.DashboardUiState
 import com.bydmate.app.ui.home.MusicControls
 import com.bydmate.app.ui.home.NowPlaying
@@ -202,6 +206,15 @@ fun BricksHome(
     val editLayout = session?.current
     LaunchedEffect(saved, editLayout, isPhev) {
         BrickHistory.track(trackedGraphKeys(saved, editLayout, isPhev))
+    }
+    // Weather (ruling 19): the cache once, then the network only while a weather brick is in the saved or
+    // the edited layout and the home is started. Templates, the catalog and previews never fetch.
+    val appContext = context.applicationContext
+    LaunchedEffect(Unit) { withContext(Dispatchers.IO) { BrickWeather.ensureLoaded(appContext) } }
+    val wxQueries = remember(saved, editLayout) { weatherQueries(saved) + editLayout?.let(::weatherQueries).orEmpty() }
+    val lifecycle = lifecycleOwner.lifecycle
+    LaunchedEffect(wxQueries, lifecycle) {
+        if (wxQueries.isNotEmpty()) lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { BrickWeather.run(appContext, wxQueries) }
     }
     val pages = layout.pages
     if (pages.isEmpty()) return

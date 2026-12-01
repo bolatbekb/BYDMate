@@ -116,17 +116,17 @@ object LayoutJson {
             if (it in knownDesigns(type)) it else STANDARD_DESIGN
         }
         val rect = CellRect(bj.optInt("col", -1), bj.optInt("row", -1), bj.optInt("w", 0), bj.optInt("h", 0))
-        val placed = place(page, rect) ?: return null
+        val placed = place(page, rect, allowedSizes(type)) ?: return null
         val rawId = bj.optString("id")
         val id = if (rawId.isBlank() || rawId in st.brickIds) newBrickId(st.brickIds, type) else rawId
         st.brickIds.add(id)
         return BrickInstance(id, type, design, placed, decodeSettings(bj.optJSONObject("settings")))
     }
 
-    /** Ruling 2: keep an S/M/L rect that fits; otherwise snap, at its own top-left first, then first free. */
-    private fun place(page: BrickPage, rect: CellRect): CellRect? {
-        if (sizeOf(rect) != null && Grid.inBounds(rect) && Grid.canPlace(page, rect)) return rect
-        val order = snapOrder(rect.w, rect.h)
+    /** Keep an allowed-size rect that fits; otherwise snap, at its own top-left first, then first free. */
+    private fun place(page: BrickPage, rect: CellRect, allowed: List<BrickSize>): CellRect? {
+        if (sizeOf(rect) in allowed && Grid.inBounds(rect) && Grid.canPlace(page, rect)) return rect
+        val order = snapOrder(rect.w, rect.h, allowed)
         for (s in order) {
             val r = rect.withSize(s)
             if (Grid.inBounds(r) && Grid.canPlace(page, r)) return r

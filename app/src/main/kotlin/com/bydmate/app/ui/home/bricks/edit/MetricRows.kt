@@ -1,6 +1,7 @@
 package com.bydmate.app.ui.home.bricks.edit
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -40,9 +41,13 @@ import com.bydmate.bricks.SettingsOps
 import com.bydmate.bricks.Thresholds
 import com.bydmate.bricks.VIEW_NUMBER
 import com.bydmate.bricks.enabledKeys
+import com.bydmate.bricks.graphRoom
+import com.bydmate.bricks.groupView
 import com.bydmate.bricks.groupViews
 import com.bydmate.bricks.isGraphView
+import com.bydmate.bricks.label
 import com.bydmate.bricks.singleView
+import com.bydmate.bricks.singleViews
 import com.bydmate.bricks.singleViewsFor
 
 /** Whether this car has [def]. */
@@ -121,12 +126,11 @@ private fun GroupMetricRow(
             val views = groupViews(def)
             val current = (settings.views[key] ?: spec.defaultViews[key])?.takeIf { it in views } ?: VIEW_NUMBER
             if (views.size > 1) {
-                ViewChips(views, current, graphsOff = size == BrickSize.S) {
+                ViewChips(views, current, graphsOff = !graphRoom(size)) {
                     onChange(SettingsOps.setView(settings, key, it))
                 }
-                if (size == BrickSize.S && views.any(::isGraphView)) {
-                    RowNote(stringResource(R.string.bricks_set_small_number))
-                }
+                // Ruling 8: at this size the brick may draw the chosen view as a number; say so.
+                if (groupView(settings, spec, key, size) != current) SizeNumberNote(size)
             }
             ThresholdsBlock(def, settings, onChange)
         }
@@ -147,14 +151,18 @@ internal fun LazyListScope.singleMetricItems(
     val chosen = s.metrics.firstOrNull()?.let { Metrics.byKey(it) }
     if (chosen != null) {
         val views = singleViewsFor(chosen, size)
+        val shownView = singleView(s, chosen, size)
         if (views.size > 1) {
             item(key = "h-view") { SectionTitle(stringResource(R.string.bricks_set_view)) }
             item(key = "views") {
-                ViewChips(views, singleView(s, chosen, size), graphsOff = false) {
+                ViewChips(views, shownView, graphsOff = false) {
                     onChange(SettingsOps.setView(s, chosen.key, it))
                 }
             }
         }
+        // Ruling 8: a view chosen at another size that this size draws as a number.
+        val stored = s.views[chosen.key]?.takeIf { it in singleViews(chosen) } ?: VIEW_NUMBER
+        if (stored != shownView) item(key = "size-note") { SizeNumberNote(size) }
         item(key = "thresholds") { ThresholdsBlock(chosen, s, onChange) }
     }
     item(key = "h-metric") { SectionTitle(stringResource(R.string.bricks_set_metric)) }
@@ -175,6 +183,12 @@ internal fun LazyListScope.singleMetricItems(
             }
         }
     }
+}
+
+/** «в размере 3×2 — числом»: the chosen view is drawn as a number at [size]. */
+@Composable
+private fun SizeNumberNote(size: BrickSize) {
+    Box(Modifier.padding(start = 52.dp)) { RowNote(stringResource(R.string.bricks_set_size_number, size.label)) }
 }
 
 /** The view chips: [current] in the accent; with [graphsOff] the graph views are faint and off. */
