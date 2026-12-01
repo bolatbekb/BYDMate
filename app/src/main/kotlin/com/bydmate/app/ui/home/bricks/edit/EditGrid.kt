@@ -1,8 +1,6 @@
 package com.bydmate.app.ui.home.bricks.edit
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.BoxScope
@@ -21,6 +19,7 @@ import com.bydmate.bricks.Gaps
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -64,26 +63,21 @@ import com.bydmate.bricks.EditOps
 import com.bydmate.bricks.EditSession
 import com.bydmate.bricks.Grid
 import com.bydmate.bricks.MetricValue
-import com.bydmate.bricks.sizeOf
 
 /** The touch target of every edit key (ruling 18: 40 dp keys). */
 private val KEY = 40.dp
 
-/** The drawn face of ✕ and ⚙, in the outer corner of its [KEY] touch target. */
+/** The drawn face of ✕ and ⚙, in the middle of its [KEY] touch target. */
 private val KEY_FACE = 32.dp
 
 /**
- * How far the keys stand past the brick's edge: half the 12 dp gap between bricks, so a key never
+ * How far the keys stand past the brick's top edge: half the 12 dp gap between bricks, so a key never
  * reaches a neighbour's box and a neighbour never takes its taps.
  */
 private val KEY_OVERHANG = 6.dp
 
-/** One S/M/L segment of the size pill, and the pill's padding around them. */
-private val SEGMENT_W = 44.dp
-private val PILL_PAD = 3.dp
-
-/** The text of a size the brick cannot take here, on the solid pill. */
-private const val DISABLED_TEXT_ALPHA = 0.45f
+/** The space between ✕ and ⚙ in the middle of the top edge. */
+private val KEY_SPACING = 8.dp
 
 /** The cell lines of the edit grid: the card border at this alpha. */
 private const val LINE_ALPHA = 0.30f
@@ -100,7 +94,8 @@ private const val HIDDEN_ALPHA = 0.35f
 
 /**
  * The current page of [session] in edit mode: the cell lines behind, a «＋» box on every gap a brick
- * fits ([onGap] with the gap), every brick wobbling, draggable, with ✕, ⚙ and its S/M/L sizes. A brick
+ * fits ([onGap] with the gap), every brick wobbling, draggable, resizable by its four corner handles,
+ * with ✕ and ⚙ in the middle of its top edge. A brick
  * this car does not show (PHEV-only on an EV) is a faint placeholder with its ✕: it holds its cells.
  * Every change goes to [onSession]; ⚙ calls [onSettings] with the id.
  */
@@ -147,13 +142,15 @@ internal fun EditGrid(
                         if (next != null) change(now.apply(next))
                         next != null
                     },
+                    snap = { anchor, w, h -> EditOps.snapAnchored(now.current, now.page, b.id, anchor, w, h) },
+                    onResize = { s, anchor ->
+                        change(now.apply(EditOps.resizeAnchored(now.current, now.page, b.id, s, anchor)))
+                    },
                     content = { BrickHost(b, values, b.rect, deps) },
                     chrome = {
                         BrickChrome(
                             brick = b,
-                            sizes = EditOps.availableSizes(session.current, session.page, b.id),
                             onRemove = { change(now.apply(EditOps.remove(now.current, now.page, b.id))) },
-                            onSize = { s -> change(now.apply(EditOps.resize(now.current, now.page, b.id, s))) },
                             onSettings = { onSettings(b.id) },
                         )
                     },
@@ -211,7 +208,7 @@ private fun HiddenBrick(brick: BrickInstance, box: BrickBox, onRemove: () -> Uni
             }
         }
         Box(Modifier.fillMaxSize()) {
-            ChromeKey(Alignment.TopStart, stringResource(R.string.bricks_edit_delete), onRemove) { Icons.Filled.Close }
+            TopKeys { ChromeKey(stringResource(R.string.bricks_edit_delete), onRemove) { Icons.Filled.Close } }
         }
     }
 }
@@ -230,41 +227,35 @@ private fun CellLines() {
 }
 
 /**
- * ✕ in the top-left corner, ⚙ in the top-right one (not on the player: nothing to set), both a little
- * past the edge; the S/M/L pill centred on the bottom edge.
+ * ✕ and ⚙ (not on the player: nothing to set) side by side in the middle of the top edge, a little
+ * past it: the four corners belong to the resize handles.
  */
 @Composable
-@Suppress("LongParameterList") // the brick, its sizes and its three actions
-private fun BrickChrome(
-    brick: BrickInstance,
-    sizes: Set<BrickSize>,
-    onRemove: () -> Unit,
-    onSize: (BrickSize) -> Unit,
-    onSettings: () -> Unit,
-) {
+private fun BrickChrome(brick: BrickInstance, onRemove: () -> Unit, onSettings: () -> Unit) {
     Box(Modifier.fillMaxSize()) {
-        ChromeKey(Alignment.TopStart, stringResource(R.string.bricks_edit_delete), onRemove) { Icons.Filled.Close }
-        if (brick.typeId != BrickTypes.PLAYER) {
-            ChromeKey(Alignment.TopEnd, stringResource(R.string.bricks_edit_settings), onSettings) {
-                Icons.Filled.Settings
+        TopKeys {
+            ChromeKey(stringResource(R.string.bricks_edit_delete), onRemove) { Icons.Filled.Close }
+            if (brick.typeId != BrickTypes.PLAYER) {
+                ChromeKey(stringResource(R.string.bricks_edit_settings), onSettings) { Icons.Filled.Settings }
             }
         }
-        SizePill(
-            Modifier.align(Alignment.BottomCenter).offset(y = KEY_OVERHANG),
-            sizeOf(brick.rect), sizes, onSize,
-        )
     }
 }
 
-/**
- * One edit key in the [corner] of the brick's box (TopStart or TopEnd), [KEY_OVERHANG] past its edge:
- * a [KEY] touch target with a solid [KEY_FACE] skin key in its outer corner, an icon on it.
- */
+/** The edit keys in a row, centred on the brick's top edge and [KEY_OVERHANG] past it. */
 @Composable
-private fun BoxScope.ChromeKey(corner: Alignment, label: String, onClick: () -> Unit, icon: () -> ImageVector) {
-    val dx = if (corner == Alignment.TopStart) -KEY_OVERHANG else KEY_OVERHANG
+private fun BoxScope.TopKeys(keys: @Composable () -> Unit) {
+    Row(
+        Modifier.align(Alignment.TopCenter).offset(y = -KEY_OVERHANG),
+        horizontalArrangement = Arrangement.spacedBy(KEY_SPACING),
+    ) { keys() }
+}
+
+/** One edit key: a [KEY] touch target with a solid [KEY_FACE] skin key in its middle, an icon on it. */
+@Composable
+private fun ChromeKey(label: String, onClick: () -> Unit, icon: () -> ImageVector) {
     Box(
-        Modifier.align(corner).offset(dx, -KEY_OVERHANG).size(KEY)
+        Modifier.size(KEY)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = ripple(bounded = false, radius = KEY / 2),
@@ -272,8 +263,9 @@ private fun BoxScope.ChromeKey(corner: Alignment, label: String, onClick: () -> 
                 onClickLabel = label,
                 onClick = onClick,
             ),
+        contentAlignment = Alignment.Center,
     ) {
-        SolidKey(Modifier.align(corner).size(KEY_FACE)) {
+        SolidKey(Modifier.size(KEY_FACE)) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Icon(icon(), contentDescription = label, tint = SkinState.palette.textPrimary, modifier = Modifier.size(20.dp))
             }
@@ -297,37 +289,7 @@ private fun SolidKey(modifier: Modifier, content: @Composable () -> Unit) {
     ) { content() }
 }
 
-/**
- * S, M, L in one solid pill: the brick's own size in the accent and outlined, a size it can take in the
- * text colour, a size that does not fit here dimmed and off.
- */
-@Composable
-private fun SizePill(modifier: Modifier, current: BrickSize?, sizes: Set<BrickSize>, onSize: (BrickSize) -> Unit) {
-    val p = SkinState.palette
-    val shape = LocalBrickSkin.current.key
-    SolidKey(modifier) {
-        Row(Modifier.padding(PILL_PAD)) {
-            for (s in BrickSize.entries) {
-                val on = s == current
-                val can = s in sizes
-                val color = when {
-                    on -> p.accentGreen
-                    can -> p.textPrimary
-                    else -> p.textMuted.copy(alpha = DISABLED_TEXT_ALPHA)
-                }
-                Box(
-                    Modifier.size(SEGMENT_W, KEY).clip(shape)
-                        .then(if (on) Modifier.border(BorderStroke(2.dp, p.accentGreen), shape) else Modifier)
-                        .clickable(enabled = can && !on, role = Role.Button) { onSize(s) },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(stringResource(sizeLabel(s)), style = brickText(color, FontWeight.Bold).copy(fontSize = 18.sp))
-                }
-            }
-        }
-    }
-}
-
+/** The «S»/«M»/«L» text of [s] (the resize outline's label). */
 internal fun sizeLabel(s: BrickSize): Int = when (s) {
     BrickSize.S -> R.string.bricks_size_s
     BrickSize.M -> R.string.bricks_size_m

@@ -22,9 +22,21 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
@@ -35,10 +47,16 @@ import androidx.compose.ui.zIndex
 import com.bydmate.app.ui.home.bricks.BrickBox
 import com.bydmate.app.ui.home.bricks.BrickCard
 import com.bydmate.app.ui.home.bricks.CellSize
+import com.bydmate.app.ui.home.bricks.brickText
 import com.bydmate.app.ui.home.bricks.dropCell
+import com.bydmate.app.ui.home.bricks.handleWant
 import com.bydmate.app.ui.theme.SkinState
+import com.bydmate.bricks.AnchoredSnap
 import com.bydmate.bricks.BrickInstance
+import com.bydmate.bricks.BrickSize
 import com.bydmate.bricks.CellRect
+import com.bydmate.bricks.Corner
+import com.bydmate.bricks.sizeOf
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.launch
 
@@ -50,20 +68,39 @@ private const val WOBBLE_HALF_MS = 300
 private const val CONTENT_ALPHA = 0.45f
 
 /**
+ * A corner handle: a [HANDLE_TOUCH] touch target whose outer corner stands [HANDLE_OVERHANG] past the
+ * brick's corner (half the 12 dp gap, so it never reaches a neighbour's box), with a [HANDLE_DOT] dot
+ * whose outer edge is at that same overhang.
+ */
+private val HANDLE_TOUCH = 40.dp
+private val HANDLE_OVERHANG = 6.dp
+private val HANDLE_DOT = 16.dp
+private val HANDLE_RING = 3.dp
+
+/** The resize outline's fill, its colour at this alpha, and its «S»/«M»/«L» label size. */
+private const val OUTLINE_FILL_ALPHA = 0.12f
+private val OUTLINE_LABEL = 44.sp
+
+/**
  * One brick in edit mode at [box] (dp) of a grid of [cell] (dp): it wobbles; a drag moves it, with the
  * cells it would land on outlined ([canLand] green, else red); on release [onDrop] gets those cells
- * and says whether the brick moved there, else it slides back. [content] is the brick itself, drawn at
+ * and says whether the brick moved there, else it slides back. A drag that starts on one of the four
+ * corner handles resizes instead: the opposite corner (the anchor) stays, [snap] says which size the
+ * outline shows for the cells the finger asks for (red when that want is blocked), and on release
+ * [onResize] gets the shown size and the anchor if it differs from the brick's own. [content] is the brick itself, drawn at
  * [CONTENT_ALPHA] over a plain skin card, under a full-size cover that takes its taps; [chrome] (the
  * edit keys, which may stand a little past the brick's edge) is drawn over the cover.
  */
 @Composable
-@Suppress("LongParameterList") // the brick, where it is, its two rules and its two layers
+@Suppress("LongParameterList", "LongMethod") // the brick, where it is, its four rules and its two layers
 internal fun EditableBrick(
     brick: BrickInstance,
     box: BrickBox,
     cell: CellSize,
     canLand: (CellRect) -> Boolean,
     onDrop: (CellRect) -> Boolean,
+    snap: (anchor: Corner, wantW: Int, wantH: Int) -> AnchoredSnap,
+    onResize: (BrickSize, anchor: Corner) -> Unit,
     content: @Composable () -> Unit,
     chrome: @Composable () -> Unit,
 ) {
@@ -80,6 +117,12 @@ internal fun EditableBrick(
     val cellPx by rememberUpdatedState(CellSize(cell.w * density, cell.h * density))
     val wobble = rememberWobble(brick.id)
     val p = SkinState.palette
+    val resize = remember { ResizeState() }
+    val snapNow by rememberUpdatedState(snap)
+    val resizeNow by rememberUpdatedState(onResize)
+    val measurer = rememberTextMeasurer(cacheSize = 3)
+    val labels = BrickSize.entries.associateWith { stringResource(sizeLabel(it)) }
+    val labelStyle = brickText(p.textPrimary, FontWeight.Bold).copy(fontSize = OUTLINE_LABEL)
     // Hands [rest] from the finger to the animation in one frame, then slides the brick home.
     fun slideBack(rest: Offset) {
         dragging = false
@@ -91,7 +134,21 @@ internal fun EditableBrick(
     }
 
     Box(
-        Modifier.offset(box.x.dp, box.y.dp).size(box.w.dp, box.h.dp).zIndex(if (dragging) 1f else 0f)
+        Modifier.offset(box.x.dp, box.y.dp).size(box.w.dp, box.h.dp)
+            .zIndex(if (dragging || resize.handle != null) 1f else 0f)
+            .drawWithContent {
+                drawContent()
+                val handle = resize.handle ?: return@drawWithContent
+                val shown = resize.shown
+                val color = when {
+                    resize.blocked -> p.socRed
+                    shown != sizeOf(rect) -> p.accentGreen
+                    else -> p.textPrimary
+                }
+                val box = drawResizeOutline(rect, shown, handle.opposite, cellPx, color)
+                val label = measurer.measure(labels.getValue(shown), labelStyle.copy(color = color))
+                drawText(label, topLeft = box.center - Offset(label.size.width / 2f, label.size.height / 2f))
+            }
             .drawBehind {
                 if (!dragging) return@drawBehind
                 // The target cells, relative to where the brick stands; the outline may go past its box.
@@ -112,7 +169,7 @@ internal fun EditableBrick(
             Modifier.fillMaxSize().graphicsLayer {
                 translationX = held.x + back.value.x
                 translationY = held.y + back.value.y
-                rotationZ = if (dragging) 0f else wobble.value
+                rotationZ = if (dragging || resize.handle != null) 0f else wobble.value
             },
         ) {
             BrickCard {}
@@ -147,6 +204,92 @@ internal fun EditableBrick(
                 },
             )
             chrome()
+            for (corner in Corner.entries) {
+                ResizeHandle(
+                    corner,
+                    Modifier.pointerInput(corner) {
+                        detectDragGestures(
+                            onDragStart = {
+                                resize.pull = Offset.Zero
+                                resize.shown = sizeOf(rect) ?: BrickSize.S
+                                resize.blocked = false
+                                resize.handle = corner
+                            },
+                            onDrag = { change, amount ->
+                                change.consume()
+                                resize.pull += amount
+                                val (w, h) = handleWant(rect, corner, resize.pull.x, resize.pull.y, cellPx)
+                                val r = snapNow(corner.opposite, w, h)
+                                resize.shown = r.size
+                                resize.blocked = r.blocked
+                            },
+                            onDragEnd = {
+                                val shown = resize.shown
+                                resize.handle = null
+                                if (shown != sizeOf(rect)) resizeNow(shown, corner.opposite)
+                            },
+                            onDragCancel = { resize.handle = null },
+                        )
+                    },
+                )
+            }
+        }
+    }
+}
+
+/** A corner drag in progress: the [handle] held, the finger's [pull] so far, the size [shown], [blocked]. */
+private class ResizeState {
+    var handle by mutableStateOf<Corner?>(null)
+    var pull = Offset.Zero
+    var shown by mutableStateOf(BrickSize.S)
+    var blocked by mutableStateOf(false)
+}
+
+/**
+ * The outline of [rect] at [size] with its [anchor] corner kept, relative to the brick's own box (px of
+ * [cell]): a filled, stroked card shape in [color]. Returns where it was drawn, for its label.
+ */
+private fun DrawScope.drawResizeOutline(
+    rect: CellRect,
+    size: BrickSize,
+    anchor: Corner,
+    cell: CellSize,
+    color: Color,
+): Rect {
+    val gapW = rect.w * cell.w - this.size.width
+    val gapH = rect.h * cell.h - this.size.height
+    val at = Offset(
+        if (anchor.left) 0f else (rect.w - size.w) * cell.w,
+        if (anchor.top) 0f else (rect.h - size.h) * cell.h,
+    )
+    val w = size.w * cell.w - gapW
+    val h = size.h * cell.h - gapH
+    val radius = CornerRadius(12.dp.toPx())
+    drawRoundRect(color.copy(alpha = OUTLINE_FILL_ALPHA), at, Size(w, h), radius)
+    drawRoundRect(color, at, Size(w, h), radius, style = Stroke(3.dp.toPx()))
+    return Rect(at, Size(w, h))
+}
+
+/**
+ * One corner handle in the brick's box: a [HANDLE_TOUCH] target at the [corner], [HANDLE_OVERHANG] past
+ * the edge, carrying [modifier] (its drag); a solid accent dot ringed in the raised card colour on the corner.
+ */
+@Composable
+private fun BoxScope.ResizeHandle(corner: Corner, modifier: Modifier = Modifier) {
+    val p = SkinState.palette
+    val align = when (corner) {
+        Corner.TOP_LEFT -> Alignment.TopStart
+        Corner.TOP_RIGHT -> Alignment.TopEnd
+        Corner.BOTTOM_LEFT -> Alignment.BottomStart
+        Corner.BOTTOM_RIGHT -> Alignment.BottomEnd
+    }
+    val dx = if (corner.left) -HANDLE_OVERHANG else HANDLE_OVERHANG
+    val dy = if (corner.top) -HANDLE_OVERHANG else HANDLE_OVERHANG
+    val ring = p.cardSurfaceElevated.copy(alpha = 1f)
+    Box(Modifier.align(align).offset(dx, dy).size(HANDLE_TOUCH).then(modifier)) {
+        Canvas(Modifier.align(align).size(HANDLE_DOT)) {
+            drawCircle(ring)
+            drawCircle(p.accentGreen, radius = size.minDimension / 2f - HANDLE_RING.toPx())
         }
     }
 }

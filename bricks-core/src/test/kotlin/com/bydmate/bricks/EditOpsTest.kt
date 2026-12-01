@@ -15,13 +15,41 @@ class EditOpsTest {
     @Test fun moveToFreePlace() = assertEquals(CellRect(6, 0, 3, 2), EditOps.move(lay(b("a", 0, 0, S)), 0, "a", 6, 0)!!.rect("a"))
     @Test fun moveOntoOccupiedIsNull() = assertNull(EditOps.move(lay(b("a", 0, 0, S), b("b", 3, 0, S)), 0, "a", 2, 0))
     @Test fun moveOutOfGridIsNull() = assertNull(EditOps.move(lay(b("a", 0, 0, S)), 0, "a", 10, 0))
-    @Test fun growKeepsTopLeftWhenFree() = assertEquals(CellRect(0, 0, 4, 3), EditOps.resize(lay(b("a", 0, 0, S)), 0, "a", M)!!.rect("a"))
-    @Test fun growNearEdgeShifts() = assertEquals(CellRect(6, 2, 6, 4), EditOps.resize(lay(b("a", 8, 3, M)), 0, "a", L)!!.rect("a"))
-    @Test fun growBlockedIsNull() {
-        val l = lay(b("a", 0, 0, S), b("b", 3, 0, S))
-        assertNull(EditOps.resize(l, 0, "a", M)); assertEquals(setOf(S), EditOps.availableSizes(l, 0, "a"))
+    @Test fun anchoredGrowLeftUp() = assertEquals(
+        CellRect(5, 1, 6, 4),
+        EditOps.resizeAnchored(lay(b("a", 7, 2, M)), 0, "a", L, Corner.BOTTOM_RIGHT)!!.rect("a"),
+    )
+    @Test fun anchoredShrinkKeepsAnchor() {
+        val l = lay(b("a", 2, 1, L))
+        assertEquals(CellRect(2, 1, 3, 2), EditOps.resizeAnchored(l, 0, "a", S, Corner.TOP_LEFT)!!.rect("a"))
+        assertEquals(CellRect(5, 1, 3, 2), EditOps.resizeAnchored(l, 0, "a", S, Corner.TOP_RIGHT)!!.rect("a"))
+        assertEquals(CellRect(2, 3, 3, 2), EditOps.resizeAnchored(l, 0, "a", S, Corner.BOTTOM_LEFT)!!.rect("a"))
     }
-    @Test fun shrinkKeepsTopLeft() = assertEquals(CellRect(6, 2, 3, 2), EditOps.resize(lay(b("a", 6, 2, L)), 0, "a", S)!!.rect("a"))
+    @Test fun anchoredSameSizeIsUnchanged() = lay(b("a", 0, 0, S)).let { l -> assertEquals(l, EditOps.resizeAnchored(l, 0, "a", S, Corner.TOP_LEFT)) }
+    @Test fun anchoredBlockedIsNull() = assertNull(EditOps.resizeAnchored(lay(b("a", 0, 0, S), b("b", 3, 0, S)), 0, "a", M, Corner.TOP_LEFT))
+    @Test fun anchoredOutOfBoundsIsNull() {
+        assertNull(EditOps.resizeAnchored(lay(b("a", 9, 4, S)), 0, "a", M, Corner.TOP_LEFT))
+        assertNull(EditOps.resizeAnchored(lay(b("a", 0, 0, S)), 0, "a", M, Corner.BOTTOM_RIGHT))
+        assertNull(EditOps.resizeAnchored(lay(b("a", 0, 0, S)), 0, "x", M, Corner.TOP_LEFT))
+    }
+    @Test fun snapPicksNearestFitting() {
+        val free = lay(b("a", 0, 0, S))
+        assertEquals(AnchoredSnap(M, false), EditOps.snapAnchored(free, 0, "a", Corner.TOP_LEFT, 4, 4))
+        assertEquals(AnchoredSnap(L, false), EditOps.snapAnchored(free, 0, "a", Corner.TOP_LEFT, 9, 5))
+        assertEquals(AnchoredSnap(S, false), EditOps.snapAnchored(free, 0, "a", Corner.TOP_LEFT, 1, 1))
+        // L is wanted but a neighbour at col 5 blocks it; M still fits, so M is shown and the want is blocked.
+        val tight = lay(b("a", 0, 0, S), b("b", 5, 0, S))
+        assertEquals(AnchoredSnap(M, true), EditOps.snapAnchored(tight, 0, "a", Corner.TOP_LEFT, 6, 4))
+    }
+    @Test fun cornerOpposite() = assertEquals(
+        listOf(Corner.BOTTOM_RIGHT, Corner.BOTTOM_LEFT, Corner.TOP_RIGHT, Corner.TOP_LEFT),
+        Corner.entries.map { it.opposite },
+    )
+    @Test fun snapKeepsCurrentWhenNothingFits() {
+        val l = lay(b("a", 0, 0, S), b("b", 3, 0, S), b("c", 0, 2, S))
+        assertEquals(AnchoredSnap(S, true), EditOps.snapAnchored(l, 0, "a", Corner.TOP_LEFT, 6, 4))
+        assertEquals(AnchoredSnap(S, false), EditOps.snapAnchored(l, 0, "a", Corner.TOP_LEFT, 3, 2))
+    }
     @Test fun addGoesToFirstFree() {
         val (l, id) = EditOps.add(lay(b("a", 0, 0, M)), 0, "climate", M)!!
         assertEquals("b-climate-1", id); assertEquals(CellRect(4, 0, 4, 3), l.rect(id))

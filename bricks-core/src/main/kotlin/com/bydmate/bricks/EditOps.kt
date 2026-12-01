@@ -16,19 +16,31 @@ object EditOps {
         return layout.mapBrick(page, id) { it.copy(rect = r) }
     }
 
-    fun availableSizes(layout: BrickLayout, page: Int, id: String): Set<BrickSize> {
-        val b = layout.pageOrNull(page)?.bricks?.firstOrNull { it.id == id } ?: return emptySet()
-        val cur = sizeOf(b.rect)
-        return BrickSize.entries.filter { it == cur || resize(layout, page, id, it) != null }.toSet()
-    }
-
-    /** Ruling 10. */
-    fun resize(layout: BrickLayout, page: Int, id: String, size: BrickSize): BrickLayout? {
+    /**
+     * The brick at [size] with its [anchor] corner where it was (the handle at the opposite corner was
+     * dragged). Null if the new rect is out of the grid or on another brick; the same size is no change.
+     */
+    fun resizeAnchored(layout: BrickLayout, page: Int, id: String, size: BrickSize, anchor: Corner): BrickLayout? {
         val p = layout.pageOrNull(page) ?: return null
         val old = p.bricks.firstOrNull { it.id == id }?.rect ?: return null
         if (old.w == size.w && old.h == size.h) return layout
-        val target = if (size.w <= old.w && size.h <= old.h) old.withSize(size) else growTarget(p, id, old, size) ?: return null
-        return layout.mapBrick(page, id) { it.copy(rect = target) }
+        val r = old.anchoredTo(size, anchor)
+        if (!Grid.inBounds(r) || !Grid.canPlace(p, r, id)) return null
+        return layout.mapBrick(page, id) { it.copy(rect = r) }
+    }
+
+    /**
+     * What a corner drag that wants [wantW] x [wantH] cells (from the [anchor]) shows: of the sizes in
+     * [snapOrder] of the want, the first that fits at the anchor (the brick's own size always does).
+     * [AnchoredSnap.blocked] says the nearest size to the want does not fit there.
+     */
+    @Suppress("LongParameterList") // an edit entry point: layout + page + brick + anchor + the wanted w x h
+    fun snapAnchored(layout: BrickLayout, page: Int, id: String, anchor: Corner, wantW: Int, wantH: Int): AnchoredSnap {
+        val old = layout.pageOrNull(page)?.bricks?.firstOrNull { it.id == id }?.rect
+        val order = snapOrder(maxOf(1, wantW), maxOf(1, wantH))
+        val cur = old?.let { sizeOf(it) ?: snapOrder(it.w, it.h).first() } ?: return AnchoredSnap(order.first(), true)
+        val fit = order.firstOrNull { it == cur || resizeAnchored(layout, page, id, it, anchor) != null } ?: cur
+        return AnchoredSnap(fit, fit != order.first())
     }
 
     fun remove(layout: BrickLayout, page: Int, id: String): BrickLayout =
@@ -75,14 +87,13 @@ object EditOps {
         layout.mapBrick(page, id) { it.copy(settings = settings) }
 }
 
-/** The nearest free position whose [size] rect covers [old]: smallest (dcol + drow), then smallest drow. */
-private fun growTarget(p: BrickPage, id: String, old: CellRect, size: BrickSize): CellRect? =
-    (0 until Grid.ROWS).flatMap { r -> (0 until Grid.COLS).map { c -> CellRect(c, r, size.w, size.h) } }
-        .filter { it.col <= old.col && it.row <= old.row && it.col + it.w >= old.col + old.w && it.row + it.h >= old.row + old.h }
-        .filter { Grid.inBounds(it) && Grid.canPlace(p, it, id) }
-        .minWithOrNull(
-            compareBy({ kotlin.math.abs(it.col - old.col) + kotlin.math.abs(it.row - old.row) }, { kotlin.math.abs(it.row - old.row) }),
-        )
+/** The rect of [s] that keeps the [anchor] corner of this one. */
+private fun CellRect.anchoredTo(s: BrickSize, anchor: Corner): CellRect = CellRect(
+    col = if (anchor.left) col else col + w - s.w,
+    row = if (anchor.top) row else row + h - s.h,
+    w = s.w,
+    h = s.h,
+)
 
 private fun fitsArea(p: BrickPage, area: CellRect, r: CellRect) =
     r.w <= area.w && r.h <= area.h && Grid.inBounds(r) && Grid.canPlace(p, r)

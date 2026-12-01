@@ -1,6 +1,7 @@
 package com.bydmate.app.ui.home.bricks
 
 import com.bydmate.bricks.CellRect
+import com.bydmate.bricks.Corner
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -19,5 +20,15 @@ class BrickGeometryTest {
     @Test fun dropSnapsAndClamps() {
         assertEquals(CellRect(2, 0, 3, 2), dropCell(CellRect(0, 0, 3, 2), 250f, -50f, CellSize(160f, 120f)))
         assertEquals(CellRect(9, 4, 3, 2), dropCell(CellRect(0, 0, 3, 2), 5000f, 5000f, CellSize(160f, 120f)))
+    }
+
+    @Test fun handleWantFromTheOppositeCorner() {
+        val c = CellSize(160f, 120f)
+        val r = CellRect(4, 2, 3, 2)
+        assertEquals(3 to 2, handleWant(r, Corner.BOTTOM_RIGHT, 0f, 0f, c))
+        assertEquals(4 to 3, handleWant(r, Corner.BOTTOM_RIGHT, 170f, 100f, c))
+        assertEquals(4 to 3, handleWant(r, Corner.TOP_LEFT, -170f, -100f, c))
+        assertEquals(2 to 3, handleWant(r, Corner.TOP_RIGHT, -150f, -100f, c))
+        assertEquals(1 to 1, handleWant(r, Corner.BOTTOM_LEFT, 5000f, -5000f, c))
     }
 }

@@ -1,6 +1,7 @@
 package com.bydmate.app.ui.home.bricks
 
 import com.bydmate.bricks.CellRect
+import com.bydmate.bricks.Corner
 import com.bydmate.bricks.Grid
 import kotlin.math.roundToInt
 
@@ -32,3 +33,13 @@ fun dropCell(r: CellRect, dx: Float, dy: Float, c: CellSize): CellRect = r.copy(
     col = (r.col + (dx / c.w).roundToInt()).coerceIn(0, Grid.COLS - r.w),
     row = (r.row + (dy / c.h).roundToInt()).coerceIn(0, Grid.ROWS - r.h),
 )
+
+/**
+ * The w x h a drag of the [handle] corner of [r] by [dx], [dy] (the units of [c]) asks for, measured
+ * from the opposite corner: rounded to whole cells, at least 1 x 1.
+ */
+fun handleWant(r: CellRect, handle: Corner, dx: Float, dy: Float, c: CellSize): Pair<Int, Int> {
+    val w = r.w + (if (handle.left) -dx else dx) / c.w
+    val h = r.h + (if (handle.top) -dy else dy) / c.h
+    return maxOf(1, w.roundToInt()) to maxOf(1, h.roundToInt())
+}

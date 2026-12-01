@@ -14,7 +14,7 @@ private val S = BrickSize.S
 class EditSessionTest {
     @Test fun cancelGivesOriginal() {
         val o = lay(b("a", 6, 4, S))
-        val s = EditSession(o, o).arrange().apply(EditOps.resize(o, 0, "a", S))
+        val s = EditSession(o, o).arrange().apply(EditOps.resizeAnchored(o, 0, "a", BrickSize.M, Corner.BOTTOM_RIGHT))
         assertEquals(o, s.original); assertTrue(EditSession(o, o).arrange().changed)
     }
     @Test fun undoArrangeOneStep() {
