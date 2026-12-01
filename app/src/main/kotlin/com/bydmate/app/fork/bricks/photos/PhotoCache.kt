@@ -19,6 +19,7 @@ import com.bydmate.bricks.centerCrop
 import com.bydmate.bricks.photoCacheName
 import com.bydmate.bricks.rawCrop
 import com.bydmate.bricks.sampleSize
+import com.bydmate.bricks.wholeSampleSize
 import java.io.File
 import java.io.FileOutputStream
 import java.io.InputStream
@@ -146,7 +147,9 @@ object PhotoCache {
         val raw = rawCropOf(rawW, rawH, degrees, mirrored, target)
         // The target in raw orientation: what the crop is sampled down to before the rotation.
         val sample = if (turned) sampleSize(raw.w, raw.h, target.h, target.w) else sampleSize(raw.w, raw.h, target.w, target.h)
-        val region = decodeRegion(cr, uri, raw, sample) ?: decodeWhole(cr, uri, raw, sample) ?: return null
+        val region = decodeRegion(cr, uri, raw, sample)
+            ?: decodeWhole(cr, uri, raw, wholeSampleSize(rawW, rawH, target.w, target.h, sample))
+            ?: return null
         val rotated = turnBitmap(region, degrees, mirrored)
         if (rotated.width == target.w && rotated.height == target.h) return rotated
         return Bitmap.createScaledBitmap(rotated, target.w, target.h, true).also { if (it !== rotated) rotated.recycle() }
@@ -206,7 +209,10 @@ object PhotoCache {
         }
     }
 
-    /** The fallback: the whole photo sampled by [sample] (never at full size unless it is already small), then the crop. */
+    /**
+     * The fallback: the whole photo sampled by [sample] ([wholeSampleSize]: at most ~2× the brick per side, so a
+     * panorama never decodes near full size), then the crop; the caller scales it to the brick.
+     */
     private fun decodeWhole(cr: ContentResolver, uri: Uri, raw: CropRect, sample: Int): Bitmap? {
         val opts = BitmapFactory.Options().apply { inSampleSize = sample }
         val whole = cr.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, opts) } ?: return null

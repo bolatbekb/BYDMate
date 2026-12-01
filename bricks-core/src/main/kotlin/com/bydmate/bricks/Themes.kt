@@ -11,27 +11,41 @@ fun multiSummary(key: String, v: MetricValue.Multi): MultiSummary? {
     if (known.isEmpty()) return null
     return when {
         key.startsWith("tyre.") -> MultiSummary.Range(known.min(), known.max())
-        key == "body.doors" || key == "cabin.seats" -> MultiSummary.Count(known.count { it == 1.0 })
+        key == "body.doors" || key == "cabin.seats" -> binaryCount(known, 1.0)
         key == "body.windows" -> MultiSummary.Count(known.count { it > 0.0 })
-        key == "cabin.belts" -> MultiSummary.Count(known.count { it == 0.0 })
+        key == "cabin.belts" -> binaryCount(known, 0.0)
         else -> null
     }
 }
 
-/** Ruling 8: FL, FR, RL, RM, RR. The driver counts as is; others only when occupancy is 2. */
+private val isBinary: (Double) -> Boolean = { it == 0.0 || it == 1.0 }
+
+/** A count over 0/1 positions only; any other reading is unknown, and all unknown is null (never «all closed»). */
+private fun binaryCount(known: List<Double>, counted: Double): MultiSummary? =
+    known.filter(isBinary).takeIf { it.isNotEmpty() }?.let { b -> MultiSummary.Count(b.count { it == counted }) }
+
+/**
+ * Ruling 8: FL, FR, RL, RM, RR. The driver counts as is; others only when occupancy is 2.
+ * Only 0 (unbuckled) and 1 (buckled) are readings; anything else (2 = invalid) is unknown.
+ */
 fun beltSeats(belts: List<Int?>, occupancy: List<Int?>): List<Double?> =
     List(5) { i ->
-        val b = belts.getOrNull(i)?.toDouble()
+        val b = belts.getOrNull(i)?.takeIf { it == 0 || it == 1 }?.toDouble()
         if (i == 0 || occupancy.getOrNull(i) == 2) b else null
     }
 
 enum class SeatState { EMPTY, OCCUPIED, BUCKLED, UNBUCKLED, UNKNOWN }
 
-fun seatState(belt: Double?, seat: Double?): SeatState = when {
+/**
+ * One seat. With [beltsShown] a taken seat whose belt is unknown (e.g. an invalid reading) is UNKNOWN, not
+ * the fine-looking OCCUPIED; without belts on the brick, occupancy alone decides.
+ */
+fun seatState(belt: Double?, seat: Double?, beltsShown: Boolean = false): SeatState = when {
     belt == 1.0 -> SeatState.BUCKLED
     belt == 0.0 -> SeatState.UNBUCKLED
     seat == 0.0 -> SeatState.EMPTY
-    seat != null -> SeatState.OCCUPIED
+    beltsShown -> SeatState.UNKNOWN
+    seat == 1.0 -> SeatState.OCCUPIED
     else -> SeatState.UNKNOWN
 }
 
@@ -39,8 +53,9 @@ fun seatState(belt: Double?, seat: Double?): SeatState = when {
 fun bodyOpen(values: Map<String, MetricValue?>): Int? {
     var sum = 0
     var any = false
-    (values["body.doors"] as? MetricValue.Multi)?.v?.filterNotNull()?.takeIf { it.isNotEmpty() }?.let {
-        any = true; sum += it.count { d -> d == 1.0 }
+    val doors = (values["body.doors"] as? MetricValue.Multi)?.v.orEmpty().filterNotNull().filter(isBinary)
+    if (doors.isNotEmpty()) {
+        any = true; sum += doors.count { it == 1.0 }
     }
     for (k in listOf("body.trunk", "body.frunk", "body.hood")) {
         (values[k] as? MetricValue.Flag)?.let { any = true; if (it.on) sum++ }

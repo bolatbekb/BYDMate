@@ -1,5 +1,6 @@
 package com.bydmate.app.fork.bricks
 
+import com.bydmate.app.data.dtc.DtcSavedScan
 import com.bydmate.app.data.local.entity.ChargeEntity
 import com.bydmate.app.data.nativestack.VehicleKind
 import com.bydmate.app.data.remote.DiParsData
@@ -7,6 +8,7 @@ import com.bydmate.app.fork.bricks.data.BrickExtraSources
 import com.bydmate.app.fork.bricks.data.brickExtrasFlow
 import com.bydmate.app.fork.bricks.data.cellsReading
 import com.bydmate.app.fork.bricks.data.chargeLite
+import com.bydmate.app.fork.bricks.data.dtcCount
 import com.bydmate.app.fork.bricks.data.retryDelayMs
 import com.bydmate.app.fork.bricks.data.retrying
 import com.bydmate.app.fork.bricks.data.tripRateFlow
@@ -146,6 +148,15 @@ class BrickExtrasTest {
         }
         assertEquals(listOf<Int?>(null, 7), f.retrying("test", null).toList())
         assertEquals(2, attempts)
+    }
+
+    @Test fun dtcCountUnknownAfterEraseSinceScan() {
+        val scan = DtcSavedScan(at = 100L, total = 3, results = emptyList())
+        assertNull(dtcCount(null, null))
+        assertEquals(0, dtcCount(scan, null))
+        assertEquals(0, dtcCount(scan, 50L)) // erased before the scan: the scan stands
+        assertNull(dtcCount(scan, 100L)) // the author's rule: erasedAt >= scan time
+        assertNull(dtcCount(scan, 150L))
     }
 
     @Test fun retryDelaysGrowToThirtySeconds() {

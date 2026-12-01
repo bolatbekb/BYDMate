@@ -12,7 +12,7 @@ class NavTest {
         assertEquals(
             listOf(
                 NavTurn.LEFT, NavTurn.RIGHT, NavTurn.SLIGHT_LEFT, NavTurn.SLIGHT_RIGHT, NavTurn.HARD_LEFT, NavTurn.HARD_RIGHT,
-                NavTurn.UTURN, NavTurn.UTURN, NavTurn.STRAIGHT, NavTurn.ROUNDABOUT, NavTurn.ROUNDABOUT, NavTurn.ROUNDABOUT,
+                NavTurn.UTURN, NavTurn.UTURN_RIGHT, NavTurn.STRAIGHT, NavTurn.ROUNDABOUT, NavTurn.ROUNDABOUT, NavTurn.ROUNDABOUT,
                 NavTurn.ROUNDABOUT, NavTurn.ARRIVE, NavTurn.OTHER, NavTurn.OTHER,
             ),
             listOf(1, 2, 3, 4, 7, 8, 9, 10, 11, 13, 24, 27, 34, 48, 45, 99).map(::navTurn),

@@ -55,14 +55,14 @@ internal fun navIconRes(turn: NavTurn): Int = when (turn) {
     NavTurn.LEFT, NavTurn.RIGHT -> R.drawable.bricks_nav_left
     NavTurn.SLIGHT_LEFT, NavTurn.SLIGHT_RIGHT -> R.drawable.bricks_nav_slight_left
     NavTurn.HARD_LEFT, NavTurn.HARD_RIGHT -> R.drawable.bricks_nav_hard_left
-    NavTurn.UTURN -> R.drawable.bricks_nav_uturn
+    NavTurn.UTURN, NavTurn.UTURN_RIGHT -> R.drawable.bricks_nav_uturn
     NavTurn.ROUNDABOUT -> R.drawable.bricks_nav_roundabout
     NavTurn.ARRIVE -> R.drawable.bricks_nav_arrive
 }
 
-/** Whether [navIconRes] of [turn] is drawn mirrored: the right turns. */
+/** Whether [navIconRes] of [turn] is drawn mirrored: the right turns and the right U-turn. */
 internal fun navIconMirrored(turn: NavTurn): Boolean =
-    turn == NavTurn.RIGHT || turn == NavTurn.SLIGHT_RIGHT || turn == NavTurn.HARD_RIGHT
+    turn == NavTurn.RIGHT || turn == NavTurn.SLIGHT_RIGHT || turn == NavTurn.HARD_RIGHT || turn == NavTurn.UTURN_RIGHT
 
 /** «350 м», «1,2 км», «13 км» in [locale]. */
 internal fun navDistanceText(d: NavDistance, metres: String, km: String, locale: Locale = Locale.getDefault()): String =

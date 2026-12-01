@@ -18,6 +18,18 @@ class ThemesTest {
         assertNull(multiSummary("bat.soc", multi(1.0)))
     }
 
+    @Test fun invalidBinaryReadingsAreUnknownNotFine() {
+        // 2 = invalid belt / door reading: never «all buckled» / «all closed»
+        assertNull(multiSummary("cabin.belts", multi(2.0, null, null, null, null)))
+        assertNull(multiSummary("body.doors", multi(2.0, 2.0, null, null)))
+        assertEquals(MultiSummary.Count(1), multiSummary("body.doors", multi(2.0, 1.0, 0.0, null)))
+        assertEquals(listOf(null, null, null, null, null), beltSeats(listOf(2, 2, 0, 0, 0), listOf(2, 2, 1, 1, 1)))
+        assertNull(bodyOpen(mapOf("body.doors" to multi(2.0, 2.0, 2.0, 2.0))))
+        assertEquals(SeatState.UNKNOWN, seatState(null, 1.0, beltsShown = true))
+        assertEquals(SeatState.UNKNOWN, seatState(2.0, null))
+        assertEquals(SeatState.EMPTY, seatState(null, 0.0, beltsShown = true))
+    }
+
     @Test fun beltsCountOnlyOccupiedSeats() =
         assertEquals(listOf(1.0, 0.0, null, 1.0, null), beltSeats(listOf(1, 0, 0, 1, null), listOf(2, 2, 1, 2, 2)))
 

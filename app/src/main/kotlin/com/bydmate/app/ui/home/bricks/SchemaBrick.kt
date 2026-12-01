@@ -264,7 +264,7 @@ private fun CabinSchema(enabled: Set<String>, values: Map<String, MetricValue?>,
     val belts = multi(values, "cabin.belts", 5)
     val seats = multi(values, "cabin.seats", 5)
     val marks = if (hasBelts || hasSeats) {
-        List(5) { i -> seatMark(seatState(if (hasBelts) belts[i] else null, if (hasSeats) seats[i] else null)) }
+        List(5) { i -> seatMark(seatState(belts[i].takeIf { hasBelts }, seats[i].takeIf { hasSeats }, hasBelts)) }
     } else {
         null
     }

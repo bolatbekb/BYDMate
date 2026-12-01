@@ -5,6 +5,7 @@ package com.bydmate.app.fork.bricks.data
 import android.content.Context
 import android.util.Log
 import com.bydmate.app.data.dtc.DtcParser
+import com.bydmate.app.data.dtc.DtcSavedScan
 import com.bydmate.app.data.local.entity.ChargeEntity
 import com.bydmate.app.data.repository.SettingsRepository
 import com.bydmate.app.fork.bricks.BrickExtras
@@ -101,6 +102,16 @@ fun cellsReading(config: CellsConfig, latest: SnapshotSummary?): CellsReading? =
         null
     }
 
+/**
+ * Modules with errors in the last scan; null («—») without a scan or when an erase of unknown outcome ran
+ * after it (the author's «erased since the scan» rule: the list may be out of date until a new scan).
+ */
+fun dtcCount(last: DtcSavedScan?, erasedAt: Long?): Int? = when {
+    last == null -> null
+    erasedAt != null && erasedAt >= last.at -> null
+    else -> DtcParser.summarize(last.results).found.size
+}
+
 /** The newest completed charge of [charges] (newest first, as the repository gives them). */
 fun chargeLite(charges: List<ChargeEntity>): ChargeLite? =
     charges.firstOrNull { it.status == COMPLETED }?.let { ChargeLite(it.kwhCharged, it.socEnd, it.startTs, it.endTs, it.cost) }
@@ -170,8 +181,7 @@ fun bricksExtraSources(context: Context, graphite: GraphiteViewModel): BrickExtr
         ),
         cells = combine(cells.config, cellRepo.measurements(1).map { it.firstOrNull() }, ::cellsReading)
             .retrying("cells", null).flowOn(Dispatchers.IO),
-        dtcCount = dtc.last.map<_, Int?> { it?.let { s -> DtcParser.summarize(s.results).found.size } }
-            .retrying("dtc", null).flowOn(Dispatchers.Default),
+        dtcCount = combine(dtc.last, dtc.erasedAt, ::dtcCount).retrying("dtc", null).flowOn(Dispatchers.Default),
         alertCount = alerts.active.map<_, Int?> { it.size }.retrying("alerts", null),
         // The window starts at the subscription, so a page shown later looks back from then.
         lastCharge = flow {

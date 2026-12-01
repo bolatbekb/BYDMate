@@ -49,6 +49,20 @@ class PhotosTest {
         val p = pickPhotos(docs)
         assertEquals(200, p.size); assertEquals("img_000.jpg", p.first().name); assertTrue(p.none { it.mime == "image/gif" })
     }
+    @Test fun wholeSampleCapsPanoramaPixels() {
+        // a 20000×2000 panorama for a 1080×648 brick: the crop alone samples 2, the whole picture would be 10 MP
+        val crop = sampleSize(3333, 2000, 1080, 648)
+        assertEquals(2, crop)
+        val s = wholeSampleSize(20000, 2000, 1080, 648, crop)
+        assertTrue((20000L / s) * (2000L / s) <= 4L * 1080 * 648)
+        assertEquals(4, s)
+        assertEquals(8, wholeSampleSize(40000, 4000, 1080, 648, 4))
+        // an ordinary photo keeps the crop's sample
+        assertEquals(2, wholeSampleSize(4000, 2400, 1080, 648, 2))
+        assertEquals(1, wholeSampleSize(800, 600, 1080, 648, 1))
+        wholeSampleSize(100, 100, 0, 0, 4).let { assertTrue(it >= 4 && (it and (it - 1)) == 0) }
+    }
+
     @Test fun sampleSizeDegenerate() {
         for (n in listOf(0, -5)) { val r = sampleSize(4000, 2400, n, n); assertTrue(r >= 1 && (r and (r - 1)) == 0) }
         assertEquals(1, sampleSize(0, 100, 10, 10)); assertEquals(1, sampleSize(100, -1, 10, 10))

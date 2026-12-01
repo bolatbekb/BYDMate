@@ -77,6 +77,23 @@ fun sampleSize(cropW: Int, cropH: Int, needW: Int, needH: Int): Int {
     return s
 }
 
+/**
+ * The whole decode may have at most this many times the target's pixels: ~2× per side, the most a crop sampled
+ * by [sampleSize] keeps anyway, so an ordinary photo is never sampled below the brick.
+ */
+private const val WHOLE_PIXELS_MAX_FACTOR = 4L
+
+/**
+ * The fallback's sample for decoding the whole [rawW]×[rawH] picture: at least [cropSample], doubled until the
+ * whole picture is at most ~2× the target per side (4× its pixels), so a wide panorama never decodes near full size.
+ */
+fun wholeSampleSize(rawW: Int, rawH: Int, needW: Int, needH: Int, cropSample: Int): Int {
+    val budget = WHOLE_PIXELS_MAX_FACTOR * maxOf(needW, 1) * maxOf(needH, 1)
+    var s = maxOf(cropSample, 1)
+    while (s < (1 shl 30) && (rawW.toLong() / s) * (rawH.toLong() / s) > budget) s *= 2
+    return s
+}
+
 fun photoCacheName(docId: String, modifiedMs: Long, sizeBytes: Long, w: Int, h: Int): String {
     val d = MessageDigest.getInstance("SHA-1").digest("$docId|$modifiedMs|$sizeBytes|${w}x$h".toByteArray(Charsets.UTF_8))
     val sb = StringBuilder(44)

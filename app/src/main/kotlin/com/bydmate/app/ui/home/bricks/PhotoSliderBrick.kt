@@ -244,11 +244,14 @@ private fun rememberShowing(brickId: String, settings: PhotoSettings, target: Px
 
     // The built-ins cycle whenever they are shown: no folder, or a folder none of whose photos opens.
     val builtinsShown = source == SlideSource.Builtin || broken
-    LaunchedEffect(builtinsShown, intervalMs) {
+    LaunchedEffect(builtinsShown, intervalMs, lifecycle) {
         if (!builtinsShown) return@LaunchedEffect
-        while (true) {
-            delay(intervalMs)
-            builtin = nextIndex(builtin, GALLERY_PHOTOS.size)
+        // Only while the screen is started: no recomposition nobody sees.
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                delay(intervalMs)
+                builtin = nextIndex(builtin, GALLERY_PHOTOS.size)
+            }
         }
     }
     LaunchedEffect(source, target, intervalMs, lifecycle) {

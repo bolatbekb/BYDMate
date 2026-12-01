@@ -11,7 +11,11 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.flow.catch
+import com.bydmate.app.fork.bricks.data.retryDelayMs
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.retryWhen
 import kotlinx.coroutines.launch
 
 /**
@@ -32,7 +36,7 @@ object BrickHistory {
         synchronized(this) {
             if (!needsStart(job)) return
             val started = scope.launch {
-                TrackingService.lastData.throttleLatest(HOME_SAMPLE_MS).catch { Log.w(TAG, "history collector failed", it) }.collect { live ->
+                TrackingService.lastData.throttleLatest(HOME_SAMPLE_MS).retryingHistory().collect { live ->
                     val now = System.currentTimeMillis()
                     val inputs = BrickInputs(DashboardUiState(), live, null, null, null, now)
                     for (key in this@BrickHistory.keys) {
@@ -47,6 +51,14 @@ object BrickHistory {
     }
 
     private const val TAG = "BrickHistory"
+
+    /** A failed source is logged and re-subscribed after the growing [retryDelayMs] pause; cancellation ends it. */
+    internal fun <T> Flow<T>.retryingHistory(): Flow<T> = retryWhen { cause, attempt ->
+        if (cause is CancellationException) return@retryWhen false
+        Log.w(TAG, "history collector failed, retry ${attempt + 1}", cause)
+        delay(retryDelayMs(attempt))
+        true
+    }
 }
 
 /** True when no collector runs: never started, or it ended (failed, cancelled). */

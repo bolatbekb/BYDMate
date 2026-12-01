@@ -3,6 +3,7 @@ package com.bydmate.app.ui.home.bricks
 import com.bydmate.app.R
 import com.bydmate.app.data.local.entity.TripEntity
 import com.bydmate.app.fork.bricks.data.tripLite
+import com.bydmate.bricks.ClockParts
 import com.bydmate.bricks.TripLite
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -32,8 +33,11 @@ class BrickKindTest {
     private fun at(day: Int, h: Int, m: Int) = ZonedDateTime.of(2026, 12, day, h, m, 0, 0, zone).toInstant().toEpochMilli()
 
     @Test fun eventDayTodayYesterdayDate() {
-        assertEquals(EventDay.Today("07:05"), eventDay(at(2, 7, 5), today, zone))
-        assertEquals(EventDay.Today("00:00"), eventDay(at(2, 0, 0), today, zone))
+        assertEquals(EventDay.Today(ClockParts("07", "05", null)), eventDay(at(2, 7, 5), today, zone))
+        assertEquals(EventDay.Today(ClockParts("00", "00", null)), eventDay(at(2, 0, 0), today, zone))
+        // the system 12-hour setting: «1:30» PM, «12:00» AM
+        assertEquals(EventDay.Today(ClockParts("1", "30", true)), eventDay(at(2, 13, 30), today, zone, is24 = false))
+        assertEquals(EventDay.Today(ClockParts("12", "00", false)), eventDay(at(2, 0, 0), today, zone, is24 = false))
         assertEquals(EventDay.Yesterday, eventDay(at(1, 23, 59), today, zone))
         assertEquals(EventDay.Date("30.11"), eventDay(ZonedDateTime.of(2026, 11, 30, 12, 0, 0, 0, zone).toInstant().toEpochMilli(), today, zone))
     }

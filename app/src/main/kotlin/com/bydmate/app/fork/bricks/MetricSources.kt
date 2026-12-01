@@ -28,6 +28,12 @@ private const val CHARGING = 2
 /** Below this sum of the two motor currents, A, the split is not shown (HomeData's rule). */
 private const val SPLIT_MIN_A = 0.1f
 
+/** DiParsData: doors 0 closed / 1 open; belts 0 unbuckled / 1 buckled (2 = invalid); occupancy 1 free / 2 taken. */
+private val DOOR_VALUES = 0..1
+private val BELT_VALUES = 0..1
+private val OCCUPANCY_VALUES = 1..2
+private val PERCENT = 0..100
+
 /** fork (bricks): the catalog key -> live value, preferring the same sources as HomeData.from. */
 @Suppress("TooManyFunctions") // one function per metric group, all private lookups behind one entry
 object MetricSources {
@@ -41,6 +47,9 @@ object MetricSources {
     /** Fixed positions; null when no position is known. */
     private fun multi(v: List<Number?>): MetricValue? =
         if (v.all { it == null }) null else MetricValue.Multi(v.map { it?.toDouble() })
+
+    /** Enum-like positions: only the documented values pass, anything else (an invalid reading) is unknown. */
+    private fun only(v: List<Int?>, valid: IntRange): List<Int?> = v.map { it?.takeIf { x -> x in valid } }
 
     private fun money(v: Double?, i: BrickInputs): MetricValue? =
         v?.let { MetricValue.Money(it, i.state.currencySymbol) }
@@ -210,11 +219,11 @@ object MetricSources {
             "tyre.pressure" -> multi(listOf(l.tirePressFL, l.tirePressFR, l.tirePressRL, l.tirePressRR))
             "tyre.temp" -> multi(listOf(l.tyreTempFL, l.tyreTempFR, l.tyreTempRL, l.tyreTempRR))
             "body.lock" -> l.lockFL?.takeIf { it == 1 || it == 2 }?.let { MetricValue.Flag(it == 2) }
-            "body.doors" -> multi(listOf(l.doorFL, l.doorFR, l.doorRL, l.doorRR))
+            "body.doors" -> multi(only(listOf(l.doorFL, l.doorFR, l.doorRL, l.doorRR), DOOR_VALUES))
             "body.trunk" -> lid(l.trunk)
             "body.frunk" -> lid(l.frontTrunk)
-            "body.windows" -> multi(listOf(l.windowFL, l.windowFR, l.windowRL, l.windowRR))
-            "body.sunroof" -> num(l.sunroof)
+            "body.windows" -> multi(only(listOf(l.windowFL, l.windowFR, l.windowRL, l.windowRR), PERCENT))
+            "body.sunroof" -> num(l.sunroof?.takeIf { it in PERCENT })
             "body.hood" -> when (l.hood) {
                 1 -> MetricValue.Flag(true)
                 0 -> MetricValue.Flag(false)
@@ -233,10 +242,12 @@ object MetricSources {
 
     private fun cabin(key: String, i: BrickInputs): MetricValue? {
         val l = i.live ?: return null
-        val occupancy = listOf(l.occupancyFL, l.occupancyFR, l.occupancyRL, l.occupancyRM, l.occupancyRR)
+        val occupancy =
+            only(listOf(l.occupancyFL, l.occupancyFR, l.occupancyRL, l.occupancyRM, l.occupancyRR), OCCUPANCY_VALUES)
         return when (key) {
             "cabin.belts" -> {
-                val belts = listOf(l.seatbeltFL, l.seatbeltFR, l.seatbeltRL, l.seatbeltRM, l.seatbeltRR)
+                val belts =
+                    only(listOf(l.seatbeltFL, l.seatbeltFR, l.seatbeltRL, l.seatbeltRM, l.seatbeltRR), BELT_VALUES)
                 multi(beltSeats(belts, occupancy))
             }
             "cabin.seats" -> multi(occupancy.map { seatTaken(it) })
@@ -279,7 +290,8 @@ object MetricSources {
         val last = i.extras.lastCharge
         return when (key) {
             "charge.power" -> if (charging) num(l?.batteryPowerW?.let { (-it / 1000.0).coerceAtLeast(0.0) }) else null
-            "charge.soc" -> if (i.state.isCharging || charging) num(i.state.soc ?: l?.soc) else num(last?.socEnd)
+            // live only: outside a running charge «—», not the last charge's end SOC (controller ruling)
+            "charge.soc" -> if (i.state.isCharging || charging) num(i.state.soc ?: l?.soc) else null
             "charge.gained" -> num(last?.kwh)
             "charge.duration" -> last?.endMs?.takeIf { it >= last.startMs }
                 ?.let { end -> num((end - last.startMs) / 60_000.0) }

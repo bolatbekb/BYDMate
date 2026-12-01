@@ -94,10 +94,9 @@ private fun RetroHome(
     // A State, not a value: only the readers below recompose when the music changes.
     val music = NowPlayingSource.state.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { com.bydmate.app.fork.DriveModeSupport.ensureProbed(context) }
-    when (style) {
-        HomeStyle.BRICKS -> SkinNeutralTheme { BricksHome(viewModel.uiState, music, NowPlayingSource, tabs, onTab) }
-        HomeStyle.STANDARD -> Unit
-        else -> {
+    when {
+        style == HomeStyle.BRICKS -> SkinNeutralTheme { BricksHome(viewModel.uiState, music, NowPlayingSource, tabs, onTab) }
+        buildsHomeData(style) -> {
             val data by rememberHomeData(viewModel)
             when (style) {
                 HomeStyle.KENWOOD -> SkinNeutralTheme { LiveMusic(music) { KenwoodHome(data = data, music = it, controls = NowPlayingSource, tabs = tabs, onTab = onTab) } }
@@ -108,6 +107,7 @@ private fun RetroHome(
                 else -> Unit
             }
         }
+        else -> Unit
     }
 }
 

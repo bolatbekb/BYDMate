@@ -80,6 +80,37 @@ class MetricSourcesTest {
         )
     }
 
+    @Test fun chargeSocLiveOnlyWhileCharging() {
+        val l = DemoCar.snapshot(now).copy(soc = 64)
+        val x = BrickExtras(lastCharge = ChargeLite(kwh = 30.0, socEnd = 80, startMs = 0L, endMs = 1L, cost = null))
+        assertNull(MetricSources.read("charge.soc", inputs(live = l.copy(chargingStatus = 0), extras = x)))
+        assertEquals(
+            MetricValue.Num(64.0),
+            MetricSources.read("charge.soc", inputs(live = l.copy(chargingStatus = 2), extras = x)),
+        )
+    }
+
+    @Test fun invalidEnumReadingsAreUnknown() {
+        val l = DemoCar.snapshot(now).copy(
+            seatbeltFL = 2, seatbeltFR = null, seatbeltRL = 0, seatbeltRM = 0, seatbeltRR = 0,
+            occupancyFL = 2, occupancyFR = 1, occupancyRL = 1, occupancyRM = 1, occupancyRR = 1,
+            doorFL = 2, doorFR = 2, doorRL = 2, doorRR = 2,
+        )
+        // invalid driver belt (2): unknown, not «all buckled»
+        assertNull(MetricSources.read("cabin.belts", inputs(live = l)))
+        // invalid door readings: unknown, not «closed»
+        assertNull(MetricSources.read("body.doors", inputs(live = l)))
+        val mixed = l.copy(doorFL = 1, occupancyRL = 7)
+        assertEquals(
+            MetricValue.Multi(listOf(1.0, null, null, null)),
+            MetricSources.read("body.doors", inputs(live = mixed)),
+        )
+        assertEquals(
+            MetricValue.Multi(listOf(1.0, 0.0, null, 0.0, 0.0)),
+            MetricSources.read("cabin.seats", inputs(live = mixed)),
+        )
+    }
+
     @Test fun chargePowerOnlyWhileCharging() {
         val l = DemoCar.snapshot(now)
         assertNull(
@@ -116,7 +147,7 @@ class MetricSourcesTest {
             cells = CellsReading(spreadMv = 12, probeMinC = 21, probeMaxC = 24),
         )
         val i = inputs(extras = x)
-        assertEquals(MetricValue.Num(80.0), MetricSources.read("charge.soc", i))
+        assertNull(MetricSources.read("charge.soc", i)) // no charge running: «—», not the last socEnd
         assertEquals(MetricValue.Num(30.0), MetricSources.read("charge.gained", i))
         assertEquals(MetricValue.Num(60.0), MetricSources.read("charge.duration", i))
         assertEquals(MetricValue.Money(7.5, "BYN"), MetricSources.read("charge.cost", i))

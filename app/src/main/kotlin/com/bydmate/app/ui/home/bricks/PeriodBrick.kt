@@ -2,6 +2,7 @@
 
 package com.bydmate.app.ui.home.bricks
 
+import android.text.format.DateFormat
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -23,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -37,9 +39,11 @@ import com.bydmate.app.ui.theme.SkinState
 import com.bydmate.bricks.BrickInstance
 import com.bydmate.bricks.BrickSize
 import com.bydmate.bricks.BrickTypeSpec
+import com.bydmate.bricks.ClockParts
 import com.bydmate.bricks.MetricValue
 import com.bydmate.bricks.PanelShow
 import com.bydmate.bricks.TripLite
+import com.bydmate.bricks.clockParts
 import com.bydmate.bricks.enabledKeys
 import com.bydmate.bricks.groupView
 import com.bydmate.bricks.isGraphView
@@ -59,16 +63,16 @@ import java.util.Locale
 
 /** When a trip of the period's lines started: the time today, «вчера», or the date. */
 internal sealed interface EventDay {
-    data class Today(val hhmm: String) : EventDay
+    data class Today(val time: ClockParts) : EventDay
     object Yesterday : EventDay
     data class Date(val ddmm: String) : EventDay
 }
 
-/** [startMs] against [today] in [zone]: `HH:mm` today, yesterday, else `dd.MM`. */
-internal fun eventDay(startMs: Long, today: LocalDate, zone: ZoneId): EventDay {
+/** [startMs] against [today] in [zone]: the time today (by the system 12/24-hour [is24]), yesterday, else `dd.MM`. */
+internal fun eventDay(startMs: Long, today: LocalDate, zone: ZoneId, is24: Boolean = true): EventDay {
     val t = Instant.ofEpochMilli(startMs).atZone(zone)
     return when (t.toLocalDate()) {
-        today -> EventDay.Today(String.format(Locale.ROOT, "%02d:%02d", t.hour, t.minute))
+        today -> EventDay.Today(clockParts(t.hour, t.minute, is24))
         today.minusDays(1) -> EventDay.Yesterday
         else -> EventDay.Date(String.format(Locale.ROOT, "%02d.%02d", t.dayOfMonth, t.monthValue))
     }
@@ -97,6 +101,9 @@ fun PeriodBrick(instance: BrickInstance, spec: BrickTypeSpec, values: Map<String
         if (!needTrips) return@PanelFrame
         val today by rememberToday()
         val zone = remember(today) { ZoneId.systemDefault() }
+        val context = LocalContext.current
+        // the system 12/24-hour setting, re-read whenever the lines or the day change (as the clock does)
+        val is24 = remember(trips, today, context) { DateFormat.is24HourFormat(context) }
         if (show.week) {
             val per100 = remember(trips, today, zone) { weekPer100(trips, today, zone) }
             WeekStrip(per100, today, Modifier.fillMaxWidth().height(split.week.dp).padding(top = PANEL_GAP))
@@ -107,19 +114,19 @@ fun PeriodBrick(instance: BrickInstance, spec: BrickTypeSpec, values: Map<String
             if (events.isEmpty()) {
                 PanelLine(stringResource(R.string.bricks_period_none), p.textMuted, split.line)
             }
-            for (e in events) PanelLine(eventText(e, today, zone, currency), p.textPrimary, split.line)
+            for (e in events) PanelLine(eventText(e, today, zone, is24, currency), p.textPrimary, split.line)
         }
     }
 }
 
 /** One trip line: when · km · litres (when burnt) · cost. */
 @Composable
-private fun eventText(e: TripLite, today: LocalDate, zone: ZoneId, currency: String): String {
+private fun eventText(e: TripLite, today: LocalDate, zone: ZoneId, is24: Boolean, currency: String): String {
     val w = rememberGrLang().words
     val yesterday = stringResource(R.string.bricks_event_yesterday)
     val locale = Locale.getDefault()
-    val whenText = when (val d = eventDay(e.startMs, today, zone)) {
-        is EventDay.Today -> d.hhmm
+    val whenText = when (val d = eventDay(e.startMs, today, zone, is24)) {
+        is EventDay.Today -> amPmText("${d.time.hours}:${d.time.minutes}", d.time.pm)
         EventDay.Yesterday -> yesterday
         is EventDay.Date -> d.ddmm
     }

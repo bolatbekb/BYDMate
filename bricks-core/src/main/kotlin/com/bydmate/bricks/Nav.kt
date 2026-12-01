@@ -5,14 +5,16 @@ import kotlin.math.roundToLong
 /** One reading of the navigator's guidance (Ruling 14): manoeuvre code, metres to it, next street, ETA, metres left. */
 data class NavInfo(val active: Boolean, val code: Int, val distanceM: Int, val street: String, val etaSec: Int, val remainM: Int)
 
-/** The arrow a manoeuvre is drawn with: eleven kinds, the right turns mirror the left ones. */
-enum class NavTurn { STRAIGHT, LEFT, RIGHT, SLIGHT_LEFT, SLIGHT_RIGHT, HARD_LEFT, HARD_RIGHT, UTURN, ROUNDABOUT, ARRIVE, OTHER }
+/** The arrow a manoeuvre is drawn with: twelve kinds, the right turns (and the right U-turn) mirror the left ones. */
+enum class NavTurn {
+    STRAIGHT, LEFT, RIGHT, SLIGHT_LEFT, SLIGHT_RIGHT, HARD_LEFT, HARD_RIGHT, UTURN, UTURN_RIGHT, ROUNDABOUT, ARRIVE, OTHER,
+}
 
 private const val ROUNDABOUT_FIRST = 24
 private const val ROUNDABOUT_LAST = 34
 
 /**
- * The arrow of a manoeuvre code as the app's guidance carries it (the GAODE codes): 0 is no manoeuvre (null),
+ * The arrow of a manoeuvre code as the app's guidance carries it (the map-data turn codes): 0 is no manoeuvre (null),
  * a code this table does not know is [NavTurn.OTHER].
  */
 @Suppress("MagicNumber", "CyclomaticComplexMethod") // the code table itself
@@ -24,7 +26,8 @@ fun navTurn(code: Int): NavTurn? = when (code) {
     4 -> NavTurn.SLIGHT_RIGHT
     7 -> NavTurn.HARD_LEFT
     8 -> NavTurn.HARD_RIGHT
-    9, 10 -> NavTurn.UTURN
+    9 -> NavTurn.UTURN
+    10 -> NavTurn.UTURN_RIGHT
     11 -> NavTurn.STRAIGHT
     13, in ROUNDABOUT_FIRST..ROUNDABOUT_LAST -> NavTurn.ROUNDABOUT
     48 -> NavTurn.ARRIVE
