@@ -117,7 +117,7 @@ internal fun widerMask(text: String, template: String?): String? {
 }
 
 /** Where [x] sits on [def]'s scale, 0..1. */
-private fun MetricDef.fraction(x: Double): Float {
+internal fun MetricDef.fraction(x: Double): Float {
     val lo = scaleMin ?: return 0f
     val hi = scaleMax ?: return 0f
     if (hi <= lo) return 0f
@@ -125,7 +125,7 @@ private fun MetricDef.fraction(x: Double): Float {
 }
 
 /** The filled part of a bar for [v]: from..to, or null when there is nothing to show. */
-private fun MetricDef.span(v: MetricValue?): Pair<Float, Float>? = when (v) {
+internal fun MetricDef.span(v: MetricValue?): Pair<Float, Float>? = when (v) {
     is MetricValue.Num -> 0f to fraction(v.v)
     is MetricValue.Span -> {
         val a = v.min ?: v.avg
@@ -278,7 +278,7 @@ private fun ValueText(text: String, fitTo: String?, style: TextStyle, height: Dp
 }
 
 @Composable
-private fun Bar(span: Pair<Float, Float>?, color: Color, track: Color, modifier: Modifier) {
+internal fun Bar(span: Pair<Float, Float>?, color: Color, track: Color, modifier: Modifier) {
     Canvas(modifier) {
         val r = CornerRadius(size.height / 2f)
         drawRoundRect(track, cornerRadius = r)
@@ -290,16 +290,25 @@ private fun Bar(span: Pair<Float, Float>?, color: Color, track: Color, modifier:
     }
 }
 
+/** An arc track from [start] through [sweep] degrees, filled for [fraction] of it. */
 @Composable
-private fun Ring(fraction: Float?, color: Color, track: Color, modifier: Modifier) {
+@Suppress("LongParameterList")
+internal fun Ring(
+    fraction: Float?,
+    color: Color,
+    track: Color,
+    modifier: Modifier,
+    start: Float = RING_START,
+    sweep: Float = RING_SWEEP,
+) {
     Canvas(modifier) {
         val stroke = size.minDimension * 0.12f
         val inset = stroke / 2f
         val box = Size(size.width - stroke, size.height - stroke)
         val tl = Offset(inset, inset)
-        drawArc(track, RING_START, RING_SWEEP, false, tl, box, style = Stroke(stroke, cap = StrokeCap.Round))
+        drawArc(track, start, sweep, false, tl, box, style = Stroke(stroke, cap = StrokeCap.Round))
         if (fraction != null && fraction > 0f) {
-            drawArc(color, RING_START, RING_SWEEP * fraction, false, tl, box, style = Stroke(stroke, cap = StrokeCap.Round))
+            drawArc(color, start, sweep * fraction, false, tl, box, style = Stroke(stroke, cap = StrokeCap.Round))
         }
     }
 }
