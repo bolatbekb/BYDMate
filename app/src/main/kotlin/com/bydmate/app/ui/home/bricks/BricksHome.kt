@@ -69,7 +69,7 @@ fun BricksHome(
 ) {
     val context = LocalContext.current
     val phevFlow = remember(state) { state.map { it.vehicleKind == VehicleKind.HYBRID }.distinctUntilChanged() }
-    val isPhev by phevFlow.collectAsStateWithLifecycle(state.value.vehicleKind == VehicleKind.HYBRID)
+    val isPhev by phevFlow.collectAsStateWithLifecycle(remember(state) { startsPhev(state) })
     val layout = remember(isPhev) {
         BrickLayoutStore(context.getSharedPreferences(BrickLayoutStore.PREFS_NAME, Context.MODE_PRIVATE)).load(isPhev)
     }
@@ -132,3 +132,6 @@ private fun PageDots(count: Int, current: Int) {
         }
     }
 }
+
+/** The car type the first frame uses, so a PHEV never flashes the EV template; later changes come from the flow. */
+private fun startsPhev(state: StateFlow<DashboardUiState>): Boolean = state.value.vehicleKind == VehicleKind.HYBRID
