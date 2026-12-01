@@ -34,13 +34,22 @@ class EditOpsTest {
     }
     @Test fun snapPicksNearestFitting() {
         val free = lay(b("a", 0, 0, S))
-        assertEquals(AnchoredSnap(M, false), EditOps.snapAnchored(free, 0, "a", Corner.TOP_LEFT, 4, 4))
+        assertEquals(AnchoredSnap(BrickSize.C4x4, false), EditOps.snapAnchored(free, 0, "a", Corner.TOP_LEFT, 4, 4))
         assertEquals(AnchoredSnap(L, false), EditOps.snapAnchored(free, 0, "a", Corner.TOP_LEFT, 9, 5))
-        assertEquals(AnchoredSnap(S, false), EditOps.snapAnchored(free, 0, "a", Corner.TOP_LEFT, 1, 1))
+        assertEquals(AnchoredSnap(BrickSize.C1x1, false), EditOps.snapAnchored(free, 0, "a", Corner.TOP_LEFT, 1, 1))
         // L is wanted but a neighbour at col 5 blocks it; M still fits, so M is shown and the want is blocked.
         val tight = lay(b("a", 0, 0, S), b("b", 5, 0, S))
-        assertEquals(AnchoredSnap(M, true), EditOps.snapAnchored(tight, 0, "a", Corner.TOP_LEFT, 6, 4))
+        assertEquals(AnchoredSnap(BrickSize.C4x4, true), EditOps.snapAnchored(tight, 0, "a", Corner.TOP_LEFT, 6, 4))
     }
+    @Test fun snapRespectsTypeSizes() = assertEquals(AnchoredSnap(BrickSize.C2x1, false),
+        EditOps.snapAnchored(lay(b("p", 0, 0, S, "player")), 0, "p", Corner.TOP_LEFT, 1, 1))
+    @Test fun playerWantingOneByOneIsNotBlocked() {
+        val l = lay(b("p", 9, 4, S, "player"))
+        val snap = EditOps.snapAnchored(l, 0, "p", Corner.BOTTOM_RIGHT, 1, 1)
+        assertEquals(AnchoredSnap(BrickSize.C2x1, false), snap)
+        assertEquals(CellRect(10, 5, 2, 1), EditOps.resizeAnchored(l, 0, "p", snap.size, Corner.BOTTOM_RIGHT)!!.rect("p"))
+    }
+    @Test fun addRefusesDisallowedSize() = assertNull(EditOps.add(lay(), 0, "player", BrickSize.C1x1))
     @Test fun cornerOpposite() = assertEquals(
         listOf(Corner.BOTTOM_RIGHT, Corner.BOTTOM_LEFT, Corner.TOP_RIGHT, Corner.TOP_LEFT),
         Corner.entries.map { it.opposite },

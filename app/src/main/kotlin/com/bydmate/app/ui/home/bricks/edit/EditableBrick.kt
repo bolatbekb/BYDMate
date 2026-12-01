@@ -54,6 +54,7 @@ import com.bydmate.app.ui.theme.SkinState
 import com.bydmate.bricks.AnchoredSnap
 import com.bydmate.bricks.BrickInstance
 import com.bydmate.bricks.BrickSize
+import com.bydmate.bricks.label
 import com.bydmate.bricks.CellRect
 import com.bydmate.bricks.Corner
 import com.bydmate.bricks.sizeOf
@@ -121,7 +122,6 @@ internal fun EditableBrick(
     val snapNow by rememberUpdatedState(snap)
     val resizeNow by rememberUpdatedState(onResize)
     val measurer = rememberTextMeasurer(cacheSize = 3)
-    val labels = BrickSize.entries.associateWith { stringResource(sizeLabel(it)) }
     val labelStyle = brickText(p.textPrimary, FontWeight.Bold).copy(fontSize = OUTLINE_LABEL)
     // Hands [rest] from the finger to the animation in one frame, then slides the brick home.
     fun slideBack(rest: Offset) {
@@ -146,7 +146,7 @@ internal fun EditableBrick(
                     else -> p.textPrimary
                 }
                 val box = drawResizeOutline(rect, shown, handle.opposite, cellPx, color)
-                val label = measurer.measure(labels.getValue(shown), labelStyle.copy(color = color))
+                val label = measurer.measure(shown.label, labelStyle.copy(color = color))
                 drawText(label, topLeft = box.center - Offset(label.size.width / 2f, label.size.height / 2f))
             }
             .drawBehind {

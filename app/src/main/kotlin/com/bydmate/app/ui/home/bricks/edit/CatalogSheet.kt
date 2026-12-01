@@ -35,6 +35,7 @@ import com.bydmate.app.ui.home.bricks.brickText
 import com.bydmate.app.ui.home.bricks.brickTitleRes
 import com.bydmate.app.ui.skin.Card
 import com.bydmate.app.ui.theme.SkinState
+import com.bydmate.bricks.label
 import com.bydmate.bricks.BrickInstance
 import com.bydmate.bricks.BrickPage
 import com.bydmate.bricks.BrickSettings
@@ -163,7 +164,7 @@ private fun CatalogRow(
             modifier = Modifier.weight(1f),
         )
         for (s in entry.type.sizes) {
-            EditTextKey(stringResource(sizeLabel(s)), accent = s == size, enabled = s in on) { onSize(s) }
+            EditTextKey(s.label, accent = s == size, enabled = s in on) { onSize(s) }
         }
         EditTextKey(stringResource(R.string.bricks_edit_add), accent = true, enabled = size != null, onClick = onPick)
     }

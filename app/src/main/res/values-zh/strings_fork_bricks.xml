@@ -84,9 +84,6 @@
     <string name="bricks_terrain_smart">智能</string>
     <!-- editor (plan 2, Task 11) -->
     <string name="bricks_edit_parked">仅在驻车时可编辑</string>
-    <string name="bricks_size_s">S</string>
-    <string name="bricks_size_m">M</string>
-    <string name="bricks_size_l">L</string>
     <string name="bricks_edit_delete">删除</string>
     <string name="bricks_edit_settings">设置</string>
     <!-- editor bar (plan 2, Task 12) -->

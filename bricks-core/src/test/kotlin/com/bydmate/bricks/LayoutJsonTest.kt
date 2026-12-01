@@ -136,7 +136,7 @@ class LayoutJsonTest {
         assertEquals(listOf(
             CellRect(0, 0, 4, 3), CellRect(4, 0, 4, 3), CellRect(8, 0, 4, 3),
             CellRect(0, 3, 4, 3),
-            CellRect(6, 3, 3, 2), CellRect(9, 3, 3, 2),
+            CellRect(6, 3, 3, 3), CellRect(9, 3, 3, 3),
         ), l.pages[0].bricks.map { it.rect })
     }
     @Test fun snapsHugeAndRelocatesCornerBrick() {
@@ -145,7 +145,22 @@ class LayoutJsonTest {
         ), all, std)!!
         assertEquals(CellRect(0, 0, 6, 4), l.pages[0].bricks[0].rect)
         val c = LayoutJson.decode(v1(Triple("x", "single", CellRect(11, 5, 1, 1))), all, std)!!
-        assertEquals(CellRect(0, 0, 3, 2), c.pages[0].bricks[0].rect)
+        assertEquals(CellRect(11, 5, 1, 1), c.pages[0].bricks[0].rect)
+    }
+    @Test fun playerOneByOneSnapsToTwoByOne() {
+        val l = LayoutJson.decode(v1(Triple("p", "player", CellRect(11, 5, 1, 1))), all, std)!!
+        assertEquals(CellRect(0, 0, 2, 1), l.pages[0].bricks[0].rect)
+    }
+    @Test fun newSizesRoundTripAtVersion2() {
+        val l = BrickLayout(pages = listOf(BrickPage("p", listOf(
+            BrickInstance("a", "battery", STANDARD_DESIGN, CellRect(0, 0, 3, 1)),
+            BrickInstance("b", "battery", STANDARD_DESIGN, CellRect(3, 0, 4, 4)),
+            BrickInstance("c", "climate", STANDARD_DESIGN, CellRect(11, 5, 1, 1))))))
+        val back = LayoutJson.decode(LayoutJson.encode(l), all, std)!!
+        assertEquals(l, back); assertEquals(2, back.version)
+    }
+    @Test fun savedSmlUnchanged() = listOf(true, false).forEach { phev ->
+        val t = Templates.default(phev); assertEquals(t, LayoutJson.decode(LayoutJson.encode(t), all, std))
     }
     @Test fun duplicateAndBlankIdsRenamed() {
         val raw = v1(Triple("a", "trip", CellRect(0, 0, 3, 2)), Triple("a", "trip", CellRect(3, 0, 3, 2)), Triple("", "trip", CellRect(6, 0, 3, 2)))

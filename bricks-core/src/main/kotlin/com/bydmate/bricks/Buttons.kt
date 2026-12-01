@@ -32,6 +32,12 @@ object Buttons {
         BrickSize.S -> 2 to 1
         BrickSize.M -> 3 to 2
         BrickSize.L -> 4 to 3
+        BrickSize.C1x1 -> 1 to 1
+        BrickSize.C2x1 -> 2 to 1
+        BrickSize.C3x1 -> 3 to 1
+        BrickSize.C3x3 -> 2 to 2
+        BrickSize.C3x4 -> 2 to 3
+        BrickSize.C4x4 -> 3 to 3
     }
 
     fun capacity(size: BrickSize): Int = grid(size).let { it.first * it.second }

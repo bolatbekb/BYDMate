@@ -84,9 +84,6 @@
     <string name="bricks_terrain_smart">Разумны</string>
     <!-- editor (plan 2, Task 11) -->
     <string name="bricks_edit_parked">Рэдагаванне — на стаянцы</string>
-    <string name="bricks_size_s">S</string>
-    <string name="bricks_size_m">M</string>
-    <string name="bricks_size_l">L</string>
     <string name="bricks_edit_delete">Выдаліць</string>
     <string name="bricks_edit_settings">Налады</string>
     <!-- editor bar (plan 2, Task 12) -->

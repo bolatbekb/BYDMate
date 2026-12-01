@@ -56,9 +56,18 @@ class CatalogTest {
         assertTrue(ph.contains("phev")); assertFalse(ph.contains("weather"))
     }
 
+    @Test fun sizesPerType() {
+        val all = BrickSize.entries
+        listOf("battery", "climate", "trip", "phev", "single", "buttons").forEach { assertEquals(it, all, BrickTypes.byId(it)!!.sizes) }
+        assertEquals(all - BrickSize.C1x1, BrickTypes.byId("player")!!.sizes)
+    }
+    @Test fun templatesUseAllowedSizes() = listOf(true, false).forEach { phev ->
+        Templates.default(phev).pages.flatMap { it.bricks }.forEach { b -> assertTrue(b.id, sizeOf(b.rect)!! in allowedSizes(b.typeId)) }
+    }
+
     @Test fun typeTablePinned() {
         assertEquals(listOf("battery", "climate", "trip", "phev", "single", "player", "buttons"), BrickTypes.ALL.map { it.id })
-        BrickTypes.ALL.forEach { assertEquals(BrickSize.entries, it.sizes) }
+        sizesPerType()
         assertEquals(listOf("phev"), BrickTypes.ALL.filter { it.phevOnly }.map { it.id })
         assertEquals("graph15", BrickTypes.byId("battery")!!.defaultViews["bat.power"])
         assertEquals(8, BrickTypes.byId("battery")!!.defaults.size)

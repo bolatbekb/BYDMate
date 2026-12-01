@@ -84,9 +84,6 @@
     <string name="bricks_terrain_smart">Inteligente</string>
     <!-- editor (plan 2, Task 11) -->
     <string name="bricks_edit_parked">Edição só com o carro parado</string>
-    <string name="bricks_size_s">S</string>
-    <string name="bricks_size_m">M</string>
-    <string name="bricks_size_l">L</string>
     <string name="bricks_edit_delete">Excluir</string>
     <string name="bricks_edit_settings">Configurações</string>
     <!-- editor bar (plan 2, Task 12) -->

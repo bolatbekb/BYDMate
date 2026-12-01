@@ -63,6 +63,10 @@ internal fun playerParts(size: BrickSize): PlayerParts = when (size) {
     BrickSize.S -> PlayerParts(art = false, skip = false, artist = false, progress = false, source = false)
     BrickSize.M -> PlayerParts(art = true, skip = true, artist = true, progress = false, source = false)
     BrickSize.L -> PlayerParts(art = true, skip = true, artist = true, progress = true, source = true)
+    // Task 3 replaces this: the new sizes draw as the S/M/L of the same shape.
+    else -> if (size.w * size.h >= BrickSize.L.w * BrickSize.L.h) playerParts(BrickSize.L)
+    else if (size.w * size.h >= BrickSize.M.w * BrickSize.M.h) playerParts(BrickSize.M)
+    else playerParts(BrickSize.S)
 }
 
 /** The media player by size ([playerParts]). The music is read only here. */

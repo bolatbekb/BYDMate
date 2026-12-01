@@ -84,9 +84,6 @@
     <string name="bricks_terrain_smart">Inteligentny</string>
     <!-- editor (plan 2, Task 11) -->
     <string name="bricks_edit_parked">Edycja tylko na postoju</string>
-    <string name="bricks_size_s">S</string>
-    <string name="bricks_size_m">M</string>
-    <string name="bricks_size_l">L</string>
     <string name="bricks_edit_delete">Usuń</string>
     <string name="bricks_edit_settings">Ustawienia</string>
     <!-- editor bar (plan 2, Task 12) -->

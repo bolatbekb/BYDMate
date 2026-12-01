@@ -79,7 +79,7 @@ class BrickLayoutStoreTest {
         val loaded = BrickLayoutStore(prefs).load(false)
         assertEquals(listOf(
             CellRect(0, 0, 4, 3), CellRect(4, 0, 4, 3), CellRect(8, 0, 4, 3),
-            CellRect(0, 3, 4, 3), CellRect(6, 3, 3, 2), CellRect(9, 3, 3, 2),
+            CellRect(0, 3, 4, 3), CellRect(6, 3, 3, 3), CellRect(9, 3, 3, 3),
         ), loaded.pages[0].bricks.map { it.rect })
         assertEquals(v1, prefs.map[BrickLayoutStore.KEY_LAYOUT])
     }

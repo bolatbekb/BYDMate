@@ -289,9 +289,3 @@ private fun SolidKey(modifier: Modifier, content: @Composable () -> Unit) {
     ) { content() }
 }
 
-/** The «S»/«M»/«L» text of [s] (the resize outline's label). */
-internal fun sizeLabel(s: BrickSize): Int = when (s) {
-    BrickSize.S -> R.string.bricks_size_s
-    BrickSize.M -> R.string.bricks_size_m
-    BrickSize.L -> R.string.bricks_size_l
-}
