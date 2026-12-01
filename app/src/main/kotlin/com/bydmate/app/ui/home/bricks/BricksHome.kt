@@ -1,6 +1,7 @@
 package com.bydmate.app.ui.home.bricks
 
 import android.content.Context
+import android.content.Intent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
@@ -104,7 +105,9 @@ fun BricksHome(
     val pageCount by rememberUpdatedState(pages.size)
     val pager = rememberPagerState { pageCount }
     val shown = rememberPageValues(state, pager, pages, isPhev)
-    val deps by rememberUpdatedState(remember(music, controls, tabs, onTab) { BrickDeps(music, controls, tabs, onTab) })
+    val deps by rememberUpdatedState(
+        remember(music, controls, tabs, onTab, context) { BrickDeps(music, controls, tabs, onTab, appLauncher(context)) },
+    )
 
     // The skin, read here once for every brick: its fonts and corners, and for «Graphite» the Graphite
     // home's palette and card look (material, relief, 2.5D edges), live, as the skinned parts provide them.
@@ -199,6 +202,15 @@ private fun PageDots(count: Int, pager: PagerState) {
             val width by animateDpAsState(if (on) 22.dp else 8.dp, label = "dotW")
             Box(Modifier.size(width, 8.dp).background(color, CircleShape))
         }
+    }
+}
+
+/** Starts an installed app by its package, in a new task; a missing app or a refused start does nothing. */
+private fun appLauncher(context: Context): (String) -> Unit = { pkg ->
+    runCatching {
+        context.packageManager.getLaunchIntentForPackage(pkg)
+            ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            ?.let(context::startActivity)
     }
 }
 

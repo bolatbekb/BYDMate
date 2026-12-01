@@ -1,5 +1,6 @@
 package com.bydmate.app.ui.home.bricks
 
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.bydmate.app.ui.home.graphite.GrFont
 import com.bydmate.app.ui.skin.CornerStyle
@@ -9,7 +10,6 @@ import com.bydmate.app.ui.skin.SkinFonts
 import com.bydmate.app.ui.skin.SkinKit
 import com.bydmate.app.ui.skin.graphiteKit
 import com.bydmate.app.ui.skin.skinShapes
-import androidx.compose.ui.text.font.FontWeight
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

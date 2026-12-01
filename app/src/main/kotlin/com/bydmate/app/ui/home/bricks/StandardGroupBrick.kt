@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,7 +34,6 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.bydmate.app.R
@@ -42,17 +42,23 @@ import com.bydmate.app.ui.home.graphite.FitText
 import com.bydmate.app.ui.theme.SkinState
 import com.bydmate.bricks.BrickInstance
 import com.bydmate.bricks.BrickSettings
+import com.bydmate.bricks.BrickSize
 import com.bydmate.bricks.BrickTypeSpec
 import com.bydmate.bricks.MetricDef
 import com.bydmate.bricks.MetricKind
 import com.bydmate.bricks.MetricValue
 import com.bydmate.bricks.Metrics
+import com.bydmate.bricks.SizedLayout
 import com.bydmate.bricks.Thresholds
 import com.bydmate.bricks.VIEW_BAR
-import com.bydmate.bricks.VIEW_NUMBER
 import com.bydmate.bricks.VIEW_RING
-import com.bydmate.bricks.autoLayout
-import com.bydmate.bricks.groupViews
+import com.bydmate.bricks.enabledKeys
+import com.bydmate.bricks.graphMinutes
+import com.bydmate.bricks.groupView
+import com.bydmate.bricks.isGraphView
+import com.bydmate.bricks.sizeOf
+import com.bydmate.bricks.sizePlan
+import com.bydmate.bricks.sizedLayout
 import kotlin.math.abs
 import kotlin.math.pow
 
@@ -76,13 +82,6 @@ internal fun thresholdLevel(t: Thresholds?, v: MetricValue?): Level {
         past(t.warn) -> Level.WARN
         else -> Level.OK
     }
-}
-
-/** The view a metric is drawn in: its setting when the group design has it, else the number. */
-internal fun viewOf(key: String, settings: BrickSettings): String {
-    val def = Metrics.byKey(key) ?: return VIEW_NUMBER
-    val want = settings.views[key] ?: return VIEW_NUMBER
-    return if (want in groupViews(def) && def.scaleMin != null && def.scaleMax != null) want else VIEW_NUMBER
 }
 
 /**
@@ -136,48 +135,72 @@ internal fun MetricDef.span(v: MetricValue?): Pair<Float, Float>? = when (v) {
 }
 
 /**
- * A metric group (battery, climate, trip, PHEV) in the standard design: the title, one hero metric
- * large, the rest small in a grid. What does not fit is counted in a «+N» tag.
+ * A metric group (battery, climate, trip, PHEV) in the standard design, by its size (S/M/L): the title,
+ * one hero metric large, at L maybe a full-width graph strip, the rest small in a grid. What does not
+ * fit is counted in a «+N» tag.
  */
 @Composable
 fun StandardGroupBrick(instance: BrickInstance, spec: BrickTypeSpec, values: Map<String, MetricValue?>) {
     val isPhev = LocalBricksPhev.current
     val s = instance.settings
-    val lay = remember(instance, spec, isPhev) {
-        autoLayout(enabledMetrics(instance, spec, isPhev), s.hero, instance.rect.w, instance.rect.h)
-    }
+    val size = sizeOf(instance.rect) ?: BrickSize.M
+    val enabled = remember(s, spec, isPhev) { enabledKeys(s, spec, isPhev) }
     BrickCard {
-        Column(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 14.dp)) {
-            BrickHeader(s.title ?: stringResource(brickTitleRes(instance.typeId)), lay.hidden)
-            Spacer(Modifier.height(6.dp))
-            // Rows are sized by the brick's grid rows, not stretched over what is left: the hero of every
-            // brick of one height gets the same row (so the same size), small cells one row each, top down.
-            BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
-                val row = maxHeight / maxOf(1, instance.rect.h)
-                Column(Modifier.fillMaxSize()) {
-                    val hero = lay.hero
-                    if (hero != null) {
-                        val h = row * lay.heroRows
-                        MetricCell(
-                            hero, values[hero], viewOf(hero, s), s.thresholds[hero], hero = true, height = h,
-                            modifier = Modifier.fillMaxWidth().height(h),
-                        )
-                    }
-                    for (keys in lay.small.chunked(lay.columns)) {
-                        Row(
-                            Modifier.fillMaxWidth().height(row).padding(top = ROW_GAP),
-                            horizontalArrangement = Arrangement.spacedBy(16.dp),
-                        ) {
-                            for (key in keys) {
-                                MetricCell(
-                                    key, values[key], viewOf(key, s), s.thresholds[key], hero = false, height = row - ROW_GAP,
-                                    modifier = Modifier.weight(1f).fillMaxHeight(),
-                                )
-                            }
-                            repeat(lay.columns - keys.size) { Spacer(Modifier.weight(1f)) }
-                        }
-                    }
+        BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 14.dp)) {
+            val maxColumns = columnsFor(maxWidth.value, sizePlan(size, hasGraph = false).columns)
+            val lay = remember(enabled, s, spec, size, maxColumns) {
+                sizedLayout(enabled, s.hero, size, { groupView(s, spec, it, size) }, maxColumns)
+            }
+            Column(Modifier.fillMaxSize()) {
+                BrickHeader(s.title ?: stringResource(brickTitleRes(instance.typeId)), lay.hidden)
+                Spacer(Modifier.height(6.dp))
+                BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
+                    GroupRows(lay, size, maxHeight.value, values, s, spec)
                 }
+            }
+        }
+    }
+}
+
+/** The hero, the graph strip and the rows of small cells, each as tall as [rowSplit] gives out of [totalDp]. */
+@Composable
+@Suppress("LongParameterList")
+private fun GroupRows(
+    lay: SizedLayout,
+    size: BrickSize,
+    totalDp: Float,
+    values: Map<String, MetricValue?>,
+    s: BrickSettings,
+    spec: BrickTypeSpec,
+) {
+    val split = rowSplit(totalDp, size, lay.graph != null)
+    Column(Modifier.fillMaxSize()) {
+        val hero = lay.hero
+        if (hero != null) {
+            MetricCell(
+                hero, values[hero], groupView(s, spec, hero, size), s.thresholds[hero], hero = true,
+                heightDp = split.hero, modifier = Modifier.fillMaxWidth().height(split.hero.dp),
+            )
+        }
+        val graph = lay.graph
+        if (graph != null) {
+            GraphStrip(
+                graph, values[graph], groupView(s, spec, graph, size), s.thresholds[graph],
+                Modifier.fillMaxWidth().height(split.graph.dp).padding(top = ROW_GAP),
+            )
+        }
+        for (keys in lay.small.chunked(lay.columns)) {
+            Row(
+                Modifier.fillMaxWidth().height(split.small.dp).padding(top = ROW_GAP),
+                horizontalArrangement = Arrangement.spacedBy(COL_GAP),
+            ) {
+                for (key in keys) {
+                    MetricCell(
+                        key, values[key], groupView(s, spec, key, size), s.thresholds[key], hero = false,
+                        heightDp = split.small - ROW_GAP.value, modifier = Modifier.weight(1f).fillMaxHeight(),
+                    )
+                }
+                repeat(lay.columns - keys.size) { Spacer(Modifier.weight(1f)) }
             }
         }
     }
@@ -210,9 +233,21 @@ private fun BrickHeader(title: String, hidden: Int) {
     }
 }
 
+/** The colour a value past its thresholds takes: red past the alarm, yellow past the warning, else null. */
+@Composable
+private fun alertColor(thresholds: Thresholds?, v: MetricValue?): Color? {
+    val p = SkinState.palette
+    return when (thresholdLevel(thresholds, v)) {
+        Level.ALARM -> p.socRed
+        Level.WARN -> p.socYellow
+        Level.OK -> null
+    }
+}
+
 /**
- * One metric in a cell [height] tall: its label with the value right under it (sized to the cell's
- * height, capped, shrunk only when the width needs it), with a bar under it or a ring beside it.
+ * One metric in a cell [heightDp] tall: its label with the value right under it, in the fonts
+ * [cellFonts] gives the cell (the value shrinks to fit the width, never below the label), with a bar
+ * under it, a ring beside it, or for a graph view a sparkline under it.
  */
 @Composable
 @Suppress("LongParameterList")
@@ -222,73 +257,124 @@ private fun MetricCell(
     view: String,
     thresholds: Thresholds?,
     hero: Boolean,
-    height: Dp,
+    heightDp: Float,
     modifier: Modifier,
 ) {
     val p = SkinState.palette
     val def = Metrics.byKey(key)
-    val level = thresholdLevel(thresholds, v)
-    val alert = when (level) {
-        Level.ALARM -> p.socRed
-        Level.WARN -> p.socYellow
-        Level.OK -> null
-    }
+    val alert = alertColor(thresholds, v)
     val gaugeColor = alert ?: p.accentGreen
     val text = metricText(key, v)
     val sample = def?.let(::widestSample)
     val fitTo = widerMask(text, sample?.let { metricText(key, it) })
-    val labelMax = if (hero) HERO_LABEL else SMALL_LABEL
-    // The label's line at its largest: the value's room does not depend on how far the label shrank.
-    val labelH = (labelMax * K * LINE_FACTOR).dp
+    val graph = isGraphView(view) && def != null
+    // A graph cell gives its lower part to the line; the label and value are sized to the rest.
+    val textDp = if (graph) heightDp * GRAPH_TEXT_SHARE else heightDp
+    val f = cellFonts(textDp, hero)
+    val labelH = (f.labelSp * LINE_FACTOR).dp
     val barH = if (hero) 8.dp else 5.dp
     val bar = view == VIEW_BAR && def != null
-    val valueH = (height - labelH).coerceAtLeast(0.dp)
-    val textH = if (bar) (valueH - barH - 6.dp).coerceAtLeast(0.dp) else valueH
+    val valueH = (textDp.dp - labelH).coerceAtLeast(0.dp)
     val valueColor = alert ?: p.textPrimary
     Column(modifier) {
         FitText(
             text = stringResource(metricLabelRes(key)),
             style = brickText(p.textMuted, FontWeight.Medium),
-            maxSize = labelMax, minSize = 18f, modifier = Modifier.fillMaxWidth(),
+            maxSize = f.labelSp / K, minSize = f.labelSp / K, modifier = Modifier.fillMaxWidth(),
         )
-        if (view == VIEW_RING && def != null) {
-            Row(Modifier.fillMaxWidth().height(valueH), verticalAlignment = Alignment.CenterVertically) {
-                Ring(
-                    fraction = (v as? MetricValue.Num)?.let { def.fraction(it.v) },
-                    color = gaugeColor, track = p.cardBorder,
-                    modifier = Modifier.fillMaxHeight().padding(vertical = 4.dp).aspectRatio(1f, true),
+        when {
+            view == VIEW_RING && def != null ->
+                Row(Modifier.fillMaxWidth().height(valueH), verticalAlignment = Alignment.CenterVertically) {
+                    Ring(
+                        fraction = (v as? MetricValue.Num)?.let { def.fraction(it.v) },
+                        color = gaugeColor, track = p.cardBorder,
+                        modifier = Modifier.fillMaxHeight().padding(vertical = 4.dp).aspectRatio(1f, true),
+                    )
+                    Spacer(Modifier.width(12.dp))
+                    ValueText(text, fitTo, valueColor, f, hero, Modifier.weight(1f))
+                }
+            graph -> {
+                ValueText(text, fitTo, valueColor, f, hero, Modifier.fillMaxWidth())
+                Sparkline(
+                    key, graphMinutes(view), p.accentGreen, gaugeColor, p.cardBorder,
+                    Modifier.fillMaxWidth().weight(1f).padding(top = 2.dp),
                 )
-                Spacer(Modifier.width(12.dp))
-                ValueText(text, fitTo, valueColor, textH, hero, Modifier.weight(1f))
             }
-        } else {
-            ValueText(text, fitTo, valueColor, textH, hero, Modifier.fillMaxWidth())
-            if (bar) {
-                Spacer(Modifier.height(6.dp))
-                Bar(def.span(v), gaugeColor, p.cardBorder, Modifier.fillMaxWidth().height(barH))
+            else -> {
+                ValueText(text, fitTo, valueColor, f, hero, Modifier.fillMaxWidth())
+                if (bar) {
+                    Spacer(Modifier.height(6.dp))
+                    Bar(def.span(v), gaugeColor, p.cardBorder, Modifier.fillMaxWidth().height(barH))
+                }
             }
         }
     }
 }
 
 /**
- * The value as large as [height] allows (capped), shrunk further to fit the width, never wrapped.
- * The size is fitted to [fitTo] (the widest the value gets), so it holds still as digits come and go.
- * The font is the skin's numeric one (brickNumber), the digits tabular.
+ * The full-width graph strip of an L group: the label and the current value on one line, the last
+ * [graphMinutes] of the metric filling the rest; fewer than two values say «Копим данные…».
+ */
+@Composable
+private fun GraphStrip(key: String, v: MetricValue?, view: String, thresholds: Thresholds?, modifier: Modifier) {
+    val p = SkinState.palette
+    val minutes = graphMinutes(view)
+    val alert = alertColor(thresholds, v)
+    val text = metricText(key, v)
+    val tick = rememberGraphTick()
+    val enough by rememberEnoughPoints(key, minutes, tick)
+    BoxWithConstraints(modifier) {
+        val lineDp = maxHeight.value * STRIP_LINE_SHARE
+        val f = cellFonts(lineDp, hero = false)
+        val valueSp = (lineDp / LINE_FACTOR).coerceIn(f.minValueSp, STRIP_VALUE_MAX)
+        Column(Modifier.fillMaxSize()) {
+            Row(Modifier.fillMaxWidth().height(lineDp.dp), verticalAlignment = Alignment.CenterVertically) {
+                FitText(
+                    text = stringResource(metricLabelRes(key)),
+                    style = brickText(p.textMuted, FontWeight.Medium),
+                    maxSize = f.labelSp / K, minSize = f.labelSp / K, modifier = Modifier.weight(1f),
+                )
+                Spacer(Modifier.width(12.dp))
+                FitText(
+                    text = text,
+                    style = brickNumber(text, valueSp / K, alert ?: p.textPrimary, hero = false),
+                    maxSize = valueSp / K, minSize = f.minValueSp / K, modifier = Modifier,
+                )
+            }
+            Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+                if (!enough) {
+                    FitText(
+                        text = stringResource(R.string.bricks_collecting),
+                        style = brickText(p.textMuted, FontWeight.Medium),
+                        maxSize = f.labelSp / K, minSize = f.labelSp / K, modifier = Modifier,
+                    )
+                } else {
+                    Sparkline(
+                        key, minutes, p.accentGreen, alert ?: p.accentGreen, p.cardBorder, Modifier.fillMaxSize(),
+                        tick = tick,
+                    )
+                }
+            }
+        }
+    }
+}
+
+/**
+ * The value in the cell's fonts [f]: as large as the cell allows, shrunk to fit the width down to the
+ * cell's least, never wrapped. The size is fitted to [fitTo] (the widest the value gets), so it holds
+ * still as digits come and go. The font is the skin's numeric one (brickNumber), the digits tabular.
  */
 @Composable
 @Suppress("LongParameterList")
-private fun ValueText(text: String, fitTo: String?, color: Color, height: Dp, hero: Boolean, modifier: Modifier) {
-    val cap = if (hero) HERO_MAX_SP else SMALL_MAX_SP
-    val sp = (height.value / LINE_FACTOR).coerceIn(MIN_SP, cap)
-    val max = sp / K
+private fun ValueText(text: String, fitTo: String?, color: Color, f: CellFonts, hero: Boolean, modifier: Modifier) {
+    val max = f.valueSp / K
     val style = brickNumber(
         text, max, color,
         hero = hero,
         letterSpacing = if (hero) (-0.5).sp else 0.sp,
     )
     FitText(
-        text = AnnotatedString(text), style = style, maxSize = max, minSize = minOf(max, MIN_SP / K),
+        text = AnnotatedString(text), style = style, maxSize = max, minSize = f.minValueSp / K,
         modifier = modifier, fitTo = fitTo?.let(::AnnotatedString),
     )
 }
@@ -332,16 +418,17 @@ internal fun Ring(
 /** A line of text is about this much taller than its font size. */
 private const val LINE_FACTOR = 1.25f
 
-/** Largest label sizes (mockup px) of the hero and of a small cell. */
-private const val HERO_LABEL = 26f
-private const val SMALL_LABEL = 22f
-
 /** Largest size (mockup px) of the «+N» tag. */
 private const val PLUS_MAX = 24f
 private val ROW_GAP = 6.dp
-private const val HERO_MAX_SP = 72f
-private const val SMALL_MAX_SP = 30f
-private const val MIN_SP = 12f
+private val COL_GAP = 16.dp
+
+/** Share of a graph cell's height its label and value take; the line gets the rest. */
+private const val GRAPH_TEXT_SHARE = 0.62f
+
+/** Share of the graph strip's height its label-and-value line takes, and the line's largest value (sp). */
+private const val STRIP_LINE_SHARE = 0.34f
+private const val STRIP_VALUE_MAX = 30f
 private const val DEFAULT_DIGITS = 3
 private const val RING_START = 135f
 private const val RING_SWEEP = 270f

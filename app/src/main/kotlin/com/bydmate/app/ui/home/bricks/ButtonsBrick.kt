@@ -1,8 +1,12 @@
 package com.bydmate.app.ui.home.bricks
 
+import android.content.Context
+import android.content.pm.PackageManager
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,45 +17,104 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.core.graphics.drawable.toBitmap
 import com.bydmate.app.ui.home.RetroTab
 import com.bydmate.app.ui.home.graphite.FitText
 import com.bydmate.app.ui.skin.Card
 import com.bydmate.app.ui.theme.SkinState
 import com.bydmate.bricks.BrickInstance
-import kotlin.math.ceil
-import kotlin.math.min
-import kotlin.math.sqrt
+import com.bydmate.bricks.BrickSize
+import com.bydmate.bricks.ButtonRef
+import com.bydmate.bricks.Buttons
+import com.bydmate.bricks.sizeOf
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
-/**
- * Columns and rows for [count] buttons in an area [w] x [h] cells: one row fills the width, otherwise the grid
- * follows the area's shape. Nothing to show gives (0, 0).
- */
-internal fun buttonsGrid(count: Int, w: Int, h: Int): Pair<Int, Int> {
-    if (count <= 0) return 0 to 0
-    val cols = if (h <= 1) min(count, maxOf(w, 1))
-    else ceil(sqrt(count * w / h.toDouble())).toInt().coerceIn(1, count)
-    return cols to ceil(count / cols.toDouble()).toInt()
+/** An installed app as a key shows it: its name and its icon. */
+private class AppKey(val label: String, val icon: ImageBitmap)
+
+/** Apps already looked up, by package; null: not installed. Shared by every buttons brick. */
+private object AppKeys {
+    private val known = HashMap<String, AppKey?>()
+
+    @Synchronized fun cached(pkg: String): Pair<Boolean, AppKey?> = (pkg in known) to known[pkg]
+
+    @Synchronized private fun put(pkg: String, key: AppKey?) { known[pkg] = key }
+
+    /** Looks [pkg] up (PackageManager; call off Main) and remembers it. */
+    fun load(context: Context, pkg: String): AppKey? {
+        cached(pkg).let { (has, key) -> if (has) return key }
+        val pm = context.packageManager
+        val key = try {
+            val info = pm.getApplicationInfo(pkg, 0)
+            AppKey(info.loadLabel(pm).toString(), info.loadIcon(pm).toBitmap(ICON_PX, ICON_PX).asImageBitmap())
+        } catch (_: PackageManager.NameNotFoundException) {
+            null
+        }
+        put(pkg, key)
+        return key
+    }
 }
 
-/** The app's tabs as a grid of buttons: icon and name, a tap opens the tab. */
+/** One key of the brick: an app tab or an installed app. */
+private sealed interface Key {
+    data class Tab(val tab: RetroTab) : Key
+    class App(val pkg: String, val app: AppKey) : Key
+}
+
+/**
+ * The chosen app tabs and apps ([Buttons]) on the size's grid: icon and name, a tap opens the tab or
+ * starts the app. Repeats count once, what does not fit the grid is not shown, and an app that is
+ * not installed is skipped.
+ */
 @Composable
 fun ButtonsBrick(instance: BrickInstance, deps: BrickDeps) {
-    val tabs = deps.tabs
-    val (cols, rows) = buttonsGrid(tabs.size, instance.rect.w, instance.rect.h)
+    val context = LocalContext.current
+    val size = sizeOf(instance.rect) ?: BrickSize.M
+    val (cols, rows) = Buttons.grid(size)
+    val refs = remember(instance.settings.extra, deps.tabs) {
+        Buttons.parse(instance.settings.extra, deps.tabs.map { it.route }).distinct()
+    }
+    val pkgs = remember(refs) { refs.filterIsInstance<ButtonRef.App>().map { it.pkg } }
+    // The apps from the cache at once; the rest are looked up off Main, then the keys fill in.
+    val apps by produceState(
+        initialValue = pkgs.associateWith { AppKeys.cached(it).second },
+        pkgs,
+    ) {
+        value = withContext(Dispatchers.IO) { pkgs.associateWith { AppKeys.load(context.applicationContext, it) } }
+    }
+    val keys = remember(refs, apps, deps.tabs) {
+        refs.mapNotNull { ref ->
+            when (ref) {
+                is ButtonRef.Tab -> deps.tabs.firstOrNull { it.route == ref.route }?.let { Key.Tab(it) }
+                is ButtonRef.App -> apps[ref.pkg]?.let { Key.App(ref.pkg, it) }
+            }
+        }.take(Buttons.capacity(size))
+    }
     BrickCard {
         Column(Modifier.fillMaxSize().padding(10.dp), verticalArrangement = Arrangement.spacedBy(GAP)) {
             for (r in 0 until rows) {
                 Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(GAP)) {
                     for (c in 0 until cols) {
-                        val tab = tabs.getOrNull(r * cols + c)
-                        if (tab != null) {
-                            TabButton(tab, { deps.onTab(tab) }, Modifier.weight(1f).fillMaxHeight())
-                        } else {
-                            Box(Modifier.weight(1f))
+                        val cell = Modifier.weight(1f).fillMaxHeight()
+                        when (val k = keys.getOrNull(r * cols + c)) {
+                            is Key.Tab -> KeyButton(k.tab.label, { deps.onTab(k.tab) }, cell) {
+                                Icon(k.tab.icon, contentDescription = null, tint = SkinState.palette.accentGreen, modifier = Modifier.size(ICON))
+                            }
+                            is Key.App -> KeyButton(k.app.label, { deps.launchApp(k.pkg) }, cell) {
+                                Image(k.app.icon, contentDescription = null, modifier = Modifier.size(ICON))
+                            }
+                            null -> Box(cell)
                         }
                     }
                 }
@@ -61,11 +124,11 @@ fun ButtonsBrick(instance: BrickInstance, deps: BrickDeps) {
 }
 
 /**
- * One tab as a key: a skin Card inside the brick's card, so it takes the skin's nested look (for «Graphite»
- * the edge of a card in a Graphite card) on the raised key colour, in the skin's key corners.
+ * One key: a skin Card inside the brick's card, so it takes the skin's nested look (for «Graphite» the
+ * edge of a card in a Graphite card) on the raised key colour, in the skin's key corners.
  */
 @Composable
-private fun TabButton(tab: RetroTab, onClick: () -> Unit, modifier: Modifier) {
+private fun KeyButton(label: String, onClick: () -> Unit, modifier: Modifier, icon: @Composable ColumnScope.() -> Unit) {
     val p = SkinState.palette
     Card(
         onClick = onClick,
@@ -78,9 +141,9 @@ private fun TabButton(tab: RetroTab, onClick: () -> Unit, modifier: Modifier) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            Icon(tab.icon, contentDescription = null, tint = p.accentGreen, modifier = Modifier.size(28.dp))
+            icon()
             FitText(
-                text = tab.label,
+                text = label,
                 style = brickText(p.textPrimary, FontWeight.Medium),
                 maxSize = 22f, minSize = 12f, modifier = Modifier.padding(top = 4.dp),
             )
@@ -89,3 +152,5 @@ private fun TabButton(tab: RetroTab, onClick: () -> Unit, modifier: Modifier) {
 }
 
 private val GAP = 8.dp
+private val ICON = 28.dp
+private const val ICON_PX = 96

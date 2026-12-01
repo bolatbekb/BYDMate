@@ -23,29 +23,27 @@ import com.bydmate.app.ui.skin.Card
 import com.bydmate.app.ui.theme.SkinState
 import com.bydmate.bricks.BrickInstance
 import com.bydmate.bricks.BrickPage
-import com.bydmate.bricks.BrickTypeSpec
 import com.bydmate.bricks.BrickTypes
 import com.bydmate.bricks.CellRect
 import com.bydmate.bricks.MetricValue
-import com.bydmate.bricks.Metrics
+import com.bydmate.bricks.enabledKeys
 
-/** What bricks other than the metric groups need from the home: the music and the app's tabs. */
+/**
+ * What bricks other than the metric groups need from the home: the music, the app's tabs, and
+ * [launchApp], which starts an installed app by its package.
+ */
 data class BrickDeps(
     val music: State<NowPlaying>,
     val controls: MusicControls,
     val tabs: List<RetroTab>,
     val onTab: (RetroTab) -> Unit,
+    val launchApp: (String) -> Unit,
 )
-
-/** The metrics a brick shows: its own choice, else the type's defaults, minus those this car has not got. */
-internal fun enabledMetrics(instance: BrickInstance, spec: BrickTypeSpec, isPhev: Boolean): List<String> =
-    instance.settings.metrics.ifEmpty { spec.defaults }
-        .filter { key -> Metrics.byKey(key)?.let { Metrics.available(it, isPhev, leopard5 = false) } == true }
 
 /** Every metric the visible bricks of [page] show: the one subscription of the current page. */
 internal fun pageKeys(page: BrickPage?, isPhev: Boolean): Set<String> =
     (page?.let { visibleBricks(it, isPhev) }).orEmpty()
-        .flatMap { b -> BrickTypes.byId(b.typeId)?.let { enabledMetrics(b, it, isPhev) }.orEmpty() }
+        .flatMap { b -> BrickTypes.byId(b.typeId)?.let { enabledKeys(b.settings, it, isPhev) }.orEmpty() }
         .toSet()
 
 /** One brick by its type; [cells] is where it sits on the grid. */

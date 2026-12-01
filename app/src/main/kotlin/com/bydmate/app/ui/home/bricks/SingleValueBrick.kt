@@ -13,9 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -26,11 +24,11 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.bydmate.app.R
-import com.bydmate.app.fork.bricks.BrickHistory
 import com.bydmate.app.ui.home.common.K
 import com.bydmate.app.ui.home.graphite.FitText
 import com.bydmate.app.ui.theme.SkinState
 import com.bydmate.bricks.BrickInstance
+import com.bydmate.bricks.BrickSize
 import com.bydmate.bricks.MetricDef
 import com.bydmate.bricks.MetricValue
 import com.bydmate.bricks.Metrics
@@ -39,10 +37,10 @@ import com.bydmate.bricks.VIEW_GAUGE
 import com.bydmate.bricks.VIEW_GRAPH15
 import com.bydmate.bricks.VIEW_GRAPH5
 import com.bydmate.bricks.VIEW_GRAPH60
-import com.bydmate.bricks.VIEW_NUMBER
 import com.bydmate.bricks.VIEW_RING
 import com.bydmate.bricks.graphMinutes
-import com.bydmate.bricks.singleViews
+import com.bydmate.bricks.singleView
+import com.bydmate.bricks.sizeOf
 
 /**
  * One metric in one of its single-brick views: a large number, a 5/15/60-minute graph, a gauge, a bar or
@@ -61,7 +59,8 @@ fun SingleValueBrick(instance: BrickInstance, values: Map<String, MetricValue?>)
                 if (key == null || def == null) {
                     BigValue(DASH, null, p.textMuted, Modifier.fillMaxSize())
                 } else {
-                    SingleView(key, def, values[key], singleViewOf(def, s.views[key]), instance)
+                    val size = sizeOf(instance.rect) ?: BrickSize.M
+                    SingleView(key, def, values[key], singleView(s, def, size), instance, size)
                 }
             }
             Spacer(Modifier.height(4.dp))
@@ -74,12 +73,9 @@ fun SingleValueBrick(instance: BrickInstance, values: Map<String, MetricValue?>)
     }
 }
 
-/** The view a single brick draws [def] in: [want] when the metric has it, else the number. */
-internal fun singleViewOf(def: MetricDef, want: String?): String =
-    want?.takeIf { it in singleViews(def) } ?: VIEW_NUMBER
-
 @Composable
-private fun SingleView(key: String, def: MetricDef, v: MetricValue?, view: String, instance: BrickInstance) {
+@Suppress("LongParameterList")
+private fun SingleView(key: String, def: MetricDef, v: MetricValue?, view: String, instance: BrickInstance, size: BrickSize) {
     val p = SkinState.palette
     val level = thresholdLevel(instance.settings.thresholds[key], v)
     val alert = when (level) {
@@ -94,7 +90,7 @@ private fun SingleView(key: String, def: MetricDef, v: MetricValue?, view: Strin
     val gaugeColor = alert ?: p.accentGreen
     val num = (v as? MetricValue.Num)?.v
     when (view) {
-        VIEW_GRAPH5, VIEW_GRAPH15, VIEW_GRAPH60 -> Graph(key, graphMinutes(view), text, fitTo, valueColor, alert)
+        VIEW_GRAPH5, VIEW_GRAPH15, VIEW_GRAPH60 -> Graph(key, graphMinutes(view), text, fitTo, valueColor, alert, showRange = size == BrickSize.L)
         VIEW_GAUGE, VIEW_RING -> {
             val gauge = view == VIEW_GAUGE
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -123,17 +119,25 @@ private fun SingleView(key: String, def: MetricDef, v: MetricValue?, view: Strin
 
 /**
  * The last [minutes] of [key] from [BrickHistory], redrawn once a second while the screen is started:
- * the current value on top, the line under it; fewer than two values say «Копим данные…».
+ * the current value on top, the line under it; fewer than two values say «Копим данные…». [showRange]
+ * writes the window's min/max at the line's right edge (the large graph of an L brick).
  */
 @Composable
 @Suppress("LongParameterList")
-private fun Graph(key: String, minutes: Int, text: String, fitTo: String?, valueColor: Color, alert: Color?) {
+private fun Graph(
+    key: String,
+    minutes: Int,
+    text: String,
+    fitTo: String?,
+    valueColor: Color,
+    alert: Color?,
+    showRange: Boolean,
+) {
     val p = SkinState.palette
+    // One ticker for the graph: the yes/no below and the line share it.
     val tick = rememberGraphTick()
     // Only the yes/no is read in composition: it recomposes when it flips, not every second.
-    val enough by remember(key, minutes) {
-        derivedStateOf { BrickHistory.buffer.window(key, tick.value, minutes).count { it.v != null } >= 2 }
-    }
+    val enough by rememberEnoughPoints(key, minutes, tick)
     Column(Modifier.fillMaxSize()) {
         BigValue(text, fitTo, valueColor, Modifier.fillMaxWidth().weight(VALUE_WEIGHT))
         Spacer(Modifier.height(6.dp))
@@ -145,7 +149,10 @@ private fun Graph(key: String, minutes: Int, text: String, fitTo: String?, value
                     maxSize = 24f, minSize = 18f, modifier = Modifier,
                 )
             } else {
-                Sparkline(key, minutes, p.accentGreen, alert ?: p.accentGreen, p.cardBorder, Modifier.fillMaxSize())
+                Sparkline(
+                    key, minutes, p.accentGreen, alert ?: p.accentGreen, p.cardBorder, Modifier.fillMaxSize(),
+                    showRange = showRange, rangeColor = p.textMuted, tick = tick,
+                )
             }
         }
     }

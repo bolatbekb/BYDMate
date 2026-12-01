@@ -41,9 +41,9 @@ internal fun rowSplit(totalDp: Float, size: BrickSize, graph: Boolean): RowSplit
     return RowSplit(h * totalDp, g * totalDp, s * totalDp)
 }
 
-private const val MIN_COLUMN_DP = 96
-private const val COLUMN_GAP_DP = 16
+private const val MIN_COL_DP = 96f
+private const val COL_GAP_DP = 16f
 
 /** Columns of small cells: [wanted], capped so each column is at least 96 dp wide. */
 internal fun columnsFor(widthDp: Float, wanted: Int): Int =
-    max(1, min(wanted, floor((widthDp + COLUMN_GAP_DP) / (MIN_COLUMN_DP + COLUMN_GAP_DP)).toInt()))
+    max(1, min(wanted, floor((widthDp + COL_GAP_DP) / (MIN_COL_DP + COL_GAP_DP)).toInt()))
