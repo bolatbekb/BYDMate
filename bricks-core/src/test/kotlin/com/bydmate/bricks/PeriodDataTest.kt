@@ -1,0 +1,21 @@
+package com.bydmate.bricks
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+
+class PeriodDataTest {
+    private val z = java.time.ZoneId.of("UTC")
+    private val d = java.time.LocalDate.of(2026, 12, 2)
+    private fun at(day: Int, month: Int = 12, h: Int = 10) =
+        java.time.ZonedDateTime.of(2026, month, day, h, 0, 0, 0, z).toInstant().toEpochMilli()
+
+    @Test fun weekBuckets() {
+        val w = weekPer100(listOf(TripLite(at(2), 10.0, 2.0, null, null), TripLite(at(26, 11), 20.0, 3.0, null, null),
+            TripLite(at(25, 11), 50.0, 9.0, null, null), TripLite(at(30, 11), 0.3, 0.1, null, null)), d, z)
+        assertEquals(7, w.size); assertEquals(20.0, w[6]!!, 1e-9); assertEquals(15.0, w[0]!!, 1e-9); assertNull(w[4])
+    }
+
+    @Test fun eventsNewestFirst() = assertEquals(listOf(at(2), at(1)),
+        periodEvents(listOf(TripLite(at(1), 5.0, null, null, null), TripLite(at(2), 1.0, null, null, null), TripLite(at(2, h = 11), 0.01, null, null, null)), 5).map { it.startMs })
+}
