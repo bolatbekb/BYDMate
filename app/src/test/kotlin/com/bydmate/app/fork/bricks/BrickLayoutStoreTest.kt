@@ -7,6 +7,7 @@ import com.bydmate.bricks.BrickPage
 import com.bydmate.bricks.BrickSettings
 import com.bydmate.bricks.BrickTypes
 import com.bydmate.bricks.CellRect
+import com.bydmate.bricks.LayoutJson
 import com.bydmate.bricks.STANDARD_DESIGN
 import com.bydmate.bricks.Templates
 import com.bydmate.bricks.VIEW_GRAPH15
@@ -65,6 +66,22 @@ class BrickLayoutStoreTest {
         prefs.map[BrickLayoutStore.KEY_LAYOUT] = "{oops"
         assertEquals(Templates.default(true), BrickLayoutStore(prefs).load(true))
         assertEquals("{oops", prefs.map[BrickLayoutStore.KEY_LAYOUT])
+    }
+
+    @Test fun v1SavedLayoutLoadsSnappedAndUntouched() {
+        val v1 = LayoutJson.encode(BrickLayout(1, listOf(BrickPage("page-1", listOf(
+            Triple("t-battery", "battery", CellRect(0, 0, 4, 3)), Triple("t-climate", "climate", CellRect(4, 0, 4, 3)),
+            Triple("t-trip", "trip", CellRect(8, 0, 4, 3)), Triple("t-player", "player", CellRect(0, 3, 6, 3)),
+            Triple("t-single", "single", CellRect(6, 3, 3, 3)), Triple("t-buttons", "buttons", CellRect(9, 3, 3, 3)),
+        ).map { BrickInstance(it.first, it.second, STANDARD_DESIGN, it.third) }))))
+        val prefs = FakePrefs()
+        prefs.map[BrickLayoutStore.KEY_LAYOUT] = v1
+        val loaded = BrickLayoutStore(prefs).load(false)
+        assertEquals(listOf(
+            CellRect(0, 0, 4, 3), CellRect(4, 0, 4, 3), CellRect(8, 0, 4, 3),
+            CellRect(0, 3, 4, 3), CellRect(6, 3, 3, 2), CellRect(9, 3, 3, 2),
+        ), loaded.pages[0].bricks.map { it.rect })
+        assertEquals(v1, prefs.map[BrickLayoutStore.KEY_LAYOUT])
     }
 
     @Test fun savedLayoutLoads() {

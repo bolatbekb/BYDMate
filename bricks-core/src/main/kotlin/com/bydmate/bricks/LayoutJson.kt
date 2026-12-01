@@ -16,6 +16,7 @@ fun newPageId(taken: Set<String>): String {
     return "page-$n"
 }
 
+@Suppress("TooManyFunctions") // one codec: encode/decode of layout, page, brick and settings
 object LayoutJson {
     fun encode(layout: BrickLayout): String {
         val root = JSONObject()
@@ -97,8 +98,7 @@ object LayoutJson {
         for (i in 0 until arr.length()) {
             val bj = arr.optJSONObject(i) ?: continue
             val brick = decodeBrick(bj, page, knownTypes, knownDesigns, st)
-            if (brick == null) { st.dropped++; continue }
-            page = page.copy(bricks = page.bricks + brick)
+            if (brick == null) st.dropped++ else page = page.copy(bricks = page.bricks + brick)
         }
         return page
     }

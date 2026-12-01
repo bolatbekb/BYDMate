@@ -29,6 +29,7 @@ object BrickTypes {
 
     private fun keys(prefix: String) = Metrics.ALL.map { it.key }.filter { it.startsWith("$prefix.") }
 
+    @Suppress("LongParameterList") // a private catalog builder, defaults for views and phevOnly
     private fun group(
         id: String,
         prefix: String,

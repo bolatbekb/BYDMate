@@ -21,23 +21,22 @@ fun singleView(s: BrickSettings, def: MetricDef, size: BrickSize): String =
     s.views[def.key]?.takeIf { it in singleViewsFor(def, size) } ?: VIEW_NUMBER
 
 /** Metric keys shown as a graph by the bricks of [layout], on all pages. */
-fun graphKeys(layout: BrickLayout, isPhev: Boolean): Set<String> {
-    val keys = linkedSetOf<String>()
-    for (b in layout.pages.flatMap { it.bricks }.filter { isPhev || BrickTypes.byId(it.typeId)?.phevOnly != true }) {
-        val size = sizeOf(b.rect) ?: continue
-        if (b.typeId == BrickTypes.SINGLE) {
-            val def = b.settings.metrics.firstOrNull()?.let { Metrics.byKey(it) } ?: continue
-            if (def.graphable && isGraphView(singleView(b.settings, def, size))) keys += def.key
-        } else {
-            val spec = BrickTypes.byId(b.typeId) ?: continue
-            if (spec.metrics.isEmpty() || size == BrickSize.S) continue
-            val enabled = enabledKeys(b.settings, spec, isPhev)
-            val lay = sizedLayout(enabled, b.settings.hero, size, { groupView(b.settings, spec, it, size) })
-            val shown = listOfNotNull(lay.hero, lay.graph) + lay.small
-            shown.filterTo(keys) { k ->
-                Metrics.byKey(k)?.graphable == true && isGraphView(groupView(b.settings, spec, k, size))
-            }
-        }
+fun graphKeys(layout: BrickLayout, isPhev: Boolean): Set<String> =
+    layout.pages.flatMap { it.bricks }
+        .filter { isPhev || BrickTypes.byId(it.typeId)?.phevOnly != true }
+        .flatMapTo(linkedSetOf()) { brickGraphKeys(it, isPhev) }
+
+private fun brickGraphKeys(b: BrickInstance, isPhev: Boolean): List<String> {
+    val size = sizeOf(b.rect) ?: return emptyList()
+    if (b.typeId == BrickTypes.SINGLE) {
+        val def = b.settings.metrics.firstOrNull()?.let { Metrics.byKey(it) } ?: return emptyList()
+        return if (def.graphable && isGraphView(singleView(b.settings, def, size))) listOf(def.key) else emptyList()
     }
-    return keys
+    val spec = BrickTypes.byId(b.typeId) ?: return emptyList()
+    if (spec.metrics.isEmpty() || size == BrickSize.S) return emptyList()
+    val enabled = enabledKeys(b.settings, spec, isPhev)
+    val lay = sizedLayout(enabled, b.settings.hero, size, { groupView(b.settings, spec, it, size) })
+    return (listOfNotNull(lay.hero, lay.graph) + lay.small).filter { k ->
+        Metrics.byKey(k)?.graphable == true && isGraphView(groupView(b.settings, spec, k, size))
+    }
 }

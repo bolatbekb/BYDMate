@@ -1,3 +1,5 @@
+@file:Suppress("MatchingDeclarationName") // the player's parts by size live beside the brick that draws them
+
 package com.bydmate.app.ui.home.bricks
 
 import android.os.SystemClock
@@ -88,8 +90,7 @@ fun PlayerBrick(instance: BrickInstance, deps: BrickDeps) {
                     Art(np)
                     TrackText(np, parts, Modifier.weight(1f))
                 }
-                val dur = np.durationMs
-                if (parts.progress && np.positionMs != null && dur != null && dur > 0) Progress(np, dur)
+                np.durationMs?.takeIf { parts.progress && np.positionMs != null && it > 0 }?.let { Progress(np, it) }
                 Row(
                     Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),

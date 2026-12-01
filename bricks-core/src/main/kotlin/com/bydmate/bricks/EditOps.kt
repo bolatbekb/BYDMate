@@ -27,24 +27,7 @@ object EditOps {
         val p = layout.pageOrNull(page) ?: return null
         val old = p.bricks.firstOrNull { it.id == id }?.rect ?: return null
         if (old.w == size.w && old.h == size.h) return layout
-        val target: CellRect = if (size.w <= old.w && size.h <= old.h) {
-            old.withSize(size)
-        } else {
-            var best: CellRect? = null
-            var bestKey = Int.MAX_VALUE to Int.MAX_VALUE
-            for (r in 0 until Grid.ROWS) for (c in 0 until Grid.COLS) {
-                val cand = CellRect(c, r, size.w, size.h)
-                val covers = c <= old.col && r <= old.row &&
-                    c + size.w >= old.col + old.w && r + size.h >= old.row + old.h
-                if (!covers || !Grid.inBounds(cand) || !Grid.canPlace(p, cand, id)) continue
-                val dr = kotlin.math.abs(r - old.row)
-                val key = (kotlin.math.abs(c - old.col) + dr) to dr
-                if (key.first < bestKey.first || (key.first == bestKey.first && key.second < bestKey.second)) {
-                    best = cand; bestKey = key
-                }
-            }
-            best ?: return null
-        }
+        val target = if (size.w <= old.w && size.h <= old.h) old.withSize(size) else growTarget(p, id, old, size) ?: return null
         return layout.mapBrick(page, id) { it.copy(rect = target) }
     }
 
@@ -53,6 +36,7 @@ object EditOps {
             if (i == page) p.copy(bricks = p.bricks.filterNot { it.id == id }) else p
         })
 
+    @Suppress("LongParameterList") // an edit entry point: layout + page + type + size, optional settings and area
     fun add(
         layout: BrickLayout, page: Int, typeId: String, size: BrickSize,
         settings: BrickSettings = BrickSettings(), area: CellRect? = null,
@@ -60,7 +44,7 @@ object EditOps {
         val p = layout.pageOrNull(page) ?: return null
         val rect = if (area != null) {
             val r = CellRect(area.col, area.row, size.w, size.h)
-            if (size.w > area.w || size.h > area.h || !Grid.inBounds(r) || !Grid.canPlace(p, r)) return null
+            if (!fitsArea(p, area, r)) return null
             r
         } else {
             Grid.firstFree(p, size.w, size.h) ?: return null
@@ -90,3 +74,15 @@ object EditOps {
     fun updateSettings(layout: BrickLayout, page: Int, id: String, settings: BrickSettings): BrickLayout =
         layout.mapBrick(page, id) { it.copy(settings = settings) }
 }
+
+/** The nearest free position whose [size] rect covers [old]: smallest (dcol + drow), then smallest drow. */
+private fun growTarget(p: BrickPage, id: String, old: CellRect, size: BrickSize): CellRect? =
+    (0 until Grid.ROWS).flatMap { r -> (0 until Grid.COLS).map { c -> CellRect(c, r, size.w, size.h) } }
+        .filter { it.col <= old.col && it.row <= old.row && it.col + it.w >= old.col + old.w && it.row + it.h >= old.row + old.h }
+        .filter { Grid.inBounds(it) && Grid.canPlace(p, it, id) }
+        .minWithOrNull(
+            compareBy({ kotlin.math.abs(it.col - old.col) + kotlin.math.abs(it.row - old.row) }, { kotlin.math.abs(it.row - old.row) }),
+        )
+
+private fun fitsArea(p: BrickPage, area: CellRect, r: CellRect) =
+    r.w <= area.w && r.h <= area.h && Grid.inBounds(r) && Grid.canPlace(p, r)
