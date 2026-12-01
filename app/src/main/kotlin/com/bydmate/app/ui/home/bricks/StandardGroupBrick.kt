@@ -29,6 +29,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
@@ -43,6 +44,7 @@ import com.bydmate.bricks.BrickInstance
 import com.bydmate.bricks.BrickSettings
 import com.bydmate.bricks.BrickTypeSpec
 import com.bydmate.bricks.MetricDef
+import com.bydmate.bricks.MetricKind
 import com.bydmate.bricks.MetricValue
 import com.bydmate.bricks.Metrics
 import com.bydmate.bricks.Thresholds
@@ -51,6 +53,8 @@ import com.bydmate.bricks.VIEW_NUMBER
 import com.bydmate.bricks.VIEW_RING
 import com.bydmate.bricks.autoLayout
 import com.bydmate.bricks.groupViews
+import kotlin.math.abs
+import kotlin.math.pow
 
 /** How far past its thresholds a value is. */
 internal enum class Level { OK, WARN, ALARM }
@@ -79,6 +83,37 @@ internal fun viewOf(key: String, settings: BrickSettings): String {
     val def = Metrics.byKey(key) ?: return VIEW_NUMBER
     val want = settings.views[key] ?: return VIEW_NUMBER
     return if (want in groupViews(def) && def.scaleMin != null && def.scaleMax != null) want else VIEW_NUMBER
+}
+
+/**
+ * A value of [def] as wide as it usually gets: as many integer digits as its scale ends (3 without a
+ * scale), negative when the scale goes below zero. Null for states, whose text is a word.
+ */
+internal fun widestSample(def: MetricDef): MetricValue? {
+    val lo = def.scaleMin
+    val hi = def.scaleMax
+    val digits = if (lo != null && hi != null) {
+        maxOf(abs(lo), abs(hi)).toLong().toString().length
+    } else {
+        DEFAULT_DIGITS
+    }
+    val w = (10.0.pow(digits) - 1) * (if (lo != null && lo < 0) -1 else 1)
+    return when (def.kind) {
+        MetricKind.NUMBER -> MetricValue.Num(w)
+        MetricKind.SPAN -> MetricValue.Span(w, null, w)
+        MetricKind.STATE -> null
+    }
+}
+
+/** [s] with every digit as 0: with tabular digits, as wide as any number of its shape. */
+internal fun digitMask(s: String): String = s.map { if (it.isDigit()) '0' else it }.joinToString("")
+
+/** What to fit the size to: the wider (in characters) of [text] and [template], digits masked; null for a word. */
+internal fun widerMask(text: String, template: String?): String? {
+    if (template == null) return null
+    val a = digitMask(template)
+    val b = digitMask(text)
+    return if (b.length > a.length) b else a
 }
 
 /** Where [x] sits on [def]'s scale, 0..1. */
@@ -186,6 +221,8 @@ private fun MetricCell(
     }
     val gaugeColor = alert ?: p.accentGreen
     val text = metricText(key, v)
+    val sample = def?.let(::widestSample)
+    val fitTo = widerMask(text, sample?.let { metricText(key, it) })
     Column(modifier) {
         FitText(
             text = stringResource(metricLabelRes(key)),
@@ -209,12 +246,12 @@ private fun MetricCell(
                         modifier = Modifier.fillMaxHeight().padding(vertical = 4.dp).aspectRatio(1f, true),
                     )
                     Spacer(Modifier.width(12.dp))
-                    ValueText(text, valueStyle, textH, hero, Modifier.weight(1f))
+                    ValueText(text, fitTo, valueStyle, textH, hero, Modifier.weight(1f))
                 }
             } else {
                 Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center) {
-                    ValueText(text, valueStyle, textH, hero, Modifier.fillMaxWidth())
-                    if (bar && def != null) {
+                    ValueText(text, fitTo, valueStyle, textH, hero, Modifier.fillMaxWidth())
+                    if (bar) {
                         Spacer(Modifier.height(6.dp))
                         Bar(def.span(v), gaugeColor, p.cardBorder, Modifier.fillMaxWidth().height(barH))
                     }
@@ -224,13 +261,20 @@ private fun MetricCell(
     }
 }
 
-/** The value as large as [height] allows (capped), shrunk further to fit the width, never wrapped. */
+/**
+ * The value as large as [height] allows (capped), shrunk further to fit the width, never wrapped.
+ * The size is fitted to [fitTo] (the widest the value gets), so it holds still as digits come and go.
+ */
 @Composable
-private fun ValueText(text: String, style: TextStyle, height: Dp, hero: Boolean, modifier: Modifier) {
+@Suppress("LongParameterList")
+private fun ValueText(text: String, fitTo: String?, style: TextStyle, height: Dp, hero: Boolean, modifier: Modifier) {
     val cap = if (hero) HERO_MAX_SP else SMALL_MAX_SP
     val sp = (height.value / LINE_FACTOR).coerceIn(MIN_SP, cap)
     val max = sp / K
-    FitText(text = text, style = style, maxSize = max, minSize = minOf(max, MIN_SP / K), modifier = modifier)
+    FitText(
+        text = AnnotatedString(text), style = style, maxSize = max, minSize = minOf(max, MIN_SP / K),
+        modifier = modifier, fitTo = fitTo?.let(::AnnotatedString),
+    )
 }
 
 @Composable
@@ -265,5 +309,6 @@ private const val LINE_FACTOR = 1.25f
 private const val HERO_MAX_SP = 72f
 private const val SMALL_MAX_SP = 30f
 private const val MIN_SP = 12f
+private const val DEFAULT_DIGITS = 3
 private const val RING_START = 135f
 private const val RING_SWEEP = 270f

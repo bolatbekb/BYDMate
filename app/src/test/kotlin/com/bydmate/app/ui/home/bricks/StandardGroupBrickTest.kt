@@ -1,0 +1,56 @@
+package com.bydmate.app.ui.home.bricks
+
+import com.bydmate.bricks.MetricValue
+import com.bydmate.bricks.Metrics
+import com.bydmate.bricks.Thresholds
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+
+class StandardGroupBrickTest {
+    private val up = Thresholds(warn = 40.0, alarm = 50.0, above = true)
+    private val down = Thresholds(warn = 20.0, alarm = 10.0, above = false)
+
+    private fun num(x: Double) = MetricValue.Num(x)
+
+    @Test fun aboveCountsFromWarnAndAlarm() {
+        assertEquals(Level.OK, thresholdLevel(up, num(39.9)))
+        assertEquals(Level.WARN, thresholdLevel(up, num(40.0)))
+        assertEquals(Level.WARN, thresholdLevel(up, num(49.9)))
+        assertEquals(Level.ALARM, thresholdLevel(up, num(50.0)))
+    }
+
+    @Test fun belowCountsDown() {
+        assertEquals(Level.OK, thresholdLevel(down, num(20.1)))
+        assertEquals(Level.WARN, thresholdLevel(down, num(20.0)))
+        assertEquals(Level.ALARM, thresholdLevel(down, num(10.0)))
+        assertEquals(Level.ALARM, thresholdLevel(down, num(3.0)))
+    }
+
+    @Test fun noThresholdsOrNoNumberIsOk() {
+        assertEquals(Level.OK, thresholdLevel(null, num(1000.0)))
+        assertEquals(Level.OK, thresholdLevel(up, null))
+        assertEquals(Level.OK, thresholdLevel(up, MetricValue.Flag(true)))
+        assertEquals(Level.OK, thresholdLevel(Thresholds(null, null), num(1000.0)))
+    }
+
+    @Test fun aSpanIsJudgedByItsFarEnd() {
+        assertEquals(Level.ALARM, thresholdLevel(up, MetricValue.Span(20.0, 30.0, 55.0)))
+        assertEquals(Level.WARN, thresholdLevel(down, MetricValue.Span(15.0, 30.0, 45.0)))
+        assertEquals(Level.WARN, thresholdLevel(up, MetricValue.Span(null, 45.0, null)))
+    }
+
+    @Test fun widestSampleFollowsTheScale() {
+        assertEquals(MetricValue.Num(999.0), widestSample(Metrics.byKey("bat.soc")!!))
+        assertEquals(MetricValue.Num(-999.0), widestSample(Metrics.byKey("bat.power")!!))
+        assertEquals(MetricValue.Num(9999.0), widestSample(Metrics.byKey("phev.rpm")!!))
+        assertEquals(MetricValue.Span(-99.0, null, -99.0), widestSample(Metrics.byKey("bat.temp")!!))
+        assertNull(widestSample(Metrics.byKey("climate.ac")!!))
+    }
+
+    @Test fun theSizeIsFittedToTheWiderMask() {
+        assertEquals("000%", widerMask("87%", "999%"))
+        assertEquals("00000 km", widerMask("12345 km", "999 km"))
+        assertNull(widerMask("On", null))
+    }
+}
