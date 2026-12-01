@@ -64,7 +64,7 @@ internal val STATUS_HEIGHT = px(68)
 @Composable
 internal fun BricksStatusBar(graphite: Boolean, modifier: Modifier = Modifier) {
     val modeFlow = remember { TrackingService.lastData.map { DriveModeSupport.current(it) }.distinctUntilChanged() }
-    val mode by modeFlow.collectAsStateWithLifecycle(DriveModeSupport.current(TrackingService.lastData.value))
+    val mode by modeFlow.collectAsStateWithLifecycle(remember { currentMode() })
     val shown = statusModes(mode, BricksHomeSettings.statusDriveMode, BricksHomeSettings.statusTerrain)
     val date = if (BricksHomeSettings.statusDate) grDate(rememberToday(), rememberGrLang()) else null
     Row(modifier.fillMaxWidth().height(STATUS_HEIGHT), verticalAlignment = Alignment.CenterVertically) {
@@ -78,6 +78,9 @@ internal fun BricksStatusBar(graphite: Boolean, modifier: Modifier = Modifier) {
         }
     }
 }
+
+/** The mode the first frame shows; later changes come from the flow. */
+private fun currentMode(): DriveMode? = DriveModeSupport.current(TrackingService.lastData.value)
 
 /** Whether the status line has a place at all: at least one of its parts is switched on. */
 internal fun statusShown(): Boolean =
