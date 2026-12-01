@@ -5,6 +5,7 @@ import android.content.SharedPreferences
 import android.database.sqlite.SQLiteDatabase
 import android.os.Environment
 import android.util.Log
+import com.bydmate.app.BuildConfig // fork: manifest forkVersion
 import com.bydmate.app.R
 import com.bydmate.app.camera.BlindSpotPreferences
 import com.bydmate.app.cluster.ClusterFrameUi7
@@ -13,6 +14,7 @@ import com.bydmate.app.cluster.ClusterProjectionManager
 import com.bydmate.app.data.automation.AutomationEngine
 import com.bydmate.app.data.autoservice.AdbRestorePreferencesImpl
 import com.bydmate.app.data.local.database.AppDatabase
+import com.bydmate.app.fork.backup.ForkBackupNames // fork: own file name
 import com.bydmate.app.fork.ledger.backup.LedgerBackup // fork: ledger
 import com.bydmate.app.hud.HudAmapClusterLoop
 import com.bydmate.app.hud.HudController
@@ -166,7 +168,8 @@ class BackupManager(
         fun listBackupFiles(dir: File): List<File> =
             (dir.listFiles() ?: emptyArray())
                 .filter {
-                    it.isFile && it.name.startsWith(BACKUP_FILE_PREFIX) && it.name.endsWith(BACKUP_FILE_SUFFIX)
+                    it.isFile && (it.name.startsWith(BACKUP_FILE_PREFIX) || it.name.startsWith(ForkBackupNames.PREFIX)) && // fork: both names
+                        it.name.endsWith(BACKUP_FILE_SUFFIX)
                 }
                 .sortedByDescending { it.lastModified() }
 
@@ -402,9 +405,9 @@ class BackupManager(
     private fun freeBackupFile(dir: File, timestamp: String): File = generateSequence(1) { it + 1 }
         .map { n -> timestamp + (if (n == 1) "" else "_$n") + BACKUP_FILE_SUFFIX }
         .first { name ->
-            !File(dir, BACKUP_FILE_PREFIX + name).exists() && !File(dir, AutoBackupRunner.AUTO_PREFIX + name).exists()
+            !File(dir, ForkBackupNames.PREFIX + name).exists() && !File(dir, ForkBackupNames.AUTO_PREFIX + name).exists() // fork: own name
         }
-        .let { File(dir, BACKUP_FILE_PREFIX + it) }
+        .let { File(dir, ForkBackupNames.PREFIX + it) } // fork: own name
 
     private fun exportUnlocked(parts: Set<BackupPart>): File {
         // 1-2. Self-contained snapshot of the live database.
@@ -438,6 +441,7 @@ class BackupManager(
             put("appVersionCode", manifest.appVersionCode)
             put("dbSchemaVersion", manifest.dbSchemaVersion)
             put("createdAt", manifest.createdAt)
+            put("forkVersion", BuildConfig.VERSION_NAME) // fork: informational, the original ignores it
             put(MANIFEST_PARTS, JSONArray(BackupPart.entries.filter { it in parts }.map { it.id }))
         }.toString()
         val ledger = LedgerBackup.snapshot(parts, strings) // fork: ledger, taken before the zip exists

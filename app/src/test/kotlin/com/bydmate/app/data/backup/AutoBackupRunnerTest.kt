@@ -97,6 +97,25 @@ class AutoBackupRunnerTest {
 
     // --- export, rename, rotation ---
 
+    // fork: the fork's own export name gets the fork auto name and rotates with its own kind
+    @Test fun `fork named export is renamed to the fork auto name and old fork autos rotate`() = runTest {
+        every { backupManager.export(any()) } answers {
+            File(dir, "bydmate_fork_backup_20260923_100001.zip").apply { writeBytes(ByteArray(2048)); setLastModified(now) }
+        }
+        (1..5).forEach { i ->
+            File(dir, "bydmate_fork_backup_auto_2026090${i}_000000.zip").apply {
+                writeBytes(ByteArray(10)); setLastModified(now - i * 1000L)
+            }
+        }
+
+        runner().run()
+
+        val names = dir.list()!!.sorted()
+        assertTrue(names.toString(), "bydmate_fork_backup_auto_20260923_100001.zip" in names)
+        assertEquals(names.toString(), 5, names.size)
+        assertFalse(names.toString(), "bydmate_fork_backup_auto_20260905_000000.zip" in names)
+    }
+
     @Test fun `export is renamed to the auto name and kept local when telegram is not configured`() = runTest {
         val outcome = runner().run()
 

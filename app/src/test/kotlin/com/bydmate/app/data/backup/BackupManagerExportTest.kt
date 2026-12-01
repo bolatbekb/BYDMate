@@ -280,23 +280,35 @@ class BackupManagerExportTest {
         every { appDatabase.query("PRAGMA wal_checkpoint(TRUNCATE)", null) } answers { checkpointCursor(busy = 0) }
         val first = manager().export()
         val firstBytes = first.readBytes()
-        upcomingNames("bydmate_backup_").forEach { if (!it.exists()) it.writeBytes(byteArrayOf(9)) }
+        upcomingNames("bydmate_fork_backup_").forEach { if (!it.exists()) it.writeBytes(byteArrayOf(9)) }  // fork: own name
 
         val second = manager().export()
 
         assertNotEquals(first.absolutePath, second.absolutePath)
-        assertTrue(second.name, second.name.startsWith("bydmate_backup_") && second.name.endsWith("_2.zip"))
+        assertTrue(second.name, second.name.startsWith("bydmate_fork_backup_") && second.name.endsWith("_2.zip"))  // fork: own name
         assertArrayEquals(firstBytes, first.readBytes())
     }
 
     @Test
     fun `export does not reuse a name the auto runner already renamed`() {
         every { appDatabase.query("PRAGMA wal_checkpoint(TRUNCATE)", null) } answers { checkpointCursor(busy = 0) }
-        val autoCopies = upcomingNames("bydmate_backup_auto_").onEach { it.writeBytes(byteArrayOf(9)) }
+        val autoCopies = upcomingNames("bydmate_fork_backup_auto_").onEach { it.writeBytes(byteArrayOf(9)) }  // fork: own name
 
         val exported = manager().export()
 
         assertTrue(exported.name, exported.name.endsWith("_2.zip"))
         autoCopies.forEach { assertEquals(1L, it.length()) }
+    }
+
+    // fork: own file name and forkVersion in the manifest
+    @Test
+    fun `fork export is named bydmate_fork_backup and the manifest carries forkVersion`() {
+        every { appDatabase.query("PRAGMA wal_checkpoint(TRUNCATE)", null) } answers { checkpointCursor(busy = 0) }
+
+        val exported = manager().export()
+
+        assertTrue(exported.name, Regex("bydmate_fork_backup_\\d{8}_\\d{6}\\.zip").matches(exported.name))
+        val manifest = JSONObject(BackupFixtures.entryBytes(exported, "manifest.json")!!.decodeToString())
+        assertEquals(com.bydmate.app.BuildConfig.VERSION_NAME, manifest.getString("forkVersion"))
     }
 }

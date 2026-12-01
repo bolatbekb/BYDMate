@@ -2,6 +2,7 @@ package com.bydmate.app.data.backup
 
 import android.util.Log
 import com.bydmate.app.data.repository.SettingsRepository
+import com.bydmate.app.fork.backup.ForkBackupNames // fork: own file name
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.io.File
@@ -106,6 +107,10 @@ class AutoBackupRunner(
     }
 
     private fun renameToAuto(exported: File): File {
+        if (exported.name.startsWith(ForkBackupNames.PREFIX)) { // fork: own prefix, auto copy keeps it
+            val own = File(exported.parentFile, ForkBackupNames.AUTO_PREFIX + exported.name.removePrefix(ForkBackupNames.PREFIX))
+            return if (exported.renameTo(own)) own else exported
+        }
         if (!exported.name.startsWith(BACKUP_PREFIX)) return exported
         val target = File(exported.parentFile, AUTO_PREFIX + exported.name.removePrefix(BACKUP_PREFIX))
         if (exported.renameTo(target)) return target
@@ -119,7 +124,8 @@ class AutoBackupRunner(
      */
     private fun rotate(fresh: File) {
         val autoFiles = fresh.parentFile?.listFiles { file ->
-            file.isFile && file.name.startsWith(AUTO_PREFIX) && file.name.endsWith(ZIP_SUFFIX) && file.name != fresh.name
+            file.isFile && (file.name.startsWith(AUTO_PREFIX) || file.name.startsWith(ForkBackupNames.AUTO_PREFIX)) && // fork: both names
+                file.name.endsWith(ZIP_SUFFIX) && file.name != fresh.name
         } ?: return
         val deleted = autoFiles.sortedByDescending { it.lastModified() }
             .drop(KEEP_LOCAL - 1)

@@ -280,4 +280,28 @@ class BackupManagerRestoreTest {
     fun `listBackupFiles on missing dir is empty`() {
         assertEquals(emptyList<File>(), BackupManager.listBackupFiles(File(tmp.root, "absent")))
     }
+
+    // fork: both name kinds are listed, newest first
+    @Test
+    fun `listBackupFiles sees fork and original files together, newest first`() {
+        val dir = tmp.newFolder("Download2")
+        val original = File(dir, "bydmate_backup_20260101_000000.zip").apply { writeText("a"); setLastModified(1_000_000L) }
+        val fork = File(dir, "bydmate_fork_backup_20260202_000000.zip").apply { writeText("b"); setLastModified(2_000_000L) }
+        val forkAuto = File(dir, "bydmate_fork_backup_auto_20260303_000000.zip").apply { writeText("c"); setLastModified(3_000_000L) }
+        File(dir, "bydmate_fork_backup_x.txt").writeText("d")
+
+        assertEquals(listOf(forkAuto, fork, original), BackupManager.listBackupFiles(dir))
+    }
+
+    // fork: pins that an original-format archive (no fork entries, no bydmate_bricks) keeps the fork's layout
+    @Test
+    fun `original archive without bydmate_bricks restores and leaves the bricks layout alone`() {
+        prefs("bydmate_bricks").edit().putString("layout", "mine").commit()
+        val (zip, _) = backupZip()
+
+        restoreWithProductionLists(zip)
+
+        assertEquals("yes", prefs("automation").getString("restored_key", null))
+        assertEquals("mine", prefs("bydmate_bricks").getString("layout", null))
+    }
 }
