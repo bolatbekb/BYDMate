@@ -77,6 +77,7 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.res.stringResource
 import com.bydmate.app.R
+import com.bydmate.app.fork.backup.forkBackupDateLine // fork: original-file label
 import com.bydmate.app.ui.components.AdbVerdictDialog
 import com.bydmate.app.ui.components.adbVerdictColor
 import com.bydmate.app.ui.components.adbVerdictText
@@ -130,7 +131,7 @@ internal fun ServiceSection(
                             ) {
                                 Text(file.name, color = TextPrimary, fontSize = 13.sp, maxLines = 1)
                                 Text(
-                                    dateFormat.format(Date(file.lastModified())),
+                                    forkBackupDateLine(file, dateFormat.format(Date(file.lastModified()))), // fork: label the original app's archives
                                     color = TextSecondary,
                                     fontSize = 12.sp,
                                 )

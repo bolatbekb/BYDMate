@@ -97,6 +97,25 @@ class AutoBackupRunnerTest {
 
     // --- export, rename, rotation ---
 
+    // fork: the fork's own export name gets the fork auto name and rotates with its own kind
+    @Test fun `fork named export is renamed to the fork auto name and old fork autos rotate`() = runTest {
+        every { backupManager.export(any()) } answers {
+            File(dir, "bydmate_fork_backup_20260923_100001.zip").apply { writeBytes(ByteArray(2048)); setLastModified(now) }
+        }
+        (1..5).forEach { i ->
+            File(dir, "bydmate_fork_backup_auto_2026090${i}_000000.zip").apply {
+                writeBytes(ByteArray(10)); setLastModified(now - i * 1000L)
+            }
+        }
+
+        runner().run()
+
+        val names = dir.list()!!.sorted()
+        assertTrue(names.toString(), "bydmate_fork_backup_auto_20260923_100001.zip" in names)
+        assertEquals(names.toString(), 5, names.size)
+        assertFalse(names.toString(), "bydmate_fork_backup_auto_20260905_000000.zip" in names)
+    }
+
     @Test fun `export is renamed to the auto name and kept local when telegram is not configured`() = runTest {
         val outcome = runner().run()
 
@@ -108,22 +127,53 @@ class AutoBackupRunnerTest {
         assertEquals("", settings.getAutoBackupPendingUpload())
     }
 
+    private fun forkNamedExport() {
+        every { backupManager.export(any()) } answers {
+            File(dir, "bydmate_fork_backup_20260923_100001.zip").apply { writeBytes(ByteArray(2048)); setLastModified(now) }
+        }
+    }
+
+    // fork: the original app's auto backups share the folder and are never rotated away
+    @Test fun `rotation never deletes the original apps auto backups`() = runTest {
+        val originals = (1..6).map { i ->
+            File(dir, "bydmate_backup_auto_2026080${i}_000000.zip").apply {
+                writeBytes(ByteArray(1)); setLastModified(now - (20 - i) * 60_000L)
+            }
+        }
+        val forkAutos = (1..6).map { i ->
+            File(dir, "bydmate_fork_backup_auto_2026090${i}_000000.zip").apply {
+                writeBytes(ByteArray(1)); setLastModified(now - (10 - i) * 60_000L)
+            }
+        }
+        forkNamedExport()
+
+        runner().run()
+
+        assertTrue(originals.all { it.exists() })
+        assertFalse(forkAutos[0].exists())
+        assertFalse(forkAutos[1].exists())
+        assertTrue(forkAutos.drop(2).all { it.exists() })
+        assertTrue(File(dir, "bydmate_fork_backup_auto_20260923_100001.zip").exists())
+    }
+
+    // fork: rotation covers the fork's own auto files only
     @Test fun `rotation keeps the five newest auto backups and never touches manual exports`() = runTest {
         val manual = File(dir, "bydmate_backup_20200101_000000.zip").apply {
             writeBytes(ByteArray(1)); setLastModified(now - 1_000_000)
         }
         val other = File(dir, "notes.zip").apply { writeBytes(ByteArray(1)); setLastModified(now - 1_000_000) }
         val oldAuto = (1..6).map { i ->
-            File(dir, "bydmate_backup_auto_2026090${i}_000000.zip").apply {
+            File(dir, "bydmate_fork_backup_auto_2026090${i}_000000.zip").apply {
                 writeBytes(ByteArray(1)); setLastModified(now - (10 - i) * 60_000L)
             }
         }
 
+        forkNamedExport()
         runner().run()
 
-        val autoLeft = dir.listFiles()!!.filter { it.name.startsWith(AutoBackupRunner.AUTO_PREFIX) }.map { it.name }.toSet()
+        val autoLeft = dir.listFiles()!!.filter { it.name.startsWith("bydmate_fork_backup_auto_") }.map { it.name }.toSet()
         assertEquals(AutoBackupRunner.KEEP_LOCAL, autoLeft.size)
-        assertTrue("bydmate_backup_auto_20260923_100001.zip" in autoLeft)
+        assertTrue("bydmate_fork_backup_auto_20260923_100001.zip" in autoLeft)
         // The two oldest of the six pre-existing auto files are gone, the four newest stay.
         assertFalse(oldAuto[0].exists())
         assertFalse(oldAuto[1].exists())
@@ -134,14 +184,15 @@ class AutoBackupRunnerTest {
 
     @Test fun `fresh export survives rotation even when older files carry later timestamps`() = runTest {
         val skewed = (1..6).map { i ->
-            File(dir, "bydmate_backup_auto_2030010${i}_000000.zip").apply {
+            File(dir, "bydmate_fork_backup_auto_2030010${i}_000000.zip").apply {
                 writeBytes(ByteArray(1)); setLastModified(now + i * 60_000L)
             }
         }
 
+        forkNamedExport()
         runner().run()
 
-        assertTrue(File(dir, "bydmate_backup_auto_20260923_100001.zip").exists())
+        assertTrue(File(dir, "bydmate_fork_backup_auto_20260923_100001.zip").exists())
         assertEquals(AutoBackupRunner.KEEP_LOCAL, dir.list()!!.size)
         assertFalse(skewed[0].exists())
         assertFalse(skewed[1].exists())
@@ -149,13 +200,14 @@ class AutoBackupRunnerTest {
     }
 
     @Test fun `rotation leaves a directory with an auto backup name alone`() = runTest {
-        val folder = File(dir, "bydmate_backup_auto_20200101_000000.zip").apply { mkdir(); setLastModified(now - 1_000_000) }
+        val folder = File(dir, "bydmate_fork_backup_auto_20200101_000000.zip").apply { mkdir(); setLastModified(now - 1_000_000) }
         (1..5).forEach { i ->
-            File(dir, "bydmate_backup_auto_2026090${i}_000000.zip").apply {
+            File(dir, "bydmate_fork_backup_auto_2026090${i}_000000.zip").apply {
                 writeBytes(ByteArray(1)); setLastModified(now - (10 - i) * 60_000L)
             }
         }
 
+        forkNamedExport()
         runner().run()
 
         assertTrue(folder.isDirectory)
