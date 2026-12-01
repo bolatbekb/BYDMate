@@ -69,22 +69,6 @@ private fun RetroHome(
     onTab: (RetroTab) -> Unit,
     viewModel: DashboardViewModel = hiltViewModel(),
 ) {
-    // One flow builds HomeData off Main: the inputs are combined, sampled once a second, built and
-    // compared there; the home recomposes only when a value on screen changed. The first value is
-    // built from the current snapshot, so the home never opens blank.
-    val dataFlow = remember(viewModel) {
-        homeDataFlow(
-            viewModel.uiState, TrackingService.lastData,
-            com.bydmate.app.fork.DriveModeSupport.supported, DayMileage.todayKm,
-        )
-    }
-    val initial = remember(viewModel) {
-        HomeData.from(
-            viewModel.uiState.value, TrackingService.lastData.value,
-            com.bydmate.app.fork.DriveModeSupport.supported.value, DayMileage.todayKm.value,
-        )
-    }
-    val data by dataFlow.collectAsStateWithLifecycle(initialValue = initial)
     // Same as the author's screen: period totals and the insight reload on every resume.
     val lifecycleOwner = LocalLifecycleOwner.current
     LaunchedEffect(lifecycleOwner) {
@@ -110,15 +94,46 @@ private fun RetroHome(
     // A State, not a value: only the readers below recompose when the music changes.
     val music = NowPlayingSource.state.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { com.bydmate.app.fork.DriveModeSupport.ensureProbed(context) }
-    when (style) {
-        HomeStyle.KENWOOD -> SkinNeutralTheme { LiveMusic(music) { KenwoodHome(data = data, music = it, controls = NowPlayingSource, tabs = tabs, onTab = onTab) } }
-        HomeStyle.ONKYO -> SkinNeutralTheme { LiveMusic(music) { OnkyoHome(data = data, music = it, controls = NowPlayingSource, tabs = tabs, onTab = onTab) } }
-        HomeStyle.CDRIVE -> SkinNeutralTheme { LiveMusic(music) { CdHome(data = data, music = it, controls = NowPlayingSource, tabs = tabs, onTab = onTab) } }
-        HomeStyle.GRAPHITE -> SkinNeutralTheme { GraphiteHome(data, music, NowPlayingSource) }
-        HomeStyle.LAYERS -> SkinNeutralTheme { LayersHome(data) }
-        HomeStyle.BRICKS -> SkinNeutralTheme { BricksHome(viewModel.uiState, music, NowPlayingSource, tabs, onTab) }
-        HomeStyle.STANDARD -> Unit
+    when {
+        style == HomeStyle.BRICKS -> SkinNeutralTheme { BricksHome(viewModel.uiState, music, NowPlayingSource, tabs, onTab) }
+        buildsHomeData(style) -> {
+            val data by rememberHomeData(viewModel)
+            when (style) {
+                HomeStyle.KENWOOD -> SkinNeutralTheme { LiveMusic(music) { KenwoodHome(data = data, music = it, controls = NowPlayingSource, tabs = tabs, onTab = onTab) } }
+                HomeStyle.ONKYO -> SkinNeutralTheme { LiveMusic(music) { OnkyoHome(data = data, music = it, controls = NowPlayingSource, tabs = tabs, onTab = onTab) } }
+                HomeStyle.CDRIVE -> SkinNeutralTheme { LiveMusic(music) { CdHome(data = data, music = it, controls = NowPlayingSource, tabs = tabs, onTab = onTab) } }
+                HomeStyle.GRAPHITE -> SkinNeutralTheme { GraphiteHome(data, music, NowPlayingSource) }
+                HomeStyle.LAYERS -> SkinNeutralTheme { LayersHome(data) }
+                else -> Unit
+            }
+        }
+        else -> Unit
     }
+}
+
+/** Only the retro styles build [HomeData]; the standard and «Конструктор» homes have their own sources. */
+internal fun buildsHomeData(style: HomeStyle): Boolean = style != HomeStyle.BRICKS && style != HomeStyle.STANDARD
+
+/**
+ * One flow builds HomeData off Main: the inputs are combined, sampled once a second, built and
+ * compared there; the home recomposes only when a value on screen changed. The first value is
+ * built from the current snapshot, so the home never opens blank.
+ */
+@Composable
+private fun rememberHomeData(viewModel: DashboardViewModel): State<HomeData> {
+    val dataFlow = remember(viewModel) {
+        homeDataFlow(
+            viewModel.uiState, TrackingService.lastData,
+            com.bydmate.app.fork.DriveModeSupport.supported, DayMileage.todayKm,
+        )
+    }
+    val initial = remember(viewModel) {
+        HomeData.from(
+            viewModel.uiState.value, TrackingService.lastData.value,
+            com.bydmate.app.fork.DriveModeSupport.supported.value, DayMileage.todayKm.value,
+        )
+    }
+    return dataFlow.collectAsStateWithLifecycle(initialValue = initial)
 }
 
 /**

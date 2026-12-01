@@ -58,8 +58,10 @@ class CatalogTest {
 
     @Test fun sizesPerType() {
         val all = BrickSize.entries
-        listOf("battery", "climate", "trip", "phev", "single", "buttons", "clock", "weather").forEach { assertEquals(it, all, BrickTypes.byId(it)!!.sizes) }
+        BrickTypes.ALL.map { it.id }.filter { it != "player" && it != "photos" }.forEach { assertEquals(it, all, BrickTypes.byId(it)!!.sizes) }
         assertEquals(all - BrickSize.C1x1, BrickTypes.byId("player")!!.sizes)
+        assertEquals(listOf(BrickSize.S, BrickSize.C4x2, BrickSize.C3x3, BrickSize.M, BrickSize.C3x4, BrickSize.C4x4, BrickSize.L),
+            BrickTypes.byId("photos")!!.sizes)
     }
     @Test fun weatherIsInfo() = assertEquals(CatalogGroup.INFO, BrickTypes.byId("weather")!!.group)
     @Test fun templatesUseAllowedSizes() = listOf(true, false).forEach { phev ->
@@ -67,11 +69,16 @@ class CatalogTest {
     }
 
     @Test fun typeTablePinned() {
-        assertEquals(listOf("battery", "climate", "trip", "phev", "single", "player", "buttons", "clock", "weather"), BrickTypes.ALL.map { it.id })
+        assertEquals(listOf("battery", "climate", "trip", "phev", "single", "player", "buttons", "clock", "weather",
+            "range", "charging", "drive", "tyres", "body", "cabin", "health", "period", "navigator", "photos"),
+            BrickTypes.ALL.map { it.id })
         sizesPerType()
         assertEquals(listOf("phev"), BrickTypes.ALL.filter { it.phevOnly }.map { it.id })
         assertEquals("graph15", BrickTypes.byId("battery")!!.defaultViews["bat.power"])
         assertEquals(8, BrickTypes.byId("battery")!!.defaults.size)
+        assertEquals(listOf("drive.speed", "drive.gear", "drive.mode", "drive.power", "drive.split", "drive.motorTempF",
+            "drive.motorTempR", "drive.accel", "drive.brake"), BrickTypes.byId("drive")!!.defaults)
+        assertEquals(mapOf("charge.power" to "graph15", "charge.soc" to "ring"), BrickTypes.byId("charging")!!.defaultViews)
     }
 
     @Test fun defaultViewsAreValidGroupViews() = BrickTypes.ALL.forEach { t ->
@@ -79,9 +86,39 @@ class CatalogTest {
     }
 
     @Test fun catalogOrderAndPhev() {
-        assertEquals(listOf("battery", "climate", "trip", "clock", "weather", "player", "buttons", "single"), Catalog.types(false).map { it.id })
-        assertEquals(listOf("battery", "phev", "climate", "trip", "clock", "weather", "player", "buttons", "single"), Catalog.types(true).map { it.id })
+        assertEquals(listOf("battery", "range", "charging", "climate", "drive", "tyres", "body", "cabin", "health", "trip",
+            "period", "clock", "weather", "navigator", "player", "photos", "buttons", "single"), Catalog.types(false).map { it.id })
+        assertEquals(listOf("battery", "range", "charging", "phev", "climate", "drive", "tyres", "body", "cabin", "health",
+            "trip", "period", "clock", "weather", "navigator", "player", "photos", "buttons", "single"), Catalog.types(true).map { it.id })
     }
+
+    @Test fun evOnlyAndLeopard5() {
+        val cost = Metrics.byKey("trip.cost")!!
+        assertTrue(Metrics.available(cost, isPhev = false, leopard5 = false))
+        assertFalse(Metrics.available(cost, isPhev = true, leopard5 = false))
+        val diag = Metrics.byKey("bat.diagSpread")!!
+        assertFalse(Metrics.available(diag, isPhev = false, leopard5 = false))
+        assertTrue(Metrics.available(diag, isPhev = true, leopard5 = true))
+    }
+
+    @Test fun collectedPinned() = assertEquals(
+        mapOf("bat.diagSpread" to Collect.CELLS, "bat.diagProbes" to Collect.CELLS, "health.errors" to Collect.DTC_SCAN),
+        Metrics.ALL.filter { it.collect != null }.associate { it.key to it.collect })
+
+    @Test fun multiViewsNumberOnly() = assertEquals(listOf("number"), singleViews(Metrics.byKey("tyre.pressure")!!))
+
+    @Test fun tripDefaultsByCar() {
+        val trip = BrickTypes.byId("trip")!!
+        assertEquals(listOf("trip.km", "trip.consumption", "trip.cost", "trip.kwh", "trip.duration", "trip.avgSpeed"),
+            enabledKeys(BrickSettings(), trip, isPhev = false))
+        assertEquals(listOf("trip.km", "trip.consumption", "trip.kwh", "trip.duration", "trip.avgSpeed"),
+            enabledKeys(BrickSettings(), trip, isPhev = true))
+        assertEquals(listOf("range.real", "range.car", "range.consumption"),
+            enabledKeys(BrickSettings(), BrickTypes.byId("range")!!, isPhev = false))
+    }
+
+    @Test fun carGroupHoldsCarBricks() = assertEquals(listOf("drive", "tyres", "body", "cabin", "health"),
+        BrickTypes.ALL.filter { it.group == CatalogGroup.CAR }.map { it.id })
 
     @Test fun areaFitFirst() {
         val onlyL = BrickTypes.byId("trip")!!.copy(id = "bigOnly", sizes = listOf(BrickSize.L))

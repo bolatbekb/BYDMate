@@ -3,7 +3,7 @@ package com.bydmate.bricks
 /** [supported] null = all metrics of the type. */
 data class DesignSpec(val id: String, val supported: Set<String>? = null)
 
-enum class CatalogGroup { ENERGY, PHEV, CLIMATE, TRIPS, INFO, MEDIA, BUTTONS, SINGLE }
+enum class CatalogGroup { ENERGY, PHEV, CLIMATE, CAR, TRIPS, INFO, MEDIA, BUTTONS, SINGLE }
 
 data class BrickTypeSpec(
     val id: String,
@@ -26,6 +26,21 @@ object BrickTypes {
     const val BUTTONS = "buttons"
     const val CLOCK = "clock"
     const val WEATHER = "weather"
+    const val RANGE = "range"
+    const val CHARGING = "charging"
+    const val DRIVE = "drive"
+    const val TYRES = "tyres"
+    const val BODY = "body"
+    const val CABIN = "cabin"
+    const val HEALTH = "health"
+    const val PERIOD = "period"
+    const val NAVIGATOR = "navigator"
+    const val PHOTOS = "photos"
+
+    /** The slider needs room: from 3x2 (owner). */
+    val PHOTO_SIZES: List<BrickSize> = listOf(
+        BrickSize.S, BrickSize.C4x2, BrickSize.C3x3, BrickSize.M, BrickSize.C3x4, BrickSize.C4x4, BrickSize.L,
+    )
 
     private val standard = listOf(DesignSpec(STANDARD_DESIGN))
 
@@ -58,7 +73,7 @@ object BrickTypes {
             listOf("inside", "outside", "ac", "set", "auto", "fan", "recirc", "compressor"),
             mapOf("compressor" to "graph15"),
         ),
-        group(TRIP, "trip", CatalogGroup.TRIPS, listOf("km", "consumption", "kwh", "duration", "avgSpeed")),
+        group(TRIP, "trip", CatalogGroup.TRIPS, listOf("km", "consumption", "cost", "kwh", "duration", "avgSpeed")),
         group(
             PHEV, "phev", CatalogGroup.PHEV,
             listOf("fuel", "mode", "rpm", "fuelRange", "evShare", "fuelTotal", "kmEv", "kmHev"),
@@ -70,6 +85,23 @@ object BrickTypes {
         plain(BUTTONS, CatalogGroup.BUTTONS),
         plain(CLOCK, CatalogGroup.INFO),
         plain(WEATHER, CatalogGroup.INFO),
+        group(RANGE, "range", CatalogGroup.ENERGY, listOf("real", "car", "consumption", "fuel", "total")),
+        group(
+            CHARGING, "charge", CatalogGroup.ENERGY, listOf("power", "soc", "gained", "duration", "cost"),
+            mapOf("power" to "graph15", "soc" to "ring"),
+        ),
+        group(
+            DRIVE, "drive", CatalogGroup.CAR,
+            listOf("speed", "gear", "mode", "power", "split", "motorTempF", "motorTempR", "accel", "brake"),
+            mapOf("speed" to "graph15", "split" to "bar", "accel" to "bar", "brake" to "bar"),
+        ),
+        group(TYRES, "tyre", CatalogGroup.CAR, listOf("pressure", "temp")),
+        group(BODY, "body", CatalogGroup.CAR, listOf("lock", "doors", "trunk", "frunk", "windows", "sunroof", "hood")),
+        group(CABIN, "cabin", CatalogGroup.CAR, listOf("belts", "seats", "lowBeam", "highBeam", "drl", "wipers")),
+        group(HEALTH, "health", CatalogGroup.CAR, listOf("v12", "errors", "keyBattery", "alerts")),
+        group(PERIOD, "period", CatalogGroup.TRIPS, listOf("todayKm", "cost", "km", "kwh100")),
+        plain(NAVIGATOR, CatalogGroup.INFO),
+        plain(PHOTOS, CatalogGroup.MEDIA, PHOTO_SIZES),
     )
 
     private val index = ALL.associateBy { it.id }

@@ -25,6 +25,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -51,6 +52,7 @@ import com.bydmate.app.ui.home.bricks.edit.ConfirmCard
 import com.bydmate.app.ui.home.bricks.edit.EditAsk
 import com.bydmate.app.ui.home.bricks.edit.EditBar
 import com.bydmate.app.ui.home.bricks.edit.TemplatesSheet
+import com.bydmate.bricks.BrickTypes
 import com.bydmate.bricks.Catalog
 import com.bydmate.bricks.CatalogEntry
 import com.bydmate.bricks.CellRect
@@ -72,6 +74,14 @@ import com.bydmate.app.fork.bricks.BrickHistory
 import com.bydmate.app.fork.bricks.BrickLayoutStore
 import com.bydmate.app.fork.bricks.BricksHomeSettings
 import com.bydmate.app.fork.bricks.brickValuesFlow
+import com.bydmate.app.fork.bricks.data.BrickExtraSources
+import com.bydmate.app.fork.bricks.data.bricksData
+import com.bydmate.app.fork.bricks.data.bricksExtraSources
+import com.bydmate.app.fork.bricks.data.bricksLeopard5
+import com.bydmate.app.fork.bricks.data.bricksLeopard5Now
+import com.bydmate.app.fork.bricks.data.bricksPsi
+import com.bydmate.app.ui.home.graphite.GraphiteViewModel
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.bydmate.app.fork.bricks.visibleBricks
 import com.bydmate.app.fork.bricks.weather.BrickWeather
 import com.bydmate.bricks.weatherQueries
@@ -90,6 +100,10 @@ import com.bydmate.bricks.BrickInstance
 import com.bydmate.bricks.BrickPage
 import com.bydmate.bricks.MetricValue
 import com.bydmate.bricks.trackedGraphKeys
+import com.bydmate.app.fork.bricks.photos.PhotoCache
+import com.bydmate.app.fork.bricks.photos.PhotoFolder
+import com.bydmate.app.fork.bricks.photos.PhotoPick
+import com.bydmate.bricks.PhotoExtra
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -97,6 +111,9 @@ import kotlinx.coroutines.flow.map
 
 /** Whether the car is a PHEV, for the bricks that hide what an EV has not got. */
 internal val LocalBricksPhev = staticCompositionLocalOf { false }
+
+/** Whether the battery diagnostics profile is the Leopard 5, for its L5-only metrics (Ruling 3). */
+internal val LocalBricksLeopard5: ProvidableCompositionLocal<Boolean> = staticCompositionLocalOf { false }
 
 /** Space between neighbouring bricks: the cards of the «Машина» tab (owner, 2026-12-01). */
 private val GAP = 12.dp
@@ -119,6 +136,17 @@ fun BricksHome(
     val context = LocalContext.current
     val phevFlow = remember(state) { state.map { it.vehicleKind == VehicleKind.HYBRID }.distinctUntilChanged() }
     val isPhev by phevFlow.collectAsStateWithLifecycle(remember(state) { startsPhev(state) })
+    // The extra sources (Ruling 17), built once; each is collected only while the page on screen needs it.
+    // The real range reads the Graphite home's inputs, as «Две энергии» does (Ruling 18).
+    val gvm: GraphiteViewModel = hiltViewModel()
+    val sources = remember(context, gvm) { bricksExtraSources(context.applicationContext, gvm) }
+    // The thematic data (Ruling 16): cold flows, collected only by a brick that draws them.
+    val brickData = remember(context, state) { bricksData(context.applicationContext, state) }
+    val leopard5Flow = remember(context) { bricksLeopard5(context.applicationContext) }
+    // Seeded with the profile now, so the page's subscription does not restart once at the first frame.
+    val leopard5 by leopard5Flow.collectAsStateWithLifecycle(remember(context) { bricksLeopard5Now(context.applicationContext) })
+    val psiFlow = remember(context) { bricksPsi(context.applicationContext) }
+    val psi by psiFlow.collectAsStateWithLifecycle(false)
     val store = remember(context) {
         BrickLayoutStore(context.getSharedPreferences(BrickLayoutStore.PREFS_NAME, Context.MODE_PRIVATE))
     }
@@ -185,7 +213,12 @@ fun BricksHome(
     val lifecycleOwner = LocalLifecycleOwner.current
     val doneNow by rememberUpdatedState(::done)
     DisposableEffect(lifecycleOwner) {
-        val observer = LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_STOP) doneNow() }
+        // The photo folder picker stops the home too; that is not leaving it (the panel must get the folder).
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_STOP && !PhotoPick.open) doneNow()
+            // Back from the picker (or Home pressed in it): the flag never outlives the picker.
+            if (event == Lifecycle.Event.ON_START) PhotoPick.open = false
+        }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose {
             lifecycleOwner.lifecycle.removeObserver(observer)
@@ -204,8 +237,8 @@ fun BricksHome(
     // While editing, the saved layout's graphs keep their history too: an edit, then «Отмена», loses none.
     // After «Готово» or «Отмена» the set narrows to the (new) saved layout.
     val editLayout = session?.current
-    LaunchedEffect(saved, editLayout, isPhev) {
-        BrickHistory.track(trackedGraphKeys(saved, editLayout, isPhev))
+    LaunchedEffect(saved, editLayout, isPhev, leopard5) {
+        BrickHistory.track(trackedGraphKeys(saved, editLayout, isPhev, leopard5))
     }
     // Weather (ruling 19): the cache once, then the network only while a weather brick is in the saved or
     // the edited layout and the home is started. Templates, the catalog and previews never fetch.
@@ -215,6 +248,15 @@ fun BricksHome(
     val lifecycle = lifecycleOwner.lifecycle
     LaunchedEffect(wxQueries, lifecycle) {
         if (wxQueries.isNotEmpty()) lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { BrickWeather.run(appContext, wxQueries) }
+    }
+    // The photo slider's leftovers, outside an edit session: the cache dirs of photo bricks no longer saved,
+    // and the folder grants no saved brick shows (a folder picked, then «Отмена» or another folder).
+    LaunchedEffect(saved, inSession) {
+        if (inSession) return@LaunchedEffect
+        val photos = saved.pages.flatMap { it.bricks }.filter { it.typeId == BrickTypes.PHOTOS }
+        PhotoCache.pruneBricks(appContext, photos.map { it.id }.toSet())
+        val dirs = photos.mapNotNull { PhotoExtra.read(it.settings.extra).dirUri }.toSet()
+        withContext(Dispatchers.IO) { PhotoFolder.releaseUnused(appContext, dirs) }
     }
     val pages = layout.pages
     if (pages.isEmpty()) return
@@ -240,7 +282,7 @@ fun BricksHome(
             }
         }
     }
-    val shown = rememberPageValues(state, pager, pages, isPhev)
+    val shown = rememberPageValues(state, pager, pages, isPhev, leopard5, sources)
     val deps by rememberUpdatedState(
         remember(music, controls, tabs, onTab, context) {
             BrickDeps(music, controls, tabs, onTab, appLauncher(context))
@@ -253,6 +295,8 @@ fun BricksHome(
     val brickSkin = remember(skin.kit, skin.isGraphite) { brickSkin(skin.kit, skin.isGraphite) }
     CompositionLocalProvider(
         LocalBricksPhev provides isPhev,
+        LocalBricksLeopard5 provides leopard5,
+        LocalBricksPsi provides psi,
         LocalBrickSkin provides brickSkin,
         LocalGr provides graphitePaletteFor(skin.isGraphite),
         LocalGrLook provides graphiteLookFor(skin.isGraphite),
@@ -283,54 +327,64 @@ fun BricksHome(
                 // A composed page is not recomposed when only the captures of the page lambda change, so the
                 // pages read what changes from state ([shownLayout], [session], [shown], [deps]); the pager
                 // state, and so the page on screen, stays. No swipe while editing (ruling 14).
-                BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
-                    HorizontalPager(
-                        state = pager,
-                        modifier = Modifier.fillMaxSize(),
-                        userScrollEnabled = session == null,
-                    ) { index ->
-                        val page = shownLayout.pages.getOrNull(index) ?: return@HorizontalPager
-                        val now = shown.value
-                        val values = if (now.page == index) now.values else emptyMap()
-                        val editing = session
-                        if (editing != null && editing.page == index) {
-                            EditGrid(
-                                editing, values, deps, GAP,
-                                onSession = { session = it },
-                                onSettings = { settingsFor = it },
-                                onGap = { catalog = CatalogFor(it) },
-                            )
-                        } else {
-                            val bricks = remember(page, isPhev) { visibleBricks(page, isPhev) }
-                            BrickGrid(bricks, values, deps)
+                // Only the home's pages (and the settings preview) get the live thematic data; the catalog and
+                // the templates, outside this provider, draw the idle state.
+                CompositionLocalProvider(LocalBrickData provides brickData) {
+                    BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
+                        HorizontalPager(
+                            state = pager,
+                            modifier = Modifier.fillMaxSize(),
+                            userScrollEnabled = session == null,
+                        ) { index ->
+                            val page = shownLayout.pages.getOrNull(index) ?: return@HorizontalPager
+                            val now = shown.value
+                            val values = if (now.page == index) now.values else emptyMap()
+                            val editing = session
+                            if (editing != null && editing.page == index) {
+                                EditGrid(
+                                    editing, values, deps, GAP,
+                                    onSession = { session = it },
+                                    onSettings = { settingsFor = it },
+                                    onGap = { catalog = CatalogFor(it) },
+                                )
+                            } else {
+                                val bricks = remember(page, isPhev) { visibleBricks(page, isPhev) }
+                                BrickGrid(bricks, values, deps)
+                            }
                         }
-                    }
-                    val panelSession = session
-                    val panelBrick = settingsFor?.let { id ->
-                        panelSession?.current?.pages?.getOrNull(panelSession.page)?.bricks?.firstOrNull { it.id == id }
-                    }
-                    if (panelSession != null && panelBrick != null) {
-                        // On the right, 5/12 of the grid, at least 360 dp, the grid's full height (ruling 18).
-                        val panelW = maxOf(SETTINGS_MIN_W, maxWidth * SETTINGS_SHARE).coerceAtMost(maxWidth)
-                        // Keyed by the brick: ⚙ on another brick starts a fresh panel (fields, scroll, open parts).
-                        key(panelBrick.id) {
-                            SettingsPanel(
-                                instance = panelBrick,
-                                isPhev = isPhev,
-                                // Read in the panel's preview, so a values update recomposes only it.
-                                values = { shown.value.let { if (it.page == panelSession.page) it.values else emptyMap() } },
-                                deps = deps,
-                                cell = cellSize(maxWidth.value, maxHeight.value),
-                                gap = GAP,
-                                onChange = { next ->
-                                    session = session?.let {
-                                        it.apply(EditOps.updateSettings(it.current, it.page, panelBrick.id, next))
-                                    }
-                                },
-                                onClose = { settingsFor = null },
-                                modifier = Modifier.align(Alignment.CenterEnd).width(panelW).fillMaxHeight()
-                                    .padding(GAP / 2),
-                            )
+                        val panelSession = session
+                        val panelBrick = settingsFor?.let { id ->
+                            panelSession?.current?.pages?.getOrNull(panelSession.page)?.bricks?.firstOrNull { it.id == id }
+                        }
+                        if (panelSession != null && panelBrick != null) {
+                            // On the right, 5/12 of the grid, at least 360 dp, the grid's full height (ruling 18).
+                            val panelW = maxOf(SETTINGS_MIN_W, maxWidth * SETTINGS_SHARE).coerceAtMost(maxWidth)
+                            // Keyed by the brick: ⚙ on another brick starts a fresh panel (fields, scroll, open parts).
+                            key(panelBrick.id) {
+                                SettingsPanel(
+                                    instance = panelBrick,
+                                    isPhev = isPhev,
+                                    leopard5 = leopard5,
+                                    // Read in the panel's preview, so a values update recomposes only it.
+                                    values = { shown.value.let { if (it.page == panelSession.page) it.values else emptyMap() } },
+                                    deps = deps,
+                                    // A folder grant stays while the saved layout or another brick of the session shows it.
+                                    others = {
+                                        saved.pages.flatMap { it.bricks } + session?.current?.pages.orEmpty()
+                                            .flatMap { it.bricks }.filter { it.id != panelBrick.id }
+                                    },
+                                    cell = cellSize(maxWidth.value, maxHeight.value),
+                                    gap = GAP,
+                                    onChange = { next ->
+                                        session = session?.let {
+                                            it.apply(EditOps.updateSettings(it.current, it.page, panelBrick.id, next))
+                                        }
+                                    },
+                                    onClose = { settingsFor = null },
+                                    modifier = Modifier.align(Alignment.CenterEnd).width(panelW).fillMaxHeight()
+                                        .padding(GAP / 2),
+                                )
+                            }
                         }
                     }
                 }
@@ -428,21 +482,24 @@ private class PageValues(val page: Int, val values: Map<String, MetricValue?>)
  * the screen is started.
  */
 @Composable
+@Suppress("LongParameterList") // the dashboard, the pager and its pages, the car, the extra sources
 private fun rememberPageValues(
     state: StateFlow<DashboardUiState>,
     pager: PagerState,
     pages: List<BrickPage>,
     isPhev: Boolean,
+    leopard5: Boolean,
+    sources: BrickExtraSources,
 ): State<PageValues> {
     val out = remember { mutableStateOf(PageValues(-1, emptyMap())) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    LaunchedEffect(state, pager, pages, isPhev, lifecycle) {
+    LaunchedEffect(state, pager, pages, isPhev, leopard5, sources, lifecycle) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             snapshotFlow { pager.currentPage.coerceIn(0, pages.lastIndex) }
                 .distinctUntilChanged()
                 .collectLatest { page ->
                     if (out.value.page != page) out.value = PageValues(page, emptyMap())
-                    brickValuesFlow(state, pageKeys(pages[page], isPhev)).collect { out.value = PageValues(page, it) }
+                    brickValuesFlow(state, pageKeys(pages[page], isPhev, leopard5), sources).collect { out.value = PageValues(page, it) }
                 }
         }
     }

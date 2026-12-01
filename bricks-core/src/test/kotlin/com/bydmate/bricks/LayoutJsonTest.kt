@@ -159,6 +159,18 @@ class LayoutJsonTest {
         val back = LayoutJson.decode(LayoutJson.encode(l), all, std)!!
         assertEquals(l, back); assertEquals(2, back.version)
     }
+    @Test fun newTypesRoundTripAtVersion2() {
+        val l = BrickLayout(pages = listOf(BrickPage("p", listOf(
+            BrickInstance("a", "tyres", STANDARD_DESIGN, CellRect(0, 0, 3, 2)),
+            BrickInstance("b", "photos", STANDARD_DESIGN, CellRect(3, 0, 4, 3), BrickSettings(extra = mapOf("interval" to "12"))),
+            BrickInstance("c", "navigator", STANDARD_DESIGN, CellRect(11, 5, 1, 1))))))
+        val back = LayoutJson.decode(LayoutJson.encode(l), all, std)!!
+        assertEquals(l, back); assertEquals(2, back.version)
+    }
+    @Test fun photosOneByOneSnapsToAllowed() {
+        val l = LayoutJson.decode(v1(Triple("f", "photos", CellRect(0, 0, 1, 1))), all, std)!!
+        assertEquals(CellRect(0, 0, 3, 2), l.pages[0].bricks[0].rect)
+    }
     @Test fun fourByTwoSurvivesDecode() {
         val l = BrickLayout(pages = listOf(BrickPage("p", listOf(
             BrickInstance("a", "battery", STANDARD_DESIGN, CellRect(2, 1, 4, 2))))))

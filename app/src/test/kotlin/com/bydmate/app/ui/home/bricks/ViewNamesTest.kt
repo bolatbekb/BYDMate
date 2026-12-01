@@ -34,6 +34,7 @@ class ViewNamesTest {
         assertEquals(R.string.bricks_title_trip, metricGroupRes(MetricGroup.TRIP))
         assertEquals(R.string.bricks_group_drive, metricGroupRes(MetricGroup.DRIVE))
         assertEquals(R.string.bricks_title_phev, metricGroupRes(MetricGroup.PHEV))
-        assertEquals(R.string.bricks_label_unknown, metricGroupRes(MetricGroup.TYRES))
+        assertEquals(R.string.bricks_title_tyres, metricGroupRes(MetricGroup.TYRES))
+        MetricGroup.entries.forEach { assertNotEquals(it.name, R.string.bricks_label_unknown, metricGroupRes(it)) }
     }
 }

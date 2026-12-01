@@ -1,9 +1,9 @@
 package com.bydmate.bricks
 
 /** The metrics a brick shows: its own choice, else the type's defaults, minus those this car has not got. */
-fun enabledKeys(s: BrickSettings, spec: BrickTypeSpec, isPhev: Boolean): List<String> =
+fun enabledKeys(s: BrickSettings, spec: BrickTypeSpec, isPhev: Boolean, leopard5: Boolean = false): List<String> =
     s.metrics.ifEmpty { spec.defaults }
-        .filter { key -> Metrics.byKey(key)?.let { Metrics.available(it, isPhev, leopard5 = false) } == true }
+        .filter { key -> Metrics.byKey(key)?.let { Metrics.available(it, isPhev, leopard5) } == true }
 
 /** View of a metric inside a group brick: the chosen one, else the type's default, else a number. */
 fun groupView(s: BrickSettings, spec: BrickTypeSpec, key: String, size: BrickSize): String {
@@ -23,10 +23,10 @@ fun singleView(s: BrickSettings, def: MetricDef, size: BrickSize): String =
     s.views[def.key]?.takeIf { it in singleViewsFor(def, size) } ?: VIEW_NUMBER
 
 /** Metric keys shown as a graph by the bricks of [layout], on all pages. */
-fun graphKeys(layout: BrickLayout, isPhev: Boolean): Set<String> =
+fun graphKeys(layout: BrickLayout, isPhev: Boolean, leopard5: Boolean = false): Set<String> =
     layout.pages.flatMap { it.bricks }
         .filter { isPhev || BrickTypes.byId(it.typeId)?.phevOnly != true }
-        .flatMapTo(linkedSetOf()) { brickGraphKeys(it, isPhev) }
+        .flatMapTo(linkedSetOf()) { brickGraphKeys(it, isPhev, leopard5) }
 
 /**
  * The keys whose history the app collects: the graphs of [saved] and, while an edit
@@ -34,14 +34,19 @@ fun graphKeys(layout: BrickLayout, isPhev: Boolean): Set<String> =
  * drops the history of a graph the saved layout still shows. Metrics this car has not got are left out
  * (a single brick's metric is not filtered by [graphKeys] itself).
  */
-fun trackedGraphKeys(saved: BrickLayout, current: BrickLayout?, isPhev: Boolean): Set<String> {
-    val keys = graphKeys(saved, isPhev) + (current?.let { graphKeys(it, isPhev) } ?: emptySet())
+fun trackedGraphKeys(
+    saved: BrickLayout,
+    current: BrickLayout?,
+    isPhev: Boolean,
+    leopard5: Boolean = false,
+): Set<String> {
+    val keys = graphKeys(saved, isPhev, leopard5) + (current?.let { graphKeys(it, isPhev, leopard5) } ?: emptySet())
     return keys.filterTo(linkedSetOf()) { k ->
-        Metrics.byKey(k)?.let { Metrics.available(it, isPhev, leopard5 = false) } == true
+        Metrics.byKey(k)?.let { Metrics.available(it, isPhev, leopard5) } == true
     }
 }
 
-private fun brickGraphKeys(b: BrickInstance, isPhev: Boolean): List<String> {
+private fun brickGraphKeys(b: BrickInstance, isPhev: Boolean, leopard5: Boolean): List<String> {
     val size = sizeOf(b.rect) ?: return emptyList()
     if (b.typeId == BrickTypes.SINGLE) {
         val def = b.settings.metrics.firstOrNull()?.let { Metrics.byKey(it) } ?: return emptyList()
@@ -49,7 +54,7 @@ private fun brickGraphKeys(b: BrickInstance, isPhev: Boolean): List<String> {
     }
     val spec = BrickTypes.byId(b.typeId) ?: return emptyList()
     if (spec.metrics.isEmpty() || (!graphRoom(size) && size.shape == SizeShape.BOX)) return emptyList()
-    val enabled = enabledKeys(b.settings, spec, isPhev)
+    val enabled = enabledKeys(b.settings, spec, isPhev, leopard5)
     val lay = sizedLayout(enabled, b.settings.hero, size, { groupView(b.settings, spec, it, size) })
     val shown = if (size.shape == SizeShape.TINY || size.shape == SizeShape.ROW) listOfNotNull(lay.graph)
     else listOfNotNull(lay.hero, lay.graph) + lay.small

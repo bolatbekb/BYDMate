@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -40,7 +41,8 @@ import com.bydmate.app.ui.home.common.px
 import kotlinx.coroutines.delay
 import kotlin.random.Random
 
-private val Photos = intArrayOf(
+/** The five built-in Leopard 5 photos (the Graphite gallery and the bricks' photo slider). */
+internal val GALLERY_PHOTOS = intArrayOf(
     R.drawable.gr_photo_hill,
     R.drawable.gr_photo_desert,
     R.drawable.gr_photo_front,
@@ -48,7 +50,7 @@ private val Photos = intArrayOf(
     R.drawable.gr_photo_lights,
 )
 
-private const val FADE_MS = 1400
+internal const val GALLERY_FADE_MS = 1400
 private const val ZOOM_MS = 200_000
 private const val ZOOM_FROM = 1.02f
 private const val ZOOM_TO = 1.08f
@@ -105,79 +107,103 @@ internal fun nextPhoto(current: Int, count: Int, rnd: Random): Int {
 /** 2 to 4 minutes between photos. */
 internal fun nextDelayMs(rnd: Random): Long = 120_000L + rnd.nextLong(120_001L)
 
+/**
+ * The slow zoom of a gallery photo, read in a graphicsLayer. A step every 1.5 s (0.00045 of scale, 0.4 px
+ * on the card, invisible) instead of a frame every vsync: the card is redrawn ~0.7 times a second, not 60.
+ * Read only in graphicsLayer, so no recomposition; the loop waits on the frame clock, which is paused
+ * while the screen is stopped.
+ */
+@Composable
+internal fun rememberGalleryZoom(): State<Float> {
+    val zoom = remember { mutableFloatStateOf(ZOOM_FROM) }
+    LaunchedEffect(Unit) {
+        val start = withFrameMillis { it }
+        while (true) {
+            zoom.floatValue = galleryZoom(withFrameMillis { it } - start)
+            delay(ZOOM_STEP_MS)
+        }
+    }
+    return zoom
+}
+
+/** The Graphite photo look of [p] (its saturation, brightness, contrast and tint) as a colour filter. */
+@Composable
+internal fun rememberGalleryFilter(p: GrPalette): ColorFilter =
+    remember(p.look, p.photoTint) { ColorFilter.colorMatrix(ColorMatrix(photoMatrix(p.look, p.photoTint))) }
+
+/** The gallery's shade over a photo: the top and bottom gradient and the corner vignette of [p]. */
+internal fun Modifier.galleryShade(p: GrPalette): Modifier = drawWithCache {
+    val linear = Brush.verticalGradient(
+        0f to p.photoShade, 0.34f to Color.Transparent, 0.58f to Color.Transparent, 1f to p.photoShadeBottom,
+    )
+    val clear = p.photoShade.copy(alpha = 0f)
+    val rx = size.width * 1.2f
+    val ry = size.height * 0.9f
+    val radial = Brush.radialGradient(
+        0f to clear, 0.6f to clear, 1f to p.photoShade, center = Offset.Zero, radius = rx,
+    )
+    onDrawBehind {
+        drawRect(linear)
+        // CSS ellipse "120% 90% at 50% 50%": a circle of radius rx squashed vertically.
+        withTransform({
+            translate(size.width / 2f, size.height / 2f)
+            scale(1f, ry / rx, pivot = Offset.Zero)
+        }) { drawRect(radial, topLeft = Offset(-size.width / 2f - rx, -size.height / 2f - rx), size = androidx.compose.ui.geometry.Size(size.width + 2 * rx, size.height + 2 * rx)) }
+    }
+}
+
+/** The gallery's dots: [count] of them, the [index] one long and white. */
+@Composable
+internal fun GalleryDots(count: Int, index: Int, modifier: Modifier = Modifier) {
+    Row(
+        modifier,
+        horizontalArrangement = Arrangement.spacedBy(px(8)), verticalAlignment = Alignment.CenterVertically,
+    ) {
+        for (k in 0 until count) {
+            val on = k == index
+            val w by animateDpAsState(if (on) px(28) else px(8), tween(400), label = "dot")
+            Box(
+                Modifier.width(w).height(px(8)).clip(RoundedCornerShape(px(4)))
+                    .background(if (on) Color.White else Color.White.copy(alpha = 0.35f)),
+            )
+        }
+    }
+}
+
 /** The «Leopard 5» photo card: a random photo, a new one every 2-4 minutes, slow zoom. */
 @Composable
 fun GalleryCard(modifier: Modifier) {
     val p = LocalGr.current
-    var index by remember { mutableIntStateOf(Random.nextInt(Photos.size)) }
+    var index by remember { mutableIntStateOf(Random.nextInt(GALLERY_PHOTOS.size)) }
     LaunchedEffect(Unit) {
         val rnd = Random.Default
         while (true) {
             delay(nextDelayMs(rnd))
-            index = nextPhoto(index, Photos.size, rnd)
+            index = nextPhoto(index, GALLERY_PHOTOS.size, rnd)
         }
     }
-    val filter = remember(p.look, p.photoTint) { ColorFilter.colorMatrix(ColorMatrix(photoMatrix(p.look, p.photoTint))) }
-    // A step every 1.5 s (0.00045 of scale, 0.4 px on the card, invisible) instead of a frame every
-    // vsync: the card is redrawn ~0.7 times a second, not 60. Read only in graphicsLayer, so
-    // no recomposition; the loop waits on the frame clock, which is paused while the screen is stopped.
-    var zoom by remember { mutableFloatStateOf(ZOOM_FROM) }
-    LaunchedEffect(Unit) {
-        val start = withFrameMillis { it }
-        while (true) {
-            zoom = galleryZoom(withFrameMillis { it } - start)
-            delay(ZOOM_STEP_MS)
-        }
-    }
+    val filter = rememberGalleryFilter(p)
+    val zoom = rememberGalleryZoom()
 
     // grCard clips to the card and draws its rim, relief, glass and bevel over the content, so they
     // sit above the photo; a texture under it would never show.
     Box(modifier.grCard(p, photo = true)) {
         Crossfade(
-            targetState = index, animationSpec = tween(FADE_MS), label = "photo",
-            modifier = Modifier.fillMaxSize().graphicsLayer { scaleX = zoom; scaleY = zoom },
+            targetState = index, animationSpec = tween(GALLERY_FADE_MS), label = "photo",
+            modifier = Modifier.fillMaxSize().graphicsLayer { scaleX = zoom.value; scaleY = zoom.value },
         ) { i ->
             Image(
-                painterResource(Photos[i]), contentDescription = null, contentScale = ContentScale.Crop,
+                painterResource(GALLERY_PHOTOS[i]), contentDescription = null, contentScale = ContentScale.Crop,
                 colorFilter = filter, modifier = Modifier.fillMaxSize(),
             )
         }
-        Box(
-            Modifier.fillMaxSize().drawWithCache {
-                val linear = Brush.verticalGradient(
-                    0f to p.photoShade, 0.34f to Color.Transparent, 0.58f to Color.Transparent, 1f to p.photoShadeBottom,
-                )
-                val clear = p.photoShade.copy(alpha = 0f)
-                val rx = size.width * 1.2f
-                val ry = size.height * 0.9f
-                val radial = Brush.radialGradient(
-                    0f to clear, 0.6f to clear, 1f to p.photoShade, center = Offset.Zero, radius = rx,
-                )
-                onDrawBehind {
-                    drawRect(linear)
-                    // CSS ellipse "120% 90% at 50% 50%": a circle of radius rx squashed vertically.
-                    withTransform({
-                        translate(size.width / 2f, size.height / 2f)
-                        scale(1f, ry / rx, pivot = Offset.Zero)
-                    }) { drawRect(radial, topLeft = Offset(-size.width / 2f - rx, -size.height / 2f - rx), size = androidx.compose.ui.geometry.Size(size.width + 2 * rx, size.height + 2 * rx)) }
-                }
-            },
-        )
+        Box(Modifier.fillMaxSize().galleryShade(p))
         Column(Modifier.fillMaxSize().padding(horizontal = px(34), vertical = px(30))) {
             CardHeader(R.drawable.gr_ic_car, "Leopard 5")
         }
-        Row(
+        GalleryDots(
+            GALLERY_PHOTOS.size, index,
             Modifier.align(Alignment.BottomEnd).padding(end = px(30), bottom = px(22)),
-            horizontalArrangement = Arrangement.spacedBy(px(8)), verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Photos.indices.forEach { k ->
-                val on = k == index
-                val w by animateDpAsState(if (on) px(28) else px(8), tween(400), label = "dot")
-                Box(
-                    Modifier.width(w).height(px(8)).clip(RoundedCornerShape(px(4)))
-                        .background(if (on) Color.White else Color.White.copy(alpha = 0.35f)),
-                )
-            }
-        }
+        )
     }
 }

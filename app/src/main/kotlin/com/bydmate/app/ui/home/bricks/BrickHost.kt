@@ -41,25 +41,50 @@ data class BrickDeps(
 )
 
 /** Every metric the visible bricks of [page] show: the one subscription of the current page. */
-internal fun pageKeys(page: BrickPage?, isPhev: Boolean): Set<String> =
+internal fun pageKeys(page: BrickPage?, isPhev: Boolean, leopard5: Boolean): Set<String> =
     (page?.let { visibleBricks(it, isPhev) }).orEmpty()
-        .flatMap { b -> BrickTypes.byId(b.typeId)?.let { enabledKeys(b.settings, it, isPhev) }.orEmpty() }
+        .flatMap { b -> BrickTypes.byId(b.typeId)?.let { enabledKeys(b.settings, it, isPhev, leopard5) }.orEmpty() }
         .toSet()
 
-/** One brick by its type; [cells] is where it sits on the grid. */
+/** How a brick type is drawn: the metric groups, the panels, the schemas and the bricks with their own design. */
+enum class BrickKind { GROUP, SCHEMA, PERIOD, HEALTH, SINGLE, PLAYER, BUTTONS, CLOCK, WEATHER, NAVIGATOR, PHOTOS, UNKNOWN }
+
+/** The kind of [typeId]; a type this build does not know is [BrickKind.UNKNOWN]. */
+internal fun brickKind(typeId: String): BrickKind = when (typeId) {
+    BrickTypes.BATTERY, BrickTypes.CLIMATE, BrickTypes.TRIP, BrickTypes.PHEV,
+    BrickTypes.RANGE, BrickTypes.CHARGING, BrickTypes.DRIVE,
+    -> BrickKind.GROUP
+    BrickTypes.TYRES, BrickTypes.BODY, BrickTypes.CABIN -> BrickKind.SCHEMA
+    BrickTypes.PERIOD -> BrickKind.PERIOD
+    BrickTypes.HEALTH -> BrickKind.HEALTH
+    BrickTypes.SINGLE -> BrickKind.SINGLE
+    BrickTypes.PLAYER -> BrickKind.PLAYER
+    BrickTypes.BUTTONS -> BrickKind.BUTTONS
+    BrickTypes.CLOCK -> BrickKind.CLOCK
+    BrickTypes.WEATHER -> BrickKind.WEATHER
+    BrickTypes.NAVIGATOR -> BrickKind.NAVIGATOR
+    BrickTypes.PHOTOS -> BrickKind.PHOTOS
+    else -> BrickKind.UNKNOWN
+}
+
+/** One brick by its kind ([brickKind]); [cells] is where it sits on the grid. */
 @Composable
 @Suppress("UNUSED_PARAMETER") // cells: the bricks read their size from instance.rect
 fun BrickHost(instance: BrickInstance, values: Map<String, MetricValue?>, cells: CellRect, deps: BrickDeps) {
     val spec = BrickTypes.byId(instance.typeId)
-    when (instance.typeId) {
-        BrickTypes.BATTERY, BrickTypes.CLIMATE, BrickTypes.TRIP, BrickTypes.PHEV ->
-            if (spec != null) StandardGroupBrick(instance, spec, values) else PlaceholderBrick(instance)
-        BrickTypes.SINGLE -> SingleValueBrick(instance, values)
-        BrickTypes.PLAYER -> PlayerBrick(instance, deps)
-        BrickTypes.BUTTONS -> ButtonsBrick(instance, deps)
-        BrickTypes.CLOCK -> ClockBrick(instance)
-        BrickTypes.WEATHER -> WeatherBrick(instance)
-        else -> PlaceholderBrick(instance)
+    when (brickKind(instance.typeId)) {
+        BrickKind.GROUP -> if (spec != null) StandardGroupBrick(instance, spec, values) else PlaceholderBrick(instance)
+        BrickKind.PERIOD -> if (spec != null) PeriodBrick(instance, spec, values) else PlaceholderBrick(instance)
+        BrickKind.SCHEMA -> if (spec != null) SchemaBrick(instance, spec, values) else PlaceholderBrick(instance)
+        BrickKind.HEALTH -> if (spec != null) HealthBrick(instance, spec, values) else PlaceholderBrick(instance)
+        BrickKind.SINGLE -> SingleValueBrick(instance, values)
+        BrickKind.PLAYER -> PlayerBrick(instance, deps)
+        BrickKind.BUTTONS -> ButtonsBrick(instance, deps)
+        BrickKind.CLOCK -> ClockBrick(instance)
+        BrickKind.WEATHER -> WeatherBrick(instance)
+        BrickKind.NAVIGATOR -> NavigatorBrick(instance)
+        BrickKind.PHOTOS -> PhotoSliderBrick(instance)
+        BrickKind.UNKNOWN -> PlaceholderBrick(instance)
     }
 }
 
@@ -78,7 +103,7 @@ internal fun BrickCard(content: @Composable ColumnScope.() -> Unit) {
     )
 }
 
-/** Player and buttons until their own designs arrive: a card with the brick's name. */
+/** A brick whose design has not arrived (or an unknown type): a card with the brick's name. */
 @Composable
 private fun PlaceholderBrick(instance: BrickInstance) {
     val p = SkinState.palette

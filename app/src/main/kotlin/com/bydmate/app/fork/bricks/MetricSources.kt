@@ -1,16 +1,41 @@
 package com.bydmate.app.fork.bricks
 
+import com.bydmate.app.data.nativestack.VehicleKind
+import com.bydmate.app.data.remote.DiParsData
+import com.bydmate.app.fork.bricks.data.BrickExtraSources
+import com.bydmate.app.fork.bricks.data.brickExtrasFlow
+import com.bydmate.app.fork.cells.motors.denoiseMotorRpm
+import com.bydmate.app.fork.cells.motors.motorTempOrNull
+import com.bydmate.app.fork.range.RealRangePredictor
 import com.bydmate.app.service.TrackingService
 import com.bydmate.app.ui.dashboard.DashboardUiState
 import com.bydmate.app.ui.home.HOME_SAMPLE_MS
 import com.bydmate.app.ui.home.sampleBuild
 import com.bydmate.bricks.MetricValue
+import com.bydmate.bricks.beltSeats
+import com.bydmate.bricks.extraNeeds
+import com.bydmate.bricks.tripCost
 import kotlin.coroutines.CoroutineContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlin.math.abs
+import kotlin.math.roundToInt
+
+/** DiParsData.chargingStatus while a charge runs. */
+private const val CHARGING = 2
+
+/** Below this sum of the two motor currents, A, the split is not shown (HomeData's rule). */
+private const val SPLIT_MIN_A = 0.1f
+
+/** DiParsData: doors 0 closed / 1 open; belts 0 unbuckled / 1 buckled (2 = invalid); occupancy 1 free / 2 taken. */
+private val DOOR_VALUES = 0..1
+private val BELT_VALUES = 0..1
+private val OCCUPANCY_VALUES = 1..2
+private val PERCENT = 0..100
 
 /** fork (bricks): the catalog key -> live value, preferring the same sources as HomeData.from. */
+@Suppress("TooManyFunctions") // one function per metric group, all private lookups behind one entry
 object MetricSources {
     private fun num(v: Number?): MetricValue? = v?.let { MetricValue.Num(it.toDouble()) }
 
@@ -19,8 +44,35 @@ object MetricSources {
     private fun durationMin(i: BrickInputs): Double? =
         i.sessionStartedAt?.let { (i.nowMs - it) / 60_000.0 }
 
+    /** Fixed positions; null when no position is known. */
+    private fun multi(v: List<Number?>): MetricValue? =
+        if (v.all { it == null }) null else MetricValue.Multi(v.map { it?.toDouble() })
+
+    /** Enum-like positions: only the documented values pass, anything else (an invalid reading) is unknown. */
+    private fun only(v: List<Int?>, valid: IntRange): List<Int?> = v.map { it?.takeIf { x -> x in valid } }
+
+    private fun money(v: Double?, i: BrickInputs): MetricValue? =
+        v?.let { MetricValue.Money(it, i.state.currencySymbol) }
+
+    private fun isPhev(i: BrickInputs) = i.state.vehicleKind == VehicleKind.HYBRID
+
+    fun read(key: String, i: BrickInputs): MetricValue? = when (key.substringBefore('.')) {
+        "bat" -> battery(key, i)
+        "range" -> range(key, i)
+        "climate" -> climate(key, i)
+        "trip" -> trip(key, i)
+        "drive" -> drive(key, i)
+        "tyre", "body" -> body(key, i)
+        "cabin" -> cabin(key, i)
+        "period" -> period(key, i)
+        "health" -> health(key, i)
+        "charge" -> charge(key, i)
+        "phev" -> phev(key, i)
+        else -> null
+    }
+
     @Suppress("CyclomaticComplexMethod") // a flat key to source-field table
-    fun read(key: String, i: BrickInputs): MetricValue? {
+    private fun battery(key: String, i: BrickInputs): MetricValue? {
         val s = i.state
         val l = i.live
         return when (key) {
@@ -43,6 +95,52 @@ object MetricSources {
             "bat.insulation" -> num(s.insulationKohm ?: l?.insulationKohm)
             "bat.maxCharge" -> num(l?.bmsMaxChargeKw)
             "bat.maxDischarge" -> num(l?.bmsMaxDischargeAllowKw)
+            "bat.diagSpread" -> num(i.extras.cells?.spreadMv)
+            "bat.diagProbes" -> i.extras.cells?.let { c ->
+                if (c.probeMinC == null && c.probeMaxC == null) {
+                    null
+                } else {
+                    MetricValue.Span(c.probeMinC?.toDouble(), null, c.probeMaxC?.toDouble())
+                }
+            }
+            else -> null
+        }
+    }
+
+    /** The car's own range numbers, by HomeData.from's rule. */
+    private fun carRangeKm(i: BrickInputs): Int? =
+        i.state.evRangeKm ?: i.live?.evRangeKm ?: i.state.estimatedRangeKm?.roundToInt()
+
+    private fun fuelRangeKm(i: BrickInputs): Int? = i.state.fuelRangeKm ?: i.live?.fuelRangeKm
+
+    @Suppress("CyclomaticComplexMethod") // a flat key -> value table
+    private fun range(key: String, i: BrickInputs): MetricValue? = when (key) {
+        "range.car" -> num(carRangeKm(i))
+        "range.fuel" -> num(fuelRangeKm(i))
+        "range.total" -> {
+            val ev = carRangeKm(i)
+            val fuel = fuelRangeKm(i)
+            if (ev != null || fuel != null) num((ev ?: 0) + (fuel ?: 0)) else null
+        }
+        "range.consumption" -> num(i.state.consumption)
+        "range.real" -> i.extras.range?.let { r ->
+            val s = i.state
+            val l = i.live
+            num(
+                RealRangePredictor.compute(
+                    r.model, s.soc ?: l?.soc, s.fuelPercent ?: l?.fuelPercent,
+                    r.capacityKwh ?: l?.batteryCapacityKwh, r.tankL, carRangeKm(i), fuelRangeKm(i), r.reservePct,
+                ).totalKm,
+            )
+        }
+        else -> null
+    }
+
+    @Suppress("CyclomaticComplexMethod") // a flat key to source-field table
+    private fun climate(key: String, i: BrickInputs): MetricValue? {
+        val s = i.state
+        val l = i.live
+        return when (key) {
             "climate.inside" -> num(s.insideTemp ?: l?.insideTemp)
             "climate.outside" -> num(s.exteriorTemp ?: l?.exteriorTemp)
             "climate.set" -> num(l?.acTemp)
@@ -52,6 +150,17 @@ object MetricSources {
             "climate.recirc" -> flag(l?.acCirc) { it == 1 }
             "climate.defrost" -> flag(l?.acDefrostFront) { it == 1 }
             "climate.compressor" -> num(l?.compressorW?.let { it / 1000.0 })
+            "climate.seatHeatD" -> num(l?.seatHeatDriver)
+            "climate.seatHeatP" -> num(l?.seatHeatPassenger)
+            "climate.seatVentD" -> num(l?.seatVentDriver)
+            "climate.seatVentP" -> num(l?.seatVentPassenger)
+            else -> null
+        }
+    }
+
+    private fun trip(key: String, i: BrickInputs): MetricValue? {
+        val s = i.state
+        return when (key) {
             "trip.km" -> num(i.tripKm ?: s.tripDistanceKm)
             "trip.kwh" -> num(i.tripKwh)
             "trip.consumption" -> num(s.consumption)
@@ -61,7 +170,141 @@ object MetricSources {
                 val km = i.tripKm ?: s.tripDistanceKm
                 if (d != null && d >= 1.0 && km != null) MetricValue.Num(km / (d / 60.0)) else null
             }
+            "trip.cost" -> money(tripCost(i.tripKwh, i.extras.tripRate, isPhev(i)), i)
+            else -> null
+        }
+    }
+
+    /** The front motor's share of the drive, 0..1, by HomeData's rule; null when the motors are idle. */
+    private fun frontShare(l: DiParsData?): Double? {
+        val mf = l?.motorCurrentFront?.let { abs(it) } ?: return null
+        val mr = l.motorCurrentRear?.let { abs(it) } ?: return null
+        return if (mf + mr > SPLIT_MIN_A) mf.toDouble() / (mf + mr) else null
+    }
+
+    private fun temp(raw: Int?): MetricValue? = num(raw?.let(::motorTempOrNull))
+
+    @Suppress("CyclomaticComplexMethod") // a flat key to source-field table
+    private fun drive(key: String, i: BrickInputs): MetricValue? {
+        val l = i.live
+        return when (key) {
             "drive.speed" -> num(l?.speed)
+            "drive.gear" -> l?.gear?.takeIf { it in 1..4 }?.let { MetricValue.Code(it) }
+            "drive.mode" -> l?.driveMode?.takeIf { it in 1..4 }?.let { MetricValue.Code(it) }
+            "drive.power" -> num(l?.power)
+            "drive.split" -> num(frontShare(l)?.let { it * 100.0 })
+            "drive.rpmFront" -> num(denoiseMotorRpm(l?.motorRpmFront))
+            "drive.rpmRear" -> num(denoiseMotorRpm(l?.motorRpmRear))
+            "drive.motorTempF" -> temp(l?.motorTempFront)
+            "drive.motorTempR" -> temp(l?.motorTempRear)
+            "drive.invTempF" -> temp(l?.inverterTempFront)
+            "drive.invTempR" -> temp(l?.inverterTempRear)
+            "drive.accel" -> num(l?.pedalAccel?.takeIf { it in 0..100 })
+            "drive.brake" -> num(l?.pedalBrake?.takeIf { it in 0..100 })
+            else -> null
+        }
+    }
+
+    /** Trunk and front trunk: 1 open, 3 moving (= not closed), 2 closed; anything else unknown. */
+    private fun lid(v: Int?): MetricValue? = when (v) {
+        1, 3 -> MetricValue.Flag(true)
+        2 -> MetricValue.Flag(false)
+        else -> null
+    }
+
+    @Suppress("CyclomaticComplexMethod") // a flat key to source-field table
+    private fun body(key: String, i: BrickInputs): MetricValue? {
+        val l = i.live ?: return null
+        return when (key) {
+            "tyre.pressure" -> multi(listOf(l.tirePressFL, l.tirePressFR, l.tirePressRL, l.tirePressRR))
+            "tyre.temp" -> multi(listOf(l.tyreTempFL, l.tyreTempFR, l.tyreTempRL, l.tyreTempRR))
+            "body.lock" -> l.lockFL?.takeIf { it == 1 || it == 2 }?.let { MetricValue.Flag(it == 2) }
+            "body.doors" -> multi(only(listOf(l.doorFL, l.doorFR, l.doorRL, l.doorRR), DOOR_VALUES))
+            "body.trunk" -> lid(l.trunk)
+            "body.frunk" -> lid(l.frontTrunk)
+            "body.windows" -> multi(only(listOf(l.windowFL, l.windowFR, l.windowRL, l.windowRR), PERCENT))
+            "body.sunroof" -> num(l.sunroof?.takeIf { it in PERCENT })
+            "body.hood" -> when (l.hood) {
+                1 -> MetricValue.Flag(true)
+                0 -> MetricValue.Flag(false)
+                else -> null
+            }
+            else -> null
+        }
+    }
+
+    /** Occupancy 2 = taken (1.0), 1 = free (0.0). */
+    private fun seatTaken(occupancy: Int?): Double? = when (occupancy) {
+        2 -> 1.0
+        1 -> 0.0
+        else -> null
+    }
+
+    private fun cabin(key: String, i: BrickInputs): MetricValue? {
+        val l = i.live ?: return null
+        val occupancy =
+            only(listOf(l.occupancyFL, l.occupancyFR, l.occupancyRL, l.occupancyRM, l.occupancyRR), OCCUPANCY_VALUES)
+        return when (key) {
+            "cabin.belts" -> {
+                val belts =
+                    only(listOf(l.seatbeltFL, l.seatbeltFR, l.seatbeltRL, l.seatbeltRM, l.seatbeltRR), BELT_VALUES)
+                multi(beltSeats(belts, occupancy))
+            }
+            "cabin.seats" -> multi(occupancy.map { seatTaken(it) })
+            "cabin.lowBeam" -> flag(l.lightLow) { it == 1 }
+            "cabin.highBeam" -> flag(l.lightHigh) { it == 1 }
+            "cabin.drl" -> when (l.drl) {
+                1 -> MetricValue.Flag(true)
+                2 -> MetricValue.Flag(false)
+                else -> null
+            }
+            "cabin.wipers" -> flag(l.wiperRelay) { it != 0 }
+            else -> null
+        }
+    }
+
+    /** km, cost and trips are the dashboard's period sums: 0 is a real «nothing driven». */
+    private fun period(key: String, i: BrickInputs): MetricValue? {
+        val s = i.state
+        return when (key) {
+            "period.todayKm" -> num(i.extras.todayKm)
+            "period.cost" -> money(s.totalCost, i)
+            "period.km" -> num(s.totalKm)
+            "period.kwh100" -> if (s.totalKm > 0.0) num(s.avgConsumption) else null
+            "period.trips" -> num(s.tripCount)
+            else -> null
+        }
+    }
+
+    private fun health(key: String, i: BrickInputs): MetricValue? = when (key) {
+        "health.v12" -> num(i.state.voltage12v ?: i.live?.voltage12v)
+        "health.errors" -> num(i.extras.dtcCount)
+        "health.keyBattery" -> flag(i.live?.keyBatteryStatus) { it != 0 }
+        "health.alerts" -> num(i.extras.alertCount)
+        else -> null
+    }
+
+    private fun charge(key: String, i: BrickInputs): MetricValue? {
+        val l = i.live
+        val charging = l?.chargingStatus == CHARGING
+        val last = i.extras.lastCharge
+        return when (key) {
+            "charge.power" -> if (charging) num(l?.batteryPowerW?.let { (-it / 1000.0).coerceAtLeast(0.0) }) else null
+            // live only: outside a running charge «—», not the last charge's end SOC (controller ruling)
+            "charge.soc" -> if (i.state.isCharging || charging) num(i.state.soc ?: l?.soc) else null
+            "charge.gained" -> num(last?.kwh)
+            "charge.duration" -> last?.endMs?.takeIf { it >= last.startMs }
+                ?.let { end -> num((end - last.startMs) / 60_000.0) }
+            "charge.cost" -> money(last?.cost, i)
+            else -> null
+        }
+    }
+
+    @Suppress("CyclomaticComplexMethod") // a flat key -> value table
+    private fun phev(key: String, i: BrickInputs): MetricValue? {
+        val s = i.state
+        val l = i.live
+        return when (key) {
             "phev.fuel" -> num(s.fuelPercent ?: l?.fuelPercent)
             "phev.mode" -> l?.workMode?.takeIf { it in 1..3 }?.let { MetricValue.Code(it) }
             "phev.rpm" -> num(s.engineRpm ?: l?.engineRpm)
@@ -82,18 +325,36 @@ object MetricSources {
         keys.associateWith { read(it, i) }
 }
 
-/** The values of [keys], at most once a second, off Main, emitted only when they changed. */
+/**
+ * The values of [keys], at most once a second, off Main, emitted only when they changed. Only the extra
+ * [sources] the keys need are subscribed (Ruling 17); the clock's beat refreshes the time-based metrics.
+ */
 fun brickValuesFlow(
     state: Flow<DashboardUiState>,
     keys: Set<String>,
+    sources: BrickExtraSources = BrickExtraSources.NONE,
     context: CoroutineContext = Dispatchers.Default,
+): Flow<Map<String, MetricValue?>> = brickValuesFlow(
+    state, TrackingService.lastData, TrackingService.tripDistanceKm, TrackingService.tripKwhConsumed,
+    TrackingService.sessionStartedAt, keys, sources, context,
+)
+
+/** [brickValuesFlow] over given live sources (tests feed their own). */
+@Suppress("LongParameterList") // the five live inputs, the keys, the extra sources, the context
+internal fun brickValuesFlow(
+    state: Flow<DashboardUiState>,
+    live: Flow<DiParsData?>,
+    tripKm: Flow<Double?>,
+    tripKwh: Flow<Double?>,
+    sessionStartedAt: Flow<Long?>,
+    keys: Set<String>,
+    sources: BrickExtraSources,
+    context: CoroutineContext,
 ): Flow<Map<String, MetricValue?>> =
-    combine(
-        state,
-        TrackingService.lastData,
-        TrackingService.tripDistanceKm,
-        TrackingService.tripKwhConsumed,
-        TrackingService.sessionStartedAt,
-    ) { st, live, km, kwh, started ->
-        BrickInputs(st, live, km, kwh, started, System.currentTimeMillis())
+    combine(state, live, tripKm, tripKwh, sessionStartedAt, brickExtrasFlow(extraNeeds(keys), sources)) { v ->
+        @Suppress("UNCHECKED_CAST")
+        BrickInputs(
+            v[0] as DashboardUiState, v[1] as DiParsData?, v[2] as Double?, v[3] as Double?, v[4] as Long?,
+            System.currentTimeMillis(), v[5] as BrickExtras,
+        )
     }.sampleBuild(HOME_SAMPLE_MS, context) { MetricSources.snapshot(keys, it) }
