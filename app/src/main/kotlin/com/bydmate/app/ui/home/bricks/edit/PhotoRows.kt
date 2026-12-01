@@ -21,6 +21,8 @@ import com.bydmate.app.R
 import com.bydmate.app.fork.bricks.photos.FolderListing
 import com.bydmate.app.fork.bricks.photos.PhotoFolder
 import com.bydmate.app.fork.bricks.photos.PhotoPick
+import com.bydmate.app.ui.home.bricks.DirListing
+import com.bydmate.app.ui.home.bricks.listingFor
 import com.bydmate.bricks.BrickInstance
 import com.bydmate.bricks.BrickSettings
 import com.bydmate.bricks.PhotoExtra
@@ -90,8 +92,11 @@ private fun PhotoFolderRow(
     }
     DisposableEffect(Unit) { onDispose { PhotoPick.open = false } }
 
-    val name by produceState<String?>(null, dir) { value = dir?.let { PhotoFolder.name(context, it) } }
-    val listing by produceState<FolderListing?>(null, dir) { value = dir?.let { PhotoFolder.list(context, it) } }
+    val named by produceState<Pair<String, String?>?>(null, dir) { value = dir?.let { it to PhotoFolder.name(context, it) } }
+    val name = named?.takeIf { it.first == dir }?.second
+    // Tagged with its folder: while a new folder is listed, the old folder's count is not shown for it.
+    val tagged by produceState<DirListing?>(null, dir) { value = dir?.let { DirListing(it, PhotoFolder.list(context, it)) } }
+    val listing = listingFor(dir, tagged)
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SectionTitle(stringResource(R.string.bricks_set_photo_folder))

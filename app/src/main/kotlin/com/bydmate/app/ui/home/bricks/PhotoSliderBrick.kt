@@ -86,11 +86,32 @@ internal fun slideSource(settings: PhotoSettings, listing: FolderListing?): Slid
     return if (listing is FolderListing.Ok && listing.docs.isNotEmpty()) SlideSource.Folder(dir, listing.docs) else SlideSource.Builtin
 }
 
+/** A folder's listing tagged with the folder it was made for. */
+data class DirListing(val dir: String, val listing: FolderListing)
+
+/**
+ * The listing of [dir] from [tagged]; null while [tagged] is another folder's (a changed folder, its new
+ * listing not there yet), so a new folder is never shown with the old folder's photos.
+ */
+internal fun listingFor(dir: String?, tagged: DirListing?): FolderListing? =
+    if (dir != null && tagged != null && tagged.dir == dir) tagged.listing else null
+
 /** The photo after [current] of [count], round; one photo or none stays at 0. */
 internal fun nextIndex(current: Int, count: Int): Int = if (count <= 1) 0 else (current + 1) % count
 
 /** Dots are drawn for this many photos. */
-private val DOTS_RANGE = 2..12
+private const val DOTS_MIN = 2
+private const val DOTS_MAX = 12
+private val DOTS_RANGE = DOTS_MIN..DOTS_MAX
+
+/** The caption's bottom shade under skins other than «Graphite»: the card's colour at this alpha, from this height down. */
+private const val CAPTION_SHADE_ALPHA = 0.6f
+private const val CAPTION_SHADE_FROM = 0.55f
+private val CAPTION_PAD_H = 14.dp
+private val CAPTION_PAD_BOTTOM = 12.dp
+private val CAPTION_ICON = 22.dp
+private val CAPTION_GAP = 8.dp
+private val CAPTION_TEXT = 20.sp
 
 /** One folder photo on screen: its place in the listing and its small decoded copy. */
 private class Slide(val index: Int, val image: ImageBitmap)
@@ -139,23 +160,23 @@ fun PhotoSliderBrick(instance: BrickInstance) {
 @Composable
 private fun BoxScope.SkinCaption(title: String, showing: Showing) {
     val p = SkinState.palette
-    val shade = p.cardSurface.copy(alpha = 0.6f)
+    val shade = p.cardSurface.copy(alpha = CAPTION_SHADE_ALPHA)
     Box(
         Modifier.fillMaxSize().drawBehind {
-            drawRect(Brush.verticalGradient(0.55f to Color.Transparent, 1f to shade))
+            drawRect(Brush.verticalGradient(CAPTION_SHADE_FROM to Color.Transparent, 1f to shade))
         },
     )
     Row(
-        Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(start = 14.dp, end = 14.dp, bottom = 12.dp),
+        Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(start = CAPTION_PAD_H, end = CAPTION_PAD_H, bottom = CAPTION_PAD_BOTTOM),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(painterResource(R.drawable.gr_ic_car), contentDescription = null, tint = p.textPrimary, modifier = Modifier.size(22.dp))
+        Icon(painterResource(R.drawable.gr_ic_car), contentDescription = null, tint = p.textPrimary, modifier = Modifier.size(CAPTION_ICON))
         Text(
             title, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
-            style = brickText(p.textPrimary, FontWeight.Medium).copy(fontSize = 20.sp),
-            modifier = Modifier.weight(1f).padding(start = 8.dp),
+            style = brickText(p.textPrimary, FontWeight.Medium).copy(fontSize = CAPTION_TEXT),
+            modifier = Modifier.weight(1f).padding(start = CAPTION_GAP),
         )
-        Dots(showing, Modifier.padding(start = 8.dp))
+        Dots(showing, Modifier.padding(start = CAPTION_GAP))
     }
 }
 
@@ -211,9 +232,10 @@ private fun SliderBody(
 private fun rememberShowing(brickId: String, settings: PhotoSettings, target: PxSize): Showing {
     val context = LocalContext.current.applicationContext
     val dir = settings.dirUri
-    val listing by produceState<FolderListing?>(null, dir, target) {
-        value = dir?.let { PhotoFolder.list(context, it) }
+    val tagged by produceState<DirListing?>(null, dir, target) {
+        value = dir?.let { DirListing(it, PhotoFolder.list(context, it)) }
     }
+    val listing = listingFor(dir, tagged)
     val source = slideSource(settings, listing)
     val intervalMs = settings.intervalS * 1000L
 
@@ -222,8 +244,10 @@ private fun rememberShowing(brickId: String, settings: PhotoSettings, target: Px
     var broken by remember(source, target) { mutableStateOf(false) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
 
-    LaunchedEffect(source, intervalMs) {
-        if (source != SlideSource.Builtin) return@LaunchedEffect
+    // The built-ins cycle whenever they are shown: no folder, or a folder none of whose photos opens.
+    val builtinsShown = source == SlideSource.Builtin || broken
+    LaunchedEffect(builtinsShown, intervalMs) {
+        if (!builtinsShown) return@LaunchedEffect
         while (true) {
             delay(intervalMs)
             builtin = nextIndex(builtin, GALLERY_PHOTOS.size)

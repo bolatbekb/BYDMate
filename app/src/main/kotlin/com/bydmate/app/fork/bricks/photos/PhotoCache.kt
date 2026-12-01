@@ -30,6 +30,25 @@ const val PHOTO_CACHE_DIR = "bricks_photos"
 /** At most this many bytes of cached photos per brick; the least recently shown go first. */
 internal const val PHOTO_CACHE_MAX_BYTES = 64L * 1024 * 1024
 
+/** All the bricks' photo caches together stay under this many bytes; the least recently shown go first. */
+internal const val PHOTO_CACHE_TOTAL_MAX_BYTES = 192L * 1024 * 1024
+
+/**
+ * The EXIF orientation [o] as the clockwise rotation to apply and whether the raw picture is flipped
+ * horizontally first: 2, 4, 5, 7 are the flip, then 0, 180, 270, 90; an unknown value is (0, false).
+ */
+@Suppress("MagicNumber") // the EXIF orientation codes 1…8
+internal fun exifTurn(o: Int): Pair<Int, Boolean> = when (o) {
+    2 -> 0 to true
+    3 -> 180 to false
+    4 -> 180 to true
+    5 -> 270 to true
+    6 -> 90 to false
+    7 -> 90 to true
+    8 -> 270 to false
+    else -> 0 to false
+}
+
 /**
  * The photo slider's cache (Ruling 15): `cacheDir/bricks_photos/<brickId>/<photoCacheName>`. A folder
  * photo is decoded once per target size, off Main: bounds, EXIF orientation, the crop in raw
@@ -53,16 +72,17 @@ object PhotoCache {
                 dir.mkdirs()
                 val uri = DocumentsContract.buildDocumentUriUsingTree(Uri.parse(treeUri), doc.id)
                 val bitmap = decode(context.contentResolver, uri, target) ?: return@withContext null
-                val tmp = File(dir, file.name + ".tmp")
+                // A file of its own per write: two previews of one brick may make the same photo at once.
+                val tmp = File.createTempFile(file.name, ".tmp", dir)
+                var written = false
                 try {
                     FileOutputStream(tmp).use { bitmap.compress(Bitmap.CompressFormat.JPEG, PHOTO_JPEG_QUALITY, it) }
+                    written = tmp.renameTo(file)
                 } finally {
                     bitmap.recycle()
+                    if (!written) tmp.delete()
                 }
-                if (!tmp.renameTo(file)) {
-                    tmp.delete()
-                    return@withContext null
-                }
+                if (!written) return@withContext null
                 bound(dir, file)
                 file
             } catch (e: Throwable) {
@@ -81,7 +101,16 @@ object PhotoCache {
     /** Deletes the cache dirs of bricks not in [keepIds] (bricks removed from the layout). */
     suspend fun pruneBricks(context: Context, keepIds: Set<String>) = withContext(Dispatchers.IO) {
         val keep = keepIds.map(::dirName).toSet()
-        File(context.cacheDir, PHOTO_CACHE_DIR).listFiles()?.forEach { if (it.name !in keep) it.deleteRecursively() }
+        val root = File(context.cacheDir, PHOTO_CACHE_DIR)
+        root.listFiles()?.forEach { if (it.name !in keep) it.deleteRecursively() }
+        // The whole cache's bound, across the bricks.
+        val files = root.listFiles()?.flatMap { it.listFiles()?.filter(File::isFile).orEmpty() }.orEmpty()
+        var total = files.sumOf { it.length() }
+        for (f in files.sortedBy { it.lastModified() }) {
+            if (total <= PHOTO_CACHE_TOTAL_MAX_BYTES) break
+            total -= f.length()
+            f.delete()
+        }
         Unit
     }
 
@@ -111,37 +140,41 @@ object PhotoCache {
         val rawW = bounds.outWidth
         val rawH = bounds.outHeight
         if (rawW <= 0 || rawH <= 0) return null
-        val degrees = exifDegrees(cr, uri)
+        val (degrees, mirrored) = exifOrientation(cr, uri)
         val turned = degrees == 90 || degrees == 270
         val display = centerCrop(if (turned) rawH else rawW, if (turned) rawW else rawH, target.w, target.h)
-        val raw = rawCrop(display, rawW, rawH, degrees)
+        // In the flipped picture's coordinates, then back across the flip.
+        val flippedCrop = rawCrop(display, rawW, rawH, degrees)
+        val raw = if (mirrored) flippedCrop.copy(left = rawW - flippedCrop.left - flippedCrop.w) else flippedCrop
         // The target in raw orientation: what the crop is sampled down to before the rotation.
         val sample = if (turned) sampleSize(raw.w, raw.h, target.h, target.w) else sampleSize(raw.w, raw.h, target.w, target.h)
         val region = decodeRegion(cr, uri, raw, sample) ?: decodeWhole(cr, uri, raw, sample) ?: return null
-        val rotated = if (degrees == 0) {
+        val rotated = if (degrees == 0 && !mirrored) {
             region
         } else {
-            val m = Matrix().apply { postRotate(degrees.toFloat()) }
+            // A mirrored orientation is its rotation after a horizontal flip of the raw picture.
+            val m = Matrix().apply {
+                if (mirrored) postScale(-1f, 1f)
+                postRotate(degrees.toFloat())
+            }
             Bitmap.createBitmap(region, 0, 0, region.width, region.height, m, true).also { if (it !== region) region.recycle() }
         }
         if (rotated.width == target.w && rotated.height == target.h) return rotated
         return Bitmap.createScaledBitmap(rotated, target.w, target.h, true).also { if (it !== rotated) rotated.recycle() }
     }
 
-    /** The clockwise rotation the EXIF orientation asks for (mirrored orientations as their rotation); 0 when none. */
-    @Suppress("TooGenericExceptionCaught", "MagicNumber")
-    private fun exifDegrees(cr: ContentResolver, uri: Uri): Int = try {
+    /**
+     * The EXIF orientation as a clockwise rotation and whether the raw picture is first flipped horizontally
+     * (2, 4, 5, 7: flip, then 0, 180, 270, 90); (0, false) when there is none.
+     */
+    @Suppress("TooGenericExceptionCaught")
+    private fun exifOrientation(cr: ContentResolver, uri: Uri): Pair<Int, Boolean> = try {
         val o = cr.openInputStream(uri)?.use {
             ExifInterface(it).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)
         }
-        when (o) {
-            ExifInterface.ORIENTATION_ROTATE_90, ExifInterface.ORIENTATION_TRANSPOSE -> 90
-            ExifInterface.ORIENTATION_ROTATE_180, ExifInterface.ORIENTATION_FLIP_VERTICAL -> 180
-            ExifInterface.ORIENTATION_ROTATE_270, ExifInterface.ORIENTATION_TRANSVERSE -> 270
-            else -> 0
-        }
+        exifTurn(o ?: ExifInterface.ORIENTATION_NORMAL)
     } catch (e: Exception) {
-        0
+        0 to false
     }
 
     /** Only the [raw] crop, sampled by [sample]. */

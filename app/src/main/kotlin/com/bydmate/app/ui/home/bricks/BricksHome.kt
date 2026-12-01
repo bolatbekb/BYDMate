@@ -216,6 +216,8 @@ fun BricksHome(
         // The photo folder picker stops the home too; that is not leaving it (the panel must get the folder).
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_STOP && !PhotoPick.open) doneNow()
+            // Back from the picker (or Home pressed in it): the flag never outlives the picker.
+            if (event == Lifecycle.Event.ON_START) PhotoPick.open = false
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose {
