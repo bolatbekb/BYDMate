@@ -22,4 +22,12 @@ class WeatherCodecTest {
         val raw = WeatherCodec.encode(mapOf("a" to ok)).dropLast(1) + ""","b":{"now":5}}"""
         assertEquals(mapOf("a" to ok), WeatherCodec.decode(raw))
     }
+    @Test fun nonFiniteValuesNeverThrow() {
+        val ok = WeatherReport(WeatherNow(1.0, WeatherCond.CLEAR, true),
+            listOf(WeatherHour(1L, Double.POSITIVE_INFINITY, WeatherCond.RAIN), WeatherHour(2L, 2.0, WeatherCond.RAIN)),
+            listOf(WeatherDay(LocalDate.of(2026, 12, 1), Double.NaN, 1.0, WeatherCond.CLEAR)), 0, 5L)
+        val bad = ok.copy(now = WeatherNow(Double.NaN, WeatherCond.CLEAR, true))
+        val back = WeatherCodec.decode(WeatherCodec.encode(mapOf("a" to ok, "b" to bad)))
+        assertEquals(mapOf("a" to ok.copy(hours = listOf(WeatherHour(2L, 2.0, WeatherCond.RAIN)), days = emptyList())), back)
+    }
 }

@@ -4,11 +4,15 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.time.LocalDate
 
-/** Persists the last reports per query key; garbage decodes to an empty map. */
+/**
+ * Persists the last reports per query key; garbage decodes to an empty map. JSON has no NaN or
+ * infinity (JSONObject.put throws on them): such hours and days are dropped, and a report whose
+ * current temperature is not finite is not written at all.
+ */
 object WeatherCodec {
     fun encode(states: Map<String, WeatherReport>): String {
         val o = JSONObject()
-        states.forEach { (k, r) -> o.put(k, report(r)) }
+        states.forEach { (k, r) -> if (r.now.tempC.isFinite()) o.put(k, report(r)) }
         return o.toString()
     }
 
@@ -25,10 +29,10 @@ object WeatherCodec {
     private fun report(r: WeatherReport) = JSONObject()
         .put("now", JSONObject().put("t", r.now.tempC).put("c", r.now.cond.name).put("d", r.now.isDay))
         .put("hours", JSONArray().also { a ->
-            r.hours.forEach { a.put(JSONObject().put("e", it.epochSec).put("t", it.tempC).put("c", it.cond.name)) }
+            r.hours.filter { it.tempC.isFinite() }.forEach { a.put(JSONObject().put("e", it.epochSec).put("t", it.tempC).put("c", it.cond.name)) }
         })
         .put("days", JSONArray().also { a ->
-            r.days.forEach {
+            r.days.filter { it.minC.isFinite() && it.maxC.isFinite() }.forEach {
                 a.put(JSONObject().put("d", it.date.toString()).put("lo", it.minC).put("hi", it.maxC).put("c", it.cond.name))
             }
         })
