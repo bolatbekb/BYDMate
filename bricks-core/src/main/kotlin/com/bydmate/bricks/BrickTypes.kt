@@ -24,6 +24,8 @@ object BrickTypes {
     const val SINGLE = "single"
     const val PLAYER = "player"
     const val BUTTONS = "buttons"
+    const val CLOCK = "clock"
+    const val WEATHER = "weather"
 
     private val standard = listOf(DesignSpec(STANDARD_DESIGN))
 
