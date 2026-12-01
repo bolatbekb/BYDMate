@@ -27,4 +27,8 @@ class EditSessionTest {
         val o = lay(b("a", 0, 0, S)); assertNull(EditSession(o, o).finish())
         val moved = EditOps.move(o, 0, "a", 3, 0)!!; assertEquals(moved, EditSession(o, o).apply(moved).finish())
     }
+    @Test fun arrangeNoChangeGivesNoUndo() {
+        val o = lay(b("a", 0, 0, S)); val s = EditSession(o, o)
+        assertSame(s, s.arrange()); assertFalse(s.arrange().canUndoArrange)
+    }
 }

@@ -67,4 +67,15 @@ class CatalogTest {
     @Test fun defaultViewsAreValidGroupViews() = BrickTypes.ALL.forEach { t ->
         t.defaultViews.forEach { (k, v) -> assertTrue("$k=$v", v in groupViews(Metrics.byKey(k)!!)) }
     }
+
+    @Test fun catalogOrderAndPhev() {
+        assertEquals(listOf("battery", "climate", "trip", "player", "buttons", "single"), Catalog.types(false).map { it.id })
+        assertEquals(listOf("battery", "phev", "climate", "trip", "player", "buttons", "single"), Catalog.types(true).map { it.id })
+    }
+
+    @Test fun areaFitFirst() {
+        val onlyL = BrickTypes.byId("trip")!!.copy(id = "bigOnly", sizes = listOf(BrickSize.L))
+        val e = Catalog.forArea(listOf(onlyL, BrickTypes.byId("trip")!!), CellRect(0, 4, 6, 2))
+        assertEquals(listOf("trip" to BrickSize.S, "bigOnly" to null), e.map { it.type.id to it.size })
+    }
 }

@@ -9,8 +9,10 @@ data class EditSession(
     fun apply(next: BrickLayout?): EditSession =
         if (next == null) this else copy(current = next, arrangeUndo = null)
 
-    fun arrange(): EditSession =
-        copy(current = EditOps.arrange(current, page), arrangeUndo = current)
+    fun arrange(): EditSession {
+        val next = EditOps.arrange(current, page)
+        return if (next == current) this else copy(current = next, arrangeUndo = current)
+    }
 
     fun undoArrange(): EditSession =
         if (arrangeUndo == null) this else copy(current = arrangeUndo, arrangeUndo = null)
