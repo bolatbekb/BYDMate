@@ -1,6 +1,16 @@
 package com.bydmate.bricks
 
-import com.bydmate.bricks.WeatherCond.*
+import com.bydmate.bricks.WeatherCond.CLEAR
+import com.bydmate.bricks.WeatherCond.CLOUDY
+import com.bydmate.bricks.WeatherCond.DRIZZLE
+import com.bydmate.bricks.WeatherCond.FOG
+import com.bydmate.bricks.WeatherCond.PARTLY
+import com.bydmate.bricks.WeatherCond.RAIN
+import com.bydmate.bricks.WeatherCond.SHOWERS
+import com.bydmate.bricks.WeatherCond.SLEET
+import com.bydmate.bricks.WeatherCond.SNOW
+import com.bydmate.bricks.WeatherCond.THUNDER
+import com.bydmate.bricks.WeatherCond.UNKNOWN
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue

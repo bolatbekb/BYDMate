@@ -22,11 +22,13 @@ object Sun {
 
     private fun rad(d: Double) = Math.toRadians(d)
     private fun deg(r: Double) = Math.toDegrees(r)
+    private fun validCoords(lat: Double, lon: Double) =
+        lat.isFinite() && lon.isFinite() && lat in -90.0..90.0 && lon in -180.0..180.0
     private fun norm(v: Double, m: Double) = ((v % m) + m) % m
 
     /** All-null for coordinates that are not finite or out of range. */
     fun times(lat: Double, lon: Double, date: LocalDate, zone: ZoneId): SunTimes {
-        if (!lat.isFinite() || !lon.isFinite() || lat !in -90.0..90.0 || lon !in -180.0..180.0) {
+        if (!validCoords(lat, lon)) {
             return SunTimes(null, null, null)
         }
         val rise = event(lat, lon, date, zone, true)

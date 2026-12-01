@@ -1,3 +1,5 @@
+@file:Suppress("TooManyFunctions") // small pure text/format helpers kept together
+
 package com.bydmate.app.ui.home.bricks
 
 import androidx.annotation.DrawableRes
@@ -80,6 +82,7 @@ fun brickTitleRes(typeId: String): Int = when (typeId) {
  * else (a single without a metric) gets the gauge.
  */
 @DrawableRes
+@Suppress("CyclomaticComplexMethod") // a flat group to icon table
 internal fun brickIconRes(typeId: String, metric: MetricDef?): Int = when (typeId) {
     BrickTypes.BATTERY -> R.drawable.gr_ic_battery
     BrickTypes.CLIMATE -> R.drawable.gr_ic_therm

@@ -1,3 +1,5 @@
+@file:Suppress("TooManyFunctions") // the clock brick split into small composables by style
+
 package com.bydmate.app.ui.home.bricks
 
 import android.text.format.DateFormat

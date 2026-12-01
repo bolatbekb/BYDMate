@@ -17,7 +17,7 @@ class WeatherPlaces(private val client: WeatherClient) {
         if (name.isEmpty()) return Result.failure(NotFound())
         return client.geocode(name).fold(
             onSuccess = { p ->
-                if (!p.lat.isFinite() || !p.lon.isFinite() || p.lat !in -90.0..90.0 || p.lon !in -180.0..180.0) {
+                if (!validCoords(p.lat, p.lon)) {
                     Result.failure(NotFound())
                 } else {
                     Result.success(WeatherCity(p.name.trim().ifEmpty { name }, round2(p.lat), round2(p.lon)))
@@ -26,6 +26,9 @@ class WeatherPlaces(private val client: WeatherClient) {
             onFailure = { e -> Result.failure(if (e is WeatherClient.UserError) NotFound() else e) },
         )
     }
+
+    private fun validCoords(lat: Double, lon: Double) =
+        lat.isFinite() && lon.isFinite() && lat in -90.0..90.0 && lon in -180.0..180.0
 
     private fun round2(x: Double): Double = (x * HUNDRED).roundToLong() / HUNDRED
 

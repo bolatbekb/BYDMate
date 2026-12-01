@@ -1,6 +1,15 @@
 package com.bydmate.bricks
 
-import com.bydmate.bricks.BrickSize.*
+import com.bydmate.bricks.BrickSize.C1x1
+import com.bydmate.bricks.BrickSize.C2x1
+import com.bydmate.bricks.BrickSize.C3x1
+import com.bydmate.bricks.BrickSize.C3x3
+import com.bydmate.bricks.BrickSize.C3x4
+import com.bydmate.bricks.BrickSize.C4x2
+import com.bydmate.bricks.BrickSize.C4x4
+import com.bydmate.bricks.BrickSize.L
+import com.bydmate.bricks.BrickSize.M
+import com.bydmate.bricks.BrickSize.S
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

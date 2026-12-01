@@ -1,3 +1,5 @@
+@file:Suppress("TooManyFunctions") // the weather brick split into small composables by size
+
 package com.bydmate.app.ui.home.bricks
 
 import android.text.format.DateFormat
