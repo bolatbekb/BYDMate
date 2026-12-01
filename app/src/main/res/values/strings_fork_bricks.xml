@@ -140,6 +140,7 @@
     <string name="bricks_view_gauge">Прибор</string>
     <string name="bricks_view_bar">Шкала</string>
     <string name="bricks_view_ring">Кольцо</string>
+    <string name="bricks_group_drive">Движение</string>
 
     <!-- «Дата и время» (plan 3a) -->
     <string name="bricks_cat_info">Время, погода, навигатор</string>

@@ -140,6 +140,7 @@
     <string name="bricks_view_gauge">仪表</string>
     <string name="bricks_view_bar">条形</string>
     <string name="bricks_view_ring">圆环</string>
+    <string name="bricks_group_drive">行驶</string>
 
     <!-- «Дата и время» (plan 3a) -->
     <string name="bricks_cat_info">时间、天气、导航</string>

@@ -276,7 +276,8 @@ object MetricSources {
             "charge.power" -> if (charging) num(l?.batteryPowerW?.let { (-it / 1000.0).coerceAtLeast(0.0) }) else null
             "charge.soc" -> if (i.state.isCharging || charging) num(i.state.soc ?: l?.soc) else num(last?.socEnd)
             "charge.gained" -> num(last?.kwh)
-            "charge.duration" -> last?.endMs?.let { end -> num((end - last.startMs) / 60_000.0) }
+            "charge.duration" -> last?.endMs?.takeIf { it >= last.startMs }
+                ?.let { end -> num((end - last.startMs) / 60_000.0) }
             "charge.cost" -> money(last?.cost, i)
             else -> null
         }

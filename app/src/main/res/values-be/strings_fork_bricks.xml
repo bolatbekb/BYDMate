@@ -140,6 +140,7 @@
     <string name="bricks_view_gauge">Прыбор</string>
     <string name="bricks_view_bar">Шкала</string>
     <string name="bricks_view_ring">Кольца</string>
+    <string name="bricks_group_drive">Рух</string>
 
     <!-- «Дата и время» (plan 3a) -->
     <string name="bricks_cat_info">Час, надвор\'е, навігацыя</string>

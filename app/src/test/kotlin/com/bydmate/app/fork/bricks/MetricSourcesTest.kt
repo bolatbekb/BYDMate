@@ -123,6 +123,8 @@ class MetricSourcesTest {
         assertEquals(MetricValue.Span(21.0, null, 24.0), MetricSources.read("bat.diagProbes", i))
         val running = BrickExtras(lastCharge = ChargeLite(1.0, 50, 0L, null, null))
         assertNull(MetricSources.read("charge.duration", inputs(extras = running)))
+        val backwards = BrickExtras(lastCharge = ChargeLite(1.0, 50, 3_600_000L, 0L, null))
+        assertNull(MetricSources.read("charge.duration", inputs(extras = backwards)))
     }
 
     @Test fun splitAndMotorTemps() {

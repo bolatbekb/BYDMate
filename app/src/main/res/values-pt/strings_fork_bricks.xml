@@ -140,6 +140,7 @@
     <string name="bricks_view_gauge">Mostrador</string>
     <string name="bricks_view_bar">Barra</string>
     <string name="bricks_view_ring">Anel</string>
+    <string name="bricks_group_drive">Condução</string>
 
     <!-- «Дата и время» (plan 3a) -->
     <string name="bricks_cat_info">Hora, tempo, navegação</string>

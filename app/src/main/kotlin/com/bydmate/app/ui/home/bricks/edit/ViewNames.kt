@@ -22,14 +22,14 @@ internal fun viewNameRes(view: String): Int = when (view) {
     else -> R.string.bricks_view_number
 }
 
-/** The header of a metric group in the single brick's list: the title of the brick of that group. */
+/** The header of a metric group in the single brick's list: its brick's title; DRIVE is «Движение». */
 @StringRes
 internal fun metricGroupRes(g: MetricGroup): Int = when (g) {
     MetricGroup.BATTERY -> R.string.bricks_title_battery
     MetricGroup.RANGE -> R.string.bricks_title_range
     MetricGroup.PHEV -> R.string.bricks_title_phev
     MetricGroup.CLIMATE -> R.string.bricks_title_climate
-    MetricGroup.DRIVE -> R.string.bricks_title_drive
+    MetricGroup.DRIVE -> R.string.bricks_group_drive
     MetricGroup.TYRES -> R.string.bricks_title_tyres
     MetricGroup.BODY -> R.string.bricks_title_body
     MetricGroup.CABIN -> R.string.bricks_title_cabin

@@ -140,6 +140,7 @@
     <string name="bricks_view_gauge">Gauge</string>
     <string name="bricks_view_bar">Bar</string>
     <string name="bricks_view_ring">Ring</string>
+    <string name="bricks_group_drive">Driving</string>
 
     <!-- «Дата и время» (plan 3a) -->
     <string name="bricks_cat_info">Time, weather, navigation</string>
