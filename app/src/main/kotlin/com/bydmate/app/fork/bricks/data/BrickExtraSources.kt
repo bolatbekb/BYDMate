@@ -1,6 +1,7 @@
 package com.bydmate.app.fork.bricks.data
 
 import android.content.Context
+import android.util.Log
 import com.bydmate.app.data.dtc.DtcParser
 import com.bydmate.app.data.local.entity.ChargeEntity
 import com.bydmate.app.data.repository.SettingsRepository
@@ -17,11 +18,11 @@ import com.bydmate.app.ui.home.graphite.GraphiteViewModel
 import com.bydmate.app.ui.tech.TyrePressureUnit
 import com.bydmate.bricks.ExtraNeed
 import dagger.hilt.android.EntryPointAccessors
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emitAll
@@ -30,6 +31,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
+import kotlinx.coroutines.flow.retryWhen
 
 /** The clock ticker's beat (Ruling 17): trip duration and average speed advance while the car is quiet. */
 private const val CLOCK_TICK_MS = 60_000L
@@ -103,11 +105,51 @@ fun chargeLite(charges: List<ChargeEntity>): ChargeLite? =
 private fun entryPoint(context: Context): BricksDataEntryPoint =
     EntryPointAccessors.fromApplication(context.applicationContext, BricksDataEntryPoint::class.java)
 
-/** A failed read shows «—», it never ends the page's values. */
-private fun <T> Flow<T?>.orNullOnError(): Flow<T?> = catch { emit(null) }
+private const val TAG = "BricksData"
+
+/** The first retry after a failed read waits this long, each next one this much more. */
+private const val RETRY_STEP_MS = 2_000L
+
+/** The longest wait between retries. */
+private const val RETRY_MAX_MS = 30_000L
+
+/** The wait before retry number [attempt] (0-based): 2, 4, 6 … s, at most 30 s. */
+internal fun retryDelayMs(attempt: Long): Long = minOf(RETRY_MAX_MS, RETRY_STEP_MS * (attempt + 1))
+
+/**
+ * A failed read is logged and shows [fallback] («—» for null) while the source is retried, with a growing
+ * pause ([retryDelayMs]), so one database hiccup never ends the page's values for good.
+ */
+internal fun <T> Flow<T>.retrying(what: String, fallback: T): Flow<T> = retryWhen { cause, attempt ->
+    if (cause is CancellationException) return@retryWhen false
+    Log.w(TAG, "$what failed, retry ${attempt + 1}", cause)
+    emit(fallback)
+    delay(retryDelayMs(attempt))
+    true
+}
+
+/**
+ * The tariff of the trip under way: the rate at the session start (now without one), re-read when the
+ * session or the prices change. A failed read is «—» until the next change; the flow itself goes on.
+ */
+@OptIn(ExperimentalCoroutinesApi::class)
+internal fun tripRateFlow(
+    sessionStartedAt: Flow<Long?>,
+    pricingVersion: Flow<Long>,
+    now: () -> Long = System::currentTimeMillis,
+    rateAt: suspend (Long) -> Double,
+): Flow<Double?> = combine(sessionStartedAt, pricingVersion) { s, _ -> s }.mapLatest { started ->
+    try {
+        rateAt(started ?: now())
+    } catch (e: CancellationException) {
+        throw e
+    } catch (@Suppress("TooGenericExceptionCaught") e: Exception) { // any failed read is «—», not a crash
+        Log.w(TAG, "trip rate failed", e)
+        null
+    }
+}
 
 /** The live extra sources, from the existing repositories and the Graphite home's range inputs (Ruling 18). */
-@OptIn(ExperimentalCoroutinesApi::class)
 fun bricksExtraSources(context: Context, graphite: GraphiteViewModel): BrickExtraSources {
     val ep = entryPoint(context)
     val cost = ep.costCalculator()
@@ -117,23 +159,22 @@ fun bricksExtraSources(context: Context, graphite: GraphiteViewModel): BrickExtr
     val alerts = ep.alertCenter()
     val charges = ep.chargeRepository()
     return BrickExtraSources(
-        tripRate = combine(TrackingService.sessionStartedAt, cost.pricingVersion) { s, _ -> s }
-            .mapLatest<Long?, Double?> { cost.tripRateAt(it ?: System.currentTimeMillis()) }
-            .orNullOnError().flowOn(Dispatchers.IO),
+        tripRate = tripRateFlow(TrackingService.sessionStartedAt, cost.pricingVersion) { cost.tripRateAt(it) }
+            .flowOn(Dispatchers.IO),
         range = combine(
             graphite.consumption, graphite.tankCapacityL, graphite.batteryCapacityKwh, graphite.batteryReservePct,
             ::RangeInputs,
         ),
         cells = combine(cells.config, cellRepo.measurements(1).map { it.firstOrNull() }, ::cellsReading)
-            .orNullOnError().flowOn(Dispatchers.IO),
+            .retrying("cells", null).flowOn(Dispatchers.IO),
         dtcCount = dtc.last.map<_, Int?> { it?.let { s -> DtcParser.summarize(s.results).found.size } }
-            .orNullOnError().flowOn(Dispatchers.Default),
-        alertCount = alerts.active.map<_, Int?> { it.size },
+            .retrying("dtc", null).flowOn(Dispatchers.Default),
+        alertCount = alerts.active.map<_, Int?> { it.size }.retrying("alerts", null),
         // The window starts at the subscription, so a page shown later looks back from then.
         lastCharge = flow {
             val from = System.currentTimeMillis() - LAST_CHARGE_WINDOW_MS
             emitAll(charges.getChargesByDateRange(from, Long.MAX_VALUE).map(::chargeLite))
-        }.orNullOnError().flowOn(Dispatchers.IO),
+        }.retrying("last charge", null).flowOn(Dispatchers.IO),
         todayKm = DayMileage.todayKm,
         clock = flow {
             while (true) {
@@ -144,6 +185,9 @@ fun bricksExtraSources(context: Context, graphite: GraphiteViewModel): BrickExtr
     )
 }
 
+/** Whether the battery diagnostics profile is the Leopard 5 now: the first frame's value, read outside composition. */
+fun bricksLeopard5Now(context: Context): Boolean = entryPoint(context).cellsSettings().config.value.profile == CarProfile.LEOPARD5_318
+
 /** Whether the battery diagnostics profile is the Leopard 5 (the L5-only metrics are shown). */
 fun bricksLeopard5(context: Context): Flow<Boolean> =
     entryPoint(context).cellsSettings().config.map { it.profile == CarProfile.LEOPARD5_318 }.distinctUntilChanged()
@@ -152,6 +196,6 @@ fun bricksLeopard5(context: Context): Flow<Boolean> =
 fun bricksPsi(context: Context): Flow<Boolean> =
     entryPoint(context).settingsRepository().observeString(SettingsRepository.KEY_PRESSURE_UNIT)
         .map { TyrePressureUnit.fromSetting(it) == TyrePressureUnit.Unit.PSI }
-        .catch { emit(false) }
+        .retrying("pressure unit", false)
         .distinctUntilChanged()
         .flowOn(Dispatchers.IO)

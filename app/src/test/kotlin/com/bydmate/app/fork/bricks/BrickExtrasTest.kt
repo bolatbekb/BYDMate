@@ -7,6 +7,9 @@ import com.bydmate.app.fork.bricks.data.BrickExtraSources
 import com.bydmate.app.fork.bricks.data.brickExtrasFlow
 import com.bydmate.app.fork.bricks.data.cellsReading
 import com.bydmate.app.fork.bricks.data.chargeLite
+import com.bydmate.app.fork.bricks.data.retryDelayMs
+import com.bydmate.app.fork.bricks.data.retrying
+import com.bydmate.app.fork.bricks.data.tripRateFlow
 import com.bydmate.app.fork.cells.data.CarProfile
 import com.bydmate.app.fork.cells.data.CellsConfig
 import com.bydmate.app.fork.cells.data.CheckView
@@ -15,10 +18,15 @@ import com.bydmate.app.fork.range.ConsumptionModel
 import com.bydmate.app.ui.dashboard.DashboardUiState
 import com.bydmate.bricks.ExtraNeed
 import com.bydmate.bricks.MetricValue
+import java.io.IOException
+import kotlin.coroutines.EmptyCoroutineContext
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -113,4 +121,46 @@ class BrickExtrasTest {
             ),
         ),
     )
+
+    @Test fun tripRateRecoversAfterFailure() = runTest {
+        val pricing = MutableStateFlow(0L)
+        var calls = 0
+        val rates = mutableListOf<Double?>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            tripRateFlow(MutableStateFlow(5L), pricing, now = { 0L }) { ts ->
+                calls++
+                if (calls == 1 || ts != 5L) throw IOException("db") else 0.25
+            }.collect { rates += it }
+        }
+        pricing.value = 1L
+        assertEquals(listOf(null, 0.25), rates)
+    }
+
+    @Test fun failingDbFlowRetriesAndRecovers() = runTest {
+        var attempts = 0
+        val f = kotlinx.coroutines.flow.flow {
+            attempts++
+            if (attempts == 1) throw IOException("db")
+            emit(7)
+        }
+        assertEquals(listOf<Int?>(null, 7), f.retrying("test", null).toList())
+        assertEquals(2, attempts)
+    }
+
+    @Test fun retryDelaysGrowToThirtySeconds() {
+        assertEquals(2_000L, retryDelayMs(0))
+        assertEquals(4_000L, retryDelayMs(1))
+        assertEquals(30_000L, retryDelayMs(20))
+    }
+
+    @Test fun tripCostWiredThroughValuesFlow() = runTest {
+        val src = BrickExtraSources.NONE.let {
+            BrickExtraSources(flowOf(0.25), it.range, it.cells, it.dtcCount, it.alertCount, it.lastCharge, it.todayKm, it.clock)
+        }
+        val values = brickValuesFlow(
+            flowOf(DashboardUiState(currencySymbol = "BYN")), flowOf(null), flowOf(null), flowOf(8.0), flowOf(null),
+            setOf("trip.cost"), src, EmptyCoroutineContext,
+        ).first()
+        assertEquals(mapOf("trip.cost" to MetricValue.Money(2.0, "BYN")), values)
+    }
 }

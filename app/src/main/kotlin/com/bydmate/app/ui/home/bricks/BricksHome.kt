@@ -24,8 +24,8 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -76,6 +76,7 @@ import com.bydmate.app.fork.bricks.brickValuesFlow
 import com.bydmate.app.fork.bricks.data.BrickExtraSources
 import com.bydmate.app.fork.bricks.data.bricksExtraSources
 import com.bydmate.app.fork.bricks.data.bricksLeopard5
+import com.bydmate.app.fork.bricks.data.bricksLeopard5Now
 import com.bydmate.app.fork.bricks.data.bricksPsi
 import com.bydmate.app.ui.home.graphite.GraphiteViewModel
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -134,7 +135,8 @@ fun BricksHome(
     val gvm: GraphiteViewModel = hiltViewModel()
     val sources = remember(context, gvm) { bricksExtraSources(context.applicationContext, gvm) }
     val leopard5Flow = remember(context) { bricksLeopard5(context.applicationContext) }
-    val leopard5 by leopard5Flow.collectAsStateWithLifecycle(false)
+    // Seeded with the profile now, so the page's subscription does not restart once at the first frame.
+    val leopard5 by leopard5Flow.collectAsStateWithLifecycle(remember(context) { bricksLeopard5Now(context.applicationContext) })
     val psiFlow = remember(context) { bricksPsi(context.applicationContext) }
     val psi by psiFlow.collectAsStateWithLifecycle(false)
     val store = remember(context) {

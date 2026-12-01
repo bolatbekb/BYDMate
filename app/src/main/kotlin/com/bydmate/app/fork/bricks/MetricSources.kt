@@ -319,15 +319,24 @@ fun brickValuesFlow(
     keys: Set<String>,
     sources: BrickExtraSources = BrickExtraSources.NONE,
     context: CoroutineContext = Dispatchers.Default,
+): Flow<Map<String, MetricValue?>> = brickValuesFlow(
+    state, TrackingService.lastData, TrackingService.tripDistanceKm, TrackingService.tripKwhConsumed,
+    TrackingService.sessionStartedAt, keys, sources, context,
+)
+
+/** [brickValuesFlow] over given live sources (tests feed their own). */
+@Suppress("LongParameterList") // the five live inputs, the keys, the extra sources, the context
+internal fun brickValuesFlow(
+    state: Flow<DashboardUiState>,
+    live: Flow<DiParsData?>,
+    tripKm: Flow<Double?>,
+    tripKwh: Flow<Double?>,
+    sessionStartedAt: Flow<Long?>,
+    keys: Set<String>,
+    sources: BrickExtraSources,
+    context: CoroutineContext,
 ): Flow<Map<String, MetricValue?>> =
-    combine(
-        state,
-        TrackingService.lastData,
-        TrackingService.tripDistanceKm,
-        TrackingService.tripKwhConsumed,
-        TrackingService.sessionStartedAt,
-        brickExtrasFlow(extraNeeds(keys), sources),
-    ) { v ->
+    combine(state, live, tripKm, tripKwh, sessionStartedAt, brickExtrasFlow(extraNeeds(keys), sources)) { v ->
         @Suppress("UNCHECKED_CAST")
         BrickInputs(
             v[0] as DashboardUiState, v[1] as DiParsData?, v[2] as Double?, v[3] as Double?, v[4] as Long?,
