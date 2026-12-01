@@ -288,4 +288,13 @@
     <string name="bricks_nav_idle">无路线</string>
     <string name="bricks_nav_arrive">到达 %1$s</string>
     <string name="bricks_nav_left">剩余 %1$s</string>
+    <string name="bricks_photos_default_title">Leopard 5</string>
+    <string name="bricks_set_photo_interval">换图间隔（秒）</string>
+    <string name="bricks_set_photo_folder">照片文件夹</string>
+    <string name="bricks_set_photo_pick">选择文件夹</string>
+    <string name="bricks_set_photo_builtin">内置 Leopard 5 照片</string>
+    <string name="bricks_set_photo_reset">内置</string>
+    <string name="bricks_set_photo_count">文件夹中的照片：%1$d</string>
+    <string name="bricks_set_photo_empty">文件夹中没有照片 — 显示内置照片</string>
+    <string name="bricks_set_photo_no_access">无法访问文件夹 — 显示内置照片</string>
 </resources>

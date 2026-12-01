@@ -77,7 +77,7 @@ private val ROW_KEY = 44.dp
  * Every change goes to [onChange] at once, so the brick on the grid changes with the preview.
  */
 @Composable
-@Suppress("LongParameterList") // the brick, the car, what the preview draws with, the grid's cell, two callbacks
+@Suppress("LongParameterList") // the brick, the car, what the preview draws with, the grid's cell, callbacks
 internal fun SettingsPanel(
     instance: BrickInstance,
     isPhev: Boolean,
@@ -89,6 +89,7 @@ internal fun SettingsPanel(
     onChange: (BrickSettings) -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
+    others: () -> List<BrickInstance> = { emptyList() },
 ) {
     val p = SkinState.palette
     val size = sizeOf(instance.rect) ?: BrickSize.M
@@ -111,6 +112,7 @@ internal fun SettingsPanel(
                     instance.typeId == BrickTypes.BUTTONS -> buttonsItems(instance, deps, size, onChange)
                     instance.typeId == BrickTypes.CLOCK -> clockItems(instance, onChange)
                     instance.typeId == BrickTypes.WEATHER -> weatherItems(instance, onChange)
+                    instance.typeId == BrickTypes.PHOTOS -> photoItems(instance, others, onChange)
                     spec != null && spec.metrics.isNotEmpty() ->
                         groupMetricItems(instance, spec, isPhev, leopard5, size, onChange)
                 }
@@ -161,6 +163,7 @@ private fun TitleField(instance: BrickInstance, onChange: (BrickSettings) -> Uni
         BrickTypes.SINGLE -> s.metrics.firstOrNull()?.let { Metrics.byKey(it) }
             ?.let { stringResource(metricLabelRes(it.key)) }
             ?: stringResource(R.string.bricks_title_single)
+        BrickTypes.PHOTOS -> stringResource(R.string.bricks_photos_default_title)
         else -> stringResource(brickTitleRes(instance.typeId))
     }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {

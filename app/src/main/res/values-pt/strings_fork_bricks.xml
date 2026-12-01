@@ -288,4 +288,13 @@
     <string name="bricks_nav_idle">Sem rota</string>
     <string name="bricks_nav_arrive">Chegada %1$s</string>
     <string name="bricks_nav_left">Faltam %1$s</string>
+    <string name="bricks_photos_default_title">Leopard 5</string>
+    <string name="bricks_set_photo_interval">Troca de foto, segundos</string>
+    <string name="bricks_set_photo_folder">Pasta de fotos</string>
+    <string name="bricks_set_photo_pick">Escolher pasta</string>
+    <string name="bricks_set_photo_builtin">Fotos Leopard 5 integradas</string>
+    <string name="bricks_set_photo_reset">Integradas</string>
+    <string name="bricks_set_photo_count">Fotos na pasta: %1$d</string>
+    <string name="bricks_set_photo_empty">Sem fotos na pasta — mostrando as integradas</string>
+    <string name="bricks_set_photo_no_access">Sem acesso à pasta — mostrando as integradas</string>
 </resources>

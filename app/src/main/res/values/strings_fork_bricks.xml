@@ -288,4 +288,13 @@
     <string name="bricks_nav_idle">Нет маршрута</string>
     <string name="bricks_nav_arrive">Прибытие %1$s</string>
     <string name="bricks_nav_left">Осталось %1$s</string>
+    <string name="bricks_photos_default_title">Leopard 5</string>
+    <string name="bricks_set_photo_interval">Смена фото, секунд</string>
+    <string name="bricks_set_photo_folder">Папка с фото</string>
+    <string name="bricks_set_photo_pick">Выбрать папку</string>
+    <string name="bricks_set_photo_builtin">Встроенные фото Leopard 5</string>
+    <string name="bricks_set_photo_reset">Встроенные</string>
+    <string name="bricks_set_photo_count">Фото в папке: %1$d</string>
+    <string name="bricks_set_photo_empty">В папке нет фото — показаны встроенные</string>
+    <string name="bricks_set_photo_no_access">Нет доступа к папке — показаны встроенные</string>
 </resources>

@@ -52,6 +52,7 @@ import com.bydmate.app.ui.home.bricks.edit.ConfirmCard
 import com.bydmate.app.ui.home.bricks.edit.EditAsk
 import com.bydmate.app.ui.home.bricks.edit.EditBar
 import com.bydmate.app.ui.home.bricks.edit.TemplatesSheet
+import com.bydmate.bricks.BrickTypes
 import com.bydmate.bricks.Catalog
 import com.bydmate.bricks.CatalogEntry
 import com.bydmate.bricks.CellRect
@@ -99,6 +100,10 @@ import com.bydmate.bricks.BrickInstance
 import com.bydmate.bricks.BrickPage
 import com.bydmate.bricks.MetricValue
 import com.bydmate.bricks.trackedGraphKeys
+import com.bydmate.app.fork.bricks.photos.PhotoCache
+import com.bydmate.app.fork.bricks.photos.PhotoFolder
+import com.bydmate.app.fork.bricks.photos.PhotoPick
+import com.bydmate.bricks.PhotoExtra
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -208,7 +213,10 @@ fun BricksHome(
     val lifecycleOwner = LocalLifecycleOwner.current
     val doneNow by rememberUpdatedState(::done)
     DisposableEffect(lifecycleOwner) {
-        val observer = LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_STOP) doneNow() }
+        // The photo folder picker stops the home too; that is not leaving it (the panel must get the folder).
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_STOP && !PhotoPick.open) doneNow()
+        }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose {
             lifecycleOwner.lifecycle.removeObserver(observer)
@@ -238,6 +246,15 @@ fun BricksHome(
     val lifecycle = lifecycleOwner.lifecycle
     LaunchedEffect(wxQueries, lifecycle) {
         if (wxQueries.isNotEmpty()) lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { BrickWeather.run(appContext, wxQueries) }
+    }
+    // The photo slider's leftovers, outside an edit session: the cache dirs of photo bricks no longer saved,
+    // and the folder grants no saved brick shows (a folder picked, then «Отмена» or another folder).
+    LaunchedEffect(saved, inSession) {
+        if (inSession) return@LaunchedEffect
+        val photos = saved.pages.flatMap { it.bricks }.filter { it.typeId == BrickTypes.PHOTOS }
+        PhotoCache.pruneBricks(appContext, photos.map { it.id }.toSet())
+        val dirs = photos.mapNotNull { PhotoExtra.read(it.settings.extra).dirUri }.toSet()
+        withContext(Dispatchers.IO) { PhotoFolder.releaseUnused(appContext, dirs) }
     }
     val pages = layout.pages
     if (pages.isEmpty()) return
@@ -349,6 +366,11 @@ fun BricksHome(
                                     // Read in the panel's preview, so a values update recomposes only it.
                                     values = { shown.value.let { if (it.page == panelSession.page) it.values else emptyMap() } },
                                     deps = deps,
+                                    // A folder grant stays while the saved layout or another brick of the session shows it.
+                                    others = {
+                                        saved.pages.flatMap { it.bricks } + session?.current?.pages.orEmpty()
+                                            .flatMap { it.bricks }.filter { it.id != panelBrick.id }
+                                    },
                                     cell = cellSize(maxWidth.value, maxHeight.value),
                                     gap = GAP,
                                     onChange = { next ->

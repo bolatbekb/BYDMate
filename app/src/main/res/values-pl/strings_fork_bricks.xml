@@ -288,4 +288,13 @@
     <string name="bricks_nav_idle">Brak trasy</string>
     <string name="bricks_nav_arrive">Przyjazd %1$s</string>
     <string name="bricks_nav_left">Pozostało %1$s</string>
+    <string name="bricks_photos_default_title">Leopard 5</string>
+    <string name="bricks_set_photo_interval">Zmiana zdjęcia, sekundy</string>
+    <string name="bricks_set_photo_folder">Folder ze zdjęciami</string>
+    <string name="bricks_set_photo_pick">Wybierz folder</string>
+    <string name="bricks_set_photo_builtin">Wbudowane zdjęcia Leopard 5</string>
+    <string name="bricks_set_photo_reset">Wbudowane</string>
+    <string name="bricks_set_photo_count">Zdjęcia w folderze: %1$d</string>
+    <string name="bricks_set_photo_empty">Brak zdjęć w folderze — pokazano wbudowane</string>
+    <string name="bricks_set_photo_no_access">Brak dostępu do folderu — pokazano wbudowane</string>
 </resources>
