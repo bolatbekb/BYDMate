@@ -149,9 +149,10 @@ internal fun MetricDef.span(v: MetricValue?): Pair<Float, Float>? = when (v) {
 @Composable
 fun StandardGroupBrick(instance: BrickInstance, spec: BrickTypeSpec, values: Map<String, MetricValue?>) {
     val isPhev = LocalBricksPhev.current
+    val leopard5 = LocalBricksLeopard5.current
     val s = instance.settings
     val size = sizeOf(instance.rect) ?: BrickSize.M
-    val enabled = remember(s, spec, isPhev) { enabledKeys(s, spec, isPhev) }
+    val enabled = remember(s, spec, isPhev, leopard5) { enabledKeys(s, spec, isPhev, leopard5) }
     // One ticker for every graph of the brick (strip and cells), only when the brick draws a graph.
     val tick = if (enabled.any { isGraphView(groupView(s, spec, it, size)) }) rememberGraphTick() else null
     val compact = size.shape == SizeShape.TINY || size.shape == SizeShape.ROW

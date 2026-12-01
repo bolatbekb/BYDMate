@@ -2,6 +2,8 @@ package com.bydmate.app.fork.bricks
 
 import com.bydmate.app.data.nativestack.VehicleKind
 import com.bydmate.app.data.remote.DiParsData
+import com.bydmate.app.fork.bricks.data.BrickExtraSources
+import com.bydmate.app.fork.bricks.data.brickExtrasFlow
 import com.bydmate.app.fork.cells.motors.denoiseMotorRpm
 import com.bydmate.app.fork.cells.motors.motorTempOrNull
 import com.bydmate.app.fork.range.RealRangePredictor
@@ -11,6 +13,7 @@ import com.bydmate.app.ui.home.HOME_SAMPLE_MS
 import com.bydmate.app.ui.home.sampleBuild
 import com.bydmate.bricks.MetricValue
 import com.bydmate.bricks.beltSeats
+import com.bydmate.bricks.extraNeeds
 import com.bydmate.bricks.tripCost
 import kotlin.coroutines.CoroutineContext
 import kotlinx.coroutines.Dispatchers
@@ -307,10 +310,14 @@ object MetricSources {
         keys.associateWith { read(it, i) }
 }
 
-/** The values of [keys], at most once a second, off Main, emitted only when they changed. */
+/**
+ * The values of [keys], at most once a second, off Main, emitted only when they changed. Only the extra
+ * [sources] the keys need are subscribed (Ruling 17); the clock's beat refreshes the time-based metrics.
+ */
 fun brickValuesFlow(
     state: Flow<DashboardUiState>,
     keys: Set<String>,
+    sources: BrickExtraSources = BrickExtraSources.NONE,
     context: CoroutineContext = Dispatchers.Default,
 ): Flow<Map<String, MetricValue?>> =
     combine(
@@ -319,6 +326,11 @@ fun brickValuesFlow(
         TrackingService.tripDistanceKm,
         TrackingService.tripKwhConsumed,
         TrackingService.sessionStartedAt,
-    ) { st, live, km, kwh, started ->
-        BrickInputs(st, live, km, kwh, started, System.currentTimeMillis())
+        brickExtrasFlow(extraNeeds(keys), sources),
+    ) { v ->
+        @Suppress("UNCHECKED_CAST")
+        BrickInputs(
+            v[0] as DashboardUiState, v[1] as DiParsData?, v[2] as Double?, v[3] as Double?, v[4] as Long?,
+            System.currentTimeMillis(), v[5] as BrickExtras,
+        )
     }.sampleBuild(HOME_SAMPLE_MS, context) { MetricSources.snapshot(keys, it) }

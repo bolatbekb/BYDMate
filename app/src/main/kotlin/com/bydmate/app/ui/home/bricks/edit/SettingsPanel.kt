@@ -77,10 +77,14 @@ private val ROW_KEY = 44.dp
  * Every change goes to [onChange] at once, so the brick on the grid changes with the preview.
  */
 @Composable
-@Suppress("LongParameterList") // the brick, the car, what the preview draws with, the grid's cell, two callbacks
+@Suppress(
+    "LongParameterList", // the brick, the car, what the preview draws with, the grid's cell, two callbacks
+    "UNUSED_PARAMETER", // leopard5: the metric lists take it in the next step (plan 3b, Task 5)
+)
 internal fun SettingsPanel(
     instance: BrickInstance,
     isPhev: Boolean,
+    leopard5: Boolean,
     values: () -> Map<String, MetricValue?>,
     deps: BrickDeps,
     cell: CellSize,

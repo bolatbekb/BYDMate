@@ -24,6 +24,7 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
@@ -72,6 +73,12 @@ import com.bydmate.app.fork.bricks.BrickHistory
 import com.bydmate.app.fork.bricks.BrickLayoutStore
 import com.bydmate.app.fork.bricks.BricksHomeSettings
 import com.bydmate.app.fork.bricks.brickValuesFlow
+import com.bydmate.app.fork.bricks.data.BrickExtraSources
+import com.bydmate.app.fork.bricks.data.bricksExtraSources
+import com.bydmate.app.fork.bricks.data.bricksLeopard5
+import com.bydmate.app.fork.bricks.data.bricksPsi
+import com.bydmate.app.ui.home.graphite.GraphiteViewModel
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.bydmate.app.fork.bricks.visibleBricks
 import com.bydmate.app.fork.bricks.weather.BrickWeather
 import com.bydmate.bricks.weatherQueries
@@ -98,6 +105,9 @@ import kotlinx.coroutines.flow.map
 /** Whether the car is a PHEV, for the bricks that hide what an EV has not got. */
 internal val LocalBricksPhev = staticCompositionLocalOf { false }
 
+/** Whether the battery diagnostics profile is the Leopard 5, for its L5-only metrics (Ruling 3). */
+internal val LocalBricksLeopard5: ProvidableCompositionLocal<Boolean> = staticCompositionLocalOf { false }
+
 /** Space between neighbouring bricks: the cards of the «Машина» tab (owner, 2026-12-01). */
 private val GAP = 12.dp
 
@@ -119,6 +129,14 @@ fun BricksHome(
     val context = LocalContext.current
     val phevFlow = remember(state) { state.map { it.vehicleKind == VehicleKind.HYBRID }.distinctUntilChanged() }
     val isPhev by phevFlow.collectAsStateWithLifecycle(remember(state) { startsPhev(state) })
+    // The extra sources (Ruling 17), built once; each is collected only while the page on screen needs it.
+    // The real range reads the Graphite home's inputs, as «Две энергии» does (Ruling 18).
+    val gvm: GraphiteViewModel = hiltViewModel()
+    val sources = remember(context, gvm) { bricksExtraSources(context.applicationContext, gvm) }
+    val leopard5Flow = remember(context) { bricksLeopard5(context.applicationContext) }
+    val leopard5 by leopard5Flow.collectAsStateWithLifecycle(false)
+    val psiFlow = remember(context) { bricksPsi(context.applicationContext) }
+    val psi by psiFlow.collectAsStateWithLifecycle(false)
     val store = remember(context) {
         BrickLayoutStore(context.getSharedPreferences(BrickLayoutStore.PREFS_NAME, Context.MODE_PRIVATE))
     }
@@ -204,8 +222,8 @@ fun BricksHome(
     // While editing, the saved layout's graphs keep their history too: an edit, then «Отмена», loses none.
     // After «Готово» or «Отмена» the set narrows to the (new) saved layout.
     val editLayout = session?.current
-    LaunchedEffect(saved, editLayout, isPhev) {
-        BrickHistory.track(trackedGraphKeys(saved, editLayout, isPhev))
+    LaunchedEffect(saved, editLayout, isPhev, leopard5) {
+        BrickHistory.track(trackedGraphKeys(saved, editLayout, isPhev, leopard5))
     }
     // Weather (ruling 19): the cache once, then the network only while a weather brick is in the saved or
     // the edited layout and the home is started. Templates, the catalog and previews never fetch.
@@ -240,7 +258,7 @@ fun BricksHome(
             }
         }
     }
-    val shown = rememberPageValues(state, pager, pages, isPhev)
+    val shown = rememberPageValues(state, pager, pages, isPhev, leopard5, sources)
     val deps by rememberUpdatedState(
         remember(music, controls, tabs, onTab, context) {
             BrickDeps(music, controls, tabs, onTab, appLauncher(context))
@@ -253,6 +271,8 @@ fun BricksHome(
     val brickSkin = remember(skin.kit, skin.isGraphite) { brickSkin(skin.kit, skin.isGraphite) }
     CompositionLocalProvider(
         LocalBricksPhev provides isPhev,
+        LocalBricksLeopard5 provides leopard5,
+        LocalBricksPsi provides psi,
         LocalBrickSkin provides brickSkin,
         LocalGr provides graphitePaletteFor(skin.isGraphite),
         LocalGrLook provides graphiteLookFor(skin.isGraphite),
@@ -317,6 +337,7 @@ fun BricksHome(
                             SettingsPanel(
                                 instance = panelBrick,
                                 isPhev = isPhev,
+                                leopard5 = leopard5,
                                 // Read in the panel's preview, so a values update recomposes only it.
                                 values = { shown.value.let { if (it.page == panelSession.page) it.values else emptyMap() } },
                                 deps = deps,
@@ -428,21 +449,24 @@ private class PageValues(val page: Int, val values: Map<String, MetricValue?>)
  * the screen is started.
  */
 @Composable
+@Suppress("LongParameterList") // the dashboard, the pager and its pages, the car, the extra sources
 private fun rememberPageValues(
     state: StateFlow<DashboardUiState>,
     pager: PagerState,
     pages: List<BrickPage>,
     isPhev: Boolean,
+    leopard5: Boolean,
+    sources: BrickExtraSources,
 ): State<PageValues> {
     val out = remember { mutableStateOf(PageValues(-1, emptyMap())) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    LaunchedEffect(state, pager, pages, isPhev, lifecycle) {
+    LaunchedEffect(state, pager, pages, isPhev, leopard5, sources, lifecycle) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             snapshotFlow { pager.currentPage.coerceIn(0, pages.lastIndex) }
                 .distinctUntilChanged()
                 .collectLatest { page ->
                     if (out.value.page != page) out.value = PageValues(page, emptyMap())
-                    brickValuesFlow(state, pageKeys(pages[page], isPhev)).collect { out.value = PageValues(page, it) }
+                    brickValuesFlow(state, pageKeys(pages[page], isPhev, leopard5), sources).collect { out.value = PageValues(page, it) }
                 }
         }
     }
