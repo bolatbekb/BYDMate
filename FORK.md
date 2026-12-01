@@ -96,6 +96,10 @@ CWEBP_DIR=<папка с cwebp и dwebp> tools/webp.sh
   - Картинки C-Drive и кассет — заранее, в фоне, в памяти видеокарты (`ui/home/HomeBitmaps.kt`), с повтором при ошибке.
   - В файлах автора — `OdometerConsumptionBuffer` (запомненные строки окна, сбрасываются при записи) и `WidgetController` (данные раз в секунду), см. таблицу ниже.
 
+## Конструктор (bricks)
+
+«Конструктор» — главная из кирпичей: сетка 12×6, до 5 страниц, у каждого кирпича тип, дизайн, настройки. Чистая логика (модель раскладки, правила сетки) лежит в модуле `bricks-core` (plain Kotlin/JVM); код приложения — `fork/bricks` и `ui/home/bricks`. Спецификация: `docs/superpowers/specs/` (локально, не в git).
+
 ## Скины
 
 **Статус: в `main` с релиза 4.4.1.20 (2026-11-20).** Вид скинов окончательный; этапы 1–3 владелец проверил в машине, окончательный вид — ещё нет.
@@ -205,12 +209,13 @@ git grep -n "fork" -- app/src/main/kotlin | grep -v "/fork/\|/demo/\|/ui/home/"
 | Файл | Что изменено | Строк | Коммиты |
 |---|---|---|---|
 | `gradle.properties` | ускорение сборки только для этого проекта: `org.gradle.caching`, `org.gradle.parallel`, `org.gradle.configuration-cache` (в `~/.gradle/gradle.properties` они ломали другие проекты на той же машине) | +5/−0 | 2026-11-21 |
-| `app/build.gradle.kts` | `versionCode` и `versionName` форка: **конфликт при каждом релизе автора**, см. «Версии»; строка `// fork` в `testOptions.unitTests.all`: юнит-тесты идут в UTC (`user.timezone`), как на GitHub Actions | +3/−2 | `baceba15` (2026-11-15) → `335a377d` (2026-11-20); версии меняются в каждом релизе |
+| `app/build.gradle.kts` | `versionCode` и `versionName` форка: **конфликт при каждом релизе автора**, см. «Версии»; строка `// fork` в `testOptions.unitTests.all`: юнит-тесты идут в UTC (`user.timezone`), как на GitHub Actions; зависимость `implementation(project(":bricks-core"))` для «Конструктора» (`// fork: bricks`) | +4/−2 | `baceba15` (2026-11-15) → `335a377d` (2026-11-20); версии меняются в каждом релизе; `333646c6` → `e87f310e` (2026-12-01) |
 | `BYDMateApp.kt` | `SkinState.init`, `HomeStyleState.init`, `DisplayInfo.init`, `HudCustomIcons.init` в `onCreate`; `LedgerBackup.provider` и запуск `ledgerLiveWatcher` (оба пропускаются в демо-режиме); проверка батареи: `CellsStartup.start(this)` после слежения за заправками (`// fork: battery check`) | +9/−0 | `23c2e82c` (2026-11-15) → `40dcfc5e` (2026-11-23) |
 | `ui/theme/Color.kt` | цвета стали геттерами из `SkinState`, чтобы скин менялся на лету; вручную: `SocGreen` (шкала заряда) берёт акцент скина (`// fork: skin`) | +25/−22 | `23c2e82c` (2026-11-15) → `aca3dd77` (2026-11-19) |
 | `ui/theme/Theme.kt` | `DarkColorScheme` стал геттером; шрифт, размер шрифта и углы берутся из набора активного скина (`skinTypography`, `skinShapes`, `LocalUserFontScale`) | +20/−4 | `23c2e82c` (2026-11-15) → `913cf9c7` (2026-11-19) |
 | `ui/settings/SettingsScreen.kt` | `PrimaryColor` стал геттером; пункты `LEDGER` («Расходы»), `APPEARANCE` («Внешний вид») и `ALERTS` («Предупреждения») в `SettingsSection` и их ветки в `when`; скины: импорты `Card`, `HorizontalDivider`, `OutlinedTextField`, `Text`, `RoundedCornerShape` из `ui/skin`, фон через `skinBackground()` | +14/−8 | `23c2e82c` (2026-11-15) → feat/problem-alerts (2026-11-24) |
-| `data/backup/BackupManager.kt` | 7 строк `fork`: учёт в бэкапе (снимок, запись в zip, проверка и подмена при восстановлении) | +7/−0 | `bce82d0a` (2026-11-16) → `7c79b8fb` (2026-11-17) |
+| `settings.gradle.kts` | `include(":bricks-core")` (`// fork: bricks`) | +1/−0 | 2026-12-01 |
+| `data/backup/BackupManager.kt` | 8 строк `fork`: учёт в бэкапе (снимок, запись в zip, проверка и подмена при восстановлении); файл настроек `bydmate_bricks` (раскладка конструктора главной) в `PREFS_FILES_ADDED_LATER` | +8/−0 | `bce82d0a` (2026-11-16) → `7c79b8fb` (2026-11-17); `331def91` → `e87f310e` (2026-12-01) |
 | `ui/settings/SettingsAppVoice.kt` | в разделе «Приложение» вызовы блоков демо и скриншота; блоки скина и главной вынесены в «Внешний вид» (убраны два вызова, одна строка-комментарий); скины: импорты `Button`, `Card`, `OutlinedButton`, `OutlinedTextField`, `RadioButton`, `Text`, `TextButton`, `RoundedCornerShape` из `ui/skin`; переключатель «Устанавливать тестовые (nightly) сборки» рядом с автопроверкой (блок `// fork:`) | +20/−8 | `23c2e82c` (2026-11-15) → feat/nightly-updates (2026-11-24) |
 | `ui/navigation/AppNavigation.kt` | `DashboardScreen` обёрнут в `ForkHome(onOpenTab) { … }`; нижняя панель скрыта, пока на главной ретро-стойка (`hidesBottomBar`); всплывающая просьба о донате выключена (`ForkConfig.DONATION_PROMPT`); скины: нижнее меню `NavigationBar` и `NavigationBarItem` из `ui/skin`, плюс импорты `Button`, `Card`, `Text`, `RoundedCornerShape` из `ui/skin`; фоновое обновление: вызов `ForkUpdateGate()` и ранний выход авто-проверки при `ForkConfig.BACKGROUND_UPDATE` (две строки `// fork:`, старый `UpdateDialog` на открытии больше не показывается) | +32/−18 | `6e1f49ef` (2026-11-15) → 2026-11-24 |
 | `di/AppModule.kt` | демо-подмены: база, ADB, autoservice, helper; `screenOn` для цикла опроса | +16/−6 | `23c2e82c` (2026-11-15) → `4305d454` (2026-11-19) |

@@ -1,6 +1,7 @@
 package com.bydmate.app.ui.home
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
 import org.junit.Test
 
@@ -19,6 +20,8 @@ class HomeStyleTest {
     }
 
     @Test fun rsIsGone() {
-        assertEquals(listOf("standard", "kenwood", "onkyo", "cdrive", "graphite", "layers"), HomeStyle.entries.map { it.id })
+        assertEquals(listOf("standard", "kenwood", "onkyo", "cdrive", "graphite", "layers", "bricks"), HomeStyle.entries.map { it.id })
     }
+
+    @Test fun bricksKeepsTheBottomBar() = assertFalse(drawsOwnTabs(HomeStyle.BRICKS))
 }

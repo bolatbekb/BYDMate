@@ -89,6 +89,7 @@ class BackupManager(
             BlindSpotPreferences.PREFS_NAME,
             SplitPreferencesImpl.PREFS_NAME,
             HudController.PREFS_NAME,
+            "bydmate_bricks", // fork: bricks — the home layout
         )
 
         /** SharedPreferences files carried by a backup. */
