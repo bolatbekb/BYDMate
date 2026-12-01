@@ -17,3 +17,4 @@ dependencyResolutionManagement {
 rootProject.name = "BYDMate"
 include(":app")
 include(":bydauto-stubs")
+include(":bricks-core") // fork: bricks

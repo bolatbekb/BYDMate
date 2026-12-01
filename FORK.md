@@ -96,6 +96,10 @@ CWEBP_DIR=<папка с cwebp и dwebp> tools/webp.sh
   - Картинки C-Drive и кассет — заранее, в фоне, в памяти видеокарты (`ui/home/HomeBitmaps.kt`), с повтором при ошибке.
   - В файлах автора — `OdometerConsumptionBuffer` (запомненные строки окна, сбрасываются при записи) и `WidgetController` (данные раз в секунду), см. таблицу ниже.
 
+## Конструктор (bricks)
+
+«Конструктор» — главная из кирпичей: сетка 12×6, до 5 страниц, у каждого кирпича тип, дизайн, настройки. Чистая логика (модель раскладки, правила сетки) лежит в модуле `bricks-core` (plain Kotlin/JVM); код приложения — `fork/bricks` и `ui/home/bricks`. Спецификация: `docs/superpowers/specs/` (локально, не в git).
+
 ## Скины
 
 **Статус: в `main` с релиза 4.4.1.20 (2026-11-20).** Вид скинов окончательный; этапы 1–3 владелец проверил в машине, окончательный вид — ещё нет.
@@ -210,6 +214,8 @@ git grep -n "fork" -- app/src/main/kotlin | grep -v "/fork/\|/demo/\|/ui/home/"
 | `ui/theme/Color.kt` | цвета стали геттерами из `SkinState`, чтобы скин менялся на лету; вручную: `SocGreen` (шкала заряда) берёт акцент скина (`// fork: skin`) | +25/−22 | `23c2e82c` (2026-11-15) → `aca3dd77` (2026-11-19) |
 | `ui/theme/Theme.kt` | `DarkColorScheme` стал геттером; шрифт, размер шрифта и углы берутся из набора активного скина (`skinTypography`, `skinShapes`, `LocalUserFontScale`) | +20/−4 | `23c2e82c` (2026-11-15) → `913cf9c7` (2026-11-19) |
 | `ui/settings/SettingsScreen.kt` | `PrimaryColor` стал геттером; пункты `LEDGER` («Расходы»), `APPEARANCE` («Внешний вид») и `ALERTS` («Предупреждения») в `SettingsSection` и их ветки в `when`; скины: импорты `Card`, `HorizontalDivider`, `OutlinedTextField`, `Text`, `RoundedCornerShape` из `ui/skin`, фон через `skinBackground()` | +14/−8 | `23c2e82c` (2026-11-15) → feat/problem-alerts (2026-11-24) |
+| `settings.gradle.kts` | `include(":bricks-core")` (`// fork: bricks`) | +1/−0 | 2026-12-01 |
+| `app/build.gradle.kts` | зависимость `implementation(project(":bricks-core"))` (`// fork: bricks`) | +1/−0 | 2026-12-01 |
 | `data/backup/BackupManager.kt` | 7 строк `fork`: учёт в бэкапе (снимок, запись в zip, проверка и подмена при восстановлении) | +7/−0 | `bce82d0a` (2026-11-16) → `7c79b8fb` (2026-11-17) |
 | `ui/settings/SettingsAppVoice.kt` | в разделе «Приложение» вызовы блоков демо и скриншота; блоки скина и главной вынесены в «Внешний вид» (убраны два вызова, одна строка-комментарий); скины: импорты `Button`, `Card`, `OutlinedButton`, `OutlinedTextField`, `RadioButton`, `Text`, `TextButton`, `RoundedCornerShape` из `ui/skin`; переключатель «Устанавливать тестовые (nightly) сборки» рядом с автопроверкой (блок `// fork:`) | +20/−8 | `23c2e82c` (2026-11-15) → feat/nightly-updates (2026-11-24) |
 | `ui/navigation/AppNavigation.kt` | `DashboardScreen` обёрнут в `ForkHome(onOpenTab) { … }`; нижняя панель скрыта, пока на главной ретро-стойка (`hidesBottomBar`); всплывающая просьба о донате выключена (`ForkConfig.DONATION_PROMPT`); скины: нижнее меню `NavigationBar` и `NavigationBarItem` из `ui/skin`, плюс импорты `Button`, `Card`, `Text`, `RoundedCornerShape` из `ui/skin`; фоновое обновление: вызов `ForkUpdateGate()` и ранний выход авто-проверки при `ForkConfig.BACKGROUND_UPDATE` (две строки `// fork:`, старый `UpdateDialog` на открытии больше не показывается) | +32/−18 | `6e1f49ef` (2026-11-15) → 2026-11-24 |

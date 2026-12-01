@@ -167,6 +167,7 @@ dependencies {
     // Hidden BYD framework classes the push listeners subclass. compileOnly: the head unit
     // provides the real ones, and nothing from the stubs module may land in the APK.
     compileOnly(project(":bydauto-stubs"))
+    implementation(project(":bricks-core")) // fork: bricks
 
     // The push listener classes must load in unit tests; on the head unit the framework provides
     // them, so this is a test-runtime substitute, not a packaged dependency.
