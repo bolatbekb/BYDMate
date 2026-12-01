@@ -48,6 +48,10 @@ import com.bydmate.app.ui.dashboard.DashboardUiState
 import com.bydmate.app.ui.home.MusicControls
 import com.bydmate.app.ui.home.NowPlaying
 import com.bydmate.app.ui.home.RetroTab
+import com.bydmate.app.ui.home.graphite.LocalGr
+import com.bydmate.app.ui.home.graphite.LocalGrLook
+import com.bydmate.app.ui.skin.graphiteLookFor
+import com.bydmate.app.ui.skin.graphitePaletteFor
 import com.bydmate.app.ui.theme.SkinState
 import com.bydmate.bricks.BrickInstance
 import com.bydmate.bricks.BrickPage
@@ -90,7 +94,16 @@ fun BricksHome(
     val shown = rememberPageValues(state, pager, pages, isPhev)
     val deps by rememberUpdatedState(remember(music, controls, tabs, onTab) { BrickDeps(music, controls, tabs, onTab) })
 
-    CompositionLocalProvider(LocalBricksPhev provides isPhev) {
+    // The skin, read here once for every brick: its fonts and corners, and for «Graphite» the Graphite
+    // home's palette and card look (material, relief, 2.5D edges), live, as the skinned parts provide them.
+    val skin = SkinState.current
+    val brickSkin = remember(skin.kit) { brickSkin(skin.kit) }
+    CompositionLocalProvider(
+        LocalBricksPhev provides isPhev,
+        LocalBrickSkin provides brickSkin,
+        LocalGr provides graphitePaletteFor(skin.isGraphite),
+        LocalGrLook provides graphiteLookFor(skin.isGraphite),
+    ) {
         Column(Modifier.fillMaxSize().padding(GAP / 2)) {
             // A composed page is not recomposed when only the captures of the page lambda change, so the
             // pages read what changes from state ([shown], [deps]), and a new layout builds a new pager

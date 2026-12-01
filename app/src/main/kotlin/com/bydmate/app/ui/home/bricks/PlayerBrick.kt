@@ -29,7 +29,6 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -45,48 +44,48 @@ fun PlayerBrick(instance: BrickInstance, deps: BrickDeps) {
     val np = deps.music.value
     val showArt = instance.rect.w >= ART_MIN_CELLS
     val artBmp = remember(np.art) { np.art?.asImageBitmap() }
-    Row(
-        Modifier.fillMaxSize().brickCard().padding(14.dp),
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (showArt) {
-            val shape = RoundedCornerShape(12.dp)
-            Box(
-                Modifier.fillMaxHeight().aspectRatio(1f, true).clip(shape).background(p.cardBorder.copy(alpha = 0.35f)),
-                contentAlignment = Alignment.Center,
-            ) {
-                if (artBmp != null) {
-                    Image(artBmp, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-                } else {
-                    Icon(Icons.Rounded.MusicNote, null, tint = p.textMuted, modifier = Modifier.size(40.dp))
+    BrickCard {
+        Row(
+            Modifier.fillMaxSize().padding(14.dp),
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (showArt) {
+                val shape = LocalBrickSkin.current.card
+                Box(
+                    Modifier.fillMaxHeight().aspectRatio(1f, true).clip(shape).background(p.cardBorder.copy(alpha = 0.35f)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    if (artBmp != null) {
+                        Image(artBmp, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                    } else {
+                        Icon(Icons.Rounded.MusicNote, null, tint = p.textMuted, modifier = Modifier.size(40.dp))
+                    }
                 }
             }
-        }
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
-            FitText(
-                text = np.title ?: stringResource(R.string.bricks_no_music),
-                style = TextStyle(
-                    color = if (np.title != null) p.textPrimary else p.textMuted, fontWeight = FontWeight.Bold,
-                ),
-                maxSize = 30f, minSize = 16f, modifier = Modifier,
-            )
-            val sub = np.artist ?: np.sourceLabel
-            if (np.title != null && sub != null) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
                 FitText(
-                    text = sub,
-                    style = TextStyle(color = p.textMuted, fontWeight = FontWeight.Medium),
-                    maxSize = 22f, minSize = 12f, modifier = Modifier.padding(top = 2.dp),
+                    text = np.title ?: stringResource(R.string.bricks_no_music),
+                    style = brickText(if (np.title != null) p.textPrimary else p.textMuted, FontWeight.Bold),
+                    maxSize = 30f, minSize = 16f, modifier = Modifier,
                 )
+                val sub = np.artist ?: np.sourceLabel
+                if (np.title != null && sub != null) {
+                    FitText(
+                        text = sub,
+                        style = brickText(p.textMuted, FontWeight.Medium),
+                        maxSize = 22f, minSize = 12f, modifier = Modifier.padding(top = 2.dp),
+                    )
+                }
             }
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-            PlayerButton(Icons.Rounded.SkipPrevious, stringResource(R.string.bricks_prev), 40.dp, deps.controls::previous)
-            PlayerButton(
-                if (np.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                stringResource(R.string.bricks_play_pause), 52.dp, deps.controls::playPause,
-            )
-            PlayerButton(Icons.Rounded.SkipNext, stringResource(R.string.bricks_next), 40.dp, deps.controls::next)
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                PlayerButton(Icons.Rounded.SkipPrevious, stringResource(R.string.bricks_prev), 40.dp, deps.controls::previous)
+                PlayerButton(
+                    if (np.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                    stringResource(R.string.bricks_play_pause), 52.dp, deps.controls::playPause,
+                )
+                PlayerButton(Icons.Rounded.SkipNext, stringResource(R.string.bricks_next), 40.dp, deps.controls::next)
+            }
         }
     }
 }

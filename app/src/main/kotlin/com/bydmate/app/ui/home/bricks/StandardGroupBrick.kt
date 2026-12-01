@@ -32,7 +32,6 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -40,7 +39,6 @@ import androidx.compose.ui.unit.sp
 import com.bydmate.app.R
 import com.bydmate.app.ui.home.common.K
 import com.bydmate.app.ui.home.graphite.FitText
-import com.bydmate.app.ui.skin.withTnum
 import com.bydmate.app.ui.theme.SkinState
 import com.bydmate.bricks.BrickInstance
 import com.bydmate.bricks.BrickSettings
@@ -148,34 +146,36 @@ fun StandardGroupBrick(instance: BrickInstance, spec: BrickTypeSpec, values: Map
     val lay = remember(instance, spec, isPhev) {
         autoLayout(enabledMetrics(instance, spec, isPhev), s.hero, instance.rect.w, instance.rect.h)
     }
-    Column(Modifier.fillMaxSize().brickCard().padding(horizontal = 18.dp, vertical = 14.dp)) {
-        BrickHeader(s.title ?: stringResource(brickTitleRes(instance.typeId)), lay.hidden)
-        Spacer(Modifier.height(6.dp))
-        // Rows are sized by the brick's grid rows, not stretched over what is left: the hero of every
-        // brick of one height gets the same row (so the same size), small cells one row each, top down.
-        BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
-            val row = maxHeight / maxOf(1, instance.rect.h)
-            Column(Modifier.fillMaxSize()) {
-                val hero = lay.hero
-                if (hero != null) {
-                    val h = row * lay.heroRows
-                    MetricCell(
-                        hero, values[hero], viewOf(hero, s), s.thresholds[hero], hero = true, height = h,
-                        modifier = Modifier.fillMaxWidth().height(h),
-                    )
-                }
-                for (keys in lay.small.chunked(lay.columns)) {
-                    Row(
-                        Modifier.fillMaxWidth().height(row).padding(top = ROW_GAP),
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
-                    ) {
-                        for (key in keys) {
-                            MetricCell(
-                                key, values[key], viewOf(key, s), s.thresholds[key], hero = false, height = row - ROW_GAP,
-                                modifier = Modifier.weight(1f).fillMaxHeight(),
-                            )
+    BrickCard {
+        Column(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 14.dp)) {
+            BrickHeader(s.title ?: stringResource(brickTitleRes(instance.typeId)), lay.hidden)
+            Spacer(Modifier.height(6.dp))
+            // Rows are sized by the brick's grid rows, not stretched over what is left: the hero of every
+            // brick of one height gets the same row (so the same size), small cells one row each, top down.
+            BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
+                val row = maxHeight / maxOf(1, instance.rect.h)
+                Column(Modifier.fillMaxSize()) {
+                    val hero = lay.hero
+                    if (hero != null) {
+                        val h = row * lay.heroRows
+                        MetricCell(
+                            hero, values[hero], viewOf(hero, s), s.thresholds[hero], hero = true, height = h,
+                            modifier = Modifier.fillMaxWidth().height(h),
+                        )
+                    }
+                    for (keys in lay.small.chunked(lay.columns)) {
+                        Row(
+                            Modifier.fillMaxWidth().height(row).padding(top = ROW_GAP),
+                            horizontalArrangement = Arrangement.spacedBy(16.dp),
+                        ) {
+                            for (key in keys) {
+                                MetricCell(
+                                    key, values[key], viewOf(key, s), s.thresholds[key], hero = false, height = row - ROW_GAP,
+                                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                                )
+                            }
+                            repeat(lay.columns - keys.size) { Spacer(Modifier.weight(1f)) }
                         }
-                        repeat(lay.columns - keys.size) { Spacer(Modifier.weight(1f)) }
                     }
                 }
             }
@@ -191,7 +191,7 @@ private fun BrickHeader(title: String, hidden: Int) {
         Spacer(Modifier.width(8.dp))
         FitText(
             text = title,
-            style = TextStyle(color = p.textSecondary, fontWeight = FontWeight.SemiBold, letterSpacing = 0.4.sp),
+            style = brickText(p.textSecondary, FontWeight.SemiBold, 0.4.sp),
             maxSize = 28f, minSize = 20f, modifier = Modifier.weight(1f),
         )
         if (hidden > 0) {
@@ -199,10 +199,11 @@ private fun BrickHeader(title: String, hidden: Int) {
                 Modifier.background(p.cardBorder.copy(alpha = 0.7f), RoundedCornerShape(50))
                     .padding(horizontal = 8.dp, vertical = 2.dp),
             ) {
+                val plus = stringResource(R.string.bricks_plus_n, hidden)
                 FitText(
-                    text = stringResource(R.string.bricks_plus_n, hidden),
-                    style = TextStyle(color = p.textSecondary, fontWeight = FontWeight.SemiBold).withTnum(),
-                    maxSize = 24f, minSize = 18f, modifier = Modifier,
+                    text = plus,
+                    style = brickNumber(plus, PLUS_MAX, p.textSecondary, FontWeight.SemiBold),
+                    maxSize = PLUS_MAX, minSize = 18f, modifier = Modifier,
                 )
             }
         }
@@ -243,15 +244,11 @@ private fun MetricCell(
     val bar = view == VIEW_BAR && def != null
     val valueH = (height - labelH).coerceAtLeast(0.dp)
     val textH = if (bar) (valueH - barH - 6.dp).coerceAtLeast(0.dp) else valueH
-    val valueStyle = TextStyle(
-        color = alert ?: p.textPrimary,
-        fontWeight = if (hero) FontWeight.Bold else FontWeight.SemiBold,
-        letterSpacing = if (hero) (-0.5).sp else 0.sp,
-    ).withTnum()
+    val valueColor = alert ?: p.textPrimary
     Column(modifier) {
         FitText(
             text = stringResource(metricLabelRes(key)),
-            style = TextStyle(color = p.textMuted, fontWeight = FontWeight.Medium),
+            style = brickText(p.textMuted, FontWeight.Medium),
             maxSize = labelMax, minSize = 18f, modifier = Modifier.fillMaxWidth(),
         )
         if (view == VIEW_RING && def != null) {
@@ -262,10 +259,10 @@ private fun MetricCell(
                     modifier = Modifier.fillMaxHeight().padding(vertical = 4.dp).aspectRatio(1f, true),
                 )
                 Spacer(Modifier.width(12.dp))
-                ValueText(text, fitTo, valueStyle, textH, hero, Modifier.weight(1f))
+                ValueText(text, fitTo, valueColor, textH, hero, Modifier.weight(1f))
             }
         } else {
-            ValueText(text, fitTo, valueStyle, textH, hero, Modifier.fillMaxWidth())
+            ValueText(text, fitTo, valueColor, textH, hero, Modifier.fillMaxWidth())
             if (bar) {
                 Spacer(Modifier.height(6.dp))
                 Bar(def.span(v), gaugeColor, p.cardBorder, Modifier.fillMaxWidth().height(barH))
@@ -277,13 +274,19 @@ private fun MetricCell(
 /**
  * The value as large as [height] allows (capped), shrunk further to fit the width, never wrapped.
  * The size is fitted to [fitTo] (the widest the value gets), so it holds still as digits come and go.
+ * The font is the skin's numeric one (brickNumber), the digits tabular.
  */
 @Composable
 @Suppress("LongParameterList")
-private fun ValueText(text: String, fitTo: String?, style: TextStyle, height: Dp, hero: Boolean, modifier: Modifier) {
+private fun ValueText(text: String, fitTo: String?, color: Color, height: Dp, hero: Boolean, modifier: Modifier) {
     val cap = if (hero) HERO_MAX_SP else SMALL_MAX_SP
     val sp = (height.value / LINE_FACTOR).coerceIn(MIN_SP, cap)
     val max = sp / K
+    val style = brickNumber(
+        text, max, color,
+        weight = if (hero) FontWeight.Bold else FontWeight.SemiBold,
+        letterSpacing = if (hero) (-0.5).sp else 0.sp,
+    )
     FitText(
         text = AnnotatedString(text), style = style, maxSize = max, minSize = minOf(max, MIN_SP / K),
         modifier = modifier, fitTo = fitTo?.let(::AnnotatedString),
@@ -332,6 +335,9 @@ private const val LINE_FACTOR = 1.25f
 /** Largest label sizes (mockup px) of the hero and of a small cell. */
 private const val HERO_LABEL = 26f
 private const val SMALL_LABEL = 22f
+
+/** Largest size (mockup px) of the «+N» tag. */
+private const val PLUS_MAX = 24f
 private val ROW_GAP = 6.dp
 private const val HERO_MAX_SP = 72f
 private const val SMALL_MAX_SP = 30f

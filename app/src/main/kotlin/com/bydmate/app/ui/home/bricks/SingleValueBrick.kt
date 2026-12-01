@@ -29,7 +29,6 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -41,7 +40,6 @@ import com.bydmate.app.R
 import com.bydmate.app.fork.bricks.BrickHistory
 import com.bydmate.app.ui.home.common.K
 import com.bydmate.app.ui.home.graphite.FitText
-import com.bydmate.app.ui.skin.withTnum
 import com.bydmate.app.ui.theme.SkinState
 import com.bydmate.bricks.BrickInstance
 import com.bydmate.bricks.HistoryPoint
@@ -69,20 +67,22 @@ fun SingleValueBrick(instance: BrickInstance, values: Map<String, MetricValue?>)
     val s = instance.settings
     val key = s.metrics.firstOrNull()
     val def = key?.let(Metrics::byKey)?.takeIf { Metrics.available(it, isPhev, leopard5 = false) }
-    Column(Modifier.fillMaxSize().brickCard().padding(horizontal = 18.dp, vertical = 14.dp)) {
-        Box(Modifier.fillMaxWidth().weight(1f)) {
-            if (key == null || def == null) {
-                BigValue(DASH, null, p.textMuted, Modifier.fillMaxSize())
-            } else {
-                SingleView(key, def, values[key], singleViewOf(def, s.views[key]), instance)
+    BrickCard {
+        Column(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 14.dp)) {
+            Box(Modifier.fillMaxWidth().weight(1f)) {
+                if (key == null || def == null) {
+                    BigValue(DASH, null, p.textMuted, Modifier.fillMaxSize())
+                } else {
+                    SingleView(key, def, values[key], singleViewOf(def, s.views[key]), instance)
+                }
             }
+            Spacer(Modifier.height(4.dp))
+            FitText(
+                text = s.title ?: stringResource(if (def != null) metricLabelRes(def.key) else R.string.bricks_title_single),
+                style = brickText(p.textMuted, FontWeight.Medium, 0.3.sp),
+                maxSize = 26f, minSize = 18f, modifier = Modifier.fillMaxWidth(),
+            )
         }
-        Spacer(Modifier.height(4.dp))
-        FitText(
-            text = s.title ?: stringResource(if (def != null) metricLabelRes(def.key) else R.string.bricks_title_single),
-            style = TextStyle(color = p.textMuted, fontWeight = FontWeight.Medium, letterSpacing = 0.3.sp),
-            maxSize = 26f, minSize = 18f, modifier = Modifier.fillMaxWidth(),
-        )
     }
 }
 
@@ -165,7 +165,7 @@ private fun Graph(key: String, minutes: Int, text: String, fitTo: String?, value
             if (points.count { it.v != null } < 2) {
                 FitText(
                     text = stringResource(R.string.bricks_collecting),
-                    style = TextStyle(color = p.textMuted, fontWeight = FontWeight.Medium),
+                    style = brickText(p.textMuted, FontWeight.Medium),
                     maxSize = 24f, minSize = 18f, modifier = Modifier,
                 )
             } else {
@@ -219,7 +219,7 @@ private fun BigValue(text: String, fitTo: String?, color: Color, modifier: Modif
     BoxWithConstraints(modifier, contentAlignment = if (center) Alignment.Center else Alignment.CenterStart) {
         val max = sizeFor(maxHeight)
         val unitPad = (maxHeight * 0.04f).coerceAtMost(8.dp)
-        val style = TextStyle(color = color, fontWeight = FontWeight.Bold, letterSpacing = (-0.5).sp).withTnum()
+        val style = brickNumber(number, max, color, FontWeight.Bold, (-0.5).sp)
         Row(verticalAlignment = Alignment.Bottom) {
             FitText(
                 text = AnnotatedString(number), style = style, maxSize = max, minSize = minOf(max, MIN_SP / K),
@@ -229,7 +229,7 @@ private fun BigValue(text: String, fitTo: String?, color: Color, modifier: Modif
                 val u = max * UNIT_RATIO
                 FitText(
                     text = unit,
-                    style = TextStyle(color = color.copy(alpha = 0.75f), fontWeight = FontWeight.SemiBold),
+                    style = brickText(color.copy(alpha = 0.75f), FontWeight.SemiBold),
                     maxSize = u, minSize = minOf(u, MIN_SP / K),
                     modifier = Modifier.padding(bottom = unitPad),
                 )

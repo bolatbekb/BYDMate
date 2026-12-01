@@ -2,20 +2,16 @@
 
 package com.bydmate.app.ui.home.bricks
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CardDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.bydmate.app.fork.bricks.visibleBricks
@@ -23,6 +19,7 @@ import com.bydmate.app.ui.home.MusicControls
 import com.bydmate.app.ui.home.NowPlaying
 import com.bydmate.app.ui.home.RetroTab
 import com.bydmate.app.ui.home.graphite.FitText
+import com.bydmate.app.ui.skin.Card
 import com.bydmate.app.ui.theme.SkinState
 import com.bydmate.bricks.BrickInstance
 import com.bydmate.bricks.BrickPage
@@ -66,28 +63,32 @@ fun BrickHost(instance: BrickInstance, values: Map<String, MetricValue?>, cells:
     }
 }
 
-/** The card every brick is drawn on: a soft top-lit fill, a hairline edge, rounded corners. */
+/**
+ * The card every brick is drawn on: the skin's Card (for «Graphite» the Graphite home's card in the live
+ * look: material, relief, 2.5D edges) in the skin's card colour and corners, filling the brick's cells.
+ */
 @Composable
-internal fun Modifier.brickCard(): Modifier {
+internal fun BrickCard(content: @Composable ColumnScope.() -> Unit) {
     val p = SkinState.palette
-    val shape = RoundedCornerShape(BRICK_RADIUS)
-    return this
-        .clip(shape)
-        .background(Brush.verticalGradient(listOf(p.cardSurfaceElevated, p.cardSurface)))
-        .border(1.dp, p.cardBorder, shape)
+    Card(
+        modifier = Modifier.fillMaxSize(),
+        shape = LocalBrickSkin.current.card,
+        colors = CardDefaults.cardColors(containerColor = p.cardSurface, contentColor = p.textPrimary),
+        content = content,
+    )
 }
-
-internal val BRICK_RADIUS = 20.dp
 
 /** Player and buttons until their own designs arrive: a card with the brick's name. */
 @Composable
 private fun PlaceholderBrick(instance: BrickInstance) {
     val p = SkinState.palette
-    Box(Modifier.fillMaxSize().brickCard().padding(16.dp), contentAlignment = Alignment.Center) {
-        FitText(
-            text = instance.settings.title ?: stringResource(brickTitleRes(instance.typeId)),
-            style = TextStyle(color = p.textMuted, fontWeight = FontWeight.Medium),
-            maxSize = 32f, minSize = 20f, modifier = Modifier,
-        )
+    BrickCard {
+        Box(Modifier.fillMaxSize().padding(16.dp), contentAlignment = Alignment.Center) {
+            FitText(
+                text = instance.settings.title ?: stringResource(brickTitleRes(instance.typeId)),
+                style = brickText(p.textMuted, FontWeight.Medium),
+                maxSize = 32f, minSize = 20f, modifier = Modifier,
+            )
+        }
     }
 }
