@@ -1,0 +1,43 @@
+package com.bydmate.bricks
+
+/** The metrics a brick shows: its own choice, else the type's defaults, minus those this car has not got. */
+fun enabledKeys(s: BrickSettings, spec: BrickTypeSpec, isPhev: Boolean): List<String> =
+    s.metrics.ifEmpty { spec.defaults }
+        .filter { key -> Metrics.byKey(key)?.let { Metrics.available(it, isPhev, leopard5 = false) } == true }
+
+/** View of a metric inside a group brick: the chosen one, else the type's default, else a number. */
+fun groupView(s: BrickSettings, spec: BrickTypeSpec, key: String, size: BrickSize): String {
+    val def = Metrics.byKey(key) ?: return VIEW_NUMBER
+    val view = s.views[key] ?: spec.defaultViews[key] ?: VIEW_NUMBER
+    return when {
+        view !in groupViews(def) -> VIEW_NUMBER
+        size == BrickSize.S && isGraphView(view) -> VIEW_NUMBER
+        else -> view
+    }
+}
+
+/** View of the metric of a single-value brick. */
+fun singleView(s: BrickSettings, def: MetricDef, size: BrickSize): String =
+    s.views[def.key]?.takeIf { it in singleViewsFor(def, size) } ?: VIEW_NUMBER
+
+/** Metric keys shown as a graph by the bricks of [layout], on all pages. */
+fun graphKeys(layout: BrickLayout, isPhev: Boolean): Set<String> {
+    val keys = linkedSetOf<String>()
+    for (b in layout.pages.flatMap { it.bricks }.filter { isPhev || BrickTypes.byId(it.typeId)?.phevOnly != true }) {
+        val size = sizeOf(b.rect) ?: continue
+        if (b.typeId == BrickTypes.SINGLE) {
+            val def = b.settings.metrics.firstOrNull()?.let { Metrics.byKey(it) } ?: continue
+            if (def.graphable && isGraphView(singleView(b.settings, def, size))) keys += def.key
+        } else {
+            val spec = BrickTypes.byId(b.typeId) ?: continue
+            if (spec.metrics.isEmpty() || size == BrickSize.S) continue
+            val enabled = enabledKeys(b.settings, spec, isPhev)
+            val lay = sizedLayout(enabled, b.settings.hero, size, { groupView(b.settings, spec, it, size) })
+            val shown = listOfNotNull(lay.hero, lay.graph) + lay.small
+            shown.filterTo(keys) { k ->
+                Metrics.byKey(k)?.graphable == true && isGraphView(groupView(b.settings, spec, k, size))
+            }
+        }
+    }
+    return keys
+}

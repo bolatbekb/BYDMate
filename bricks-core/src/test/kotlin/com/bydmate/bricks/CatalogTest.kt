@@ -25,7 +25,7 @@ class CatalogTest {
         assertEquals(listOf("number", "bar"), singleViews(Metrics.byKey("bat.temp")!!))
         assertEquals(listOf("number"), singleViews(Metrics.byKey("climate.ac")!!))
         assertEquals(listOf("number", "graph5", "graph15", "graph60"), singleViews(Metrics.byKey("bat.voltage")!!))
-        assertEquals(listOf("number", "gauge", "bar", "ring"), groupViews(Metrics.byKey("bat.soc")!!))
+        assertEquals(listOf("number", "graph5", "graph15", "graph60", "bar", "ring"), groupViews(Metrics.byKey("bat.soc")!!))
     }
 
     @Test fun templatesAreFullSmlTilings() {
@@ -65,6 +65,6 @@ class CatalogTest {
     }
 
     @Test fun defaultViewsAreValidGroupViews() = BrickTypes.ALL.forEach { t ->
-        t.defaultViews.forEach { (k, v) -> assertTrue("$k=$v", v in singleViews(Metrics.byKey(k)!!)) }
+        t.defaultViews.forEach { (k, v) -> assertTrue("$k=$v", v in groupViews(Metrics.byKey(k)!!)) }
     }
 }
