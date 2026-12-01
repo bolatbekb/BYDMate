@@ -1,4 +1,4 @@
-@file:Suppress("TooManyFunctions") // the shared frame of the panel bricks and its small parts
+@file:Suppress("TooManyFunctions", "MatchingDeclarationName") // the shared frame of the panel bricks and its small parts; PanelSplit is only one of them
 
 package com.bydmate.app.ui.home.bricks
 

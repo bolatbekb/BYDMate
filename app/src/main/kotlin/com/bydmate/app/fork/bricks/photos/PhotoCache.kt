@@ -21,6 +21,7 @@ import com.bydmate.bricks.rawCrop
 import com.bydmate.bricks.sampleSize
 import java.io.File
 import java.io.FileOutputStream
+import java.io.InputStream
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -54,6 +55,7 @@ internal fun exifTurn(o: Int): Pair<Int, Boolean> = when (o) {
  * photo is decoded once per target size, off Main: bounds, EXIF orientation, the crop in raw
  * coordinates, a region decode with inSampleSize (never the whole original), rotate, scale, JPEG q88.
  */
+@Suppress("TooManyFunctions") // the photo cache: prepare, prune, bound and the decode steps behind them
 object PhotoCache {
     private const val TAG = "BricksPhotos"
 
@@ -125,9 +127,8 @@ object PhotoCache {
         val files = dir.listFiles()?.filter { it.isFile } ?: return
         var total = files.sumOf { it.length() }
         if (total <= PHOTO_CACHE_MAX_BYTES) return
-        for (f in files.sortedBy { it.lastModified() }) {
+        for (f in files.sortedBy { it.lastModified() }.filter { it != fresh }) {
             if (total <= PHOTO_CACHE_MAX_BYTES) break
-            if (f == fresh) continue
             total -= f.length()
             f.delete()
         }
@@ -142,25 +143,32 @@ object PhotoCache {
         if (rawW <= 0 || rawH <= 0) return null
         val (degrees, mirrored) = exifOrientation(cr, uri)
         val turned = degrees == 90 || degrees == 270
-        val display = centerCrop(if (turned) rawH else rawW, if (turned) rawW else rawH, target.w, target.h)
-        // In the flipped picture's coordinates, then back across the flip.
-        val flippedCrop = rawCrop(display, rawW, rawH, degrees)
-        val raw = if (mirrored) flippedCrop.copy(left = rawW - flippedCrop.left - flippedCrop.w) else flippedCrop
+        val raw = rawCropOf(rawW, rawH, degrees, mirrored, target)
         // The target in raw orientation: what the crop is sampled down to before the rotation.
         val sample = if (turned) sampleSize(raw.w, raw.h, target.h, target.w) else sampleSize(raw.w, raw.h, target.w, target.h)
         val region = decodeRegion(cr, uri, raw, sample) ?: decodeWhole(cr, uri, raw, sample) ?: return null
-        val rotated = if (degrees == 0 && !mirrored) {
-            region
-        } else {
-            // A mirrored orientation is its rotation after a horizontal flip of the raw picture.
-            val m = Matrix().apply {
-                if (mirrored) postScale(-1f, 1f)
-                postRotate(degrees.toFloat())
-            }
-            Bitmap.createBitmap(region, 0, 0, region.width, region.height, m, true).also { if (it !== region) region.recycle() }
-        }
+        val rotated = turnBitmap(region, degrees, mirrored)
         if (rotated.width == target.w && rotated.height == target.h) return rotated
         return Bitmap.createScaledBitmap(rotated, target.w, target.h, true).also { if (it !== rotated) rotated.recycle() }
+    }
+
+    /** The target-aspect crop of the display picture, in the raw picture's coordinates. */
+    private fun rawCropOf(rawW: Int, rawH: Int, degrees: Int, mirrored: Boolean, target: PxSize): CropRect {
+        val turned = degrees == 90 || degrees == 270
+        val display = centerCrop(if (turned) rawH else rawW, if (turned) rawW else rawH, target.w, target.h)
+        // In the flipped picture's coordinates, then back across the flip.
+        val flippedCrop = rawCrop(display, rawW, rawH, degrees)
+        return if (mirrored) flippedCrop.copy(left = rawW - flippedCrop.left - flippedCrop.w) else flippedCrop
+    }
+
+    /** [region] turned clockwise by [degrees] after an optional horizontal flip (a mirrored orientation). */
+    private fun turnBitmap(region: Bitmap, degrees: Int, mirrored: Boolean): Bitmap {
+        if (degrees == 0 && !mirrored) return region
+        val m = Matrix().apply {
+            if (mirrored) postScale(-1f, 1f)
+            postRotate(degrees.toFloat())
+        }
+        return Bitmap.createBitmap(region, 0, 0, region.width, region.height, m, true).also { if (it !== region) region.recycle() }
     }
 
     /**
@@ -174,24 +182,28 @@ object PhotoCache {
         }
         exifTurn(o ?: ExifInterface.ORIENTATION_NORMAL)
     } catch (e: Exception) {
+        Log.w(TAG, "exif read failed: ${e.javaClass.simpleName}")
         0 to false
     }
 
     /** Only the [raw] crop, sampled by [sample]. */
-    @Suppress("TooGenericExceptionCaught", "DEPRECATION") // newInstance(InputStream, Boolean): the API 29 form
+    @Suppress("TooGenericExceptionCaught")
     private fun decodeRegion(cr: ContentResolver, uri: Uri, raw: CropRect, sample: Int): Bitmap? = try {
-        cr.openInputStream(uri)?.use { input ->
-            val decoder = BitmapRegionDecoder.newInstance(input, false) ?: return@use null
-            try {
-                val opts = BitmapFactory.Options().apply { inSampleSize = sample }
-                decoder.decodeRegion(Rect(raw.left, raw.top, raw.left + raw.w, raw.top + raw.h), opts)
-            } finally {
-                decoder.recycle()
-            }
-        }
+        cr.openInputStream(uri)?.use { input -> regionOf(input, raw, sample) }
     } catch (e: Exception) {
         Log.w(TAG, "region decode failed: ${e.javaClass.simpleName}")
         null
+    }
+
+    @Suppress("DEPRECATION") // newInstance(InputStream, Boolean): the API 29 form
+    private fun regionOf(input: InputStream, raw: CropRect, sample: Int): Bitmap? {
+        val decoder = BitmapRegionDecoder.newInstance(input, false) ?: return null
+        return try {
+            val opts = BitmapFactory.Options().apply { inSampleSize = sample }
+            decoder.decodeRegion(Rect(raw.left, raw.top, raw.left + raw.w, raw.top + raw.h), opts)
+        } finally {
+            decoder.recycle()
+        }
     }
 
     /** The fallback: the whole photo sampled by [sample] (never at full size unless it is already small), then the crop. */
@@ -202,7 +214,7 @@ object PhotoCache {
         val y = (raw.top / sample).coerceIn(0, whole.height - 1)
         val w = (raw.w / sample).coerceIn(1, whole.width - x)
         val h = (raw.h / sample).coerceIn(1, whole.height - y)
-        if (x == 0 && y == 0 && w == whole.width && h == whole.height) return whole
+        if (CropRect(x, y, w, h) == CropRect(0, 0, whole.width, whole.height)) return whole
         return Bitmap.createBitmap(whole, x, y, w, h).also { if (it !== whole) whole.recycle() }
     }
 }

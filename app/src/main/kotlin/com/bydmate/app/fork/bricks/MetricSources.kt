@@ -29,6 +29,7 @@ private const val CHARGING = 2
 private const val SPLIT_MIN_A = 0.1f
 
 /** fork (bricks): the catalog key -> live value, preferring the same sources as HomeData.from. */
+@Suppress("TooManyFunctions") // one function per metric group, all private lookups behind one entry
 object MetricSources {
     private fun num(v: Number?): MetricValue? = v?.let { MetricValue.Num(it.toDouble()) }
 
@@ -103,6 +104,7 @@ object MetricSources {
 
     private fun fuelRangeKm(i: BrickInputs): Int? = i.state.fuelRangeKm ?: i.live?.fuelRangeKm
 
+    @Suppress("CyclomaticComplexMethod") // a flat key -> value table
     private fun range(key: String, i: BrickInputs): MetricValue? = when (key) {
         "range.car" -> num(carRangeKm(i))
         "range.fuel" -> num(fuelRangeKm(i))
@@ -286,6 +288,7 @@ object MetricSources {
         }
     }
 
+    @Suppress("CyclomaticComplexMethod") // a flat key -> value table
     private fun phev(key: String, i: BrickInputs): MetricValue? {
         val s = i.state
         val l = i.live

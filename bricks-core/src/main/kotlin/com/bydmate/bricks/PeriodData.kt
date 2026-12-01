@@ -1,3 +1,5 @@
+@file:Suppress("MatchingDeclarationName") // TripLite is the data class of a file of trip-period functions
+
 package com.bydmate.bricks
 
 import java.time.Instant
@@ -11,15 +13,15 @@ data class TripLite(val startMs: Long, val km: Double?, val kwh: Double?, val li
 fun weekPer100(trips: List<TripLite>, today: LocalDate, zone: ZoneId): List<Double?> {
     val km = DoubleArray(7)
     val kwh = DoubleArray(7)
-    for (t in trips) {
-        val tk = t.km ?: continue
-        val tw = t.kwh ?: continue // no kWh: the trip is skipped entirely, nothing is invented
-        if (tk <= 0.5) continue
+    // no kWh: the trip is skipped entirely, nothing is invented
+    val usable = trips.filter { it.kwh != null && (it.km ?: 0.0) > 0.5 }
+    for (t in usable) {
         val day = Instant.ofEpochMilli(t.startMs).atZone(zone).toLocalDate()
         val idx = 6 - ChronoUnit.DAYS.between(day, today).toInt()
-        if (idx !in 0..6) continue
-        km[idx] += tk
-        kwh[idx] += tw
+        if (idx in 0..6) {
+            km[idx] += t.km ?: 0.0
+            kwh[idx] += t.kwh ?: 0.0
+        }
     }
     return List(7) { if (km[it] > 0.5) kwh[it] / km[it] * 100.0 else null }
 }

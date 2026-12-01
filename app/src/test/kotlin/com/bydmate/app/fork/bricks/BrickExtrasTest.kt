@@ -36,6 +36,7 @@ import org.junit.Test
 class BrickExtrasTest {
     private val now = 10_000_000L
 
+    @Suppress("LongParameterList") // a test builder, every argument defaulted
     private fun inputs(
         state: DashboardUiState = DashboardUiState(),
         live: DiParsData? = null,

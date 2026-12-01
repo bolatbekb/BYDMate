@@ -59,6 +59,7 @@ private fun shown(def: MetricDef, isPhev: Boolean, leopard5: Boolean) = Metrics.
  * metrics this car has. Each row: the check (the last enabled one stays, ruling 17), the label,
  * ★ «Главный» (filled on the hero the brick really shows), ▲▼, the view chips and the colour thresholds.
  */
+@Suppress("LongParameterList") // the brick, its spec, the car flags, the size and the change callback
 internal fun LazyListScope.groupMetricItems(
     instance: BrickInstance,
     spec: BrickTypeSpec,

@@ -8,9 +8,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
@@ -92,10 +92,12 @@ private fun PhotoFolderRow(
     }
     DisposableEffect(Unit) { onDispose { PhotoPick.open = false } }
 
-    val named by produceState<Pair<String, String?>?>(null, dir) { value = dir?.let { it to PhotoFolder.name(context, it) } }
+    var named by remember { mutableStateOf<Pair<String, String?>?>(null) }
+    LaunchedEffect(dir) { named = dir?.let { it to PhotoFolder.name(context, it) } }
     val name = named?.takeIf { it.first == dir }?.second
     // Tagged with its folder: while a new folder is listed, the old folder's count is not shown for it.
-    val tagged by produceState<DirListing?>(null, dir) { value = dir?.let { DirListing(it, PhotoFolder.list(context, it)) } }
+    var tagged by remember { mutableStateOf<DirListing?>(null) }
+    LaunchedEffect(dir) { tagged = dir?.let { DirListing(it, PhotoFolder.list(context, it)) } }
     val listing = listingFor(dir, tagged)
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -106,7 +108,7 @@ private fun PhotoFolderRow(
                 PhotoPick.open = true
                 try {
                     picker.launch(null)
-                } catch (e: android.content.ActivityNotFoundException) {
+                } catch (@Suppress("SwallowedException") e: android.content.ActivityNotFoundException) { // no picker on the device: just not open
                     PhotoPick.open = false
                 }
             }

@@ -62,7 +62,8 @@ fun healthProblems(values: Map<String, MetricValue?>): Int? {
 
 /** Ruling 5: EV only, needs kWh and a positive rate. */
 fun tripCost(kwh: Double?, rate: Double?, isPhev: Boolean): Double? {
-    if (isPhev || kwh == null || rate == null || rate <= 0.0) return null
+    if (isPhev) return null
+    if (kwh == null || rate == null || rate <= 0.0) return null
     return maxOf(kwh, 0.0) * rate
 }
 

@@ -1,3 +1,5 @@
+@file:Suppress("MatchingDeclarationName") // the file holds the ExtraNeed enum plus its extraNeeds() mapping
+
 package com.bydmate.bricks
 
 enum class ExtraNeed { TARIFF, RANGE, CELLS, DTC, ALERTS, LAST_CHARGE, TODAY, CLOCK }

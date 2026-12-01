@@ -30,7 +30,7 @@ internal const val TINY_ICON_SHARE = 0.4f
 internal const val ROW_LABEL_WEIGHT = 0.8f
 
 @StringRes
-@Suppress("CyclomaticComplexMethod") // a flat key to string-resource table
+@Suppress("CyclomaticComplexMethod", "LongMethod") // a flat key to string-resource table
 fun metricLabelRes(key: String): Int = when (key) {
     "bat.soc" -> R.string.bricks_label_bat_soc
     "bat.power" -> R.string.bricks_label_bat_power

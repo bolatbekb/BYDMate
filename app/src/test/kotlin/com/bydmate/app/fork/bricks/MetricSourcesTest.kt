@@ -41,6 +41,7 @@ class MetricSourcesTest {
         batteryPowerW = batteryPowerW, mileageEvKm = mileageEvKm, mileageHevKm = mileageHevKm,
     )
 
+    @Suppress("LongParameterList") // a test builder, every argument defaulted
     private fun inputs(
         state: DashboardUiState = DashboardUiState(),
         live: DiParsData? = null,

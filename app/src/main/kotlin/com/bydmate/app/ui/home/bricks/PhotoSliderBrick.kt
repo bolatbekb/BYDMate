@@ -20,7 +20,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -232,9 +231,8 @@ private fun SliderBody(
 private fun rememberShowing(brickId: String, settings: PhotoSettings, target: PxSize): Showing {
     val context = LocalContext.current.applicationContext
     val dir = settings.dirUri
-    val tagged by produceState<DirListing?>(null, dir, target) {
-        value = dir?.let { DirListing(it, PhotoFolder.list(context, it)) }
-    }
+    var tagged by remember { mutableStateOf<DirListing?>(null) }
+    LaunchedEffect(dir, target) { tagged = dir?.let { DirListing(it, PhotoFolder.list(context, it)) } }
     val listing = listingFor(dir, tagged)
     val source = slideSource(settings, listing)
     val intervalMs = settings.intervalS * 1000L
@@ -264,11 +262,12 @@ private fun rememberShowing(brickId: String, settings: PhotoSettings, target: Px
             var i = slide?.index ?: -1
             if (i < 0) {
                 // The first photo that opens; none at all is a broken folder: the built-ins.
-                for (k in docs.indices) {
-                    val img = loadSlide(context, brickId, source.treeUri, docs[k], target) ?: continue
-                    slide = Slide(k, img)
-                    i = k
-                    break
+                val first = docs.indices.firstNotNullOfOrNull { k ->
+                    loadSlide(context, brickId, source.treeUri, docs[k], target)?.let { Slide(k, it) }
+                }
+                if (first != null) {
+                    slide = first
+                    i = first.index
                 }
                 if (i < 0) {
                     broken = true
@@ -312,7 +311,7 @@ private suspend fun loadSlide(
     return withContext(Dispatchers.IO) {
         try {
             BitmapFactory.decodeFile(file.path)?.asImageBitmap()
-        } catch (e: OutOfMemoryError) {
+        } catch (@Suppress("SwallowedException") e: OutOfMemoryError) { // too big for this device: no slide, not a crash
             null
         }
     }

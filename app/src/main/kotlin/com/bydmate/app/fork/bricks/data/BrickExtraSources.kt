@@ -1,3 +1,5 @@
+@file:Suppress("TooManyFunctions") // one small cold-flow builder per extra source
+
 package com.bydmate.app.fork.bricks.data
 
 import android.content.Context
@@ -46,6 +48,7 @@ private const val COMPLETED = "COMPLETED"
  * fork (bricks): the extra sources a metric may read, each a cold flow that is collected only while a page
  * on screen needs it ([brickExtrasFlow]). Tests and catalog previews use [NONE].
  */
+@Suppress("LongParameterList") // one flow per lazy extra source, built in one place
 class BrickExtraSources(
     val tripRate: Flow<Double?>,
     val range: Flow<RangeInputs?>,

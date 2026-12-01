@@ -47,7 +47,7 @@ fun photoTarget(brickWpx: Int, brickHpx: Int, headroom: Float = PHOTO_HEADROOM, 
 
 /** For EXIF 90/270 pass the display (rotated) source dimensions here. */
 fun centerCrop(srcW: Int, srcH: Int, dstW: Int, dstH: Int): CropRect {
-    if (srcW <= 0 || srcH <= 0 || dstW <= 0 || dstH <= 0) return CropRect(0, 0, maxOf(srcW, 0), maxOf(srcH, 0))
+    if (minOf(srcW, srcH, dstW, dstH) <= 0) return CropRect(0, 0, maxOf(srcW, 0), maxOf(srcH, 0))
     // src wider than dst aspect: srcW/srcH > dstW/dstH
     return if (srcW.toLong() * dstH > srcH.toLong() * dstW) {
         val w = (srcH.toDouble() * dstW / dstH).roundToInt().coerceIn(1, srcW)

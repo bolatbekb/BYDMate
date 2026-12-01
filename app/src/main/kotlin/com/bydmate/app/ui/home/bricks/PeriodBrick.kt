@@ -1,3 +1,5 @@
+@file:Suppress("MatchingDeclarationName") // EventDay is the line model of the period brick file
+
 package com.bydmate.app.ui.home.bricks
 
 import androidx.compose.foundation.Canvas

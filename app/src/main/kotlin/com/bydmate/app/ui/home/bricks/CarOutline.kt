@@ -1,3 +1,5 @@
+@file:Suppress("TooManyFunctions") // the car outline and its small drawing helpers
+
 package com.bydmate.app.ui.home.bricks
 
 import androidx.compose.foundation.Canvas
