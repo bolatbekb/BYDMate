@@ -77,10 +77,7 @@ private val ROW_KEY = 44.dp
  * Every change goes to [onChange] at once, so the brick on the grid changes with the preview.
  */
 @Composable
-@Suppress(
-    "LongParameterList", // the brick, the car, what the preview draws with, the grid's cell, two callbacks
-    "UNUSED_PARAMETER", // leopard5: the metric lists take it in the next step (plan 3b, Task 5)
-)
+@Suppress("LongParameterList") // the brick, the car, what the preview draws with, the grid's cell, two callbacks
 internal fun SettingsPanel(
     instance: BrickInstance,
     isPhev: Boolean,
@@ -110,12 +107,12 @@ internal fun SettingsPanel(
                     item(key = "title") { TitleField(instance, onChange) }
                 }
                 when {
-                    instance.typeId == BrickTypes.SINGLE -> singleMetricItems(instance, isPhev, size, onChange)
+                    instance.typeId == BrickTypes.SINGLE -> singleMetricItems(instance, isPhev, leopard5, size, onChange)
                     instance.typeId == BrickTypes.BUTTONS -> buttonsItems(instance, deps, size, onChange)
                     instance.typeId == BrickTypes.CLOCK -> clockItems(instance, onChange)
                     instance.typeId == BrickTypes.WEATHER -> weatherItems(instance, onChange)
                     spec != null && spec.metrics.isNotEmpty() ->
-                        groupMetricItems(instance, spec, isPhev, size, onChange)
+                        groupMetricItems(instance, spec, isPhev, leopard5, size, onChange)
                 }
             }
             Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.End) {

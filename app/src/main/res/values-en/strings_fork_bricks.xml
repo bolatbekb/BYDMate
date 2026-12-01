@@ -271,4 +271,7 @@
     <string name="bricks_multi_buckled">buckled</string>
     <string name="bricks_multi_unbuckled">unbuckled: %1$d</string>
     <string name="bricks_multi_occupied">occupied: %1$d</string>
+    <string name="bricks_collect_tag">on collection</string>
+    <string name="bricks_collect_cells">Shown only while collection is on: Settings › Service and data › Battery diagnostics › “Collect battery cell data” (the Leopard 5 model is chosen in “My car”). A dash while collection is off. The constructor never turns collection on.</string>
+    <string name="bricks_collect_dtc">The result of the last fault scan: tab “Car” › Diagnostics › “Scan” (in P only). A dash until a scan has been made.</string>
 </resources>

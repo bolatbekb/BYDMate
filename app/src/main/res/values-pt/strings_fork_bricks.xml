@@ -271,4 +271,7 @@
     <string name="bricks_multi_buckled">afivelados</string>
     <string name="bricks_multi_unbuckled">sem cinto: %1$d</string>
     <string name="bricks_multi_occupied">ocupados: %1$d</string>
+    <string name="bricks_collect_tag">por coleta</string>
+    <string name="bricks_collect_cells">Mostrado apenas enquanto a coleta está ligada: Configurações › Serviço e dados › Diagnóstico da bateria › «Coletar dados das células da bateria» (o modelo Leopard 5 é escolhido em «Meu carro»). Traço enquanto a coleta está desligada. O construtor não liga a coleta por si.</string>
+    <string name="bricks_collect_dtc">Resultado da última verificação de erros: aba «Carro» › Diagnóstico › «Verificar» (só em P). Traço até haver uma verificação.</string>
 </resources>

@@ -271,4 +271,7 @@
     <string name="bricks_multi_buckled">zapięte</string>
     <string name="bricks_multi_unbuckled">niezapięte: %1$d</string>
     <string name="bricks_multi_occupied">zajęte: %1$d</string>
+    <string name="bricks_collect_tag">wg zbierania</string>
+    <string name="bricks_collect_cells">Pokazywane tylko, gdy zbieranie jest włączone: Ustawienia › Serwis i dane › Diagnostyka baterii › „Zbieraj dane ogniw baterii” (model Leopard 5 wybiera się w „Mój samochód”). Przy wyłączonym zbieraniu — kreska. Konstruktor sam nie włącza zbierania.</string>
+    <string name="bricks_collect_dtc">Wynik ostatniego skanowania błędów: zakładka „Auto” › Diagnostyka › „Skanuj” (tylko w P). Do pierwszego skanowania — kreska.</string>
 </resources>

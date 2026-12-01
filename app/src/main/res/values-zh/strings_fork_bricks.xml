@@ -271,4 +271,7 @@
     <string name="bricks_multi_buckled">已系好</string>
     <string name="bricks_multi_unbuckled">未系：%1$d</string>
     <string name="bricks_multi_occupied">有人：%1$d</string>
+    <string name="bricks_collect_tag">需开启采集</string>
+    <string name="bricks_collect_cells">仅在采集开启时显示：设置 › 服务和数据 › 电池诊断 › “采集电池单体数据”（Leopard 5 车型在“我的汽车”中选择）。采集关闭时显示破折号。构造器不会自行开启采集。</string>
+    <string name="bricks_collect_dtc">最近一次故障扫描的结果：“车辆”标签 › 诊断 › “扫描”（仅在 P 挡）。尚未扫描时显示破折号。</string>
 </resources>

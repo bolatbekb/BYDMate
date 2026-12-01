@@ -271,4 +271,7 @@
     <string name="bricks_multi_buckled">прышпіленыя</string>
     <string name="bricks_multi_unbuckled">не прышпілена: %1$d</string>
     <string name="bricks_multi_occupied">занята: %1$d</string>
+    <string name="bricks_collect_tag">па зборы</string>
+    <string name="bricks_collect_cells">Паказваецца, толькі пакуль уключаны збор: Налады › Сэрвіс і даныя › Дыягностыка батарэі › «Збіраць даныя ячэек батарэі» (мадэль Leopard 5 выбіраецца ў «Мая машына»). Пакуль збор выключаны — працяжнік. Канструктар збор сам не ўключае.</string>
+    <string name="bricks_collect_dtc">Вынік апошняга сканавання памылак: укладка «Машына» › Дыягностыка › «Сканаваць» (толькі на P). Пакуль сканавання не было — працяжнік.</string>
 </resources>

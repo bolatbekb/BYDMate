@@ -271,4 +271,7 @@
     <string name="bricks_multi_buckled">пристёгнуты</string>
     <string name="bricks_multi_unbuckled">не пристёгнуто: %1$d</string>
     <string name="bricks_multi_occupied">занято: %1$d</string>
+    <string name="bricks_collect_tag">по сбору</string>
+    <string name="bricks_collect_cells">Показывается, только пока включён сбор: Настройки › Сервис и данные › Диагностика батареи › «Собирать данные ячеек батареи» (модель Leopard 5 выбирается в «Мой автомобиль»). Пока сбор выключен — прочерк. Конструктор сам сбор не включает.</string>
+    <string name="bricks_collect_dtc">Итог последнего сканирования ошибок: вкладка «Машина» › Диагностика › «Сканировать» (только на P). Пока сканирования не было — прочерк.</string>
 </resources>

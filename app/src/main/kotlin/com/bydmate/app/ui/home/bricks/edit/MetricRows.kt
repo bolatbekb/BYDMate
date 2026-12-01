@@ -34,6 +34,7 @@ import com.bydmate.bricks.BrickInstance
 import com.bydmate.bricks.BrickSettings
 import com.bydmate.bricks.BrickSize
 import com.bydmate.bricks.BrickTypeSpec
+import com.bydmate.bricks.Collect
 import com.bydmate.bricks.MetricDef
 import com.bydmate.bricks.MetricKind
 import com.bydmate.bricks.Metrics
@@ -51,7 +52,7 @@ import com.bydmate.bricks.singleViews
 import com.bydmate.bricks.singleViewsFor
 
 /** Whether this car has [def]. */
-private fun shown(def: MetricDef, isPhev: Boolean) = Metrics.available(def, isPhev, leopard5 = false)
+private fun shown(def: MetricDef, isPhev: Boolean, leopard5: Boolean) = Metrics.available(def, isPhev, leopard5)
 
 /**
  * «Показатели» of a group brick: the enabled metrics first, in their order, then the type's other
@@ -62,12 +63,13 @@ internal fun LazyListScope.groupMetricItems(
     instance: BrickInstance,
     spec: BrickTypeSpec,
     isPhev: Boolean,
+    leopard5: Boolean,
     size: BrickSize,
     onChange: (BrickSettings) -> Unit,
 ) {
     val s = instance.settings
-    val enabled = enabledKeys(s, spec, isPhev)
-    val others = spec.metrics.filter { k -> k !in enabled && Metrics.byKey(k)?.let { shown(it, isPhev) } == true }
+    val enabled = enabledKeys(s, spec, isPhev, leopard5)
+    val others = spec.metrics.filter { k -> k !in enabled && Metrics.byKey(k)?.let { shown(it, isPhev, leopard5) } == true }
     val hero = s.hero?.takeIf { it in enabled } ?: enabled.firstOrNull()
     item(key = "h-metrics") { SectionTitle(stringResource(R.string.bricks_set_metrics)) }
     items(enabled + others, key = { "m-$it" }) { key ->
@@ -108,6 +110,7 @@ private fun GroupMetricRow(
                 enabled = !row.on || row.count > 1,
             ) { onChange(SettingsOps.toggle(settings, spec, key)) }
             RowLabel(stringResource(metricLabelRes(key)), Modifier.weight(1f), muted = !row.on)
+            if (def.collect != null) RowNote(stringResource(R.string.bricks_collect_tag))
             if (row.on) {
                 RowKey(
                     if (row.hero) Icons.Filled.Star else Icons.Outlined.StarBorder,
@@ -122,6 +125,7 @@ private fun GroupMetricRow(
                 }
             }
         }
+        if (row.on) def.collect?.let { CollectNote(it) }
         if (row.on) {
             val views = groupViews(def)
             val current = (settings.views[key] ?: spec.defaultViews[key])?.takeIf { it in views } ?: VIEW_NUMBER
@@ -144,6 +148,7 @@ private fun GroupMetricRow(
 internal fun LazyListScope.singleMetricItems(
     instance: BrickInstance,
     isPhev: Boolean,
+    leopard5: Boolean,
     size: BrickSize,
     onChange: (BrickSettings) -> Unit,
 ) {
@@ -166,7 +171,7 @@ internal fun LazyListScope.singleMetricItems(
         item(key = "thresholds") { ThresholdsBlock(chosen, s, onChange) }
     }
     item(key = "h-metric") { SectionTitle(stringResource(R.string.bricks_set_metric)) }
-    val groups = Metrics.ALL.filter { shown(it, isPhev) }.groupBy { it.group }
+    val groups = Metrics.ALL.filter { shown(it, isPhev, leopard5) }.groupBy { it.group }
     for ((group, defs) in groups) {
         item(key = "g-${group.name}") {
             SectionTitle(stringResource(metricGroupRes(group)), Modifier.padding(start = 8.dp))
@@ -180,9 +185,17 @@ internal fun LazyListScope.singleMetricItems(
                     on = on,
                 ) { if (!on) onChange(SettingsOps.setSingleMetric(s, def.key)) }
                 RowLabel(stringResource(metricLabelRes(def.key)), Modifier.weight(1f), muted = !on)
+                if (def.collect != null) RowNote(stringResource(R.string.bricks_collect_tag))
             }
+            if (on) def.collect?.let { CollectNote(it) }
         }
     }
+}
+
+/** Where to turn on the collection a metric depends on; the constructor never turns it on itself. */
+@Composable
+private fun CollectNote(collect: Collect) {
+    Box(Modifier.padding(start = 52.dp)) { RowNote(stringResource(collectNoteRes(collect))) }
 }
 
 /** «в размере 3×2 — числом»: the chosen view is drawn as a number at [size]. */

@@ -2,6 +2,7 @@ package com.bydmate.app.ui.home.bricks.edit
 
 import androidx.annotation.StringRes
 import com.bydmate.app.R
+import com.bydmate.bricks.Collect
 import com.bydmate.bricks.MetricGroup
 import com.bydmate.bricks.VIEW_BAR
 import com.bydmate.bricks.VIEW_GAUGE
@@ -37,4 +38,11 @@ internal fun metricGroupRes(g: MetricGroup): Int = when (g) {
     MetricGroup.PERIOD -> R.string.bricks_title_period
     MetricGroup.HEALTH -> R.string.bricks_title_health
     MetricGroup.CHARGING -> R.string.bricks_title_charging
+}
+
+/** The note under a metric that shows only while its collection is on: where to turn it on. */
+@StringRes
+internal fun collectNoteRes(c: Collect): Int = when (c) {
+    Collect.CELLS -> R.string.bricks_collect_cells
+    Collect.DTC_SCAN -> R.string.bricks_collect_dtc
 }
