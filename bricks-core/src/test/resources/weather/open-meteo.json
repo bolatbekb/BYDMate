@@ -1,0 +1,4 @@
+{"latitude":55.75,"longitude":37.625,"utc_offset_seconds":10800,"timezone":"Europe/Moscow",
+ "current":{"time":1796115600,"temperature_2m":-3.4,"weather_code":71,"is_day":1},
+ "hourly":{"time":[1796115600,1796119200,1796122800],"temperature_2m":[-3.4,-3.9,-4.5],"weather_code":[71,3,3]},
+ "daily":{"time":[1796072400,1796158800],"weather_code":[71,2],"temperature_2m_max":[-1.2,0.4],"temperature_2m_min":[-6.8,-5.1]}}
