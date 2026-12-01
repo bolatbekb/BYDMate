@@ -161,6 +161,7 @@
     <string name="bricks_title_weather">Tempo</string>
     <string name="bricks_set_weather_city">Cidade (sem GPS)</string>
     <string name="bricks_weather_find">Procurar</string>
+    <string name="bricks_weather_clear">Limpar</string>
     <string name="bricks_weather_city_found">Encontrado: %1$s</string>
     <string name="bricks_weather_city_not_found">Cidade não encontrada</string>
     <string name="bricks_weather_place_gps">Agora: pelo GPS do carro</string>

@@ -13,6 +13,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,6 +30,7 @@ import com.bydmate.bricks.BrickInstance
 import com.bydmate.bricks.BrickSettings
 import com.bydmate.bricks.ClockStyle
 import com.bydmate.bricks.WeatherExtra
+import com.bydmate.bricks.validPlace
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -89,7 +91,7 @@ private fun WeatherCityRow(instance: BrickInstance, onChange: (BrickSettings) ->
     val latest by rememberUpdatedState(instance)
     val change by rememberUpdatedState(onChange)
     val city = WeatherExtra.read(instance.settings.extra).city
-    var text by remember(instance.id) { mutableStateOf(city?.name.orEmpty()) }
+    var text by rememberSaveable(instance.id) { mutableStateOf(city?.name.orEmpty()) }
     var busy by remember(instance.id) { mutableStateOf(false) }
     var result by remember(instance.id) { mutableStateOf<FindResult?>(null) }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -98,6 +100,14 @@ private fun WeatherCityRow(instance: BrickInstance, onChange: (BrickSettings) ->
             SkinField(text, Modifier.weight(1f), error = result == FindResult.NotFound) {
                 text = it.take(CITY_MAX)
                 result = null
+            }
+            if (city != null) {
+                EditTextKey(stringResource(R.string.bricks_weather_clear)) {
+                    val s = latest.settings
+                    change(s.copy(extra = WeatherExtra.withCity(s.extra, null)))
+                    text = ""
+                    result = null
+                }
             }
             EditTextKey(stringResource(R.string.bricks_weather_find), accent = true, enabled = !busy && text.isNotBlank()) {
                 busy = true
@@ -130,7 +140,7 @@ private fun WeatherCityRow(instance: BrickInstance, onChange: (BrickSettings) ->
 /** «Сейчас: по GPS машины», «Сейчас: Казань», or «Нет места: укажите город». */
 @Composable
 private fun WeatherPlaceLine(instance: BrickInstance) {
-    val gps by remember { TrackingService.lastLocation.map { it != null }.distinctUntilChanged() }
+    val gps by remember { TrackingService.lastLocation.map { it != null && validPlace(it.latitude, it.longitude) }.distinctUntilChanged() }
         .collectAsStateWithLifecycle(false)
     val city = WeatherExtra.read(instance.settings.extra).city
     val text = when {

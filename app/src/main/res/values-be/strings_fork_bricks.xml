@@ -161,6 +161,7 @@
     <string name="bricks_title_weather">Надвор\'е</string>
     <string name="bricks_set_weather_city">Горад (калі няма GPS)</string>
     <string name="bricks_weather_find">Знайсці</string>
+    <string name="bricks_weather_clear">Скінуць</string>
     <string name="bricks_weather_city_found">Знойдзена: %1$s</string>
     <string name="bricks_weather_city_not_found">Горад не знойдзены</string>
     <string name="bricks_weather_place_gps">Зараз: па GPS машыны</string>

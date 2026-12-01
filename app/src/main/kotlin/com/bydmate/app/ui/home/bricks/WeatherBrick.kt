@@ -50,10 +50,10 @@ import com.bydmate.bricks.shape
 import com.bydmate.bricks.sizeOf
 import com.bydmate.bricks.tempText
 import com.bydmate.bricks.weatherShow
-import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.ZoneOffset
+import java.util.Locale
 
 /** The line icon of a condition (ruling 22): clear and partly have a night variant. */
 @DrawableRes
@@ -91,7 +91,13 @@ internal fun wxNameRes(c: WeatherCond): Int = when (c) {
 private val DAY_HOURS = 7..19
 
 /** What one brick draws from: the report, the time, the 12/24 h setting and whether it is stale. */
-private class WxData(val r: WeatherReport, val nowMs: Long, val is24: Boolean, val stale: Boolean) {
+private class WxData(
+    val r: WeatherReport,
+    val nowMs: Long,
+    val is24: Boolean,
+    val stale: Boolean,
+    val noPlace: Boolean,
+) {
     fun localHour(h: WeatherHour): Int = LocalDateTime.ofEpochSecond(h.epochSec + r.utcOffsetSec, 0, ZoneOffset.UTC).hour
 }
 
@@ -117,7 +123,10 @@ fun WeatherBrick(instance: BrickInstance) {
             if (report == null) {
                 WxEmpty(size.shape, st?.issue)
             } else {
-                WxFace(size, weatherShow(size), WxData(report, nowMs, is24, WeatherSchedule.stale(report, nowMs)))
+                val data = WxData(
+                    report, nowMs, is24, WeatherSchedule.stale(report, nowMs), st?.issue == WeatherIssue.NO_PLACE,
+                )
+                WxFace(size, weatherShow(size), data)
             }
         }
     }
@@ -247,13 +256,17 @@ private fun NowBlock(d: WxData, today: WeatherDay?, show: WeatherShow, modifier:
                 Words(stringResource(wxNameRes(r.now.cond)), 26f, Modifier.fillMaxWidth().weight(LINE_WEIGHT), p.textSecondary)
             }
             if (today != null) Words(minMax(today), 26f, Modifier.fillMaxWidth().weight(LINE_WEIGHT))
+            if (d.noPlace) {
+                Words(stringResource(R.string.bricks_weather_no_place), 22f, Modifier.fillMaxWidth().weight(LINE_WEIGHT))
+            }
             if (d.stale) {
-                val at = LocalDateTime.ofInstant(Instant.ofEpochMilli(r.fetchedAtMs), ZoneId.systemDefault())
-                val time = clockParts(at.hour, at.minute, d.is24).let { pt ->
+                val stamp = wxStamp(r.fetchedAtMs, d.nowMs, ZoneId.systemDefault())
+                val clock = clockParts(stamp.at.hour, stamp.at.minute, d.is24).let { pt ->
                     "${pt.hours}:${pt.minutes}" + pt.pm?.let {
                         " " + stringResource(if (it) R.string.bricks_clock_pm else R.string.bricks_clock_am)
                     }.orEmpty()
                 }
+                val time = wxUpdatedText(stamp, clock, Locale.getDefault())
                 Words(stringResource(R.string.bricks_weather_updated, time), 22f, Modifier.fillMaxWidth().weight(LINE_WEIGHT))
             }
         }
