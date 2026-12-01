@@ -1,3 +1,5 @@
+@file:Suppress("MatchingDeclarationName") // BrickDeps is the small input type of the host
+
 package com.bydmate.app.ui.home.bricks
 
 import androidx.compose.foundation.background

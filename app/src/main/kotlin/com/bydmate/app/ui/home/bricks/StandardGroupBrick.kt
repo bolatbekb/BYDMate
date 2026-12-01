@@ -1,3 +1,5 @@
+@file:Suppress("MatchingDeclarationName", "TooManyFunctions") // Level is a small helper type; the file is the brick, split into small pure helpers
+
 package com.bydmate.app.ui.home.bricks
 
 import androidx.compose.foundation.Canvas

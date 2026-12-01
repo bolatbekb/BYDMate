@@ -1,6 +1,7 @@
 package com.bydmate.bricks
 
 object Templates {
+    @Suppress("LongParameterList") // a private template builder, positional cell rect
     private fun brick(typeId: String, used: MutableMap<String, Int>, col: Int, row: Int, w: Int, h: Int): BrickInstance {
         val n = (used[typeId] ?: 0) + 1
         used[typeId] = n

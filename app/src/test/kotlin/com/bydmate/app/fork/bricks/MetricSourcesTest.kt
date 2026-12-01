@@ -12,6 +12,7 @@ import org.junit.Test
 class MetricSourcesTest {
     private val now = 10_000_000L
 
+    @Suppress("LongParameterList") // a test fixture with a default for every field
     private fun car(
         batteryPowerW: Double? = null,
         power: Double? = null,

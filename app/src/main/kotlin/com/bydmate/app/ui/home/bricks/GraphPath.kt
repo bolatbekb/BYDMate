@@ -1,3 +1,5 @@
+@file:Suppress("MatchingDeclarationName") // GPoint is the small point type of the graph path
+
 package com.bydmate.app.ui.home.bricks
 
 import com.bydmate.bricks.HistoryPoint
@@ -38,11 +40,16 @@ fun graphSegments(points: List<HistoryPoint>, nowMs: Long, minutes: Int, w: Floa
  * can be drawn smaller. Text that does not start with a number (a state, a dash) is all number.
  */
 internal fun splitValue(text: String): Pair<String, String> {
-    if (text.isEmpty() || !(text[0].isDigit() || (text[0] in "-−" && text.getOrNull(1)?.isDigit() == true))) {
+    if (!startsWithNumber(text)) {
         return text to ""
     }
     val end = text.indexOfFirst { !(it.isDigit() || it in NUMBER_CHARS) }.let { if (it < 0) text.length else it }
     return text.substring(0, end) to text.substring(end)
+}
+
+private fun startsWithNumber(text: String): Boolean {
+    val first = text.firstOrNull() ?: return false
+    return first.isDigit() || (first in "-−" && text.getOrNull(1)?.isDigit() == true)
 }
 
 private const val NUMBER_CHARS = "-−.,…"

@@ -1,3 +1,5 @@
+@file:Suppress("MatchingDeclarationName") // AutoLayoutResult is the small result type of autoLayout
+
 package com.bydmate.bricks
 
 data class AutoLayoutResult(

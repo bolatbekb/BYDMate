@@ -19,6 +19,7 @@ object MetricSources {
     private fun durationMin(i: BrickInputs): Double? =
         i.sessionStartedAt?.let { (i.nowMs - it) / 60_000.0 }
 
+    @Suppress("CyclomaticComplexMethod") // a flat key to source-field table
     fun read(key: String, i: BrickInputs): MetricValue? {
         val s = i.state
         val l = i.live

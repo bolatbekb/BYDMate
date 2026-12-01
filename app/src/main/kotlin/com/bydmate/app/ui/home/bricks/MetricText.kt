@@ -11,6 +11,7 @@ import java.util.Locale
 private const val DASH = "—"
 
 @StringRes
+@Suppress("CyclomaticComplexMethod") // a flat key to string-resource table
 fun metricLabelRes(key: String): Int = when (key) {
     "bat.soc" -> R.string.bricks_label_bat_soc
     "bat.power" -> R.string.bricks_label_bat_power
@@ -68,6 +69,7 @@ internal val METRIC_STRING_NAMES = listOf(
     "state_on", "state_off", "state_auto", "state_ev", "state_hev",
 )
 
+@Suppress("CyclomaticComplexMethod") // a flat name to string-resource table
 private fun resFor(name: String): Int = when (name) {
     "unit_pct" -> R.string.bricks_unit_pct
     "unit_kw" -> R.string.bricks_unit_kw
@@ -93,6 +95,7 @@ private fun resFor(name: String): Int = when (name) {
 /** Unit and decimals per key; a key without a unit prints the bare number. */
 private data class Fmt(val unit: String?, val decimals: Int)
 
+@Suppress("CyclomaticComplexMethod") // a flat key to unit table
 private fun fmtOf(key: String): Fmt = when (key) {
     "bat.soc", "bat.soh", "phev.fuel", "phev.evShare" -> Fmt("unit_pct", if (key == "bat.soh") 1 else 0)
     "bat.power", "bat.maxCharge", "bat.maxDischarge", "climate.compressor" -> Fmt("unit_kw", 1)
@@ -109,6 +112,29 @@ private fun fmtOf(key: String): Fmt = when (key) {
     "phev.fuelTotal" -> Fmt("unit_l", 1)
     "phev.rpm" -> Fmt("unit_rpm", 0)
     else -> Fmt(null, 0)
+}
+
+private fun formatCode(code: Int, str: (String) -> String): String = when (code) {
+    1, 2 -> str("state_ev")
+    3 -> str("state_hev")
+    else -> DASH
+}
+
+private fun formatFlag(key: String, on: Boolean, str: (String) -> String): String = when {
+    key == "climate.auto" && on -> str("state_auto")
+    on -> str("state_on")
+    else -> str("state_off")
+}
+
+private fun formatSpan(v: MetricValue.Span, deg: String, number: (Double) -> String): String {
+    val mn = v.min
+    val mx = v.max
+    val single = v.avg ?: mn ?: mx
+    return when {
+        mn != null && mx != null -> number(mn) + "…" + number(mx) + deg
+        single != null -> number(single) + deg
+        else -> DASH
+    }
 }
 
 /**
@@ -131,28 +157,10 @@ internal fun formatMetric(
     }
     return when (v) {
         is MetricValue.Num -> withUnit(number(v.v))
-        is MetricValue.Code -> when (v.v) {
-            1, 2 -> str("state_ev")
-            3 -> str("state_hev")
-            else -> DASH
-        }
-        is MetricValue.Flag -> when {
-            key == "climate.auto" && v.on -> str("state_auto")
-            v.on -> str("state_on")
-            else -> str("state_off")
-        }
+        is MetricValue.Code -> formatCode(v.v, str)
+        is MetricValue.Flag -> formatFlag(key, v.on, str)
         is MetricValue.Span -> {
-            val deg = f.unit?.let(str) ?: ""
-            val mn = v.min
-            val av = v.avg
-            val mx = v.max
-            when {
-                mn != null && mx != null -> number(mn) + "…" + number(mx) + deg
-                av != null -> number(av) + deg
-                mn != null -> number(mn) + deg
-                mx != null -> number(mx) + deg
-                else -> DASH
-            }
+            formatSpan(v, f.unit?.let(str) ?: "", ::number)
         }
     }
 }

@@ -48,6 +48,7 @@ fun groupViews(def: MetricDef): List<String> =
     singleViews(def).filter { it != VIEW_GRAPH5 && it != VIEW_GRAPH15 && it != VIEW_GRAPH60 }
 
 object Metrics {
+    @Suppress("LongParameterList") // a private catalog builder, defaults for most
     private fun m(
         key: String,
         group: MetricGroup,
