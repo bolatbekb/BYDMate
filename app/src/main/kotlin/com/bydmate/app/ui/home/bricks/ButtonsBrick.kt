@@ -38,6 +38,8 @@ import com.bydmate.bricks.BrickInstance
 import com.bydmate.bricks.BrickSize
 import com.bydmate.bricks.ButtonRef
 import com.bydmate.bricks.Buttons
+import com.bydmate.bricks.SizeShape
+import com.bydmate.bricks.shape
 import com.bydmate.bricks.sizeOf
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -121,6 +123,8 @@ private sealed interface Key {
 fun ButtonsBrick(instance: BrickInstance, deps: BrickDeps) {
     val size = sizeOf(instance.rect) ?: BrickSize.M
     val (cols, rows) = Buttons.grid(size)
+    // One-row sizes (1×1, 2×1, 3×1): the keys show only their icon (ruling 9).
+    val labels = size.shape != SizeShape.TINY && size.shape != SizeShape.ROW
     val refs = remember(instance.settings.extra, deps.tabs) {
         Buttons.parse(instance.settings.extra, deps.tabs.map { it.route })
     }
@@ -143,13 +147,13 @@ fun ButtonsBrick(instance: BrickInstance, deps: BrickDeps) {
                     for (c in 0 until cols) {
                         val cell = Modifier.weight(1f).fillMaxHeight()
                         when (val k = keys.getOrNull(r * cols + c)) {
-                            is Key.Tab -> KeyButton(k.tab.label, { deps.onTab(k.tab) }, cell) {
+                            is Key.Tab -> KeyButton(k.tab.label, labels, { deps.onTab(k.tab) }, cell) {
                                 Icon(
                                     k.tab.icon, contentDescription = null,
                                     tint = SkinState.palette.accentGreen, modifier = Modifier.size(ICON),
                                 )
                             }
-                            is Key.App -> KeyButton(k.app.label, { deps.launchApp(k.pkg) }, cell) {
+                            is Key.App -> KeyButton(k.app.label, labels, { deps.launchApp(k.pkg) }, cell) {
                                 Image(k.app.icon, contentDescription = null, modifier = Modifier.size(ICON))
                             }
                             null -> Box(cell)
@@ -162,12 +166,13 @@ fun ButtonsBrick(instance: BrickInstance, deps: BrickDeps) {
 }
 
 /**
- * One key: a skin Card inside the brick's card, so it takes the skin's nested look (for «Graphite» the
+ * One key ([showLabel] false: the icon only): a skin Card inside the brick's card, so it takes the skin's nested look (for «Graphite» the
  * edge of a card in a Graphite card) on the raised key colour, in the skin's key corners.
  */
 @Composable
 private fun KeyButton(
     label: String,
+    showLabel: Boolean,
     onClick: () -> Unit,
     modifier: Modifier,
     icon: @Composable ColumnScope.() -> Unit,
@@ -185,11 +190,13 @@ private fun KeyButton(
             verticalArrangement = Arrangement.Center,
         ) {
             icon()
-            FitText(
-                text = label,
-                style = brickText(p.textPrimary, FontWeight.Medium),
-                maxSize = 22f, minSize = 12f, modifier = Modifier.padding(top = 4.dp),
-            )
+            if (showLabel) {
+                FitText(
+                    text = label,
+                    style = brickText(p.textPrimary, FontWeight.Medium),
+                    maxSize = 22f, minSize = 12f, modifier = Modifier.padding(top = 4.dp),
+                )
+            }
         }
     }
 }

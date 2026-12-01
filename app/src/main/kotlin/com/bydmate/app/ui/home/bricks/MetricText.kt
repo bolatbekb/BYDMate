@@ -1,11 +1,14 @@
 package com.bydmate.app.ui.home.bricks
 
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.res.stringResource
 import com.bydmate.app.R
 import com.bydmate.bricks.BrickTypes
+import com.bydmate.bricks.MetricDef
+import com.bydmate.bricks.MetricGroup
 import com.bydmate.bricks.MetricValue
 import java.util.Locale
 
@@ -61,6 +64,32 @@ fun brickTitleRes(typeId: String): Int = when (typeId) {
     BrickTypes.PLAYER -> R.string.bricks_title_player
     BrickTypes.BUTTONS -> R.string.bricks_title_buttons
     else -> R.string.bricks_label_unknown
+}
+
+/**
+ * Ruling 11: the line icon of a 1×1 brick. A group by its type, a single by its metric's group; anything
+ * else (a single without a metric) gets the gauge.
+ */
+@DrawableRes
+internal fun brickIconRes(typeId: String, metric: MetricDef?): Int = when (typeId) {
+    BrickTypes.BATTERY -> R.drawable.gr_ic_battery
+    BrickTypes.CLIMATE -> R.drawable.gr_ic_therm
+    BrickTypes.TRIP -> R.drawable.gr_ic_route
+    BrickTypes.PHEV -> R.drawable.gr_ic_fuel
+    else -> when (metric?.group) {
+        MetricGroup.BATTERY -> R.drawable.gr_ic_battery
+        MetricGroup.RANGE, MetricGroup.TRIP -> R.drawable.gr_ic_route
+        MetricGroup.PHEV -> R.drawable.gr_ic_fuel
+        MetricGroup.CLIMATE -> R.drawable.gr_ic_therm
+        MetricGroup.DRIVE -> R.drawable.gr_ic_speed
+        MetricGroup.TYRES -> R.drawable.gr_ic_wheel
+        MetricGroup.BODY -> R.drawable.gr_ic_car
+        MetricGroup.CABIN -> R.drawable.gr_ic_seat
+        MetricGroup.PERIOD -> R.drawable.gr_ic_clock
+        MetricGroup.HEALTH -> R.drawable.gr_ic_heart
+        MetricGroup.CHARGING -> R.drawable.gr_ic_plug
+        null -> R.drawable.gr_ic_gauge
+    }
 }
 
 /** Names the lookup of [formatMetric] understands: unit_* and state_*. */

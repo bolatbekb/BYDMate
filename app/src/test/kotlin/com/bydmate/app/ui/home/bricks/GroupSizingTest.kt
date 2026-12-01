@@ -40,6 +40,13 @@ class GroupSizingTest {
         eq(RowSplit(30f, 26f, 22f), rowSplit(100f, BrickSize.L, true)); eq(RowSplit(28f, 0f, 24f), rowSplit(100f, BrickSize.L, false))
     }
 
+    @Test fun rowsOfNewSizes() {
+        eq(RowSplit(34f, 0f, 22f), rowSplit(100f, BrickSize.C3x3, false))
+        eq(RowSplit(26f, 20f, 18f), rowSplit(100f, BrickSize.C3x4, true)); eq(RowSplit(24f, 0f, 19f), rowSplit(100f, BrickSize.C3x4, false))
+        eq(RowSplit(30f, 26f, 22f), rowSplit(100f, BrickSize.C4x4, true)); eq(RowSplit(28f, 0f, 24f), rowSplit(100f, BrickSize.C4x4, false))
+        eq(RowSplit(100f, 0f, 0f), rowSplit(100f, BrickSize.C3x1, true))
+    }
+
     @Test fun columnsByWidth() = assertEquals(
         listOf(3, 2, 1, 1, 2),
         listOf(columnsFor(400f, 3), columnsFor(300f, 3), columnsFor(200f, 2), columnsFor(90f, 2), columnsFor(1000f, 2)),
