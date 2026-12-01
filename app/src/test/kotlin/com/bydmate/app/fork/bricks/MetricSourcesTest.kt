@@ -46,6 +46,13 @@ class MetricSourcesTest {
         started: Long? = null,
     ) = BrickInputs(state, live, tripKm, tripKwh, started, now)
 
+    // Keys the app reads today; the plan 3b metrics get their sources in Task 3, which drops this filter.
+    private val planOneKeys = Metrics.ALL.map { it.key }.filter {
+        it.startsWith("bat.") && !it.startsWith("bat.diag") || it.startsWith("climate.") && !it.contains("seat") ||
+            it.startsWith("phev.") || it == "drive.speed" ||
+            it.startsWith("trip.") && it != "trip.cost"
+    }.toSet()
+
     @Test fun nullCarGivesNullNotZero() {
         val i = inputs(live = null)
         Metrics.ALL.forEach { assertNull(it.key, MetricSources.read(it.key, i)) }
@@ -114,7 +121,7 @@ class MetricSourcesTest {
             consumption = 15.0, avgBatTemp = 28, insulationKohm = 950, insideTemp = 23, exteriorTemp = 11,
         )
         val i = inputs(state = state, live = live, tripKm = 12.0, tripKwh = 2.0, started = now - 600_000L)
-        Metrics.ALL.forEach { assertNotNull(it.key, MetricSources.read(it.key, i)) }
+        Metrics.ALL.filter { it.key in planOneKeys }.forEach { assertNotNull(it.key, MetricSources.read(it.key, i)) }
     }
 
     @Test fun everyGraphableMetricReadsFromLiveAlone() {
@@ -124,7 +131,7 @@ class MetricSourcesTest {
             fuelPercent = 60, engineRpm = 1200,
         )
         val i = BrickInputs(DashboardUiState(), live, null, null, null, now)
-        Metrics.ALL.filter { it.graphable }.forEach {
+        Metrics.ALL.filter { it.graphable && it.key in planOneKeys }.forEach {
             assertTrue(it.key, MetricSources.read(it.key, i) is MetricValue.Num)
         }
     }

@@ -112,6 +112,7 @@
     <string name="bricks_catalog_title">添加模块</string>
     <string name="bricks_cat_energy">能量</string>
     <string name="bricks_cat_climate">空调</string>
+    <string name="bricks_cat_car">车辆</string>
     <string name="bricks_cat_trips">行程</string>
     <string name="bricks_cat_media">媒体</string>
     <string name="bricks_cat_buttons">按钮</string>
@@ -142,7 +143,7 @@
     <string name="bricks_group_drive">行驶</string>
 
     <!-- «Дата и время» (plan 3a) -->
-    <string name="bricks_cat_info">时间与天气</string>
+    <string name="bricks_cat_info">时间、天气、导航</string>
     <string name="bricks_title_clock">日期和时间</string>
     <string name="bricks_set_clock_style">样式</string>
     <string name="bricks_clock_line">单行</string>

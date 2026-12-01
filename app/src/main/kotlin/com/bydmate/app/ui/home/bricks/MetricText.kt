@@ -204,6 +204,8 @@ internal fun formatMetric(
         is MetricValue.Span -> {
             formatSpan(v, f.unit?.let(str) ?: "", ::number)
         }
+        is MetricValue.Multi -> DASH // Task 3 replaces this
+        is MetricValue.Money -> withUnit(number(v.v)) + " " + v.currency // Task 3 replaces this
     }
 }
 

@@ -112,6 +112,7 @@
     <string name="bricks_catalog_title">Dodaj kafelek</string>
     <string name="bricks_cat_energy">Energia</string>
     <string name="bricks_cat_climate">Klimat</string>
+    <string name="bricks_cat_car">Samochód</string>
     <string name="bricks_cat_trips">Podróże</string>
     <string name="bricks_cat_media">Media</string>
     <string name="bricks_cat_buttons">Przyciski</string>
@@ -142,7 +143,7 @@
     <string name="bricks_group_drive">Jazda</string>
 
     <!-- «Дата и время» (plan 3a) -->
-    <string name="bricks_cat_info">Czas i pogoda</string>
+    <string name="bricks_cat_info">Czas, pogoda, nawigacja</string>
     <string name="bricks_title_clock">Data i godzina</string>
     <string name="bricks_set_clock_style">Styl</string>
     <string name="bricks_clock_line">W jednej linii</string>

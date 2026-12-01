@@ -112,6 +112,7 @@
     <string name="bricks_catalog_title">Дадаць цаглінку</string>
     <string name="bricks_cat_energy">Энергія</string>
     <string name="bricks_cat_climate">Клімат</string>
+    <string name="bricks_cat_car">Машына</string>
     <string name="bricks_cat_trips">Паездкі</string>
     <string name="bricks_cat_media">Медыя</string>
     <string name="bricks_cat_buttons">Кнопкі</string>
@@ -142,7 +143,7 @@
     <string name="bricks_group_drive">Рух</string>
 
     <!-- «Дата и время» (plan 3a) -->
-    <string name="bricks_cat_info">Час і надвор\'е</string>
+    <string name="bricks_cat_info">Час, надвор\'е, навігацыя</string>
     <string name="bricks_title_clock">Дата і час</string>
     <string name="bricks_set_clock_style">Стыль</string>
     <string name="bricks_clock_line">У радок</string>

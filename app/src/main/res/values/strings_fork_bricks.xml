@@ -112,6 +112,7 @@
     <string name="bricks_catalog_title">Добавить кирпичик</string>
     <string name="bricks_cat_energy">Энергия</string>
     <string name="bricks_cat_climate">Климат</string>
+    <string name="bricks_cat_car">Машина</string>
     <string name="bricks_cat_trips">Поездки</string>
     <string name="bricks_cat_media">Медиа</string>
     <string name="bricks_cat_buttons">Кнопки</string>
@@ -142,7 +143,7 @@
     <string name="bricks_group_drive">Движение</string>
 
     <!-- «Дата и время» (plan 3a) -->
-    <string name="bricks_cat_info">Время и погода</string>
+    <string name="bricks_cat_info">Время, погода, навигатор</string>
     <string name="bricks_title_clock">Дата и время</string>
     <string name="bricks_set_clock_style">Стиль</string>
     <string name="bricks_clock_line">В строку</string>

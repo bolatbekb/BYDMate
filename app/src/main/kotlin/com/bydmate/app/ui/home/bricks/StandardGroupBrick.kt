@@ -106,7 +106,7 @@ internal fun widestSample(def: MetricDef): MetricValue? {
     return when (def.kind) {
         MetricKind.NUMBER -> MetricValue.Num(w)
         MetricKind.SPAN -> MetricValue.Span(w, null, w)
-        MetricKind.STATE -> null
+        MetricKind.STATE, MetricKind.MULTI -> null
     }
 }
 
