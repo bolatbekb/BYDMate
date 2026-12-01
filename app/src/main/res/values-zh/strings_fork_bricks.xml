@@ -35,7 +35,7 @@
     <string name="bricks_label_phev_kmEv">EV里程</string>
     <string name="bricks_label_phev_kmHev">HEV里程</string>
     <string name="bricks_label_phev_evShare">EV占比</string>
-    <string name="bricks_label_unknown">器</string>
+    <string name="bricks_label_unknown">—</string>
     <string name="bricks_unit_pct">%</string>
     <string name="bricks_unit_kw">kW</string>
     <string name="bricks_unit_kwh">kWh</string>
@@ -62,7 +62,7 @@
     <string name="bricks_title_single">数值</string>
     <string name="bricks_title_player">播放器</string>
     <string name="bricks_title_buttons">按钮</string>
-    <string name="bricks_constructor">构</string>
-    <string name="bricks_collecting">建</string>
+    <string name="bricks_constructor">自定义主页</string>
+    <string name="bricks_collecting">正在收集数据…</string>
     <string name="bricks_plus_n">+%d</string>
 </resources>

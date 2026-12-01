@@ -35,7 +35,7 @@
     <string name="bricks_label_phev_kmEv">Пробег на EV</string>
     <string name="bricks_label_phev_kmHev">Пробег на HEV</string>
     <string name="bricks_label_phev_evShare">Доля EV</string>
-    <string name="bricks_label_unknown">н</string>
+    <string name="bricks_label_unknown">—</string>
     <string name="bricks_unit_pct">%</string>
     <string name="bricks_unit_kw">кВт</string>
     <string name="bricks_unit_kwh">кВт·ч</string>
@@ -62,7 +62,7 @@
     <string name="bricks_title_single">Значение</string>
     <string name="bricks_title_player">Плеер</string>
     <string name="bricks_title_buttons">Кнопки</string>
-    <string name="bricks_constructor">К</string>
-    <string name="bricks_collecting">о</string>
+    <string name="bricks_constructor">Конструктор</string>
+    <string name="bricks_collecting">Копим данные…</string>
     <string name="bricks_plus_n">+%d</string>
 </resources>

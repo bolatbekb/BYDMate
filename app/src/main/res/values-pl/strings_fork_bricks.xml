@@ -35,7 +35,7 @@
     <string name="bricks_label_phev_kmEv">km na EV</string>
     <string name="bricks_label_phev_kmHev">km na HEV</string>
     <string name="bricks_label_phev_evShare">Udział EV</string>
-    <string name="bricks_label_unknown">n</string>
+    <string name="bricks_label_unknown">—</string>
     <string name="bricks_unit_pct">%</string>
     <string name="bricks_unit_kw">kW</string>
     <string name="bricks_unit_kwh">kWh</string>
@@ -62,7 +62,7 @@
     <string name="bricks_title_single">Wartość</string>
     <string name="bricks_title_player">Odtwarzacz</string>
     <string name="bricks_title_buttons">Przyciski</string>
-    <string name="bricks_constructor">K</string>
-    <string name="bricks_collecting">o</string>
+    <string name="bricks_constructor">Konstruktor</string>
+    <string name="bricks_collecting">Zbieramy dane…</string>
     <string name="bricks_plus_n">+%d</string>
 </resources>
