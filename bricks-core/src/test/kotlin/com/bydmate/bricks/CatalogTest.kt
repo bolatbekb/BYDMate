@@ -4,7 +4,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
-import org.junit.Ignore
 import org.junit.Test
 
 class CatalogTest {
@@ -29,17 +28,26 @@ class CatalogTest {
         assertEquals(listOf("number", "gauge", "bar", "ring"), groupViews(Metrics.byKey("bat.soc")!!))
     }
 
-    @Ignore("templates on S/M/L in Task 3")
-    @Test fun templatesFitTheGridAndRoundTrip() {
+    @Test fun templatesAreFullSmlTilings() {
         for (phev in listOf(false, true)) {
             val l = Templates.default(phev)
-            l.pages.forEach { p -> p.bricks.forEach { b ->
-                assertTrue(Grid.inBounds(b.rect)); assertTrue(Grid.canPlace(p, b.rect, ignoreId = b.id))
-                assertNotNull(sizeOf(b.rect))
-            } }
-            assertEquals(l, LayoutJson.decode(LayoutJson.encode(l), BrickTypes.ALL.map { it.id }.toSet()) { setOf("standard") })
+            assertEquals(2, l.pages.size)
+            l.pages.forEach { p ->
+                assertEquals(72, p.bricks.sumOf { it.rect.w * it.rect.h }) // every cell used
+                p.bricks.forEach { b -> assertNotNull(sizeOf(b.rect)); assertTrue(Grid.inBounds(b.rect)); assertTrue(Grid.canPlace(p, b.rect, b.id)) }
+            }
+            val ids = l.pages.flatMap { p -> p.bricks.map { it.id } }
+            assertEquals(ids.size, ids.toSet().size)
+            assertEquals(l, LayoutJson.decode(LayoutJson.encode(l), BrickTypes.ALL.map { it.id }.toSet()) { setOf(STANDARD_DESIGN) })
         }
     }
+
+    @Test fun evPageOneExact() = assertEquals(
+        listOf("battery" to CellRect(0, 0, 4, 3), "climate" to CellRect(4, 0, 4, 3), "trip" to CellRect(8, 0, 4, 3),
+            "player" to CellRect(0, 3, 4, 3), "single" to CellRect(4, 3, 4, 3), "buttons" to CellRect(8, 3, 4, 3)),
+        Templates.default(false).pages[0].bricks.map { it.typeId to it.rect })
+
+    @Test fun secondOfATypeGetsSuffix() = assertEquals("t-battery-2", Templates.default(true).pages[1].bricks.first().id)
 
     @Test fun evTemplateHasNoPhevAndNoWeather() {
         val ev = Templates.default(false).pages.flatMap { it.bricks }.map { it.typeId }
