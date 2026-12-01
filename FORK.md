@@ -175,7 +175,7 @@ CWEBP_DIR=<папка с cwebp и dwebp> tools/webp.sh
   - два вызова `androidx.compose.material3.FilterChip(` с полным именем ведут на `com.bydmate.app.ui.skin.FilterChip(`: в `ui/dashboard/DashboardScreen.kt` и `ui/dashboard/DashboardDialogs.kt`;
   - `SocGreen` в `ui/theme/Color.kt` берёт акцент скина.
 
-Замены импортов и фон возвращает `tools/skin-imports.sh --apply`, а `--check` проверяет, что всё на месте. Список — `tools/skin-imports.list`: 54 файла в `[imports]`, 11 в `[background]`, 8 в `[skip]`.
+Замены импортов и фон возвращает `tools/skin-imports.sh --apply`, а `--check` проверяет, что всё на месте. Список — `tools/skin-imports.list`: 65 файлов в `[imports]` (12 экранов upstream 4.6.0 добавлены при слиянии 2026-12-01), 10 в `[background]`, 8 в `[skip]`.
 
 `--check` также сообщает:
 - импорт с псевдонимом (`… as M3Card`): его правят вручную, `--apply` его не трогает;

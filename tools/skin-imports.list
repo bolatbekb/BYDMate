@@ -74,6 +74,20 @@ app/src/main/kotlin/com/bydmate/app/ui/trips/TripsScreen.kt                     
 # welcome
 app/src/main/kotlin/com/bydmate/app/ui/welcome/WelcomeScreen.kt                 # Button, Card, FilterChip, OutlinedButton, OutlinedTextField, Text, TextButton, RoundedCornerShape
 
+# upstream 4.6.0: assistant setup, assistant settings, currency picker, QR code
+app/src/main/kotlin/com/bydmate/app/ui/components/QrCode.kt                     # RoundedCornerShape
+app/src/main/kotlin/com/bydmate/app/ui/settings/CurrencyPicker.kt               # Button, HorizontalDivider, OutlinedTextField, Text, TextButton, RoundedCornerShape
+app/src/main/kotlin/com/bydmate/app/ui/settings/SettingsAssistant.kt            # Card, Switch, Text, TextButton, RoundedCornerShape
+app/src/main/kotlin/com/bydmate/app/ui/settings/SettingsAssistantConnection.kt  # Card, Text, RoundedCornerShape
+app/src/main/kotlin/com/bydmate/app/ui/settings/SettingsAssistantSubpages.kt    # Card, Text, TextButton, RoundedCornerShape
+app/src/main/kotlin/com/bydmate/app/ui/setup/AssistantSetupScreen.kt            # HorizontalDivider, Text, RoundedCornerShape
+app/src/main/kotlin/com/bydmate/app/ui/setup/ButtonLearnPanel.kt                # Text
+app/src/main/kotlin/com/bydmate/app/ui/setup/KeyEntryPanel.kt                   # OutlinedTextField, Text, RoundedCornerShape
+app/src/main/kotlin/com/bydmate/app/ui/setup/RecognitionPanel.kt                # Text, RoundedCornerShape
+app/src/main/kotlin/com/bydmate/app/ui/setup/SetupComponents.kt                 # Button, OutlinedButton, Text, RoundedCornerShape
+app/src/main/kotlin/com/bydmate/app/ui/setup/TestPanel.kt                       # Text
+app/src/main/kotlin/com/bydmate/app/ui/setup/VoiceChooser.kt                    # Text, RoundedCornerShape
+
 [background]
 # .background(Brush.verticalGradient(listOf(NavyDark, NavyDeep))) -> .skinBackground() // fork: skin background
 app/src/main/kotlin/com/bydmate/app/ui/automation/AutomationScreen.kt
