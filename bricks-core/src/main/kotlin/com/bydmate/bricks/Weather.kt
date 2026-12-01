@@ -54,4 +54,5 @@ fun tempText(c: Double): String {
 }
 
 /** Two decimals, locale-independent; "-0.00" is shown as "0.00". */
-fun coordText(x: Double): String = String.format(Locale.ROOT, "%.2f", x).let { if (it == "-0.00") "0.00" else it }
+fun coordText(x: Double): String =
+    String.format(Locale.ROOT, "%.2f", Math.round(x * 100) / 100.0).let { if (it == "-0.00") "0.00" else it }
