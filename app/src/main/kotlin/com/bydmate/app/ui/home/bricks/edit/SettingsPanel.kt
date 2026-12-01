@@ -101,12 +101,15 @@ internal fun SettingsPanel(
         Column(Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 16.dp)) {
             LazyColumn(Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 item(key = "preview") { SettingsPreview(instance, values, deps, cell, gap) }
-                // The clock draws no caption, so it has no caption field.
-                if (instance.typeId != BrickTypes.CLOCK) item(key = "title") { TitleField(instance, onChange) }
+                // The clock and the weather draw no caption, so they have no caption field.
+                if (instance.typeId != BrickTypes.CLOCK && instance.typeId != BrickTypes.WEATHER) {
+                    item(key = "title") { TitleField(instance, onChange) }
+                }
                 when {
                     instance.typeId == BrickTypes.SINGLE -> singleMetricItems(instance, isPhev, size, onChange)
                     instance.typeId == BrickTypes.BUTTONS -> buttonsItems(instance, deps, size, onChange)
                     instance.typeId == BrickTypes.CLOCK -> clockItems(instance, onChange)
+                    instance.typeId == BrickTypes.WEATHER -> weatherItems(instance, onChange)
                     spec != null && spec.metrics.isNotEmpty() ->
                         groupMetricItems(instance, spec, isPhev, size, onChange)
                 }

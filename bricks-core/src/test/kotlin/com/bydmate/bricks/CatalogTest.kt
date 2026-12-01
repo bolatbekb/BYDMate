@@ -58,15 +58,16 @@ class CatalogTest {
 
     @Test fun sizesPerType() {
         val all = BrickSize.entries
-        listOf("battery", "climate", "trip", "phev", "single", "buttons", "clock").forEach { assertEquals(it, all, BrickTypes.byId(it)!!.sizes) }
+        listOf("battery", "climate", "trip", "phev", "single", "buttons", "clock", "weather").forEach { assertEquals(it, all, BrickTypes.byId(it)!!.sizes) }
         assertEquals(all - BrickSize.C1x1, BrickTypes.byId("player")!!.sizes)
     }
+    @Test fun weatherIsInfo() = assertEquals(CatalogGroup.INFO, BrickTypes.byId("weather")!!.group)
     @Test fun templatesUseAllowedSizes() = listOf(true, false).forEach { phev ->
         Templates.default(phev).pages.flatMap { it.bricks }.forEach { b -> assertTrue(b.id, sizeOf(b.rect)!! in allowedSizes(b.typeId)) }
     }
 
     @Test fun typeTablePinned() {
-        assertEquals(listOf("battery", "climate", "trip", "phev", "single", "player", "buttons", "clock"), BrickTypes.ALL.map { it.id })
+        assertEquals(listOf("battery", "climate", "trip", "phev", "single", "player", "buttons", "clock", "weather"), BrickTypes.ALL.map { it.id })
         sizesPerType()
         assertEquals(listOf("phev"), BrickTypes.ALL.filter { it.phevOnly }.map { it.id })
         assertEquals("graph15", BrickTypes.byId("battery")!!.defaultViews["bat.power"])
@@ -78,8 +79,8 @@ class CatalogTest {
     }
 
     @Test fun catalogOrderAndPhev() {
-        assertEquals(listOf("battery", "climate", "trip", "clock", "player", "buttons", "single"), Catalog.types(false).map { it.id })
-        assertEquals(listOf("battery", "phev", "climate", "trip", "clock", "player", "buttons", "single"), Catalog.types(true).map { it.id })
+        assertEquals(listOf("battery", "climate", "trip", "clock", "weather", "player", "buttons", "single"), Catalog.types(false).map { it.id })
+        assertEquals(listOf("battery", "phev", "climate", "trip", "clock", "weather", "player", "buttons", "single"), Catalog.types(true).map { it.id })
     }
 
     @Test fun areaFitFirst() {

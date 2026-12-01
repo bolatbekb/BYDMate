@@ -44,6 +44,12 @@ class WeatherPlanTest {
         assertEquals(listOf(WeatherStep.Fetch(auto, 55.76, 37.62)), WeatherSchedule.steps(setOf(auto), emptyMap(), 55.7558 to 37.6173, 0))
         assertEquals(listOf(WeatherStep.Fetch(msq, 59.94, 30.31)), WeatherSchedule.steps(setOf(msq), emptyMap(), 59.9386 to 30.3141, 0))
     }
+    @Test fun badGpsFallsBackToCityOrNoPlace() {
+        assertEquals(listOf(WeatherStep.Fetch(msq, 55.76, 37.62)), WeatherSchedule.steps(setOf(msq), emptyMap(), 91.0 to 1.0, 0))
+        assertEquals(listOf(WeatherStep.Mark(auto, WeatherIssue.NO_PLACE)), WeatherSchedule.steps(setOf(auto), emptyMap(), Double.NaN to 1.0, 0))
+        assertNull(auto.place(1.0 to 181.0))
+        assertNull(WeatherQuery(WeatherCity("X", 95.0, 1.0)).place(null))
+    }
     @Test fun cityWhenNoGps() = assertEquals(listOf(WeatherStep.Fetch(msq, 55.76, 37.62)),
         WeatherSchedule.steps(setOf(msq), emptyMap(), null, 0))
     @Test fun stepsSortedByKey() = assertEquals(listOf(msq, auto),

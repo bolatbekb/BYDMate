@@ -2,16 +2,24 @@ package com.bydmate.app.fork.bricks.weather
 
 import com.bydmate.bricks.WeatherParseException
 import com.bydmate.bricks.WeatherProvider
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
+import okhttp3.mockwebserver.SocketPolicy
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 import java.io.IOException
+import java.util.concurrent.TimeUnit
 
 class WeatherSourcesTest {
     private val server = MockWebServer()
@@ -52,6 +60,17 @@ class WeatherSourcesTest {
         val e = runCatching { OpenMeteoSource(http, base()).fetch(91.0, 1.0, 1L) }.exceptionOrNull()
         assertTrue("$e", e is IllegalArgumentException)
         assertEquals(0, server.requestCount)
+    }
+
+    @Test fun cancelFreesTheCall() = runBlocking {
+        server.enqueue(MockResponse().setSocketPolicy(SocketPolicy.NO_RESPONSE))
+        val client = OkHttpClient()
+        val job = launch(Dispatchers.Default) { OpenMeteoSource(client, base()).fetch(1.0, 1.0, 1L) }
+        assertNotNull(server.takeRequest(5, TimeUnit.SECONDS))
+        assertEquals(1, client.dispatcher.runningCallsCount())
+        withTimeout(5_000) { job.cancelAndJoin() }
+        withTimeout(5_000) { while (client.dispatcher.runningCallsCount() > 0) delay(20) }
+        assertEquals(0, client.dispatcher.runningCallsCount())
     }
 
     @Test fun sourceForEveryProvider() {

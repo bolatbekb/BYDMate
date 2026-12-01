@@ -80,7 +80,8 @@ internal class WeatherBook {
 
     /**
      * Prunes the states to [queries], then marks or fetches what [WeatherSchedule.steps] says.
-     * Offline (any failure) keeps the last report; coordinates out of range count as no place.
+     * Offline (any failure) keeps the last report. A place out of range never gets here:
+     * [WeatherQuery.place] drops it, so it is «no place» before any request.
      * Returns whether a fetch succeeded.
      */
     suspend fun tick(queries: Set<WeatherQuery>, gps: Pair<Double, Double>?, nowMs: Long, source: WeatherSource): Boolean {
@@ -100,8 +101,6 @@ internal class WeatherBook {
                         WeatherSchedule.ok(source.fetch(step.lat, step.lon, nowMs), nowMs).also { ok = true }
                     } catch (e: CancellationException) {
                         throw e
-                    } catch (_: IllegalArgumentException) {
-                        WeatherSchedule.failed(_state.value[step.query.key], WeatherIssue.NO_PLACE, nowMs)
                     } catch (@Suppress("TooGenericExceptionCaught") _: Exception) {
                         // IOException, WeatherParseException, or anything OkHttp throws: keep the last report.
                         WeatherSchedule.failed(_state.value[step.query.key], WeatherIssue.OFFLINE, nowMs)

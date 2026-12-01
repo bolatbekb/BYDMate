@@ -156,4 +156,30 @@
     <string name="bricks_clock_polar_night">Полярная ночь</string>
     <string name="bricks_clock_am">AM</string>
     <string name="bricks_clock_pm">PM</string>
+
+    <!-- «Погода» (plan 3a) -->
+    <string name="bricks_title_weather">Погода</string>
+    <string name="bricks_set_weather_city">Город (если нет GPS)</string>
+    <string name="bricks_weather_find">Найти</string>
+    <string name="bricks_weather_city_found">Найдено: %1$s</string>
+    <string name="bricks_weather_city_not_found">Город не найден</string>
+    <string name="bricks_weather_place_gps">Сейчас: по GPS машины</string>
+    <string name="bricks_weather_place_city">Сейчас: %1$s</string>
+    <string name="bricks_weather_no_place">Нет места: укажите город</string>
+    <string name="bricks_weather_offline">Нет связи</string>
+    <string name="bricks_weather_updated">Обновлено %1$s</string>
+    <string name="bricks_weather_evening">Вечером</string>
+    <string name="bricks_weather_morning">Утром</string>
+    <string name="bricks_weather_net_note">Координаты, округлённые до ~1 км, уходят в Open-Meteo раз в 30 минут, пока кирпичик на главной</string>
+    <string name="bricks_wx_clear">Ясно</string>
+    <string name="bricks_wx_partly">Переменная облачность</string>
+    <string name="bricks_wx_cloudy">Пасмурно</string>
+    <string name="bricks_wx_fog">Туман</string>
+    <string name="bricks_wx_drizzle">Морось</string>
+    <string name="bricks_wx_rain">Дождь</string>
+    <string name="bricks_wx_showers">Ливень</string>
+    <string name="bricks_wx_sleet">Мокрый снег</string>
+    <string name="bricks_wx_snow">Снег</string>
+    <string name="bricks_wx_thunder">Гроза</string>
+    <string name="bricks_wx_unknown">Нет данных</string>
 </resources>

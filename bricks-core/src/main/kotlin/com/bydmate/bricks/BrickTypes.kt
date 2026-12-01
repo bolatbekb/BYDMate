@@ -69,6 +69,7 @@ object BrickTypes {
         plain(PLAYER, CatalogGroup.MEDIA, BrickSize.entries - BrickSize.C1x1),
         plain(BUTTONS, CatalogGroup.BUTTONS),
         plain(CLOCK, CatalogGroup.INFO),
+        plain(WEATHER, CatalogGroup.INFO),
     )
 
     private val index = ALL.associateBy { it.id }

@@ -75,10 +75,26 @@ class BrickWeatherTest {
         assertEquals(WeatherIssue.OFFLINE, book.state.value[city.key]?.issue)
     }
 
-    @Test fun badCoordinatesAreNoPlace() = runBlocking {
+    @Test fun illegalArgumentFromTheSourceIsOffline() = runBlocking {
+        // OkHttp throws IllegalArgumentException for a URL it cannot build: a failure, not «no place».
         val book = WeatherBook()
-        book.tick(setOf(city), null, 0L, Fake(IllegalArgumentException("coordinates out of range")))
-        assertEquals(WeatherIssue.NO_PLACE, book.state.value[city.key]?.issue)
+        book.load(mapOf(city.key to report(4.0, 0L)))
+        book.tick(setOf(city), null, WeatherSchedule.REFRESH_MS, Fake(IllegalArgumentException("unexpected url")))
+        val st = book.state.value[city.key]!!
+        assertEquals(WeatherIssue.OFFLINE, st.issue)
+        assertEquals(4.0, st.report!!.now.tempC, 0.0)
+    }
+
+    @Test fun badGpsIsNoPlaceWithoutRequestOrFlicker() = runBlocking {
+        val book = WeatherBook(); val src = Fake()
+        book.tick(setOf(auto), 91.0 to 10.0, 0L, src)
+        assertEquals(WeatherIssue.NO_PLACE, book.state.value[auto.key]?.issue)
+        book.tick(setOf(auto), 91.0 to 10.0, 1L, src)
+        assertEquals(WeatherIssue.NO_PLACE, book.state.value[auto.key]?.issue)
+        assertTrue(src.calls.isEmpty())
+        // a bad fix with a city falls back to the city
+        book.tick(setOf(city), Double.NaN to 0.0, 2L, src)
+        assertEquals(listOf(55.79 to 49.12), src.calls)
     }
 
     @Test fun cachedFreshReportNeedsNoNetwork() = runBlocking {

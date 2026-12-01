@@ -71,6 +71,7 @@ fun brickTitleRes(typeId: String): Int = when (typeId) {
     BrickTypes.PLAYER -> R.string.bricks_title_player
     BrickTypes.BUTTONS -> R.string.bricks_title_buttons
     BrickTypes.CLOCK -> R.string.bricks_title_clock
+    BrickTypes.WEATHER -> R.string.bricks_title_weather
     else -> R.string.bricks_label_unknown
 }
 

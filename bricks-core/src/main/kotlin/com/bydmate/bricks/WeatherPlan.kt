@@ -17,8 +17,7 @@ object WeatherExtra {
         val name = extra[CITY]?.trim().orEmpty()
         val lat = extra[LAT]?.toDoubleOrNull()
         val lon = extra[LON]?.toDoubleOrNull()
-        val ok = name.isNotEmpty() && lat != null && lon != null &&
-            lat.isFinite() && lon.isFinite() && lat in -90.0..90.0 && lon in -180.0..180.0
+        val ok = name.isNotEmpty() && lat != null && lon != null && validPlace(lat, lon)
         return WeatherSettings(if (ok) WeatherCity(name, round2(lat!!), round2(lon!!)) else null)
     }
 
@@ -28,15 +27,23 @@ object WeatherExtra {
     }
 }
 
+/** Finite latitude and longitude in range. */
+fun validPlace(lat: Double, lon: Double): Boolean =
+    lat.isFinite() && lon.isFinite() && lat in -90.0..90.0 && lon in -180.0..180.0
+
 internal fun round2(x: Double): Double = Math.round(x * 100) / 100.0
 
 /** One forecast request: the brick's city, or null for «where the car is» (GPS). */
 data class WeatherQuery(val city: WeatherCity?) {
     val key: String get() = if (city == null) "open-meteo|auto" else "open-meteo|${coordText(city.lat)},${coordText(city.lon)}"
 
-    /** GPS wins, else the city; rounded to 2 decimals. */
+    /**
+     * GPS wins, else the city; rounded to 2 decimals. A place out of range (or not finite) does not
+     * count, so it never reaches a request and is «no place» on every tick alike.
+     */
     fun place(gps: Pair<Double, Double>?): Pair<Double, Double>? {
-        val p = gps ?: city?.let { it.lat to it.lon } ?: return null
+        val p = gps?.takeIf { validPlace(it.first, it.second) }
+            ?: city?.let { it.lat to it.lon }?.takeIf { validPlace(it.first, it.second) } ?: return null
         return round2(p.first) to round2(p.second)
     }
 }

@@ -156,4 +156,30 @@
     <string name="bricks_clock_polar_night">Polar night</string>
     <string name="bricks_clock_am">AM</string>
     <string name="bricks_clock_pm">PM</string>
+
+    <!-- «Погода» (plan 3a) -->
+    <string name="bricks_title_weather">Weather</string>
+    <string name="bricks_set_weather_city">City (when there is no GPS)</string>
+    <string name="bricks_weather_find">Find</string>
+    <string name="bricks_weather_city_found">Found: %1$s</string>
+    <string name="bricks_weather_city_not_found">City not found</string>
+    <string name="bricks_weather_place_gps">Now: by the car\'s GPS</string>
+    <string name="bricks_weather_place_city">Now: %1$s</string>
+    <string name="bricks_weather_no_place">No place: set a city</string>
+    <string name="bricks_weather_offline">Offline</string>
+    <string name="bricks_weather_updated">Updated %1$s</string>
+    <string name="bricks_weather_evening">Evening</string>
+    <string name="bricks_weather_morning">Morning</string>
+    <string name="bricks_weather_net_note">Coordinates rounded to ~1 km go to Open-Meteo every 30 minutes while the brick is on the home</string>
+    <string name="bricks_wx_clear">Clear</string>
+    <string name="bricks_wx_partly">Partly cloudy</string>
+    <string name="bricks_wx_cloudy">Cloudy</string>
+    <string name="bricks_wx_fog">Fog</string>
+    <string name="bricks_wx_drizzle">Drizzle</string>
+    <string name="bricks_wx_rain">Rain</string>
+    <string name="bricks_wx_showers">Showers</string>
+    <string name="bricks_wx_sleet">Sleet</string>
+    <string name="bricks_wx_snow">Snow</string>
+    <string name="bricks_wx_thunder">Thunderstorm</string>
+    <string name="bricks_wx_unknown">No data</string>
 </resources>

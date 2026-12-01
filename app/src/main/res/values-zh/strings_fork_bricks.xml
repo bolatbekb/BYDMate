@@ -156,4 +156,30 @@
     <string name="bricks_clock_polar_night">极夜</string>
     <string name="bricks_clock_am">上午</string>
     <string name="bricks_clock_pm">下午</string>
+
+    <!-- «Погода» (plan 3a) -->
+    <string name="bricks_title_weather">天气</string>
+    <string name="bricks_set_weather_city">城市（无 GPS 时）</string>
+    <string name="bricks_weather_find">查找</string>
+    <string name="bricks_weather_city_found">已找到：%1$s</string>
+    <string name="bricks_weather_city_not_found">未找到城市</string>
+    <string name="bricks_weather_place_gps">当前：车辆 GPS</string>
+    <string name="bricks_weather_place_city">当前：%1$s</string>
+    <string name="bricks_weather_no_place">没有位置：请设置城市</string>
+    <string name="bricks_weather_offline">无网络</string>
+    <string name="bricks_weather_updated">更新于 %1$s</string>
+    <string name="bricks_weather_evening">晚上</string>
+    <string name="bricks_weather_morning">早上</string>
+    <string name="bricks_weather_net_note">模块在主页上时，约 1 公里精度的坐标每 30 分钟发送给 Open-Meteo 一次</string>
+    <string name="bricks_wx_clear">晴朗</string>
+    <string name="bricks_wx_partly">多云间晴</string>
+    <string name="bricks_wx_cloudy">阴天</string>
+    <string name="bricks_wx_fog">有雾</string>
+    <string name="bricks_wx_drizzle">毛毛雨</string>
+    <string name="bricks_wx_rain">下雨</string>
+    <string name="bricks_wx_showers">阵雨</string>
+    <string name="bricks_wx_sleet">雨夹雪</string>
+    <string name="bricks_wx_snow">下雪</string>
+    <string name="bricks_wx_thunder">雷暴</string>
+    <string name="bricks_wx_unknown">无数据</string>
 </resources>
