@@ -135,8 +135,12 @@ object DemoCar {
         )
     }
 
-    /** A 12-minute cycle by wall clock: 10 minutes of driving, then 2 minutes parked (gear P, climate on). */
-    internal fun isParked(nowMs: Long): Boolean = nowMs % CYCLE_MS >= DRIVE_MS
+    /**
+     * A 12-minute cycle by wall clock: 10 minutes of driving, then 2 minutes parked (gear P, climate on);
+     * always parked while the demo setting «Машина на стоянке» is on.
+     */
+    internal fun isParked(nowMs: Long, forced: Boolean = DemoMode.parked): Boolean =
+        forced || nowMs % CYCLE_MS >= DRIVE_MS
 
     /**
      * The engine runs every other 10 s (by wall clock), idling around 1 150–1 450 rpm, so the

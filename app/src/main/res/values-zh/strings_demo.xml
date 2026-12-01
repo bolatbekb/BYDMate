@@ -4,4 +4,6 @@
     <string name="settings_demo_header">演示</string>
     <string name="settings_demo_title">演示模式</string>
     <string name="settings_demo_desc">模拟行驶中的车辆及三个月的历史数据，用于评估外观。不会影响您的数据。应用将重新启动。</string>
+    <string name="settings_demo_parked_title">车辆驻车</string>
+    <string name="settings_demo_parked_desc">演示车辆停在 P 挡不行驶，例如用于打开自定义主页编辑器。</string>
 </resources>

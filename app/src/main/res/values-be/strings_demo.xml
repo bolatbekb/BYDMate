@@ -4,4 +4,6 @@
     <string name="settings_demo_header">Дэма</string>
     <string name="settings_demo_title">Дэма-рэжым</string>
     <string name="settings_demo_desc">Імітацыя машыны ў паездцы і тры месяцы гісторыі, каб ацаніць афармленне. Вашы даныя не закранаюцца. Праграма перазапусціцца.</string>
+    <string name="settings_demo_parked_title">Машына на стаянцы</string>
+    <string name="settings_demo_parked_desc">Дэма-машына стаіць на P і не едзе — напрыклад, каб адкрыць рэдактар «Канструктара».</string>
 </resources>
