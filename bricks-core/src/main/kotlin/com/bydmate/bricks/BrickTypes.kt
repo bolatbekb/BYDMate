@@ -3,16 +3,17 @@ package com.bydmate.bricks
 /** [supported] null = all metrics of the type. */
 data class DesignSpec(val id: String, val supported: Set<String>? = null)
 
+enum class CatalogGroup { ENERGY, PHEV, CLIMATE, TRIPS, MEDIA, BUTTONS, SINGLE }
+
 data class BrickTypeSpec(
     val id: String,
-    val minW: Int,
-    val minH: Int,
-    val maxW: Int,
-    val maxH: Int,
     val metrics: List<String>,
     val defaults: List<String>,
     val designs: List<DesignSpec>,
+    val group: CatalogGroup,
     val phevOnly: Boolean = false,
+    val sizes: List<BrickSize> = BrickSize.entries,
+    val defaultViews: Map<String, String> = emptyMap(),
 )
 
 object BrickTypes {
@@ -28,17 +29,42 @@ object BrickTypes {
 
     private fun keys(prefix: String) = Metrics.ALL.map { it.key }.filter { it.startsWith("$prefix.") }
 
-    private fun group(id: String, prefix: String, defaults: List<String>, phevOnly: Boolean = false) =
-        BrickTypeSpec(id, 3, 2, 12, 6, keys(prefix), defaults.map { "$prefix.$it" }, standard, phevOnly)
+    private fun group(
+        id: String,
+        prefix: String,
+        catalog: CatalogGroup,
+        defaults: List<String>,
+        views: Map<String, String> = emptyMap(),
+        phevOnly: Boolean = false,
+    ) = BrickTypeSpec(
+        id, keys(prefix), defaults.map { "$prefix.$it" }, standard, catalog, phevOnly,
+        defaultViews = views.mapKeys { "$prefix.${it.key}" },
+    )
+
+    private fun plain(id: String, catalog: CatalogGroup) =
+        BrickTypeSpec(id, emptyList(), emptyList(), standard, catalog)
 
     val ALL: List<BrickTypeSpec> = listOf(
-        group(BATTERY, "bat", listOf("soc", "power", "temp", "remain")),
-        group(CLIMATE, "climate", listOf("inside", "outside", "set", "ac", "auto")),
-        group(TRIP, "trip", listOf("km", "kwh", "consumption")),
-        group(PHEV, "phev", listOf("fuel", "mode", "rpm", "fuelRange"), phevOnly = true),
-        BrickTypeSpec(SINGLE, 2, 1, 6, 6, emptyList(), emptyList(), standard),
-        BrickTypeSpec(PLAYER, 4, 2, 12, 6, emptyList(), emptyList(), standard),
-        BrickTypeSpec(BUTTONS, 2, 1, 12, 6, emptyList(), emptyList(), standard),
+        group(
+            BATTERY, "bat", CatalogGroup.ENERGY,
+            listOf("soc", "power", "temp", "remain", "soh", "cellDelta", "voltage", "current"),
+            mapOf("soc" to "ring", "power" to "graph15", "temp" to "bar"),
+        ),
+        group(
+            CLIMATE, "climate", CatalogGroup.CLIMATE,
+            listOf("inside", "outside", "ac", "set", "auto", "fan", "recirc", "compressor"),
+            mapOf("compressor" to "graph15"),
+        ),
+        group(TRIP, "trip", CatalogGroup.TRIPS, listOf("km", "consumption", "kwh", "duration", "avgSpeed")),
+        group(
+            PHEV, "phev", CatalogGroup.PHEV,
+            listOf("fuel", "mode", "rpm", "fuelRange", "evShare", "fuelTotal", "kmEv", "kmHev"),
+            mapOf("fuel" to "bar", "rpm" to "graph5", "evShare" to "ring"),
+            phevOnly = true,
+        ),
+        plain(SINGLE, CatalogGroup.SINGLE),
+        plain(PLAYER, CatalogGroup.MEDIA),
+        plain(BUTTONS, CatalogGroup.BUTTONS),
     )
 
     private val index = ALL.associateBy { it.id }

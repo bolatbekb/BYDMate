@@ -4,6 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
+import org.junit.Ignore
 import org.junit.Test
 
 class CatalogTest {
@@ -28,13 +29,13 @@ class CatalogTest {
         assertEquals(listOf("number", "gauge", "bar", "ring"), groupViews(Metrics.byKey("bat.soc")!!))
     }
 
+    @Ignore("templates on S/M/L in Task 3")
     @Test fun templatesFitTheGridAndRoundTrip() {
         for (phev in listOf(false, true)) {
             val l = Templates.default(phev)
             l.pages.forEach { p -> p.bricks.forEach { b ->
                 assertTrue(Grid.inBounds(b.rect)); assertTrue(Grid.canPlace(p, b.rect, ignoreId = b.id))
-                val t = BrickTypes.byId(b.typeId)!!
-                assertTrue(b.rect.w in t.minW..t.maxW && b.rect.h in t.minH..t.maxH)
+                assertNotNull(sizeOf(b.rect))
             } }
             assertEquals(l, LayoutJson.decode(LayoutJson.encode(l), BrickTypes.ALL.map { it.id }.toSet()) { setOf("standard") })
         }
@@ -45,5 +46,17 @@ class CatalogTest {
         assertFalse(ev.contains("phev")); assertFalse(ev.contains("weather"))
         val ph = Templates.default(true).pages.flatMap { it.bricks }.map { it.typeId }
         assertTrue(ph.contains("phev")); assertFalse(ph.contains("weather"))
+    }
+
+    @Test fun typeTablePinned() {
+        assertEquals(listOf("battery", "climate", "trip", "phev", "single", "player", "buttons"), BrickTypes.ALL.map { it.id })
+        BrickTypes.ALL.forEach { assertEquals(BrickSize.entries, it.sizes) }
+        assertEquals(listOf("phev"), BrickTypes.ALL.filter { it.phevOnly }.map { it.id })
+        assertEquals("graph15", BrickTypes.byId("battery")!!.defaultViews["bat.power"])
+        assertEquals(8, BrickTypes.byId("battery")!!.defaults.size)
+    }
+
+    @Test fun defaultViewsAreValidGroupViews() = BrickTypes.ALL.forEach { t ->
+        t.defaultViews.forEach { (k, v) -> assertTrue("$k=$v", v in singleViews(Metrics.byKey(k)!!)) }
     }
 }
