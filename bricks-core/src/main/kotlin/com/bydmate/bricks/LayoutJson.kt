@@ -27,8 +27,8 @@ object LayoutJson {
         val th = JSONObject()
         for ((k, t) in s.thresholds) {
             val o = JSONObject()
-            t.warn?.let { o.put("warn", it) }
-            t.alarm?.let { o.put("alarm", it) }
+            t.warn?.takeIf { it.isFinite() }?.let { o.put("warn", it) }
+            t.alarm?.takeIf { it.isFinite() }?.let { o.put("alarm", it) }
             o.put("above", t.above)
             th.put(k, o)
         }
@@ -90,15 +90,15 @@ object LayoutJson {
     private fun decodeSettings(sj: JSONObject?): BrickSettings {
         if (sj == null) return BrickSettings()
         val metrics = sj.optJSONArray("metrics")?.let { a ->
-            (0 until a.length()).mapNotNull { a.optString(it, "").ifEmpty { null } }
+            (0 until a.length()).mapNotNull { (a.opt(it) as? String)?.ifEmpty { null } }
         } ?: emptyList()
         val thresholds = LinkedHashMap<String, Thresholds>()
         sj.optJSONObject("thresholds")?.let { o ->
             for (k in o.keys()) {
                 val t = o.optJSONObject(k) ?: continue
                 thresholds[k] = Thresholds(
-                    warn = if (t.has("warn") && !t.isNull("warn")) t.optDouble("warn") else null,
-                    alarm = if (t.has("alarm") && !t.isNull("alarm")) t.optDouble("alarm") else null,
+                    warn = if (t.has("warn") && !t.isNull("warn")) t.optDouble("warn").takeIf { it.isFinite() } else null,
+                    alarm = if (t.has("alarm") && !t.isNull("alarm")) t.optDouble("alarm").takeIf { it.isFinite() } else null,
                     above = t.optBoolean("above", true),
                 )
             }
@@ -116,7 +116,7 @@ object LayoutJson {
     private fun stringMap(o: JSONObject?): Map<String, String> {
         if (o == null) return emptyMap()
         val m = LinkedHashMap<String, String>()
-        for (k in o.keys()) m[k] = o.optString(k)
+        for (k in o.keys()) (o.opt(k) as? String)?.let { m[k] = it }
         return m
     }
 }
