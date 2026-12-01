@@ -15,4 +15,9 @@ class BrickGeometryTest {
         assertEquals(1920f - 4f, b.x + b.w)
         assertEquals(720f - 4f, b.y + b.h)
     }
+
+    @Test fun dropSnapsAndClamps() {
+        assertEquals(CellRect(2, 0, 3, 2), dropCell(CellRect(0, 0, 3, 2), 250f, -50f, CellSize(160f, 120f)))
+        assertEquals(CellRect(9, 4, 3, 2), dropCell(CellRect(0, 0, 3, 2), 5000f, 5000f, CellSize(160f, 120f)))
+    }
 }

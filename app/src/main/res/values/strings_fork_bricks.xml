@@ -82,4 +82,11 @@
     <string name="bricks_terrain_mountain">Горы</string>
     <string name="bricks_terrain_rock">Камни</string>
     <string name="bricks_terrain_smart">Умный</string>
+    <!-- editor (plan 2, Task 11) -->
+    <string name="bricks_edit_parked">Редактирование — на стоянке</string>
+    <string name="bricks_size_s">S</string>
+    <string name="bricks_size_m">M</string>
+    <string name="bricks_size_l">L</string>
+    <string name="bricks_edit_delete">Удалить</string>
+    <string name="bricks_edit_settings">Настройки</string>
 </resources>

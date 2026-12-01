@@ -26,6 +26,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -36,6 +38,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.compose.ui.res.stringResource
+import com.bydmate.app.R
+import com.bydmate.app.service.TrackingService
+import com.bydmate.app.ui.home.bricks.edit.BricksHint
+import com.bydmate.app.ui.home.bricks.edit.EditGrid
+import com.bydmate.app.ui.home.bricks.edit.longPressAnywhere
+import com.bydmate.bricks.EditSession
+import com.bydmate.bricks.ParkGate
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
@@ -88,8 +99,37 @@ fun BricksHome(
     val context = LocalContext.current
     val phevFlow = remember(state) { state.map { it.vehicleKind == VehicleKind.HYBRID }.distinctUntilChanged() }
     val isPhev by phevFlow.collectAsStateWithLifecycle(remember(state) { startsPhev(state) })
-    val layout = remember(isPhev) {
-        BrickLayoutStore(context.getSharedPreferences(BrickLayoutStore.PREFS_NAME, Context.MODE_PRIVATE)).load(isPhev)
+    val store = remember(context) {
+        BrickLayoutStore(context.getSharedPreferences(BrickLayoutStore.PREFS_NAME, Context.MODE_PRIVATE))
+    }
+    var saved by remember(isPhev) { mutableStateOf(store.load(isPhev)) }
+    // The edit session (null: not editing); while it runs, the home shows its layout.
+    var session by remember { mutableStateOf<EditSession?>(null) }
+    val layout = session?.current ?: saved
+    var hint by remember { mutableStateOf<Int?>(null) }
+
+    /** Ends the session as «Готово»: a changed layout is written and becomes the saved one. */
+    fun done() {
+        session?.finish()?.let { store.save(it); saved = it }
+        session = null
+    }
+
+    // Leaving the home (another tab, the screen stopped) ends the session as «Готово» (ruling 12).
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val doneNow by rememberUpdatedState(::done)
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_STOP) doneNow() }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+            doneNow()
+        }
+    }
+    // The park gate: gear and speed; the car moving off ends the session as «Готово» (ruling 12).
+    val parkFlow = remember { TrackingService.lastData.map { it?.gear to it?.speed }.distinctUntilChanged() }
+    val park by parkFlow.collectAsStateWithLifecycle(remember { startsPark() })
+    LaunchedEffect(session != null, park) {
+        if (session != null && ParkGate.mustLeave(park.first, park.second)) done()
     }
     LaunchedEffect(layout, isPhev) {
         // The core keys do not filter a single brick's metric by availability; do it here.
@@ -104,6 +144,19 @@ fun BricksHome(
 
     val pageCount by rememberUpdatedState(pages.size)
     val pager = rememberPagerState { pageCount }
+    val shownLayout by rememberUpdatedState(layout)
+    val editPage = session?.page
+    LaunchedEffect(editPage) { if (editPage != null) pager.scrollToPage(editPage) }
+    val onLongPress = remember(pager, isPhev) {
+        {
+            val (gear, speed) = park
+            if (ParkGate.canEnter(gear, speed)) {
+                session = EditSession(saved, saved).onPage(pager.currentPage)
+            } else {
+                hint = R.string.bricks_edit_parked
+            }
+        }
+    }
     val shown = rememberPageValues(state, pager, pages, isPhev)
     val deps by rememberUpdatedState(
         remember(music, controls, tabs, onTab, context) { BrickDeps(music, controls, tabs, onTab, appLauncher(context)) },
@@ -119,23 +172,35 @@ fun BricksHome(
         LocalGr provides graphitePaletteFor(skin.isGraphite),
         LocalGrLook provides graphiteLookFor(skin.isGraphite),
     ) {
-        // The grid's cells keep half a gap round every brick, so the padding is the edge less that half.
-        Column(Modifier.fillMaxSize().padding(horizontal = EDGE - GAP / 2, vertical = GAP / 2)) {
-            if (statusShown()) {
-                BricksStatusBar(skin.isGraphite, Modifier.padding(horizontal = GAP / 2))
-            }
-            // A composed page is not recomposed when only the captures of the page lambda change, so the
-            // pages read what changes from state ([shown], [deps]), and a new layout builds a new pager
-            // content (the pager state, and so the page on screen, stays).
-            key(layout) {
-                HorizontalPager(state = pager, modifier = Modifier.fillMaxWidth().weight(1f)) { index ->
-                    val page = pages.getOrNull(index) ?: return@HorizontalPager
-                    val bricks = remember(page, isPhev) { visibleBricks(page, isPhev) }
-                    val now = shown.value
-                    BrickGrid(bricks, if (now.page == index) now.values else emptyMap(), deps)
+        // A long press anywhere, over the player's and the buttons' own taps, opens the editor when parked.
+        Box(Modifier.fillMaxSize().longPressAnywhere(session == null, onLongPress)) {
+            // The grid's cells keep half a gap round every brick, so the padding is the edge less that half.
+            Column(Modifier.fillMaxSize().padding(horizontal = EDGE - GAP / 2, vertical = GAP / 2)) {
+                if (statusShown()) {
+                    BricksStatusBar(skin.isGraphite, Modifier.padding(horizontal = GAP / 2))
                 }
+                // A composed page is not recomposed when only the captures of the page lambda change, so the
+                // pages read what changes from state ([shownLayout], [session], [shown], [deps]); the pager
+                // state, and so the page on screen, stays. No swipe while editing (ruling 14).
+                HorizontalPager(
+                    state = pager,
+                    modifier = Modifier.fillMaxWidth().weight(1f),
+                    userScrollEnabled = session == null,
+                ) { index ->
+                    val page = shownLayout.pages.getOrNull(index) ?: return@HorizontalPager
+                    val now = shown.value
+                    val values = if (now.page == index) now.values else emptyMap()
+                    val editing = session
+                    if (editing != null && editing.page == index) {
+                        EditGrid(editing, values, deps, GAP, onSession = { session = it }, onSettings = { /* Task 13 */ })
+                    } else {
+                        val bricks = remember(page, isPhev) { visibleBricks(page, isPhev) }
+                        BrickGrid(bricks, values, deps)
+                    }
+                }
+                if (pages.size > 1 && BricksHomeSettings.pageDots) PageDots(pages.size, pager)
             }
-            if (pages.size > 1 && BricksHomeSettings.pageDots) PageDots(pages.size, pager)
+            BricksHint(hint?.let { stringResource(it) }) { hint = null }
         }
     }
 }
@@ -216,3 +281,6 @@ private fun appLauncher(context: Context): (String) -> Unit = { pkg ->
 
 /** The car type the first frame uses, so a PHEV never flashes the EV template; later changes come from the flow. */
 private fun startsPhev(state: StateFlow<DashboardUiState>): Boolean = state.value.vehicleKind == VehicleKind.HYBRID
+
+/** Gear and speed for the first frame of the park gate; later changes come from the flow. */
+private fun startsPark(): Pair<Int?, Int?> = TrackingService.lastData.value.let { it?.gear to it?.speed }

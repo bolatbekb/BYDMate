@@ -82,4 +82,11 @@
     <string name="bricks_terrain_mountain">Mountain</string>
     <string name="bricks_terrain_rock">Rock</string>
     <string name="bricks_terrain_smart">Smart</string>
+    <!-- editor (plan 2, Task 11) -->
+    <string name="bricks_edit_parked">Editing only when parked</string>
+    <string name="bricks_size_s">S</string>
+    <string name="bricks_size_m">M</string>
+    <string name="bricks_size_l">L</string>
+    <string name="bricks_edit_delete">Delete</string>
+    <string name="bricks_edit_settings">Settings</string>
 </resources>

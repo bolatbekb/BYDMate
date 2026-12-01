@@ -2,6 +2,7 @@ package com.bydmate.app.ui.home.bricks
 
 import com.bydmate.bricks.CellRect
 import com.bydmate.bricks.Grid
+import kotlin.math.roundToInt
 
 /** One grid cell of the «Конструктор» home, in the caller's units (px or dp). */
 data class CellSize(val w: Float, val h: Float)
@@ -22,3 +23,12 @@ fun brickBounds(r: CellRect, c: CellSize, gap: Float): BrickBox {
         h = r.h * c.h - gap,
     )
 }
+
+/**
+ * Where a brick at [r] lands after a drag by [dx], [dy] (the units of [c]): the drag rounded to whole
+ * cells, the rect kept inside the grid. Its size does not change.
+ */
+fun dropCell(r: CellRect, dx: Float, dy: Float, c: CellSize): CellRect = r.copy(
+    col = (r.col + (dx / c.w).roundToInt()).coerceIn(0, Grid.COLS - r.w),
+    row = (r.row + (dy / c.h).roundToInt()).coerceIn(0, Grid.ROWS - r.h),
+)
