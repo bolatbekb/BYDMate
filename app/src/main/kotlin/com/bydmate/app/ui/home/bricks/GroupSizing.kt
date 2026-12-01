@@ -28,6 +28,21 @@ internal fun cellFonts(heightDp: Float, hero: Boolean): CellFonts {
     return CellFonts(label, value, minValue)
 }
 
+/** Share of a graph cell's height, after its label, that its value takes; the sparkline gets the rest. */
+internal const val GRAPH_VALUE_SHARE = 0.5f
+
+/**
+ * The fonts of a graph cell [heightDp] tall: the label is the plain cell's label (so it matches the other
+ * cells of its row); only the value and the sparkline share what is left under it.
+ */
+internal fun graphCellFonts(heightDp: Float, hero: Boolean): CellFonts {
+    val label = cellFonts(heightDp, hero).labelSp
+    val rest = (heightDp - label * LINE).coerceAtLeast(0f)
+    val value = (rest * GRAPH_VALUE_SHARE / LINE).coerceIn(MIN_VALUE, if (hero) HERO_VALUE_MAX else SMALL_VALUE_MAX)
+    val minValue = max(MIN_VALUE, label * MIN_RATIO).coerceAtMost(value)
+    return CellFonts(label, value, minValue)
+}
+
 /** The heights of a group's hero, graph strip and small-cell rows out of [totalDp]. */
 internal data class RowSplit(val hero: Float, val graph: Float, val small: Float)
 

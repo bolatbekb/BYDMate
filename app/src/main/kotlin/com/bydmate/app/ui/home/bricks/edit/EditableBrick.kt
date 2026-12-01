@@ -33,6 +33,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.bydmate.app.ui.home.bricks.BrickBox
+import com.bydmate.app.ui.home.bricks.BrickCard
 import com.bydmate.app.ui.home.bricks.CellSize
 import com.bydmate.app.ui.home.bricks.dropCell
 import com.bydmate.app.ui.theme.SkinState
@@ -45,11 +46,15 @@ import kotlinx.coroutines.launch
 private const val WOBBLE_DEG = 0.5f
 private const val WOBBLE_HALF_MS = 300
 
+/** In edit mode the brick's content is drawn this faint over a plain skin card, so the edit keys read. */
+private const val CONTENT_ALPHA = 0.45f
+
 /**
  * One brick in edit mode at [box] (dp) of a grid of [cell] (dp): it wobbles; a drag moves it, with the
  * cells it would land on outlined ([canLand] green, else red); on release [onDrop] gets those cells
- * and says whether the brick moved there, else it slides back. [content] is the brick itself, under a
- * full-size cover that takes its taps; [chrome] (the edit keys) is drawn over the cover.
+ * and says whether the brick moved there, else it slides back. [content] is the brick itself, drawn at
+ * [CONTENT_ALPHA] over a plain skin card, under a full-size cover that takes its taps; [chrome] (the
+ * edit keys, which may stand a little past the brick's edge) is drawn over the cover.
  */
 @Composable
 @Suppress("LongParameterList") // the brick, where it is, its two rules and its two layers
@@ -110,7 +115,8 @@ internal fun EditableBrick(
                 rotationZ = if (dragging) 0f else wobble.value
             },
         ) {
-            content()
+            BrickCard {}
+            Box(Modifier.fillMaxSize().graphicsLayer { alpha = CONTENT_ALPHA }) { content() }
             Box(
                 Modifier.fillMaxSize().pointerInput(Unit) {
                     detectDragGestures(

@@ -2,7 +2,12 @@ package com.bydmate.app.ui.home.bricks.edit
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.material3.ripple
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
@@ -14,7 +19,6 @@ import com.bydmate.app.ui.home.bricks.brickTitleRes
 import com.bydmate.bricks.CellRect
 import com.bydmate.bricks.Gaps
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
@@ -62,14 +66,24 @@ import com.bydmate.bricks.Grid
 import com.bydmate.bricks.MetricValue
 import com.bydmate.bricks.sizeOf
 
-/** The edit keys on a brick: 40 dp skin keys (ruling 18). */
+/** The touch target of every edit key (ruling 18: 40 dp keys). */
 private val KEY = 40.dp
 
-/** How far the keys sit in from the brick's edge. */
-private val KEY_INSET = 6.dp
+/** The drawn face of ✕ and ⚙, in the outer corner of its [KEY] touch target. */
+private val KEY_FACE = 32.dp
 
-/** A size the brick cannot take here is drawn this faint. */
-private const val DISABLED_ALPHA = 0.35f
+/**
+ * How far the keys stand past the brick's edge: half the 12 dp gap between bricks, so a key never
+ * reaches a neighbour's box and a neighbour never takes its taps.
+ */
+private val KEY_OVERHANG = 6.dp
+
+/** One S/M/L segment of the size pill, and the pill's padding around them. */
+private val SEGMENT_W = 44.dp
+private val PILL_PAD = 3.dp
+
+/** The text of a size the brick cannot take here, on the solid pill. */
+private const val DISABLED_TEXT_ALPHA = 0.45f
 
 /** The cell lines of the edit grid: the card border at this alpha. */
 private const val LINE_ALPHA = 0.30f
@@ -196,10 +210,8 @@ private fun HiddenBrick(brick: BrickInstance, box: BrickBox, onRemove: () -> Uni
                 )
             }
         }
-        Box(Modifier.fillMaxSize().padding(KEY_INSET)) {
-            ChromeKey(Modifier.align(Alignment.TopStart), stringResource(R.string.bricks_edit_delete), onRemove) {
-                Icons.Filled.Close
-            }
+        Box(Modifier.fillMaxSize()) {
+            ChromeKey(Alignment.TopStart, stringResource(R.string.bricks_edit_delete), onRemove) { Icons.Filled.Close }
         }
     }
 }
@@ -217,7 +229,10 @@ private fun CellLines() {
     }
 }
 
-/** ✕ top-left, ⚙ top-right (not on the player: nothing to set), the S/M/L chips at the bottom centre. */
+/**
+ * ✕ in the top-left corner, ⚙ in the top-right one (not on the player: nothing to set), both a little
+ * past the edge; the S/M/L pill centred on the bottom edge.
+ */
 @Composable
 @Suppress("LongParameterList") // the brick, its sizes and its three actions
 private fun BrickChrome(
@@ -227,56 +242,85 @@ private fun BrickChrome(
     onSize: (BrickSize) -> Unit,
     onSettings: () -> Unit,
 ) {
-    Box(Modifier.fillMaxSize().padding(KEY_INSET)) {
-        ChromeKey(Modifier.align(Alignment.TopStart), stringResource(R.string.bricks_edit_delete), onRemove) {
-            Icons.Filled.Close
-        }
+    Box(Modifier.fillMaxSize()) {
+        ChromeKey(Alignment.TopStart, stringResource(R.string.bricks_edit_delete), onRemove) { Icons.Filled.Close }
         if (brick.typeId != BrickTypes.PLAYER) {
-            ChromeKey(Modifier.align(Alignment.TopEnd), stringResource(R.string.bricks_edit_settings), onSettings) {
+            ChromeKey(Alignment.TopEnd, stringResource(R.string.bricks_edit_settings), onSettings) {
                 Icons.Filled.Settings
             }
         }
-        SizeChips(Modifier.align(Alignment.BottomCenter), sizeOf(brick.rect), sizes, onSize)
+        SizePill(
+            Modifier.align(Alignment.BottomCenter).offset(y = KEY_OVERHANG),
+            sizeOf(brick.rect), sizes, onSize,
+        )
     }
 }
 
-/** One square edit key of the skin, with an icon. */
+/**
+ * One edit key in the [corner] of the brick's box (TopStart or TopEnd), [KEY_OVERHANG] past its edge:
+ * a [KEY] touch target with a solid [KEY_FACE] skin key in its outer corner, an icon on it.
+ */
 @Composable
-private fun ChromeKey(modifier: Modifier, label: String, onClick: () -> Unit, icon: () -> ImageVector) {
-    val p = SkinState.palette
-    Card(
-        onClick = onClick,
-        modifier = modifier.size(KEY),
-        shape = LocalBrickSkin.current.key,
-        colors = CardDefaults.cardColors(containerColor = p.cardSurface, contentColor = p.textPrimary),
+private fun BoxScope.ChromeKey(corner: Alignment, label: String, onClick: () -> Unit, icon: () -> ImageVector) {
+    val dx = if (corner == Alignment.TopStart) -KEY_OVERHANG else KEY_OVERHANG
+    Box(
+        Modifier.align(corner).offset(dx, -KEY_OVERHANG).size(KEY)
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = ripple(bounded = false, radius = KEY / 2),
+                role = Role.Button,
+                onClickLabel = label,
+                onClick = onClick,
+            ),
     ) {
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Icon(icon(), contentDescription = label, tint = p.textPrimary, modifier = Modifier.size(22.dp))
+        SolidKey(Modifier.align(corner).size(KEY_FACE)) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Icon(icon(), contentDescription = label, tint = SkinState.palette.textPrimary, modifier = Modifier.size(20.dp))
+            }
         }
     }
 }
 
-/** S, M, L: the brick's own size in the accent, a size that does not fit here faint and off. */
+/**
+ * The skin key [LocalBrickSkin] shape in the raised colour at full opacity: the plain colour under the
+ * skin card keeps it solid where the skin's card is see-through.
+ */
 @Composable
-private fun SizeChips(modifier: Modifier, current: BrickSize?, sizes: Set<BrickSize>, onSize: (BrickSize) -> Unit) {
+private fun SolidKey(modifier: Modifier, content: @Composable () -> Unit) {
     val p = SkinState.palette
-    Row(modifier, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        for (s in BrickSize.entries) {
-            val on = s == current
-            val can = s in sizes
-            val color = if (on) p.accentGreen else p.textPrimary
-            Card(
-                onClick = { if (!on) onSize(s) },
-                enabled = can,
-                modifier = Modifier.size(KEY).alpha(if (can) 1f else DISABLED_ALPHA),
-                shape = LocalBrickSkin.current.key,
-                colors = CardDefaults.cardColors(
-                    containerColor = p.cardSurface, contentColor = color,
-                    disabledContainerColor = p.cardSurface, disabledContentColor = color,
-                ),
-                border = if (on) BorderStroke(2.dp, p.accentGreen) else null,
-            ) {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+    val shape = LocalBrickSkin.current.key
+    val solid = p.cardSurfaceElevated.copy(alpha = 1f)
+    Card(
+        modifier = modifier.background(solid, shape),
+        shape = shape,
+        colors = CardDefaults.cardColors(containerColor = solid, contentColor = p.textPrimary),
+    ) { content() }
+}
+
+/**
+ * S, M, L in one solid pill: the brick's own size in the accent and outlined, a size it can take in the
+ * text colour, a size that does not fit here dimmed and off.
+ */
+@Composable
+private fun SizePill(modifier: Modifier, current: BrickSize?, sizes: Set<BrickSize>, onSize: (BrickSize) -> Unit) {
+    val p = SkinState.palette
+    val shape = LocalBrickSkin.current.key
+    SolidKey(modifier) {
+        Row(Modifier.padding(PILL_PAD)) {
+            for (s in BrickSize.entries) {
+                val on = s == current
+                val can = s in sizes
+                val color = when {
+                    on -> p.accentGreen
+                    can -> p.textPrimary
+                    else -> p.textMuted.copy(alpha = DISABLED_TEXT_ALPHA)
+                }
+                Box(
+                    Modifier.size(SEGMENT_W, KEY).clip(shape)
+                        .then(if (on) Modifier.border(BorderStroke(2.dp, p.accentGreen), shape) else Modifier)
+                        .clickable(enabled = can && !on, role = Role.Button) { onSize(s) },
+                    contentAlignment = Alignment.Center,
+                ) {
                     Text(stringResource(sizeLabel(s)), style = brickText(color, FontWeight.Bold).copy(fontSize = 18.sp))
                 }
             }

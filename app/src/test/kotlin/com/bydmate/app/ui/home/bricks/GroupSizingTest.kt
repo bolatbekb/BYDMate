@@ -24,6 +24,17 @@ class GroupSizingTest {
         }
     }
 
+    @Test fun graphCellLabelMatchesPlainCell() {
+        for (h in 20..200 step 5) for (hero in listOf(true, false)) {
+            val plain = cellFonts(h.toFloat(), hero)
+            val graph = graphCellFonts(h.toFloat(), hero)
+            assertEquals("$h $hero", plain.labelSp, graph.labelSp, 0.001f)
+            assertTrue("$h $hero", graph.valueSp <= plain.valueSp && graph.minValueSp <= graph.valueSp)
+        }
+    }
+
+    @Test fun graphCellValueTakesHalfTheRest() = eq(CellFonts(11f, 18.5f, 13.2f), graphCellFonts(60f, hero = false))
+
     @Test fun rowsAddUp() {
         eq(RowSplit(58f, 0f, 42f), rowSplit(100f, BrickSize.S, false)); eq(RowSplit(40f, 0f, 30f), rowSplit(100f, BrickSize.M, false))
         eq(RowSplit(30f, 26f, 22f), rowSplit(100f, BrickSize.L, true)); eq(RowSplit(28f, 0f, 24f), rowSplit(100f, BrickSize.L, false))

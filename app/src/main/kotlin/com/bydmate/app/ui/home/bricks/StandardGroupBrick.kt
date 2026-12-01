@@ -275,13 +275,12 @@ private fun MetricCell(
     val sample = def?.let(::widestSample)
     val fitTo = widerMask(text, sample?.let { metricText(key, it) })
     val graph = isGraphView(view) && def != null && tick != null
-    // A graph cell gives its lower part to the line; the label and value are sized to the rest.
-    val textDp = if (graph) heightDp * GRAPH_TEXT_SHARE else heightDp
-    val f = cellFonts(textDp, hero)
+    // A graph cell keeps the row's label size; only its value and line share the height under the label.
+    val f = if (graph) graphCellFonts(heightDp, hero) else cellFonts(heightDp, hero)
     val labelH = (f.labelSp * LINE_FACTOR).dp
     val barH = if (hero) 8.dp else 5.dp
     val bar = view == VIEW_BAR && def != null
-    val valueH = (textDp.dp - labelH).coerceAtLeast(0.dp)
+    val valueH = (heightDp.dp - labelH).coerceAtLeast(0.dp)
     val valueColor = alert ?: p.textPrimary
     Column(modifier) {
         FitText(
@@ -451,9 +450,6 @@ private const val LINE_FACTOR = 1.25f
 private const val PLUS_MAX = 24f
 private val ROW_GAP = 6.dp
 private val COL_GAP = 16.dp
-
-/** Share of a graph cell's height its label and value take; the line gets the rest. */
-private const val GRAPH_TEXT_SHARE = 0.62f
 
 /** Share of the graph strip's height its label-and-value line takes, and the line's largest value (sp). */
 private const val STRIP_LINE_SHARE = 0.34f
