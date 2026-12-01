@@ -75,14 +75,15 @@ fun BrickHost(instance: BrickInstance, values: Map<String, MetricValue?>, cells:
     when (brickKind(instance.typeId)) {
         BrickKind.GROUP -> if (spec != null) StandardGroupBrick(instance, spec, values) else PlaceholderBrick(instance)
         BrickKind.PERIOD -> if (spec != null) PeriodBrick(instance, spec, values) else PlaceholderBrick(instance)
+        BrickKind.SCHEMA -> if (spec != null) SchemaBrick(instance, spec, values) else PlaceholderBrick(instance)
         BrickKind.HEALTH -> if (spec != null) HealthBrick(instance, spec, values) else PlaceholderBrick(instance)
         BrickKind.SINGLE -> SingleValueBrick(instance, values)
         BrickKind.PLAYER -> PlayerBrick(instance, deps)
         BrickKind.BUTTONS -> ButtonsBrick(instance, deps)
         BrickKind.CLOCK -> ClockBrick(instance)
         BrickKind.WEATHER -> WeatherBrick(instance)
-        // Their own designs arrive in the next tasks (schemas, navigator, photo slider).
-        BrickKind.SCHEMA, BrickKind.NAVIGATOR, BrickKind.PHOTOS, BrickKind.UNKNOWN -> PlaceholderBrick(instance)
+        // Their own designs arrive in the next tasks (navigator, photo slider).
+        BrickKind.NAVIGATOR, BrickKind.PHOTOS, BrickKind.UNKNOWN -> PlaceholderBrick(instance)
     }
 }
 

@@ -281,4 +281,8 @@
     <string name="bricks_health_problems">Problemas: %1$d</string>
     <string name="bricks_health_unknown">Sem dados</string>
     <string name="bricks_health_no_alerts">Sem alertas</string>
+    <string name="bricks_body_all_closed">Tudo fechado</string>
+    <string name="bricks_body_open">Aberto: %1$d</string>
+    <string name="bricks_cabin_all_buckled">Todos com cinto</string>
+    <string name="bricks_cabin_unbuckled">Sem cinto: %1$d</string>
 </resources>

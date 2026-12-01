@@ -281,4 +281,8 @@
     <string name="bricks_health_problems">Праблем: %1$d</string>
     <string name="bricks_health_unknown">Няма даных</string>
     <string name="bricks_health_no_alerts">Апавяшчэнняў няма</string>
+    <string name="bricks_body_all_closed">Усё зачынена</string>
+    <string name="bricks_body_open">Адчынена: %1$d</string>
+    <string name="bricks_cabin_all_buckled">Усе прышпіленыя</string>
+    <string name="bricks_cabin_unbuckled">Не прышпілена: %1$d</string>
 </resources>

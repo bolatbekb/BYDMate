@@ -1,0 +1,327 @@
+@file:Suppress("TooManyFunctions") // the brick and its three schemas, each split into small parts
+
+package com.bydmate.app.ui.home.bricks
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Lightbulb
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.LockOpen
+import androidx.compose.material.icons.outlined.WaterDrop
+import androidx.compose.material3.Icon
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.bydmate.app.R
+import com.bydmate.app.ui.home.common.K
+import com.bydmate.app.ui.home.graphite.FitText
+import com.bydmate.app.ui.theme.SkinState
+import com.bydmate.bricks.BrickInstance
+import com.bydmate.bricks.BrickSize
+import com.bydmate.bricks.BrickTypeSpec
+import com.bydmate.bricks.BrickTypes
+import com.bydmate.bricks.MetricValue
+import com.bydmate.bricks.MultiSummary
+import com.bydmate.bricks.SchemaPart
+import com.bydmate.bricks.bodyOpen
+import com.bydmate.bricks.enabledKeys
+import com.bydmate.bricks.multiSummary
+import com.bydmate.bricks.schemaShow
+import com.bydmate.bricks.seatState
+import com.bydmate.bricks.sizeOf
+
+/**
+ * «Шины», «Кузов», «Салон» (Ruling 12), by [schemaShow]: at 1×1..3×1 the standard group; body and cabin
+ * at S and 4×2 a summary line; larger, the car outline with its parts marked. Only enabled metrics are drawn;
+ * an unknown part is neutral, never «closed» or «fine».
+ */
+@Composable
+fun SchemaBrick(instance: BrickInstance, spec: BrickTypeSpec, values: Map<String, MetricValue?>) {
+    val size = sizeOf(instance.rect) ?: BrickSize.M
+    val show = schemaShow(instance.typeId, size)
+    if (show.part == SchemaPart.GROUP) {
+        BrickCard { GroupBody(instance, spec, values) }
+        return
+    }
+    val isPhev = LocalBricksPhev.current
+    val leopard5 = LocalBricksLeopard5.current
+    val s = instance.settings
+    val enabled = remember(s, spec, isPhev, leopard5) { enabledKeys(s, spec, isPhev, leopard5).toSet() }
+    val shown = values.filterKeys { it in enabled }
+    BrickCard {
+        Column(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 14.dp)) {
+            BrickHeader(s.title ?: stringResource(brickTitleRes(instance.typeId)), 0)
+            Spacer(Modifier.height(6.dp))
+            val body = Modifier.fillMaxWidth().weight(1f)
+            when {
+                show.part == SchemaPart.SUMMARY && instance.typeId == BrickTypes.CABIN -> CabinSummary(enabled, shown, body)
+                show.part == SchemaPart.SUMMARY -> BodySummary(enabled, shown, body)
+                instance.typeId == BrickTypes.TYRES -> TyresSchema(enabled, shown, show.more, body)
+                instance.typeId == BrickTypes.BODY -> BodySchema(enabled, shown, show.more, body)
+                else -> CabinSchema(enabled, shown, show.more, body)
+            }
+        }
+    }
+}
+
+private fun multi(values: Map<String, MetricValue?>, key: String, n: Int): List<Double?> =
+    (values[key] as? MetricValue.Multi)?.v.let { v -> List(n) { v?.getOrNull(it) } }
+
+/** The text of one position of a multi metric, in the metric's own unit (bar/psi, °). */
+@Composable
+private fun oneText(key: String, v: Double?): String = metricText(key, v?.let { MetricValue.Multi(listOf(it)) })
+
+/** The lock: green locked, yellow unlocked, muted unknown. */
+@Composable
+private fun lockLook(v: MetricValue?): Pair<ImageVector, Color> {
+    val p = SkinState.palette
+    return when ((v as? MetricValue.Flag)?.on) {
+        true -> Icons.Outlined.Lock to p.accentGreen
+        false -> Icons.Outlined.LockOpen to p.socYellow
+        null -> Icons.Outlined.Lock to p.textMuted
+    }
+}
+
+// ---- summaries (S, 4×2) ----
+
+@Composable
+private fun BodySummary(enabled: Set<String>, values: Map<String, MetricValue?>, modifier: Modifier) {
+    val p = SkinState.palette
+    val open = bodyOpen(values)
+    val text = when {
+        open == null -> DASH
+        open == 0 -> stringResource(R.string.bricks_body_all_closed)
+        else -> stringResource(R.string.bricks_body_open, open)
+    }
+    val color = when {
+        open == null -> p.textMuted
+        open == 0 -> p.textPrimary
+        else -> p.socYellow
+    }
+    val lock = values["body.lock"]
+    val (icon, tint) = lockLook(lock)
+    val under = if ("body.lock" in enabled) metricText("body.lock", lock) else null
+    SummaryBox(modifier, { m -> Icon(icon, contentDescription = null, tint = tint, modifier = m) }, text, color, under)
+}
+
+@Composable
+private fun CabinSummary(enabled: Set<String>, values: Map<String, MetricValue?>, modifier: Modifier) {
+    val p = SkinState.palette
+    val unbuckled = (values["cabin.belts"] as? MetricValue.Multi)
+        ?.let { multiSummary("cabin.belts", it) as? MultiSummary.Count }?.n
+    val text = when {
+        unbuckled == null -> DASH
+        unbuckled == 0 -> stringResource(R.string.bricks_cabin_all_buckled)
+        else -> stringResource(R.string.bricks_cabin_unbuckled, unbuckled)
+    }
+    val color = when {
+        unbuckled == null -> p.textMuted
+        unbuckled == 0 -> p.textPrimary
+        else -> p.socRed
+    }
+    val tint = if (unbuckled != null && unbuckled > 0) p.socRed else p.accentGreen
+    val under = if ("cabin.seats" in enabled) metricText("cabin.seats", values["cabin.seats"]) else null
+    SummaryBox(
+        modifier,
+        { m -> Icon(painterResource(R.drawable.gr_ic_seat), contentDescription = null, tint = tint, modifier = m) },
+        text, color, under,
+    )
+}
+
+/** The icon and the status line, the second fact under it. */
+@Composable
+private fun SummaryBox(
+    modifier: Modifier,
+    icon: @Composable (Modifier) -> Unit,
+    text: String,
+    color: Color,
+    under: String?,
+) {
+    val p = SkinState.palette
+    BoxWithConstraints(modifier) {
+        val lineDp = (maxHeight.value * SUMMARY_LINE_SHARE).coerceIn(SUMMARY_MIN_DP, SUMMARY_MAX_DP)
+        val sp = lineDp / TEXT_FACTOR
+        val underDp = lineDp * UNDER_RATIO
+        Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center) {
+            Row(Modifier.fillMaxWidth().height(lineDp.dp), verticalAlignment = Alignment.CenterVertically) {
+                icon(Modifier.size((lineDp * ICON_RATIO).dp))
+                Spacer(Modifier.width(10.dp))
+                FitText(
+                    text = text, style = brickText(color, FontWeight.SemiBold),
+                    maxSize = sp / K, minSize = minOf(sp, MIN_SP) / K, modifier = Modifier.weight(1f),
+                )
+            }
+            if (under != null) {
+                val usp = underDp / TEXT_FACTOR
+                FitText(
+                    text = under, style = brickText(p.textMuted, FontWeight.Medium),
+                    maxSize = usp / K, minSize = minOf(usp, MIN_SP) / K,
+                    modifier = Modifier.fillMaxWidth().height(underDp.dp).padding(top = 4.dp),
+                )
+            }
+        }
+    }
+}
+
+// ---- schemas ----
+
+@Composable
+private fun TyresSchema(enabled: Set<String>, values: Map<String, MetricValue?>, more: Boolean, modifier: Modifier) {
+    val p = SkinState.palette
+    val hasP = "tyre.pressure" in enabled
+    val hasT = "tyre.temp" in enabled && (more || !hasP)
+    val kpa = multi(values, "tyre.pressure", 4)
+    val temp = multi(values, "tyre.temp", 4)
+    val marks = if (hasP) tyreMarks(kpa) else List(4) { Mark.UNKNOWN }
+    val colors = marks.map { markColor(it) }
+    val labels = List(4) { i ->
+        val lines = buildList {
+            if (hasP) add(oneText("tyre.pressure", kpa[i]) to if (marks[i] == Mark.OPEN) p.socYellow else p.textPrimary)
+            if (hasT) add(oneText("tyre.temp", temp[i]) to p.textSecondary)
+        }
+        SideLabel(CarOutline.axleY[i / 2], i % 2 == 0, lines)
+    }.filter { it.lines.isNotEmpty() }
+    CarSchema(modifier, labels, overlay = { k -> drawWheels(k, colors, marks) })
+}
+
+@Composable
+private fun BodySchema(enabled: Set<String>, values: Map<String, MetricValue?>, more: Boolean, modifier: Modifier) {
+    val p = SkinState.palette
+    val doors = if ("body.doors" in enabled) multi(values, "body.doors", 4).map(::doorMark) else null
+    val frunk = if ("body.frunk" in enabled) lidMark(values["body.frunk"]) else null
+    val trunk = if ("body.trunk" in enabled) lidMark(values["body.trunk"]) else null
+    val doorColors = doors?.map { markColor(it) }
+    val frunkColor = frunk?.let { markColor(it) }
+    val trunkColor = trunk?.let { markColor(it) }
+    val wheel = p.cardBorder
+    val windows = if (more && "body.windows" in enabled) multi(values, "body.windows", 4) else null
+    val pct = rememberNumberText("body.sunroof")
+    val labels = windows?.mapIndexed { i, w ->
+        SideLabel(CarOutline.doorY[i / 2], i % 2 == 0, listOf((w?.let(pct) ?: DASH) to if ((w ?: 0.0) > 0.0) p.socYellow else p.textSecondary))
+    }.orEmpty()
+    val hasLock = "body.lock" in enabled
+    val (lockIcon, lockTint) = lockLook(values["body.lock"])
+    val extra = if (more) listOf("body.sunroof", "body.hood").filter { it in enabled } else emptyList()
+    Column(modifier) {
+        CarSchema(
+            Modifier.fillMaxWidth().weight(1f), labels,
+            overlay = { k ->
+                drawWheels(k, List(4) { wheel }, List(4) { Mark.UNKNOWN })
+                doors?.forEachIndexed { i, m -> markRect(CarOutline.doors[i], k, m, doorColors!![i]) }
+                if (frunk != null) markRect(CarOutline.frunk, k, frunk, frunkColor!!)
+                if (trunk != null) markRect(CarOutline.trunk, k, trunk, trunkColor!!)
+            },
+            centre = { u ->
+                if (hasLock) {
+                    val r = CarOutline.lock
+                    Icon(
+                        lockIcon, contentDescription = null, tint = lockTint,
+                        modifier = Modifier.offset(vp(r.left, u), vp(r.top, u)).size(vp(r.width, u), vp(r.height, u)),
+                    )
+                }
+            },
+        )
+        for (key in extra) {
+            val v = values[key]
+            val warn = (v as? MetricValue.Flag)?.on == true || ((v as? MetricValue.Num)?.v ?: 0.0) > 0.0
+            PanelLine(
+                stringResource(metricLabelRes(key)) + ": " + metricText(key, v),
+                if (v == null) p.textMuted else if (warn) p.socYellow else p.textSecondary, EXTRA_LINE_DP,
+            )
+        }
+    }
+}
+
+@Composable
+private fun CabinSchema(enabled: Set<String>, values: Map<String, MetricValue?>, more: Boolean, modifier: Modifier) {
+    val p = SkinState.palette
+    val hasBelts = "cabin.belts" in enabled
+    val hasSeats = "cabin.seats" in enabled
+    val belts = multi(values, "cabin.belts", 5)
+    val seats = multi(values, "cabin.seats", 5)
+    val marks = if (hasBelts || hasSeats) {
+        List(5) { i -> seatMark(seatState(if (hasBelts) belts[i] else null, if (hasSeats) seats[i] else null)) }
+    } else {
+        null
+    }
+    val colors = marks?.map { markColor(it) }
+    val wheel = p.cardBorder
+    val lights = if (more) LIGHT_KEYS.filter { it in enabled } else emptyList()
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+        CarSchema(
+            Modifier.weight(1f).fillMaxHeight(), emptyList(),
+            overlay = { k ->
+                drawWheels(k, List(4) { wheel }, List(4) { Mark.UNKNOWN })
+                marks?.forEachIndexed { i, m -> markRect(CarOutline.seats[i], k, m, colors!![i], SEAT_RADIUS) }
+            },
+        )
+        if (lights.isNotEmpty()) {
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.Center) {
+                for (key in lights) LightRow(key, values[key])
+            }
+        }
+    }
+}
+
+/** A light or the wipers: the icon (green on, muted off, faint unknown), the label and the state. */
+@Composable
+private fun LightRow(key: String, v: MetricValue?) {
+    val p = SkinState.palette
+    val on = (v as? MetricValue.Flag)?.on
+    val tint = when (on) {
+        true -> p.accentGreen
+        false -> p.textMuted
+        null -> p.cardBorder
+    }
+    val icon = if (key == "cabin.wipers") Icons.Outlined.WaterDrop else Icons.Outlined.Lightbulb
+    val sp = LIGHT_ROW_DP / TEXT_FACTOR
+    Row(Modifier.fillMaxWidth().height(LIGHT_ROW_DP.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size((LIGHT_ROW_DP * ICON_RATIO).dp))
+        Spacer(Modifier.width(8.dp))
+        FitText(
+            text = stringResource(metricLabelRes(key)), style = brickText(p.textMuted, FontWeight.Medium),
+            maxSize = sp / K, minSize = minOf(sp, MIN_SP) / K, modifier = Modifier.weight(1f),
+        )
+        Spacer(Modifier.width(8.dp))
+        Box(contentAlignment = Alignment.CenterEnd) {
+            FitText(
+                text = metricText(key, v), style = brickText(if (on == true) p.textPrimary else p.textSecondary, FontWeight.SemiBold),
+                maxSize = sp / K, minSize = minOf(sp, MIN_SP) / K, modifier = Modifier,
+            )
+        }
+    }
+}
+
+private val LIGHT_KEYS = listOf("cabin.lowBeam", "cabin.highBeam", "cabin.drl", "cabin.wipers")
+
+private const val TEXT_FACTOR = 1.3f
+private const val MIN_SP = 9f
+private const val ICON_RATIO = 0.8f
+private const val SUMMARY_LINE_SHARE = 0.38f
+private const val SUMMARY_MIN_DP = 20f
+private const val SUMMARY_MAX_DP = 56f
+private const val UNDER_RATIO = 0.6f
+private const val EXTRA_LINE_DP = 24f
+private const val LIGHT_ROW_DP = 34f
+private const val SEAT_RADIUS = 5f
