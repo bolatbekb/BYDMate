@@ -3,7 +3,6 @@ package com.bydmate.bricks
 import org.json.JSONException
 import org.json.JSONObject
 import java.net.URLEncoder
-import java.nio.charset.StandardCharsets
 
 /** The «Найти» city search of the weather brick: Open-Meteo geocoding (keyless), names in the app language. */
 object OpenMeteoGeocoding {
@@ -17,7 +16,8 @@ object OpenMeteoGeocoding {
 
     /** Only the name the user typed, a small count and the language go out. */
     fun url(name: String, language: String, base: String = BASE): String =
-        "$base/v1/search?name=${URLEncoder.encode(name, StandardCharsets.UTF_8)}&count=$COUNT" +
+        // The String-charset overload: URLEncoder.encode(String, Charset) is Java 10+, missing on Android 12.
+        "$base/v1/search?name=${URLEncoder.encode(name, "UTF-8")}&count=$COUNT" +
             "&language=$language&format=json"
 
     /**
