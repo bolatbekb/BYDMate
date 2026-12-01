@@ -25,7 +25,6 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.bydmate.app.R
@@ -97,6 +96,13 @@ internal fun lidMark(v: MetricValue?): Mark = when ((v as? MetricValue.Flag)?.on
     true -> Mark.OPEN
     false -> Mark.OK
     null -> Mark.UNKNOWN
+}
+
+/** The cabin summary's icon: unknown neutral, all buckled fine, any unbuckled an alert. */
+internal fun beltsMark(unbuckled: Int?): Mark = when {
+    unbuckled == null -> Mark.UNKNOWN
+    unbuckled == 0 -> Mark.OK
+    else -> Mark.ALERT
 }
 
 internal fun seatMark(s: SeatState): Mark = when (s) {

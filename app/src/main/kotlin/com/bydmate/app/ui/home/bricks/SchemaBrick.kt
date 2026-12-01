@@ -67,7 +67,7 @@ fun SchemaBrick(instance: BrickInstance, spec: BrickTypeSpec, values: Map<String
     val leopard5 = LocalBricksLeopard5.current
     val s = instance.settings
     val enabled = remember(s, spec, isPhev, leopard5) { enabledKeys(s, spec, isPhev, leopard5).toSet() }
-    val shown = values.filterKeys { it in enabled }
+    val shown = remember(values, enabled) { values.filterKeys { it in enabled } }
     BrickCard {
         Column(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 14.dp)) {
             BrickHeader(s.title ?: stringResource(brickTitleRes(instance.typeId)), 0)
@@ -139,7 +139,11 @@ private fun CabinSummary(enabled: Set<String>, values: Map<String, MetricValue?>
         unbuckled == 0 -> p.textPrimary
         else -> p.socRed
     }
-    val tint = if (unbuckled != null && unbuckled > 0) p.socRed else p.accentGreen
+    val tint = when (beltsMark(unbuckled)) {
+        Mark.UNKNOWN -> p.textMuted
+        Mark.OK -> p.accentGreen
+        else -> p.socRed
+    }
     val under = if ("cabin.seats" in enabled) metricText("cabin.seats", values["cabin.seats"]) else null
     SummaryBox(
         modifier,
@@ -277,8 +281,12 @@ private fun CabinSchema(enabled: Set<String>, values: Map<String, MetricValue?>,
         )
         if (lights.isNotEmpty()) {
             Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.Center) {
-                for (key in lights) LightRow(key, values[key])
+            BoxWithConstraints(Modifier.weight(1f).fillMaxHeight()) {
+                // The rows shrink to share the height when the card is short; never taller than LIGHT_ROW_DP.
+                val rowDp = minOf(LIGHT_ROW_DP, maxHeight.value / lights.size)
+                Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center) {
+                    for (key in lights) LightRow(key, values[key], rowDp)
+                }
             }
         }
     }
@@ -286,7 +294,7 @@ private fun CabinSchema(enabled: Set<String>, values: Map<String, MetricValue?>,
 
 /** A light or the wipers: the icon (green on, muted off, faint unknown), the label and the state. */
 @Composable
-private fun LightRow(key: String, v: MetricValue?) {
+private fun LightRow(key: String, v: MetricValue?, rowDp: Float) {
     val p = SkinState.palette
     val on = (v as? MetricValue.Flag)?.on
     val tint = when (on) {
@@ -295,9 +303,9 @@ private fun LightRow(key: String, v: MetricValue?) {
         null -> p.cardBorder
     }
     val icon = if (key == "cabin.wipers") Icons.Outlined.WaterDrop else Icons.Outlined.Lightbulb
-    val sp = LIGHT_ROW_DP / TEXT_FACTOR
-    Row(Modifier.fillMaxWidth().height(LIGHT_ROW_DP.dp), verticalAlignment = Alignment.CenterVertically) {
-        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size((LIGHT_ROW_DP * ICON_RATIO).dp))
+    val sp = rowDp / TEXT_FACTOR
+    Row(Modifier.fillMaxWidth().height(rowDp.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size((rowDp * ICON_RATIO).dp))
         Spacer(Modifier.width(8.dp))
         FitText(
             text = stringResource(metricLabelRes(key)), style = brickText(p.textMuted, FontWeight.Medium),
