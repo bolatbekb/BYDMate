@@ -57,6 +57,7 @@ fun BrickHost(instance: BrickInstance, values: Map<String, MetricValue?>, cells:
         BrickTypes.SINGLE -> SingleValueBrick(instance, values)
         BrickTypes.PLAYER -> PlayerBrick(instance, deps)
         BrickTypes.BUTTONS -> ButtonsBrick(instance, deps)
+        BrickTypes.CLOCK -> ClockBrick(instance)
         else -> PlaceholderBrick(instance)
     }
 }

@@ -47,5 +47,27 @@ class ClockTest {
         assertEquals(SunTimes(null, null, Polar.DAY), Sun.times(68.97, 33.08, LocalDate.of(2026, 6, 21), ZoneId.of("Europe/Moscow")))
         assertEquals(SunTimes(null, null, Polar.NIGHT), Sun.times(68.97, 33.08, LocalDate.of(2026, 12, 21), ZoneId.of("Europe/Moscow")))
     }
+    @Test fun sydneySouthernSummer() {
+        val t = Sun.times(-33.8688, 151.2093, LocalDate.of(2026, 12, 21), ZoneId.of("Australia/Sydney"))
+        near(LocalTime.of(5, 40), t.sunrise!!); near(LocalTime.of(20, 5), t.sunset!!); assertNull(t.polar)
+    }
+    @Test fun vladivostokWinter() {
+        val t = Sun.times(43.1155, 131.8855, LocalDate.of(2026, 12, 21), ZoneId.of("Asia/Vladivostok"))
+        near(LocalTime.of(8, 40), t.sunrise!!); near(LocalTime.of(17, 39), t.sunset!!); assertNull(t.polar)
+    }
+    @Test fun badCoordinatesGiveNothing() {
+        val d = LocalDate.of(2026, 6, 21); val z = ZoneOffset.UTC; val none = SunTimes(null, null, null)
+        listOf(Double.NaN to 0.0, 0.0 to Double.NaN, Double.POSITIVE_INFINITY to 0.0, 0.0 to Double.NEGATIVE_INFINITY,
+            91.0 to 0.0, -91.0 to 0.0, 0.0 to 181.0, 0.0 to -181.0)
+            .forEach { (la, lo) -> assertEquals("$la,$lo", none, Sun.times(la, lo, d, z)) }
+    }
+    @Test fun padsWithAsciiDigitsInAnyLocale() {
+        val saved = java.util.Locale.getDefault()
+        try {
+            java.util.Locale.setDefault(java.util.Locale.forLanguageTag("ar-EG-u-nu-arab"))
+            assertEquals(ClockParts("07", "05", null), clockParts(7, 5, true))
+            assertEquals(ClockParts("1", "05", true), clockParts(13, 5, false))
+        } finally { java.util.Locale.setDefault(saved) }
+    }
     private fun near(e: LocalTime, a: LocalTime) = assertTrue("$e vs $a", abs(Duration.between(e, a).toMinutes()) <= 3)
 }

@@ -3,7 +3,7 @@ package com.bydmate.bricks
 /** [supported] null = all metrics of the type. */
 data class DesignSpec(val id: String, val supported: Set<String>? = null)
 
-enum class CatalogGroup { ENERGY, PHEV, CLIMATE, TRIPS, MEDIA, BUTTONS, SINGLE }
+enum class CatalogGroup { ENERGY, PHEV, CLIMATE, TRIPS, INFO, MEDIA, BUTTONS, SINGLE }
 
 data class BrickTypeSpec(
     val id: String,
@@ -68,6 +68,7 @@ object BrickTypes {
         plain(SINGLE, CatalogGroup.SINGLE),
         plain(PLAYER, CatalogGroup.MEDIA, BrickSize.entries - BrickSize.C1x1),
         plain(BUTTONS, CatalogGroup.BUTTONS),
+        plain(CLOCK, CatalogGroup.INFO),
     )
 
     private val index = ALL.associateBy { it.id }

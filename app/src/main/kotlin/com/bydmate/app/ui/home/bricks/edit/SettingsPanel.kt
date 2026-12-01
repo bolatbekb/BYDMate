@@ -105,6 +105,7 @@ internal fun SettingsPanel(
                 when {
                     instance.typeId == BrickTypes.SINGLE -> singleMetricItems(instance, isPhev, size, onChange)
                     instance.typeId == BrickTypes.BUTTONS -> buttonsItems(instance, deps, size, onChange)
+                    instance.typeId == BrickTypes.CLOCK -> clockItems(instance, onChange)
                     spec != null && spec.metrics.isNotEmpty() ->
                         groupMetricItems(instance, spec, isPhev, size, onChange)
                 }

@@ -140,4 +140,20 @@
     <string name="bricks_view_bar">Barra</string>
     <string name="bricks_view_ring">Anel</string>
     <string name="bricks_group_drive">Condução</string>
+
+    <!-- «Дата и время» (plan 3a) -->
+    <string name="bricks_cat_info">Hora e tempo</string>
+    <string name="bricks_title_clock">Data e hora</string>
+    <string name="bricks_set_clock_style">Estilo</string>
+    <string name="bricks_clock_line">Em linha</string>
+    <string name="bricks_clock_stacked">Empilhado</string>
+    <string name="bricks_clock_analog">Ponteiros</string>
+    <string name="bricks_clock_dots">Ponteiros, pontos</string>
+    <string name="bricks_clock_graphite">Graphite</string>
+    <string name="bricks_clock_sunrise">Nascer do sol %1$s</string>
+    <string name="bricks_clock_sunset">Pôr do sol %1$s</string>
+    <string name="bricks_clock_polar_day">Dia polar</string>
+    <string name="bricks_clock_polar_night">Noite polar</string>
+    <string name="bricks_clock_am">AM</string>
+    <string name="bricks_clock_pm">PM</string>
 </resources>

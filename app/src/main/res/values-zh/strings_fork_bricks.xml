@@ -140,4 +140,20 @@
     <string name="bricks_view_bar">条形</string>
     <string name="bricks_view_ring">圆环</string>
     <string name="bricks_group_drive">行驶</string>
+
+    <!-- «Дата и время» (plan 3a) -->
+    <string name="bricks_cat_info">时间与天气</string>
+    <string name="bricks_title_clock">日期和时间</string>
+    <string name="bricks_set_clock_style">样式</string>
+    <string name="bricks_clock_line">单行</string>
+    <string name="bricks_clock_stacked">上下排列</string>
+    <string name="bricks_clock_analog">指针</string>
+    <string name="bricks_clock_dots">指针，圆点</string>
+    <string name="bricks_clock_graphite">Graphite</string>
+    <string name="bricks_clock_sunrise">日出 %1$s</string>
+    <string name="bricks_clock_sunset">日落 %1$s</string>
+    <string name="bricks_clock_polar_day">极昼</string>
+    <string name="bricks_clock_polar_night">极夜</string>
+    <string name="bricks_clock_am">上午</string>
+    <string name="bricks_clock_pm">下午</string>
 </resources>

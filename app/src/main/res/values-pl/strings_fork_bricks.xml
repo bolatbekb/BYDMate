@@ -140,4 +140,20 @@
     <string name="bricks_view_bar">Pasek</string>
     <string name="bricks_view_ring">Pierścień</string>
     <string name="bricks_group_drive">Jazda</string>
+
+    <!-- «Дата и время» (plan 3a) -->
+    <string name="bricks_cat_info">Czas i pogoda</string>
+    <string name="bricks_title_clock">Data i godzina</string>
+    <string name="bricks_set_clock_style">Styl</string>
+    <string name="bricks_clock_line">W jednej linii</string>
+    <string name="bricks_clock_stacked">W kolumnie</string>
+    <string name="bricks_clock_analog">Wskazówki</string>
+    <string name="bricks_clock_dots">Wskazówki, kropki</string>
+    <string name="bricks_clock_graphite">Graphite</string>
+    <string name="bricks_clock_sunrise">Wschód %1$s</string>
+    <string name="bricks_clock_sunset">Zachód %1$s</string>
+    <string name="bricks_clock_polar_day">Dzień polarny</string>
+    <string name="bricks_clock_polar_night">Noc polarna</string>
+    <string name="bricks_clock_am">AM</string>
+    <string name="bricks_clock_pm">PM</string>
 </resources>

@@ -24,7 +24,11 @@ object Sun {
     private fun deg(r: Double) = Math.toDegrees(r)
     private fun norm(v: Double, m: Double) = ((v % m) + m) % m
 
+    /** All-null for coordinates that are not finite or out of range. */
     fun times(lat: Double, lon: Double, date: LocalDate, zone: ZoneId): SunTimes {
+        if (!lat.isFinite() || !lon.isFinite() || lat !in -90.0..90.0 || lon !in -180.0..180.0) {
+            return SunTimes(null, null, null)
+        }
         val rise = event(lat, lon, date, zone, true)
         val set = event(lat, lon, date, zone, false)
         if (rise is Ev.Polar) return SunTimes(null, null, rise.p)

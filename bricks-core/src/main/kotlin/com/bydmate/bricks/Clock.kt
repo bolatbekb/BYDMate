@@ -14,8 +14,8 @@ val ClockStyle.analog: Boolean get() = this == ClockStyle.ANALOG || this == Cloc
 data class ClockParts(val hours: String, val minutes: String, val pm: Boolean?)
 
 fun clockParts(hour: Int, minute: Int, is24: Boolean): ClockParts {
-    val mm = "%02d".format(minute)
-    if (is24) return ClockParts("%02d".format(hour), mm, null)
+    val mm = minute.toString().padStart(2, '0')
+    if (is24) return ClockParts(hour.toString().padStart(2, '0'), mm, null)
     val h12 = (hour % 12).let { if (it == 0) 12 else it }
     return ClockParts(h12.toString(), mm, hour >= 12)
 }

@@ -140,4 +140,20 @@
     <string name="bricks_view_bar">Шкала</string>
     <string name="bricks_view_ring">Кольцо</string>
     <string name="bricks_group_drive">Движение</string>
+
+    <!-- «Дата и время» (plan 3a) -->
+    <string name="bricks_cat_info">Время и погода</string>
+    <string name="bricks_title_clock">Дата и время</string>
+    <string name="bricks_set_clock_style">Стиль</string>
+    <string name="bricks_clock_line">В строку</string>
+    <string name="bricks_clock_stacked">Столбиком</string>
+    <string name="bricks_clock_analog">Стрелки</string>
+    <string name="bricks_clock_dots">Стрелки, точки</string>
+    <string name="bricks_clock_graphite">Graphite</string>
+    <string name="bricks_clock_sunrise">Восход %1$s</string>
+    <string name="bricks_clock_sunset">Закат %1$s</string>
+    <string name="bricks_clock_polar_day">Полярный день</string>
+    <string name="bricks_clock_polar_night">Полярная ночь</string>
+    <string name="bricks_clock_am">AM</string>
+    <string name="bricks_clock_pm">PM</string>
 </resources>

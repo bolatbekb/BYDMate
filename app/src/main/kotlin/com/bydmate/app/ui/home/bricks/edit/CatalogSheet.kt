@@ -214,6 +214,7 @@ private fun groupTitle(g: CatalogGroup): Int = when (g) {
     CatalogGroup.PHEV -> R.string.bricks_title_phev
     CatalogGroup.CLIMATE -> R.string.bricks_cat_climate
     CatalogGroup.TRIPS -> R.string.bricks_cat_trips
+    CatalogGroup.INFO -> R.string.bricks_cat_info
     CatalogGroup.MEDIA -> R.string.bricks_cat_media
     CatalogGroup.BUTTONS -> R.string.bricks_cat_buttons
     CatalogGroup.SINGLE -> R.string.bricks_cat_single
