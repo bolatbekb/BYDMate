@@ -5,6 +5,8 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -40,6 +42,7 @@ import com.bydmate.bricks.BrickInstance
 import com.bydmate.bricks.BrickPage
 import com.bydmate.bricks.BrickSettings
 import com.bydmate.bricks.BrickSize
+import com.bydmate.bricks.Catalog
 import com.bydmate.bricks.CatalogEntry
 import com.bydmate.bricks.CatalogGroup
 import com.bydmate.bricks.CellRect
@@ -59,7 +62,7 @@ private const val MIN_CELL_DP = 40f
 /**
  * The catalog (ruling 15): [types] under their group headers, each with a live preview (the brick
  * drawn at the chosen size, scaled to the row; [values] from the page on screen, «—» for the rest),
- * S/M/L chips and «＋ Добавить». For a gap ([area] not null) only the sizes that fit the gap are on;
+ * the type's size chips («3×2») under its name and «＋ Добавить». For a gap ([area] not null) only the sizes that fit the gap are on;
  * else only the sizes [Grid.firstFree] finds room for on [page]. The largest size on is chosen first.
  */
 @Composable
@@ -76,7 +79,7 @@ internal fun CatalogSheet(
     val p = SkinState.palette
     val chosen = remember { mutableStateMapOf<String, BrickSize>() }
     val groups = remember(types) { types.groupBy { it.type.group }.toSortedMap(compareBy { it.ordinal }) }
-    val room = remember(types, area, page) { types.associate { it.type.id to roomSizes(it, area, page) } }
+    val room = remember(types, area, page) { types.associate { it.type.id to Catalog.roomSizes(it.type, area, page) } }
     val conf = LocalConfiguration.current
     val cell = remember(conf.screenWidthDp, conf.screenHeightDp) {
         maxOf(MIN_CELL_DP, (conf.screenWidthDp - CHROME_W_DP) / Grid.COLS) to
@@ -126,7 +129,11 @@ internal fun CatalogSheet(
     }
 }
 
-/** One type: the preview, its name, the S/M/L chips and «＋ Добавить»; with no size on, all of it faint. */
+/**
+ * One type: the preview, its name with the type's size chips under it (a [FlowRow]; a size without room
+ * is faint) and «＋ Добавить»; with no size on, all of it faint.
+ */
+@OptIn(ExperimentalLayoutApi::class) // FlowRow
 @Composable
 @Suppress("LongParameterList") // the entry, its sizes and the chosen one, what the preview draws with, two callbacks
 private fun CatalogRow(
@@ -158,13 +165,19 @@ private fun CatalogRow(
                 ),
             )
         }
-        Text(
-            stringResource(brickTitleRes(entry.type.id)),
-            style = brickText(p.textPrimary, FontWeight.SemiBold).copy(fontSize = 20.sp),
-            modifier = Modifier.weight(1f),
-        )
-        for (s in entry.type.sizes) {
-            EditTextKey(s.label, accent = s == size, enabled = s in on) { onSize(s) }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                stringResource(brickTitleRes(entry.type.id)),
+                style = brickText(p.textPrimary, FontWeight.SemiBold).copy(fontSize = 20.sp),
+            )
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                for (s in entry.type.sizes) {
+                    EditTextKey(s.label, accent = s == size, enabled = s in on) { onSize(s) }
+                }
+            }
         }
         EditTextKey(stringResource(R.string.bricks_edit_add), accent = true, enabled = size != null, onClick = onPick)
     }
@@ -195,12 +208,6 @@ private fun Preview(
         BrickHost(instance, values, rect, deps)
     }
 }
-
-/** The sizes of [entry] that have room: inside the gap [area], else anywhere free on [page]. */
-private fun roomSizes(entry: CatalogEntry, area: CellRect?, page: BrickPage): List<BrickSize> =
-    entry.type.sizes.filter { s ->
-        if (area != null) s.w <= area.w && s.h <= area.h else Grid.firstFree(page, s.w, s.h) != null
-    }
 
 private fun groupTitle(g: CatalogGroup): Int = when (g) {
     CatalogGroup.ENERGY -> R.string.bricks_cat_energy

@@ -120,7 +120,7 @@
     <string name="bricks_set_metrics">Паказчыкі</string>
     <string name="bricks_set_main">Галоўны</string>
     <string name="bricks_set_view">Выгляд</string>
-    <string name="bricks_set_small_number">у памеры S — лікам</string>
+    <string name="bricks_set_size_number">у памеры %1$s — лікам</string>
     <string name="bricks_set_thresholds">Парогі колеру</string>
     <string name="bricks_set_warn">Жоўты ад</string>
     <string name="bricks_set_alarm">Чырвоны ад</string>

@@ -87,4 +87,28 @@ class CatalogTest {
         val e = Catalog.forArea(listOf(onlyL, BrickTypes.byId("trip")!!), CellRect(0, 4, 6, 2))
         assertEquals(listOf("trip" to BrickSize.C4x2, "bigOnly" to null), e.map { it.type.id to it.size })
     }
+    @Test fun roomSizesInGapAndPage() {
+        val player = BrickTypes.byId("player")!!
+        val bat = BrickTypes.byId("battery")!!
+        val empty = BrickPage("p", emptyList())
+        assertEquals(emptyList<BrickSize>(), Catalog.roomSizes(player, CellRect(11, 5, 1, 1), empty))
+        assertEquals(listOf(BrickSize.C1x1), Catalog.roomSizes(bat, CellRect(11, 5, 1, 1), empty))
+        assertEquals(BrickSize.entries, Catalog.roomSizes(bat, null, empty))
+    }
+
+    @Test fun roomSizesOnAFullishPageFollowFirstFree() {
+        val bat = BrickTypes.byId("battery")!!
+        // Everything but the last row is taken: only one-row sizes fit, in the type's order.
+        val wall = BrickInstance("w", "battery", STANDARD_DESIGN, CellRect(0, 0, 12, 5), BrickSettings())
+        val page = BrickPage("p", listOf(wall))
+        assertEquals(listOf(BrickSize.C1x1, BrickSize.C2x1, BrickSize.C3x1), Catalog.roomSizes(bat, null, page))
+        assertEquals(listOf(BrickSize.C2x1, BrickSize.C3x1), Catalog.roomSizes(BrickTypes.byId("player")!!, null, page))
+    }
+
+    @Test fun playerSkipsOneByOneGap() {
+        val e = Catalog.forArea(Catalog.types(false), CellRect(11, 5, 1, 1))
+        assertEquals(null, e.first { it.type.id == "player" }.size)
+        assertEquals(BrickSize.C1x1, e.first { it.type.id == "battery" }.size)
+        assertTrue(e.takeWhile { it.size != null }.none { it.type.id == "player" })
+    }
 }

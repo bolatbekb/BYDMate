@@ -120,7 +120,7 @@
     <string name="bricks_set_metrics">Metrics</string>
     <string name="bricks_set_main">Main</string>
     <string name="bricks_set_view">View</string>
-    <string name="bricks_set_small_number">shown as a number in size S</string>
+    <string name="bricks_set_size_number">shown as a number in size %1$s</string>
     <string name="bricks_set_thresholds">Colour thresholds</string>
     <string name="bricks_set_warn">Yellow from</string>
     <string name="bricks_set_alarm">Red from</string>

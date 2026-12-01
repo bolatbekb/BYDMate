@@ -120,7 +120,7 @@
     <string name="bricks_set_metrics">Показатели</string>
     <string name="bricks_set_main">Главный</string>
     <string name="bricks_set_view">Вид</string>
-    <string name="bricks_set_small_number">в размере S — числом</string>
+    <string name="bricks_set_size_number">в размере %1$s — числом</string>
     <string name="bricks_set_thresholds">Пороги цвета</string>
     <string name="bricks_set_warn">Жёлтый от</string>
     <string name="bricks_set_alarm">Красный от</string>

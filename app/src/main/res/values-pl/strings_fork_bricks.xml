@@ -120,7 +120,7 @@
     <string name="bricks_set_metrics">Wskaźniki</string>
     <string name="bricks_set_main">Główny</string>
     <string name="bricks_set_view">Widok</string>
-    <string name="bricks_set_small_number">w rozmiarze S — jako liczba</string>
+    <string name="bricks_set_size_number">w rozmiarze %1$s — jako liczba</string>
     <string name="bricks_set_thresholds">Progi koloru</string>
     <string name="bricks_set_warn">Żółty od</string>
     <string name="bricks_set_alarm">Czerwony od</string>
