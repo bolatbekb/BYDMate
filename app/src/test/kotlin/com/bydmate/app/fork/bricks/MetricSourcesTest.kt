@@ -1,6 +1,9 @@
 package com.bydmate.app.fork.bricks
 
 import com.bydmate.app.data.remote.DiParsData
+import com.bydmate.app.data.nativestack.VehicleKind
+import com.bydmate.app.demo.DemoCar
+import com.bydmate.app.fork.range.ConsumptionModel
 import com.bydmate.app.ui.dashboard.DashboardUiState
 import com.bydmate.bricks.MetricValue
 import com.bydmate.bricks.Metrics
@@ -44,18 +47,92 @@ class MetricSourcesTest {
         tripKm: Double? = null,
         tripKwh: Double? = null,
         started: Long? = null,
-    ) = BrickInputs(state, live, tripKm, tripKwh, started, now)
-
-    // Keys the app reads today; the plan 3b metrics get their sources in Task 3, which drops this filter.
-    private val planOneKeys = Metrics.ALL.map { it.key }.filter {
-        it.startsWith("bat.") && !it.startsWith("bat.diag") || it.startsWith("climate.") && !it.contains("seat") ||
-            it.startsWith("phev.") || it == "drive.speed" ||
-            it.startsWith("trip.") && it != "trip.cost"
-    }.toSet()
+        extras: BrickExtras = BrickExtras(),
+    ) = BrickInputs(state, live, tripKm, tripKwh, started, now, extras)
 
     @Test fun nullCarGivesNullNotZero() {
         val i = inputs(live = null)
-        Metrics.ALL.forEach { assertNull(it.key, MetricSources.read(it.key, i)) }
+        Metrics.ALL.filterNot { it.key in setOf("period.km", "period.cost", "period.trips") }
+            .forEach { assertNull(it.key, MetricSources.read(it.key, i)) }
+    }
+
+    @Test fun graphableReadFromLiveAlone() {
+        val live = DemoCar.snapshot(now).copy(chargingStatus = 2, batteryPowerW = -50_000.0)
+        Metrics.ALL.filter { it.graphable && Metrics.available(it, isPhev = true, leopard5 = true) }.forEach {
+            val i = BrickInputs(DashboardUiState(), live, null, null, null, now)
+            assertNotNull(it.key, MetricSources.read(it.key, i))
+        }
+    }
+
+    @Test fun gearAndBody() {
+        val l = DemoCar.snapshot(now)
+        assertEquals(MetricValue.Code(l.gear!!), MetricSources.read("drive.gear", inputs(live = l)))
+        assertEquals(MetricValue.Flag(true), MetricSources.read("body.lock", inputs(live = l))) // demo lockFL = 2
+        assertEquals(MetricValue.Flag(false), MetricSources.read("body.trunk", inputs(live = l))) // demo trunk = 2
+        assertEquals(
+            MetricValue.Multi(listOf(248.0, 250.0, 245.0, 246.0)),
+            MetricSources.read("tyre.pressure", inputs(live = l)),
+        )
+        assertEquals(
+            MetricValue.Multi(listOf(1.0, 1.0, null, null, null)),
+            MetricSources.read("cabin.belts", inputs(live = l)),
+        )
+    }
+
+    @Test fun chargePowerOnlyWhileCharging() {
+        val l = DemoCar.snapshot(now)
+        assertNull(
+            MetricSources.read("charge.power", inputs(live = l.copy(chargingStatus = 0, batteryPowerW = -50_000.0))),
+        )
+        assertEquals(
+            MetricValue.Num(50.0),
+            MetricSources.read("charge.power", inputs(live = l.copy(chargingStatus = 2, batteryPowerW = -50_000.0))),
+        )
+    }
+
+    @Test fun periodKwh100NullWithoutKm() =
+        assertNull(
+            MetricSources.read("period.kwh100", inputs(state = DashboardUiState(totalKm = 0.0, avgConsumption = 0.0))),
+        )
+
+    @Test fun tripCostMoneyOnEvOnly() {
+        val x = BrickExtras(tripRate = 0.25)
+        assertEquals(
+            MetricValue.Money(2.5, "BYN"),
+            MetricSources.read("trip.cost", inputs(tripKwh = 10.0, extras = x)),
+        )
+        assertNull(
+            MetricSources.read(
+                "trip.cost",
+                inputs(state = DashboardUiState(vehicleKind = VehicleKind.HYBRID), tripKwh = 10.0, extras = x),
+            ),
+        )
+    }
+
+    @Test fun lastChargeAndCells() {
+        val x = BrickExtras(
+            lastCharge = ChargeLite(kwh = 30.0, socEnd = 80, startMs = 0L, endMs = 3_600_000L, cost = 7.5),
+            cells = CellsReading(spreadMv = 12, probeMinC = 21, probeMaxC = 24),
+        )
+        val i = inputs(extras = x)
+        assertEquals(MetricValue.Num(80.0), MetricSources.read("charge.soc", i))
+        assertEquals(MetricValue.Num(30.0), MetricSources.read("charge.gained", i))
+        assertEquals(MetricValue.Num(60.0), MetricSources.read("charge.duration", i))
+        assertEquals(MetricValue.Money(7.5, "BYN"), MetricSources.read("charge.cost", i))
+        assertEquals(MetricValue.Num(12.0), MetricSources.read("bat.diagSpread", i))
+        assertEquals(MetricValue.Span(21.0, null, 24.0), MetricSources.read("bat.diagProbes", i))
+        val running = BrickExtras(lastCharge = ChargeLite(1.0, 50, 0L, null, null))
+        assertNull(MetricSources.read("charge.duration", inputs(extras = running)))
+    }
+
+    @Test fun splitAndMotorTemps() {
+        val l = car().copy(motorCurrentFront = -10f, motorCurrentRear = 30f, motorTempFront = -40, motorTempRear = 60)
+        assertEquals(MetricValue.Num(25.0), MetricSources.read("drive.split", inputs(live = l)))
+        assertNull(MetricSources.read("drive.motorTempF", inputs(live = l)))
+        assertEquals(MetricValue.Num(60.0), MetricSources.read("drive.motorTempR", inputs(live = l)))
+        assertNull(MetricSources.read("tyre.temp", inputs(live = l)))
+        val idle = car().copy(motorCurrentFront = 0f, motorCurrentRear = 0f)
+        assertNull(MetricSources.read("drive.split", inputs(live = idle)))
     }
 
     @Test fun powerPrefersBatteryPowerW() =
@@ -115,23 +192,42 @@ class MetricSourcesTest {
             acDefrostFront = 0, acCtrlMode = 0, insulationKohm = 900, hvVoltage = 400, hvCurrent = 12.0,
             bmsMaxChargeKw = 80.0, bmsMaxDischargeAllowKw = 150.0, compressorW = 1500,
             batteryRemainKwh = 20.0, fuelPercent = 70, fuelRangeKm = 400, fuelTotalL = 33.3, engineRpm = 1200,
+            evRangeKm = 300, voltage12v = 13.8, seatHeatDriver = 1, seatHeatPassenger = 0, seatVentDriver = 0,
+            seatVentPassenger = 2, gear = 4, driveMode = 1, motorCurrentFront = 10f, motorCurrentRear = 20f,
+            motorRpmFront = 3000, motorRpmRear = 3100, motorTempFront = 50, motorTempRear = 51,
+            inverterTempFront = 40, inverterTempRear = 41, pedalAccel = 20, pedalBrake = 0,
+            tirePressFL = 250, tirePressFR = 250, tirePressRL = 250, tirePressRR = 250,
+            tyreTempFL = 20, tyreTempFR = 20, tyreTempRL = 20, tyreTempRR = 20, lockFL = 2,
+            doorFL = 0, doorFR = 0, doorRL = 0, doorRR = 0, trunk = 2, frontTrunk = 2, hood = 0,
+            windowFL = 0, windowFR = 0, windowRL = 0, windowRR = 0, sunroof = 0,
+            seatbeltFL = 1, occupancyFL = 2, occupancyFR = 1, occupancyRL = 1, occupancyRM = 1, occupancyRR = 1,
+            lightLow = 1, lightHigh = 0, drl = 1, wiperRelay = 0, keyBatteryStatus = 0, chargingStatus = 2,
         )
         val state = DashboardUiState(
             soc = 61, currentSoh = 97.0f, cellVoltageDelta = 0.01, tripDistanceKm = 10.0,
             consumption = 15.0, avgBatTemp = 28, insulationKohm = 950, insideTemp = 23, exteriorTemp = 11,
+            totalKm = 120.0, avgConsumption = 16.0,
         )
-        val i = inputs(state = state, live = live, tripKm = 12.0, tripKwh = 2.0, started = now - 600_000L)
-        Metrics.ALL.filter { it.key in planOneKeys }.forEach { assertNotNull(it.key, MetricSources.read(it.key, i)) }
+        val extras = BrickExtras(
+            tripRate = 0.2, range = RangeInputs(ConsumptionModel(), tankL = 60.0, capacityKwh = 60.0, reservePct = 20),
+            cells = CellsReading(10, 20, 25), dtcCount = 0, alertCount = 0,
+            lastCharge = ChargeLite(20.0, 80, now - 3_600_000L, now, 5.0), todayKm = 12.3,
+        )
+        val i = inputs(
+            state = state, live = live, tripKm = 12.0, tripKwh = 2.0, started = now - 600_000L, extras = extras,
+        )
+        Metrics.ALL.forEach { assertNotNull(it.key, MetricSources.read(it.key, i)) }
     }
 
     @Test fun everyGraphableMetricReadsFromLiveAlone() {
         val live = car(batteryPowerW = 5000.0, power = 5.0, mileageEvKm = 1, mileageHevKm = 1).copy(
             soc = 50, speed = 60, insideTemp = 22, exteriorTemp = 10, maxCellVoltage = 3.31, minCellVoltage = 3.30,
             hvVoltage = 500, hvCurrent = 10.0, batteryRemainKwh = 40.0, compressorW = 1500,
-            fuelPercent = 60, engineRpm = 1200,
+            fuelPercent = 60, engineRpm = 1200, motorRpmFront = 2000, motorRpmRear = 2000, pedalAccel = 10,
+            voltage12v = 13.9, chargingStatus = 2,
         )
         val i = BrickInputs(DashboardUiState(), live, null, null, null, now)
-        Metrics.ALL.filter { it.graphable && it.key in planOneKeys }.forEach {
+        Metrics.ALL.filter { it.graphable }.forEach {
             assertTrue(it.key, MetricSources.read(it.key, i) is MetricValue.Num)
         }
     }

@@ -12,6 +12,7 @@ class BricksStringsTest {
     private val shortOk = setOf(
         "bricks_unit_pct", "bricks_unit_deg", "bricks_unit_v", "bricks_unit_a", "bricks_unit_l",
         "bricks_label_unknown", "bricks_state_on", "bricks_state_off",
+        "bricks_gear_p", "bricks_gear_r", "bricks_gear_n", "bricks_gear_d", "bricks_unit_m",
     )
 
     private fun load(dir: String): Map<String, String> {

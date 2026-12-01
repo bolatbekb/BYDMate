@@ -11,4 +11,5 @@ data class BrickInputs(
     val tripKwh: Double?,
     val sessionStartedAt: Long?,
     val nowMs: Long,
+    val extras: BrickExtras = BrickExtras(),
 )
