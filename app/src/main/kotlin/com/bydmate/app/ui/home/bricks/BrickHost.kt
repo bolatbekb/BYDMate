@@ -51,13 +51,15 @@ internal fun pageKeys(page: BrickPage?, isPhev: Boolean): Set<String> =
 
 /** One brick by its type; [cells] is where it sits on the grid. */
 @Composable
-@Suppress("UNUSED_PARAMETER") // cells and deps are for the player and buttons bricks (Task 10)
+@Suppress("UNUSED_PARAMETER") // cells: the bricks read their size from instance.rect
 fun BrickHost(instance: BrickInstance, values: Map<String, MetricValue?>, cells: CellRect, deps: BrickDeps) {
     val spec = BrickTypes.byId(instance.typeId)
     when (instance.typeId) {
         BrickTypes.BATTERY, BrickTypes.CLIMATE, BrickTypes.TRIP, BrickTypes.PHEV ->
             if (spec != null) StandardGroupBrick(instance, spec, values) else PlaceholderBrick(instance)
         BrickTypes.SINGLE -> SingleValueBrick(instance, values)
+        BrickTypes.PLAYER -> PlayerBrick(instance, deps)
+        BrickTypes.BUTTONS -> ButtonsBrick(instance, deps)
         else -> PlaceholderBrick(instance)
     }
 }

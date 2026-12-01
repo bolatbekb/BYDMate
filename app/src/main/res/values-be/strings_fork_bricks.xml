@@ -65,4 +65,8 @@
     <string name="bricks_constructor">Канструктар</string>
     <string name="bricks_collecting">Збіраем даныя…</string>
     <string name="bricks_plus_n">+%d</string>
+    <string name="bricks_no_music">Няма музыкі</string>
+    <string name="bricks_prev">Назад</string>
+    <string name="bricks_play_pause">Паўза / граць</string>
+    <string name="bricks_next">Далей</string>
 </resources>

@@ -65,4 +65,8 @@
     <string name="bricks_constructor">Конструктор</string>
     <string name="bricks_collecting">Копим данные…</string>
     <string name="bricks_plus_n">+%d</string>
+    <string name="bricks_no_music">Нет музыки</string>
+    <string name="bricks_prev">Назад</string>
+    <string name="bricks_play_pause">Пауза / играть</string>
+    <string name="bricks_next">Вперёд</string>
 </resources>

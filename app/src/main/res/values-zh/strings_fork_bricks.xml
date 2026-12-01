@@ -65,4 +65,8 @@
     <string name="bricks_constructor">自定义主页</string>
     <string name="bricks_collecting">正在收集数据…</string>
     <string name="bricks_plus_n">+%d</string>
+    <string name="bricks_no_music">没有音乐</string>
+    <string name="bricks_prev">上一首</string>
+    <string name="bricks_play_pause">播放 / 暂停</string>
+    <string name="bricks_next">下一首</string>
 </resources>
