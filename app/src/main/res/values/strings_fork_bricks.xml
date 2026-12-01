@@ -69,4 +69,17 @@
     <string name="bricks_prev">Назад</string>
     <string name="bricks_play_pause">Пауза / играть</string>
     <string name="bricks_next">Вперёд</string>
+    <string name="bricks_set_dots">Точки страниц</string>
+    <string name="bricks_set_dots_desc">Показывать над вкладками, какая страница открыта</string>
+    <string name="bricks_set_status_date">Дата</string>
+    <string name="bricks_set_status_drive">Режим движения</string>
+    <string name="bricks_set_status_drive_desc">ECO, NORMAL или SPORT</string>
+    <string name="bricks_set_status_terrain">Внедорожный режим</string>
+    <string name="bricks_set_status_terrain_desc">Снег, песок, грязь, горы, камни</string>
+    <string name="bricks_terrain_snow">Снег</string>
+    <string name="bricks_terrain_sand">Песок</string>
+    <string name="bricks_terrain_mud">Грязь</string>
+    <string name="bricks_terrain_mountain">Горы</string>
+    <string name="bricks_terrain_rock">Камни</string>
+    <string name="bricks_terrain_smart">Умный</string>
 </resources>

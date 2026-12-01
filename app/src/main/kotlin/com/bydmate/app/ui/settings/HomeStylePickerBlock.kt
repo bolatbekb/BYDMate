@@ -11,6 +11,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.bydmate.app.R
+import com.bydmate.app.fork.bricks.BricksHomeSettings
 import com.bydmate.app.ui.skin.Card
 import com.bydmate.app.ui.skin.RoundedCornerShape
 import com.bydmate.app.ui.home.HomeStyle
@@ -56,8 +57,40 @@ internal fun HomeStylePickerBlock() {
                     onCheckedChange = { GraphiteLookState.selectMediaLeft(context, it) },
                 )
             }
+            if (HomeStyleState.current == HomeStyle.BRICKS) BricksHomeRows()
         }
     }
+}
+
+/** With the «Конструктор» home: its page dots and the parts of its status line. */
+@Composable
+private fun BricksHomeRows() {
+    val context = LocalContext.current
+    val s = BricksHomeSettings
+    SettingDivider()
+    SettingToggleRow(
+        title = stringResource(R.string.bricks_set_dots),
+        description = stringResource(R.string.bricks_set_dots_desc),
+        checked = s.pageDots,
+        onCheckedChange = { s.selectPageDots(context, it) },
+    )
+    SettingToggleRow(
+        title = stringResource(R.string.bricks_set_status_date),
+        checked = s.statusDate,
+        onCheckedChange = { s.selectStatusDate(context, it) },
+    )
+    SettingToggleRow(
+        title = stringResource(R.string.bricks_set_status_drive),
+        description = stringResource(R.string.bricks_set_status_drive_desc),
+        checked = s.statusDriveMode,
+        onCheckedChange = { s.selectStatusDriveMode(context, it) },
+    )
+    SettingToggleRow(
+        title = stringResource(R.string.bricks_set_status_terrain),
+        description = stringResource(R.string.bricks_set_status_terrain_desc),
+        checked = s.statusTerrain,
+        onCheckedChange = { s.selectStatusTerrain(context, it) },
+    )
 }
 
 /**
