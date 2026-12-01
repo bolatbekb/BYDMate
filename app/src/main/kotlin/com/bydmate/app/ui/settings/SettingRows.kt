@@ -330,6 +330,7 @@ fun SettingChipRow(
 /**
  * [SettingChipRow] for a long list of options: the title and description on top at full width, the
  * chips below, so a long chip row never squeezes the text into a narrow column.
+ * fork: home style and Graphite look rows (owner, 2026-12-01).
  */
 @Composable
 fun SettingChipColumn(
