@@ -94,6 +94,11 @@ class BrickLayoutStoreTest {
         )
         val layout = BrickLayout(pages = listOf(BrickPage("a", listOf(number)), BrickPage("b", listOf(graph))))
         assertEquals(setOf("bat.power"), graphKeys(layout))
+        val notGraphable = brick(
+            "s3", BrickTypes.SINGLE,
+            BrickSettings(metrics = listOf("trip.consumption"), views = mapOf("trip.consumption" to VIEW_GRAPH15)),
+        )
+        assertEquals(emptySet<String>(), graphKeys(BrickLayout(pages = listOf(BrickPage("a", listOf(notGraphable))))))
         assertEquals(emptySet<String>(), graphKeys(BrickLayout(pages = listOf(BrickPage("a", listOf(number))))))
     }
 }

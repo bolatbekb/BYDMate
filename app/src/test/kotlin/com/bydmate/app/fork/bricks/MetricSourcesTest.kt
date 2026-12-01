@@ -7,6 +7,7 @@ import com.bydmate.bricks.Metrics
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class MetricSourcesTest {
@@ -114,5 +115,17 @@ class MetricSourcesTest {
         )
         val i = inputs(state = state, live = live, tripKm = 12.0, tripKwh = 2.0, started = now - 600_000L)
         Metrics.ALL.forEach { assertNotNull(it.key, MetricSources.read(it.key, i)) }
+    }
+
+    @Test fun everyGraphableMetricReadsFromLiveAlone() {
+        val live = car(batteryPowerW = 5000.0, power = 5.0, mileageEvKm = 1, mileageHevKm = 1).copy(
+            soc = 50, speed = 60, insideTemp = 22, exteriorTemp = 10, maxCellVoltage = 3.31, minCellVoltage = 3.30,
+            hvVoltage = 500, hvCurrent = 10.0, batteryRemainKwh = 40.0, compressorW = 1500,
+            fuelPercent = 60, engineRpm = 1200,
+        )
+        val i = BrickInputs(DashboardUiState(), live, null, null, null, now)
+        Metrics.ALL.filter { it.graphable }.forEach {
+            assertTrue(it.key, MetricSources.read(it.key, i) is MetricValue.Num)
+        }
     }
 }

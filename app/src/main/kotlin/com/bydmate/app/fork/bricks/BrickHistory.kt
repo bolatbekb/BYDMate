@@ -34,7 +34,8 @@ object BrickHistory {
                     val now = System.currentTimeMillis()
                     val inputs = BrickInputs(DashboardUiState(), live, null, null, null, now)
                     for (key in this@BrickHistory.keys) {
-                        buffer.add(key, now, (MetricSources.read(key, inputs) as? MetricValue.Num)?.v)
+                        val v = runCatching { (MetricSources.read(key, inputs) as? MetricValue.Num)?.v }.getOrNull()
+                        buffer.add(key, now, v)
                     }
                 }
             }

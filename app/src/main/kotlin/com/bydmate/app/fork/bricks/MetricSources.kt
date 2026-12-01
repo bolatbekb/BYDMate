@@ -34,7 +34,10 @@ object MetricSources {
             }
             "bat.remain" -> num(l?.batteryRemainKwh)
             "bat.soh" -> num(s.currentSoh)
-            "bat.cellDelta" -> num(s.cellVoltageDelta?.let { it * 1000.0 })
+            "bat.cellDelta" -> num(
+                s.cellVoltageDelta?.let { it * 1000.0 }
+                    ?: l?.maxCellVoltage?.let { mx -> l.minCellVoltage?.let { mn -> (mx - mn) * 1000.0 } },
+            )
             "bat.voltage" -> num(l?.hvVoltage)
             "bat.current" -> num(l?.hvCurrent)
             "bat.insulation" -> num(s.insulationKohm ?: l?.insulationKohm)

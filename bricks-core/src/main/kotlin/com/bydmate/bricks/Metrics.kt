@@ -89,7 +89,7 @@ object Metrics {
         m("climate.compressor", C, N, true, 0.0, 8.0),
         m("trip.km", T, N),
         m("trip.kwh", T, N),
-        m("trip.consumption", T, N, true, 0.0, 40.0),
+        m("trip.consumption", T, N, false, 0.0, 40.0),
         m("trip.duration", T, N),
         m("trip.avgSpeed", T, N),
         m("drive.speed", MetricGroup.DRIVE, N, true, 0.0, 200.0),

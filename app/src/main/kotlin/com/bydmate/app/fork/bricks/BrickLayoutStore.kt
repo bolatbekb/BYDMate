@@ -6,6 +6,7 @@ import com.bydmate.bricks.BrickInstance
 import com.bydmate.bricks.BrickPage
 import com.bydmate.bricks.BrickTypes
 import com.bydmate.bricks.LayoutJson
+import com.bydmate.bricks.Metrics
 import com.bydmate.bricks.Templates
 import com.bydmate.bricks.VIEW_GRAPH15
 import com.bydmate.bricks.VIEW_GRAPH5
@@ -44,6 +45,6 @@ fun graphKeys(layout: BrickLayout): Set<String> =
         .filter { it.typeId == BrickTypes.SINGLE }
         .mapNotNull { b ->
             val key = b.settings.metrics.firstOrNull() ?: return@mapNotNull null
-            key.takeIf { b.settings.views[key] in GRAPH_VIEWS }
+            key.takeIf { b.settings.views[key] in GRAPH_VIEWS && Metrics.byKey(key)?.graphable == true }
         }
         .toSet()
