@@ -48,13 +48,16 @@ fun bodyOpen(values: Map<String, MetricValue?>): Int? {
     return if (any) sum else null
 }
 
-/** errors + alerts + (key battery low ? 1 : 0); null when all three are unknown. */
+/**
+ * errors + alerts + (key battery low ? 1 : 0). 0 («all fine») is returned only when the module-error scan
+ * (health.errors) is known; with errors unknown and nothing known wrong the answer is null.
+ */
 fun healthProblems(values: Map<String, MetricValue?>): Int? {
     val e = (values["health.errors"] as? MetricValue.Num)?.v
     val a = (values["health.alerts"] as? MetricValue.Num)?.v
     val k = (values["health.keyBattery"] as? MetricValue.Flag)?.on
-    if (e == null && a == null && k == null) return null
-    return (e?.toInt() ?: 0) + (a?.toInt() ?: 0) + (if (k == true) 1 else 0)
+    val total = (e?.toInt() ?: 0) + (a?.toInt() ?: 0) + (if (k == true) 1 else 0)
+    return if (e != null || total > 0) total else null
 }
 
 /** Ruling 5: EV only, needs kWh and a positive rate. */
@@ -66,7 +69,7 @@ fun tripCost(kwh: Double?, rate: Double?, isPhev: Boolean): Double? {
 enum class SchemaPart { GROUP, SUMMARY, SCHEMA }
 data class SchemaShow(val part: SchemaPart, val more: Boolean)
 
-/** Ruling 12. */
+/** Ruling 12. Any typeId other than "tyres" (body, cabin) takes the door/seat table. */
 fun schemaShow(typeId: String, size: BrickSize): SchemaShow {
     val tyres = typeId == "tyres"
     return when (size) {

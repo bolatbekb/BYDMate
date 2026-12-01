@@ -35,7 +35,9 @@ class ThemesTest {
 
     @Test fun healthProblemsNullWhenUnknown() {
         assertEquals(4, healthProblems(mapOf("health.errors" to MetricValue.Num(2.0), "health.alerts" to MetricValue.Num(1.0), "health.keyBattery" to MetricValue.Flag(true))))
-        assertEquals(0, healthProblems(mapOf("health.keyBattery" to MetricValue.Flag(false))))
+        assertNull(healthProblems(mapOf("health.keyBattery" to MetricValue.Flag(false))))
+        assertEquals(0, healthProblems(mapOf("health.errors" to MetricValue.Num(0.0), "health.keyBattery" to MetricValue.Flag(false))))
+        assertEquals(1, healthProblems(mapOf("health.keyBattery" to MetricValue.Flag(true))))
         assertNull(healthProblems(mapOf("health.v12" to MetricValue.Num(12.5))))
     }
 

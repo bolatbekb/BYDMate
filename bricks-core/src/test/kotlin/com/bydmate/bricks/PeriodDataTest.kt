@@ -18,4 +18,19 @@ class PeriodDataTest {
 
     @Test fun eventsNewestFirst() = assertEquals(listOf(at(2), at(1)),
         periodEvents(listOf(TripLite(at(1), 5.0, null, null, null), TripLite(at(2), 1.0, null, null, null), TripLite(at(2, h = 11), 0.01, null, null, null)), 5).map { it.startMs })
+
+    @Test fun nullKwhTripsAreSkipped() {
+        val onlyNull = weekPer100(listOf(TripLite(at(2), 10.0, null, null, null)), d, z)
+        assertNull(onlyNull[6])
+        val mixed = weekPer100(listOf(TripLite(at(2), 10.0, 2.0, null, null), TripLite(at(2, h = 12), 90.0, null, null, null)), d, z)
+        assertEquals(20.0, mixed[6]!!, 1e-9)
+    }
+
+    @Test fun halfKilometreBoundary() {
+        assertNull(weekPer100(listOf(TripLite(at(2), 0.5, 1.0, null, null)), d, z)[6])
+        assertEquals(200.0, weekPer100(listOf(TripLite(at(2), 0.6, 1.2, null, null)), d, z)[6]!!, 1e-9)
+    }
+
+    @Test fun eventsLimit() = assertEquals(listOf(at(3), at(2)),
+        periodEvents(listOf(TripLite(at(1), 5.0, null, null, null), TripLite(at(3), 5.0, null, null, null), TripLite(at(2), 5.0, null, null, null)), 2).map { it.startMs })
 }
