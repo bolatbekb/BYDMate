@@ -274,4 +274,11 @@
     <string name="bricks_collect_tag">on collection</string>
     <string name="bricks_collect_cells">Shown only while collection is on: Settings › Service &amp; Data › Battery check › “Collect battery cell data” (the Leopard 5 model is chosen in “My car”). A dash while collection is off. The constructor never turns collection on.</string>
     <string name="bricks_collect_dtc">The result of the last fault scan: tab “Car” › Diagnostics › “Scan” (in P only). A dash until a scan has been made.</string>
+    <string name="bricks_period_week">Week, kWh/100 km</string>
+    <string name="bricks_period_none">No trips</string>
+    <string name="bricks_event_yesterday">yesterday</string>
+    <string name="bricks_health_ok">All fine</string>
+    <string name="bricks_health_problems">Problems: %1$d</string>
+    <string name="bricks_health_unknown">No data</string>
+    <string name="bricks_health_no_alerts">No alerts</string>
 </resources>

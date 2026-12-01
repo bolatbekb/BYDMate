@@ -148,6 +148,12 @@ internal fun MetricDef.span(v: MetricValue?): Pair<Float, Float>? = when (v) {
  */
 @Composable
 fun StandardGroupBrick(instance: BrickInstance, spec: BrickTypeSpec, values: Map<String, MetricValue?>) {
+    BrickCard { GroupBody(instance, spec, values) }
+}
+
+/** Everything [StandardGroupBrick] draws inside its card; the panels («Сегодня / период», «Здоровье») reuse it at 1×1..3×1. */
+@Composable
+internal fun GroupBody(instance: BrickInstance, spec: BrickTypeSpec, values: Map<String, MetricValue?>) {
     val isPhev = LocalBricksPhev.current
     val leopard5 = LocalBricksLeopard5.current
     val s = instance.settings
@@ -156,23 +162,21 @@ fun StandardGroupBrick(instance: BrickInstance, spec: BrickTypeSpec, values: Map
     // One ticker for every graph of the brick (strip and cells), only when the brick draws a graph.
     val tick = if (enabled.any { isGraphView(groupView(s, spec, it, size)) }) rememberGraphTick() else null
     val compact = size.shape == SizeShape.TINY || size.shape == SizeShape.ROW
-    BrickCard {
-        BoxWithConstraints(
-            Modifier.fillMaxSize().padding(horizontal = if (compact) 12.dp else 18.dp, vertical = if (compact) 8.dp else 14.dp),
-        ) {
-            val maxColumns = columnsFor(maxWidth.value, sizePlan(size, hasGraph = false).columns)
-            val lay = remember(enabled, s, spec, size, maxColumns) {
-                sizedLayout(enabled, s.hero, size, { groupView(s, spec, it, size) }, maxColumns)
-            }
-            when (size.shape) {
-                SizeShape.TINY -> TinyGroup(instance.typeId, lay, values, s, maxHeight.value)
-                SizeShape.ROW -> RowGroup(lay, lay.graph?.let { groupView(s, spec, it, size) }, values, s, maxHeight.value, tick)
-                else -> Column(Modifier.fillMaxSize()) {
-                    BrickHeader(s.title ?: stringResource(brickTitleRes(instance.typeId)), lay.hidden)
-                    Spacer(Modifier.height(6.dp))
-                    BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
-                        GroupRows(lay, size, maxHeight.value, values, s, spec, tick)
-                    }
+    BoxWithConstraints(
+        Modifier.fillMaxSize().padding(horizontal = if (compact) 12.dp else 18.dp, vertical = if (compact) 8.dp else 14.dp),
+    ) {
+        val maxColumns = columnsFor(maxWidth.value, sizePlan(size, hasGraph = false).columns)
+        val lay = remember(enabled, s, spec, size, maxColumns) {
+            sizedLayout(enabled, s.hero, size, { groupView(s, spec, it, size) }, maxColumns)
+        }
+        when (size.shape) {
+            SizeShape.TINY -> TinyGroup(instance.typeId, lay, values, s, maxHeight.value)
+            SizeShape.ROW -> RowGroup(lay, lay.graph?.let { groupView(s, spec, it, size) }, values, s, maxHeight.value, tick)
+            else -> Column(Modifier.fillMaxSize()) {
+                BrickHeader(s.title ?: stringResource(brickTitleRes(instance.typeId)), lay.hidden)
+                Spacer(Modifier.height(6.dp))
+                BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
+                    GroupRows(lay, size, maxHeight.value, values, s, spec, tick)
                 }
             }
         }
@@ -302,7 +306,7 @@ private fun GroupRows(
 }
 
 @Composable
-private fun BrickHeader(title: String, hidden: Int) {
+internal fun BrickHeader(title: String, hidden: Int) {
     val p = SkinState.palette
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(6.dp).background(p.accentGreen, CircleShape))
@@ -330,7 +334,7 @@ private fun BrickHeader(title: String, hidden: Int) {
 
 /** The colour a value past its thresholds takes: red past the alarm, yellow past the warning, else null. */
 @Composable
-private fun alertColor(thresholds: Thresholds?, v: MetricValue?): Color? {
+internal fun alertColor(thresholds: Thresholds?, v: MetricValue?): Color? {
     val p = SkinState.palette
     return when (thresholdLevel(thresholds, v)) {
         Level.ALARM -> p.socRed
@@ -347,7 +351,7 @@ private fun alertColor(thresholds: Thresholds?, v: MetricValue?): Color? {
  */
 @Composable
 @Suppress("LongParameterList")
-private fun MetricCell(
+internal fun MetricCell(
     key: String,
     v: MetricValue?,
     view: String,

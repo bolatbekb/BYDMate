@@ -345,6 +345,10 @@ private const val MONEY_CENTS_BELOW = 100.0
 private fun formatMoney(v: MetricValue.Money, locale: Locale): String =
     String.format(locale, if (abs(v.v) < MONEY_CENTS_BELOW) "%.2f %s" else "%.0f %s", v.v, v.currency)
 
+/** A sum of money as the bricks write it (Ruling 6), for lines that are not a metric (the period's trips). */
+internal fun moneyText(v: Double, currency: String, locale: Locale = Locale.getDefault()): String =
+    formatMoney(MetricValue.Money(v, currency), locale).trimEnd()
+
 private fun formatSpan(v: MetricValue.Span, deg: String, number: (Double) -> String): String {
     val mn = v.min
     val mx = v.max

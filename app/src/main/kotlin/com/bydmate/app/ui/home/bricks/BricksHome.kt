@@ -74,6 +74,7 @@ import com.bydmate.app.fork.bricks.BrickLayoutStore
 import com.bydmate.app.fork.bricks.BricksHomeSettings
 import com.bydmate.app.fork.bricks.brickValuesFlow
 import com.bydmate.app.fork.bricks.data.BrickExtraSources
+import com.bydmate.app.fork.bricks.data.bricksData
 import com.bydmate.app.fork.bricks.data.bricksExtraSources
 import com.bydmate.app.fork.bricks.data.bricksLeopard5
 import com.bydmate.app.fork.bricks.data.bricksLeopard5Now
@@ -134,6 +135,8 @@ fun BricksHome(
     // The real range reads the Graphite home's inputs, as «Две энергии» does (Ruling 18).
     val gvm: GraphiteViewModel = hiltViewModel()
     val sources = remember(context, gvm) { bricksExtraSources(context.applicationContext, gvm) }
+    // The thematic data (Ruling 16): cold flows, collected only by a brick that draws them.
+    val brickData = remember(context, state) { bricksData(context.applicationContext, state) }
     val leopard5Flow = remember(context) { bricksLeopard5(context.applicationContext) }
     // Seeded with the profile now, so the page's subscription does not restart once at the first frame.
     val leopard5 by leopard5Flow.collectAsStateWithLifecycle(remember(context) { bricksLeopard5Now(context.applicationContext) })
@@ -305,55 +308,59 @@ fun BricksHome(
                 // A composed page is not recomposed when only the captures of the page lambda change, so the
                 // pages read what changes from state ([shownLayout], [session], [shown], [deps]); the pager
                 // state, and so the page on screen, stays. No swipe while editing (ruling 14).
-                BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
-                    HorizontalPager(
-                        state = pager,
-                        modifier = Modifier.fillMaxSize(),
-                        userScrollEnabled = session == null,
-                    ) { index ->
-                        val page = shownLayout.pages.getOrNull(index) ?: return@HorizontalPager
-                        val now = shown.value
-                        val values = if (now.page == index) now.values else emptyMap()
-                        val editing = session
-                        if (editing != null && editing.page == index) {
-                            EditGrid(
-                                editing, values, deps, GAP,
-                                onSession = { session = it },
-                                onSettings = { settingsFor = it },
-                                onGap = { catalog = CatalogFor(it) },
-                            )
-                        } else {
-                            val bricks = remember(page, isPhev) { visibleBricks(page, isPhev) }
-                            BrickGrid(bricks, values, deps)
+                // Only the home's pages (and the settings preview) get the live thematic data; the catalog and
+                // the templates, outside this provider, draw the idle state.
+                CompositionLocalProvider(LocalBrickData provides brickData) {
+                    BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
+                        HorizontalPager(
+                            state = pager,
+                            modifier = Modifier.fillMaxSize(),
+                            userScrollEnabled = session == null,
+                        ) { index ->
+                            val page = shownLayout.pages.getOrNull(index) ?: return@HorizontalPager
+                            val now = shown.value
+                            val values = if (now.page == index) now.values else emptyMap()
+                            val editing = session
+                            if (editing != null && editing.page == index) {
+                                EditGrid(
+                                    editing, values, deps, GAP,
+                                    onSession = { session = it },
+                                    onSettings = { settingsFor = it },
+                                    onGap = { catalog = CatalogFor(it) },
+                                )
+                            } else {
+                                val bricks = remember(page, isPhev) { visibleBricks(page, isPhev) }
+                                BrickGrid(bricks, values, deps)
+                            }
                         }
-                    }
-                    val panelSession = session
-                    val panelBrick = settingsFor?.let { id ->
-                        panelSession?.current?.pages?.getOrNull(panelSession.page)?.bricks?.firstOrNull { it.id == id }
-                    }
-                    if (panelSession != null && panelBrick != null) {
-                        // On the right, 5/12 of the grid, at least 360 dp, the grid's full height (ruling 18).
-                        val panelW = maxOf(SETTINGS_MIN_W, maxWidth * SETTINGS_SHARE).coerceAtMost(maxWidth)
-                        // Keyed by the brick: ⚙ on another brick starts a fresh panel (fields, scroll, open parts).
-                        key(panelBrick.id) {
-                            SettingsPanel(
-                                instance = panelBrick,
-                                isPhev = isPhev,
-                                leopard5 = leopard5,
-                                // Read in the panel's preview, so a values update recomposes only it.
-                                values = { shown.value.let { if (it.page == panelSession.page) it.values else emptyMap() } },
-                                deps = deps,
-                                cell = cellSize(maxWidth.value, maxHeight.value),
-                                gap = GAP,
-                                onChange = { next ->
-                                    session = session?.let {
-                                        it.apply(EditOps.updateSettings(it.current, it.page, panelBrick.id, next))
-                                    }
-                                },
-                                onClose = { settingsFor = null },
-                                modifier = Modifier.align(Alignment.CenterEnd).width(panelW).fillMaxHeight()
-                                    .padding(GAP / 2),
-                            )
+                        val panelSession = session
+                        val panelBrick = settingsFor?.let { id ->
+                            panelSession?.current?.pages?.getOrNull(panelSession.page)?.bricks?.firstOrNull { it.id == id }
+                        }
+                        if (panelSession != null && panelBrick != null) {
+                            // On the right, 5/12 of the grid, at least 360 dp, the grid's full height (ruling 18).
+                            val panelW = maxOf(SETTINGS_MIN_W, maxWidth * SETTINGS_SHARE).coerceAtMost(maxWidth)
+                            // Keyed by the brick: ⚙ on another brick starts a fresh panel (fields, scroll, open parts).
+                            key(panelBrick.id) {
+                                SettingsPanel(
+                                    instance = panelBrick,
+                                    isPhev = isPhev,
+                                    leopard5 = leopard5,
+                                    // Read in the panel's preview, so a values update recomposes only it.
+                                    values = { shown.value.let { if (it.page == panelSession.page) it.values else emptyMap() } },
+                                    deps = deps,
+                                    cell = cellSize(maxWidth.value, maxHeight.value),
+                                    gap = GAP,
+                                    onChange = { next ->
+                                        session = session?.let {
+                                            it.apply(EditOps.updateSettings(it.current, it.page, panelBrick.id, next))
+                                        }
+                                    },
+                                    onClose = { settingsFor = null },
+                                    modifier = Modifier.align(Alignment.CenterEnd).width(panelW).fillMaxHeight()
+                                        .padding(GAP / 2),
+                                )
+                            }
                         }
                     }
                 }

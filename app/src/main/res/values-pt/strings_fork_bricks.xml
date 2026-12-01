@@ -274,4 +274,11 @@
     <string name="bricks_collect_tag">por coleta</string>
     <string name="bricks_collect_cells">Mostrado apenas enquanto a coleta está ligada: Configurações › Serviço e dados › Diagnóstico da bateria › «Coletar dados das células da bateria» (o modelo Leopard 5 é escolhido em «Meu carro»). Traço enquanto a coleta está desligada. O construtor não liga a coleta por si.</string>
     <string name="bricks_collect_dtc">Resultado da última verificação de erros: aba «Carro» › Diagnóstico › «Analisar» (só em P). Traço até haver uma verificação.</string>
+    <string name="bricks_period_week">Semana, kWh/100 km</string>
+    <string name="bricks_period_none">Sem viagens</string>
+    <string name="bricks_event_yesterday">ontem</string>
+    <string name="bricks_health_ok">Tudo em ordem</string>
+    <string name="bricks_health_problems">Problemas: %1$d</string>
+    <string name="bricks_health_unknown">Sem dados</string>
+    <string name="bricks_health_no_alerts">Sem alertas</string>
 </resources>

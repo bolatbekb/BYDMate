@@ -274,4 +274,11 @@
     <string name="bricks_collect_tag">wg zbierania</string>
     <string name="bricks_collect_cells">Pokazywane tylko, gdy zbieranie jest włączone: Ustawienia › Serwis i dane › Diagnostyka baterii › „Zbieraj dane ogniw baterii” (model Leopard 5 wybiera się w „Mój samochód”). Przy wyłączonym zbieraniu — kreska. Konstruktor sam nie włącza zbierania.</string>
     <string name="bricks_collect_dtc">Wynik ostatniego skanowania błędów: zakładka „Auto” › Diagnostyka › „Skanuj” (tylko w P). Do pierwszego skanowania — kreska.</string>
+    <string name="bricks_period_week">Tydzień, kWh/100 km</string>
+    <string name="bricks_period_none">Brak przejazdów</string>
+    <string name="bricks_event_yesterday">wczoraj</string>
+    <string name="bricks_health_ok">Wszystko w porządku</string>
+    <string name="bricks_health_problems">Problemy: %1$d</string>
+    <string name="bricks_health_unknown">Brak danych</string>
+    <string name="bricks_health_no_alerts">Brak alertów</string>
 </resources>

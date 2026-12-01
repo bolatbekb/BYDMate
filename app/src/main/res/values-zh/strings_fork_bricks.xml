@@ -274,4 +274,11 @@
     <string name="bricks_collect_tag">需开启采集</string>
     <string name="bricks_collect_cells">仅在采集开启时显示：设置 › 服务与数据 › 电池检测 › “采集电池电芯数据”（Leopard 5 车型在“我的车辆”中选择）。采集关闭时显示破折号。构造器不会自行开启采集。</string>
     <string name="bricks_collect_dtc">最近一次故障扫描的结果：“车辆”标签 › 诊断 › “扫描”（仅在 P 挡）。尚未扫描时显示破折号。</string>
+    <string name="bricks_period_week">本周，kWh/100 km</string>
+    <string name="bricks_period_none">没有行程</string>
+    <string name="bricks_event_yesterday">昨天</string>
+    <string name="bricks_health_ok">一切正常</string>
+    <string name="bricks_health_problems">问题：%1$d</string>
+    <string name="bricks_health_unknown">无数据</string>
+    <string name="bricks_health_no_alerts">没有提醒</string>
 </resources>

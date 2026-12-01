@@ -274,4 +274,11 @@
     <string name="bricks_collect_tag">па зборы</string>
     <string name="bricks_collect_cells">Паказваецца, толькі пакуль уключаны збор: Налады › Сэрвіс і даныя › Дыягностыка батарэі › «Збіраць даныя ячэек батарэі» (мадэль Leopard 5 выбіраецца ў «Мой аўтамабіль»). Пакуль збор выключаны — працяжнік. Канструктар збор сам не ўключае.</string>
     <string name="bricks_collect_dtc">Вынік апошняга сканавання памылак: укладка «Машына» › Дыягностыка › «Сканаваць» (толькі на P). Пакуль сканавання не было — працяжнік.</string>
+    <string name="bricks_period_week">Тыдзень, кВт·г/100 км</string>
+    <string name="bricks_period_none">Паездак няма</string>
+    <string name="bricks_event_yesterday">учора</string>
+    <string name="bricks_health_ok">Усё ў парадку</string>
+    <string name="bricks_health_problems">Праблем: %1$d</string>
+    <string name="bricks_health_unknown">Няма даных</string>
+    <string name="bricks_health_no_alerts">Апавяшчэнняў няма</string>
 </resources>

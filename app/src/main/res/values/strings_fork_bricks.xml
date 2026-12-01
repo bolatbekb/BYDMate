@@ -274,4 +274,11 @@
     <string name="bricks_collect_tag">по сбору</string>
     <string name="bricks_collect_cells">Показывается, только пока включён сбор: Настройки › Сервис и данные › Диагностика батареи › «Собирать данные ячеек батареи» (модель Leopard 5 выбирается в «Мой автомобиль»). Пока сбор выключен — прочерк. Конструктор сам сбор не включает.</string>
     <string name="bricks_collect_dtc">Итог последнего сканирования ошибок: вкладка «Машина» › Диагностика › «Сканировать» (только на P). Пока сканирования не было — прочерк.</string>
+    <string name="bricks_period_week">Неделя, кВт·ч/100 км</string>
+    <string name="bricks_period_none">Поездок нет</string>
+    <string name="bricks_event_yesterday">вчера</string>
+    <string name="bricks_health_ok">Всё в порядке</string>
+    <string name="bricks_health_problems">Проблем: %1$d</string>
+    <string name="bricks_health_unknown">Нет данных</string>
+    <string name="bricks_health_no_alerts">Оповещений нет</string>
 </resources>
