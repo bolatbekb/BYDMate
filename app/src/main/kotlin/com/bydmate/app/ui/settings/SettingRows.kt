@@ -327,6 +327,39 @@ fun SettingChipRow(
     }
 }
 
+/**
+ * [SettingChipRow] for a long list of options: the title and description on top at full width, the
+ * chips below, so a long chip row never squeezes the text into a narrow column.
+ */
+@Composable
+fun SettingChipColumn(
+    title: String,
+    description: String? = null,
+    options: List<String>,
+    selectedIndex: Int,
+    onSelect: (Int) -> Unit,
+    enabled: Boolean = true,
+) {
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        RowLabel(title, description, enabled, Modifier.fillMaxWidth())
+        Row(
+            modifier = Modifier.horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            options.forEachIndexed { index, label ->
+                UnitChip(
+                    label = label,
+                    selected = index == selectedIndex,
+                    onClick = { if (enabled) onSelect(index) },
+                )
+            }
+        }
+    }
+}
+
 /** Small "?" badge that toggles an explanatory SettingHint below the row (BatteryHealthDialog idiom). */
 @Composable
 fun SettingHelpBadge(onClick: () -> Unit) {
