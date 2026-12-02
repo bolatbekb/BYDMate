@@ -1,6 +1,7 @@
 package com.bydmate.app.ui.home.bricks
 
 import com.bydmate.bricks.WeatherCond
+import com.bydmate.bricks.WeatherHour
 import com.bydmate.bricks.WeatherIssue
 import com.bydmate.bricks.WeatherNow
 import com.bydmate.bricks.WeatherReport
@@ -36,6 +37,24 @@ class WxFaceDataTest {
     @Test fun staleAfterTheSchedulesLimit() {
         assertFalse(wxFaceData(WeatherState(report), fetched + WeatherSchedule.STALE_MS, true)!!.stale)
         assertTrue(wxFaceData(WeatherState(report), fetched + WeatherSchedule.STALE_MS + 1, true)!!.stale)
+    }
+
+    @Test fun freshNowIsTheReportsOwn() = assertSame(report.now, wxFaceData(WeatherState(report), fetched, true)!!.at)
+
+    @Test fun staleNowIsTheForecastHour() {
+        val hourStart = (fetched / 1000 / 3600 + 2) * 3600 // a whole hour two hours on
+        val hour = WeatherHour(hourStart, -2.0, WeatherCond.SNOW, isDay = false, precipProb = 80)
+        val r = report.copy(hours = listOf(hour))
+        val d = wxFaceData(WeatherState(r), hourStart * 1000 + 60_000, true)!!
+        assertTrue(d.stale)
+        assertEquals(WeatherNow(-2.0, WeatherCond.SNOW, false, precipProb = 80), d.at)
+        assertEquals(d.at, d.now)
+    }
+
+    @Test fun staleWithoutAnHourKeepsTheOldNowAndNoAt() {
+        val d = wxFaceData(WeatherState(report), fetched + 10 * WeatherSchedule.STALE_MS, true)!!
+        assertNull(d.at)
+        assertSame(report.now, d.now)
     }
 
     @Test fun noPlaceOnlyFromItsIssue() {

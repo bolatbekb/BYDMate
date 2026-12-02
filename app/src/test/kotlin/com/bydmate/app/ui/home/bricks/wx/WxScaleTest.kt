@@ -2,6 +2,7 @@ package com.bydmate.app.ui.home.bricks.wx
 
 import com.bydmate.bricks.WxArrangement
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class WxScaleTest {
@@ -22,5 +23,12 @@ class WxScaleTest {
     @Test fun wideScalesLikeFullByHeight() {
         assertEquals(345f / 258f, wxScale(WxArrangement.WIDE, 1000f, 345f), 1e-6f)
         assertEquals(wxScale(WxArrangement.FULL, 1000f, 345f), wxScale(WxArrangement.WIDE, 1000f, 345f), 1e-6f)
+    }
+
+    /** The Graphite card: 846 × 404 design px = 423 × 202 dp; FULL scales by height (0.783), its width to spare. */
+    @Test fun graphiteSlotScalesFullByHeight() {
+        val s = wxScale(WxArrangement.FULL, 423f, 202f)
+        assertEquals(202f / 258f, s, 1e-6f)
+        assertTrue(423f / s >= 408f)
     }
 }

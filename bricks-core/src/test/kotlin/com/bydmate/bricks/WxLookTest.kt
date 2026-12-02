@@ -1,7 +1,10 @@
 package com.bydmate.bricks
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class WxLookTest {
@@ -96,11 +99,27 @@ class WxLookTest {
         assertEquals(WxAlert.Storm(nowSec + 8 * 3600 + 3600), wxAlert(rep(now(), hours), nowMs))
     }
 
-    @Test fun stormNowOnly() {
+    @Test fun stormNowOnlyHasNoEndSoNoChip() {
+        // no storm hour in the window: no «until» to show, so no storm chip (never an invented end)
         val r = rep(now(WeatherCond.THUNDER), listOf(h(0), h(1)))
-        assertEquals(WxAlert.Storm(nowSec + 3600), wxAlert(r, nowMs))
-        // mid-hour: end of the current hour
+        assertNull(wxAlert(r, nowMs))
+        assertNull(wxAlert(r, nowMs + 1_800_000))
+        assertNull(wxAlert(rep(now(WeatherCond.THUNDER)), nowMs))
+    }
+
+    @Test fun stormNowWithItsHour() {
+        val r = rep(now(WeatherCond.THUNDER), listOf(h(0, WeatherCond.THUNDER), h(1)))
         assertEquals(WxAlert.Storm(nowSec + 3600), wxAlert(r, nowMs + 1_800_000))
+    }
+
+    @Test fun stormWindowEdges() {
+        // starts exactly at the window's end (now + 6 h): in
+        assertEquals(WxAlert.Storm(nowSec + 7 * 3600), wxAlert(rep(now(), listOf(h(6, WeatherCond.THUNDER))), nowMs))
+        // one second later the window no longer reaches it
+        assertNull(wxAlert(rep(now(), listOf(h(6, WeatherCond.THUNDER))), nowMs - 1_000))
+        // an hour that ended exactly now: out; the one still running: in
+        assertNull(wxAlert(rep(now(), listOf(h(-1, WeatherCond.THUNDER))), nowMs))
+        assertEquals(WxAlert.Storm(nowSec + 3600), wxAlert(rep(now(), listOf(h(0, WeatherCond.THUNDER))), nowMs + 3_599_000))
     }
 
     @Test fun stormOutsideWindowIgnored() {
@@ -109,7 +128,7 @@ class WxLookTest {
     }
 
     @Test fun stormWithHail() {
-        assertEquals(WxAlert.Storm(nowSec + 3600), wxAlert(rep(now(WeatherCond.THUNDER_HAIL)), nowMs))
+        assertNull(wxAlert(rep(now(WeatherCond.THUNDER_HAIL)), nowMs))
         val r = rep(now(), listOf(h(0), h(1, WeatherCond.THUNDER_HAIL), h(2, WeatherCond.THUNDER), h(3)))
         assertEquals(WxAlert.Storm(nowSec + 3 * 3600), wxAlert(r, nowMs))
         assertNull(wxAlert(rep(now(), listOf(h(7, WeatherCond.THUNDER_HAIL))), nowMs))
@@ -144,7 +163,7 @@ class WxLookTest {
     }
 
     @Test fun priority() {
-        val storm = rep(now(WeatherCond.THUNDER, temp = -20.0, gust = 15.0))
+        val storm = rep(now(WeatherCond.THUNDER, temp = -20.0, gust = 15.0), listOf(h(0, WeatherCond.THUNDER)))
         assertEquals(WxAlert.Storm(nowSec + 3600), wxAlert(storm, nowMs))
         assertEquals(WxAlert.Frost, wxAlert(rep(now(temp = -20.0, gust = 15.0)), nowMs))
     }
@@ -166,8 +185,75 @@ class WxLookTest {
     }
 
     @Test fun graphiteArrangementByAspect() {
+        // the Graphite home's centre slot: always 846 × 404 design px (2.09:1), narrower than WIDE's 628 × 258
+        assertEquals(WxArrangement.FULL, graphiteArrangement(846f, 404f))
+        assertEquals(WxArrangement.FULL, graphiteArrangement(423f, 202f))
         assertEquals(WxArrangement.WIDE, graphiteArrangement(1166f, 404f))
         assertEquals(WxArrangement.FULL, graphiteArrangement(575f, 404f))
-        assertEquals(WxArrangement.WIDE, graphiteArrangement(800f, 400f))
+        assertEquals(WxArrangement.WIDE, graphiteArrangement(628f, 258f))
+        assertEquals(WxArrangement.FULL, graphiteArrangement(627f, 258f))
+    }
+
+    // ---- «now» of a stale report ----
+
+    private val staleMs = 2_400_000L
+
+    /** Fetched yesterday 14:00 UTC+3 (sunny, UV 6, windy); hours from then on, `is_day` per [isDay]. */
+    private fun yesterday(isDay: (Int) -> Boolean?): WeatherReport {
+        val fetched = nowSec - 12 * 3600 // nowSec is 02:00 local below (offset chosen so)
+        val n = WeatherNow(24.0, WeatherCond.CLEAR, true, feelsC = 25.0, humidity = 40, windMs = 3.0, gustMs = 12.0, uv = 6.0, precipProb = 0)
+        val hours = (0..20).map { i ->
+            val local = (14 + i) % 24
+            WeatherHour(fetched + i * 3600L, 24.0 - i, if (i == 12) WeatherCond.PARTLY else WeatherCond.CLEAR, isDay(local), i * 2)
+        }
+        return WeatherReport(n, hours, emptyList(), offsetFor(fetched, 14), fetched * 1000)
+    }
+
+    /** The UTC offset that makes [epochSec] local hour [hour]. */
+    private fun offsetFor(epochSec: Long, hour: Int): Int = (((hour * 3600L - Math.floorMod(epochSec, 86_400L)) % 86_400L + 86_400L) % 86_400L).toInt()
+
+    @Test fun freshNowIsTheReportsOwn() {
+        val r = yesterday { null }
+        assertSame(r.now, wxNowAt(r, r.fetchedAtMs + staleMs, staleMs))
+        assertSame(r.now, wxNowAt(r, r.fetchedAtMs - 60_000, staleMs)) // clock behind the fetch
+    }
+
+    @Test fun staleNowIsTheCoveringForecastHour() {
+        val r = yesterday { it in 7..19 }
+        val n = wxNowAt(r, nowMs + 1_800_000, staleMs)!!
+        assertEquals(12.0, n.tempC, 0.0)
+        assertEquals(WeatherCond.PARTLY, n.cond)
+        assertFalse(n.isDay)
+        assertEquals(24, n.precipProb)
+        assertNull(n.feelsC); assertNull(n.windMs); assertNull(n.gustMs); assertNull(n.humidity); assertNull(n.uv)
+    }
+
+    @Test fun staleAtNightWithYesterdaysDayReport() {
+        // no is_day in the forecast: local 02:00 is night by the day hours
+        val r = yesterday { null }
+        val n = wxNowAt(r, nowMs + 600_000, staleMs)!!
+        assertFalse(n.isDay)
+        assertEquals(WxArt.MOON_CLOUD, wxArt(n.cond, n.isDay))
+        assertEquals(WxMood.CLOUDY_NIGHT, wxMood(n.cond, n.isDay))
+        assertNull(wxAlert(r, nowMs + 600_000, n)) // no UV 6 at night, no old 12 m/s gusts
+        // the report's own now would have said both
+        assertEquals(WxAlert.Gusts(12), wxAlert(r, nowMs + 600_000))
+    }
+
+    @Test fun staleWithoutACoveringHourIsNull() {
+        val r = yesterday { null }
+        assertNull(wxNowAt(r, nowMs + 9 * 3600_000L, staleMs)) // past the last hour
+        assertNull(wxNowAt(WeatherReport(r.now, emptyList(), emptyList(), 0, 0), nowMs, staleMs))
+    }
+
+    @Test fun hourDayFallsBackToLocalDayHours() {
+        val r = WeatherReport(now(), emptyList(), emptyList(), offsetFor(nowSec, 0), 0)
+        assertFalse(wxHourIsDay(r, WeatherHour(nowSec + 6 * 3600, 0.0, WeatherCond.CLEAR)))
+        assertTrue(wxHourIsDay(r, WeatherHour(nowSec + 7 * 3600, 0.0, WeatherCond.CLEAR)))
+        assertTrue(wxHourIsDay(r, WeatherHour(nowSec + 19 * 3600, 0.0, WeatherCond.CLEAR)))
+        assertFalse(wxHourIsDay(r, WeatherHour(nowSec + 20 * 3600, 0.0, WeatherCond.CLEAR)))
+        // its own is_day wins
+        assertTrue(wxHourIsDay(r, WeatherHour(nowSec + 2 * 3600, 0.0, WeatherCond.CLEAR, isDay = true)))
+        assertFalse(wxHourIsDay(r, WeatherHour(nowSec + 12 * 3600, 0.0, WeatherCond.CLEAR, isDay = false)))
     }
 }

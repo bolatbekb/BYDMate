@@ -45,6 +45,7 @@ import com.bydmate.bricks.shape
 import com.bydmate.bricks.sizeOf
 import com.bydmate.bricks.wxArrangement
 import com.bydmate.bricks.wxMood
+import com.bydmate.bricks.wxNowAt
 import java.time.ZoneId
 
 /**
@@ -67,7 +68,7 @@ fun WeatherBrick(instance: BrickInstance) {
         } else {
             val arrangement = wxArrangement(size)
             Box(Modifier.fillMaxSize()) {
-                WxGlowLayer(wxMood(data.r.now.cond, data.r.now.isDay), Modifier.matchParentSize(), arrangement)
+                WxGlowLayer(wxMood(data.now.cond, data.now.isDay), Modifier.matchParentSize(), arrangement)
                 WxMockFace(data, arrangement, font, Modifier.fillMaxSize(), rowCondition = size == BrickSize.C3x1)
             }
         }
@@ -94,18 +95,27 @@ internal fun rememberWxFaceData(st: WeatherState?): WxFaceData? {
     return remember(st, nowMs, is24) { wxFaceData(st, nowMs, is24) }
 }
 
-/** The face data of [st] at [nowMs]: stale after [WeatherSchedule.stale], «no place» from its issue; null without a report. */
+/**
+ * The face data of [st] at [nowMs]: stale after [WeatherSchedule.stale], «no place» from its issue, «now» by
+ * [wxNowAt] (a stale report's forecast hour); null without a report.
+ */
 internal fun wxFaceData(st: WeatherState?, nowMs: Long, is24: Boolean): WxFaceData? {
     val report = st?.report ?: return null
-    return WxFaceData(report, nowMs, is24, WeatherSchedule.stale(report, nowMs), st.issue == WeatherIssue.NO_PLACE)
+    return WxFaceData(
+        report, nowMs, is24, WeatherSchedule.stale(report, nowMs), st.issue == WeatherIssue.NO_PLACE,
+        wxNowAt(report, nowMs, WeatherSchedule.STALE_MS),
+    )
 }
 
 /**
  * No report yet: the grey cloud and the issue, or «—» while the first answer is on its way. [font]: the
- * home's text font (the bricks' skin by default; the Graphite home passes its own).
+ * home's text font (the bricks' skin by default; the Graphite home passes its own); [minText] the smallest
+ * text it may shrink to (FitText px).
  */
 @Composable
-internal fun WxEmpty(shape: SizeShape, issue: WeatherIssue?, font: FontFamily? = LocalBrickSkin.current.text.family()) {
+internal fun WxEmpty(
+    shape: SizeShape, issue: WeatherIssue?, font: FontFamily? = LocalBrickSkin.current.text.family(), minText: Float = 12f,
+) {
     val text = when {
         shape == SizeShape.TINY || issue == null -> DASH
         issue == WeatherIssue.NO_PLACE -> stringResource(R.string.bricks_weather_no_place)
@@ -117,12 +127,12 @@ internal fun WxEmpty(shape: SizeShape, issue: WeatherIssue?, font: FontFamily? =
     if (shape == SizeShape.ROW) {
         Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
             WxArtIcon(WxArt.CLOUD, false, icon.fillMaxHeight().aspectRatio(1f), EMPTY_ICON_ALPHA)
-            FitText(text, style, maxSize = 26f, minSize = 12f, modifier = Modifier.weight(1f).padding(start = 10.dp))
+            FitText(text, style, maxSize = 26f, minSize = minText, modifier = Modifier.weight(1f).padding(start = 10.dp))
         }
     } else {
         Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
             WxArtIcon(WxArt.CLOUD, false, icon.fillMaxWidth().weight(1f), EMPTY_ICON_ALPHA)
-            FitText(text, style, maxSize = 26f, minSize = 12f, modifier = Modifier.padding(top = 6.dp))
+            FitText(text, style, maxSize = 26f, minSize = minText, modifier = Modifier.padding(top = 6.dp))
         }
     }
 }

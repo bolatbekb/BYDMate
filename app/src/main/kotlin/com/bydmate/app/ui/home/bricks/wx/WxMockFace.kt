@@ -18,13 +18,14 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -51,6 +52,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.bydmate.app.R
 import com.bydmate.app.ui.home.bricks.amPmText
@@ -58,9 +60,11 @@ import com.bydmate.app.ui.home.bricks.wxStamp
 import com.bydmate.app.ui.home.bricks.wxUpdatedText
 import com.bydmate.app.ui.home.common.K
 import com.bydmate.app.ui.home.graphite.FitText
-import com.bydmate.bricks.UvLevel
+import com.bydmate.bricks.WX_WIDE_H
+import com.bydmate.bricks.WX_WIDE_W
 import com.bydmate.bricks.WeatherCond
 import com.bydmate.bricks.WeatherDay
+import com.bydmate.bricks.WeatherNow
 import com.bydmate.bricks.WeatherPick
 import com.bydmate.bricks.WeatherReport
 import com.bydmate.bricks.WxAlert
@@ -71,17 +75,30 @@ import com.bydmate.bricks.clockParts
 import com.bydmate.bricks.tempText
 import com.bydmate.bricks.wxAlert
 import com.bydmate.bricks.wxArt
+import com.bydmate.bricks.wxHourIsDay
+import com.bydmate.bricks.wxLocalHour
 import com.bydmate.bricks.wxMood
-import java.time.LocalDateTime
 import java.time.ZoneId
-import java.time.ZoneOffset
 import java.util.Locale
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sqrt
 
-/** What the face draws from: the report, the time, the 12/24 h setting, whether it is stale and whether the place is missing. */
-data class WxFaceData(val r: WeatherReport, val nowMs: Long, val is24: Boolean, val stale: Boolean, val noPlace: Boolean)
+/**
+ * What the face draws from: the report, the time, the 12/24 h setting, whether it is stale and whether the place
+ * is missing. [at] is «now» at [nowMs] ([wxNowAt]: the report's own, or a stale report's forecast hour); null when
+ * no hour covers it — then the face keeps the report's old «now», muted, and shows no chip.
+ */
+data class WxFaceData(
+    val r: WeatherReport, val nowMs: Long, val is24: Boolean, val stale: Boolean, val noPlace: Boolean,
+    val at: WeatherNow? = r.now,
+) {
+    /** The «now» the face draws: [at], else the report's own. */
+    val now: WeatherNow get() = at ?: r.now
+}
+
+/** The alert chip of [d]: none without a «now» at its time ([WxFaceData.at]). */
+internal fun wxFaceAlert(d: WxFaceData): WxAlert? = d.at?.let { wxAlert(d.r, d.nowMs, it) }
 
 /** The mockup box of an arrangement (outer size and padding, mockup px) the face is scaled from. */
 internal data class WxRef(val w: Float, val h: Float, val pad: Float)
@@ -95,7 +112,7 @@ internal data class WxRef(val w: Float, val h: Float, val pad: Float)
  */
 internal fun wxRef(a: WxArrangement, rowCondition: Boolean = false): WxRef = when (a) {
     WxArrangement.FULL -> WxRef(408f, 258f, 14f)
-    WxArrangement.WIDE -> WxRef(628f, 258f, 14f)
+    WxArrangement.WIDE -> WxRef(WX_WIDE_W, WX_WIDE_H, 14f)
     WxArrangement.TALL_HOURS -> WxRef(270f, 300f, 14f)
     WxArrangement.TALL -> WxRef(270f, 220f, 14f)
     WxArrangement.MAIN_PANEL -> WxRef(360f, 150f, 14f)
@@ -112,18 +129,17 @@ internal fun wxScale(a: WxArrangement, w: Float, h: Float, rowCondition: Boolean
 
 /**
  * Mockup px to dp and to FitText sizes at the face's scale; text follows the dp size whatever the font scale.
- * [font]: the home's text font (null: the system one).
+ * [font]: the home's text font (null: the system one). [minText]: no text smaller than this FitText size
+ * (the Graphite home's 19; 0 on the bricks), shrinking to fit included.
  */
-private class Px(val s: Float, val fontScale: Float, val font: FontFamily?) {
+private class Px(val s: Float, val fontScale: Float, val font: FontFamily?, val minText: Float) {
     fun text(color: Color, weight: FontWeight, letterSpacing: TextUnit = TextUnit.Unspecified): TextStyle =
         TextStyle(color = color, fontWeight = weight, fontFamily = font, letterSpacing = letterSpacing)
     fun dp(v: Float): Dp = (v * s).dp
     fun sp(v: Float): TextUnit = (v * s / fontScale).sp
-    fun fit(v: Float): Float = v * s / fontScale / K
+    fun fit(v: Float): Float = max(v * s / fontScale / K, minText)
+    fun fitMin(v: Float): Float = max(v * s / fontScale / K * MIN_FIT, minText)
 }
-
-/** Hours drawn with the day icons when the forecast has no `is_day` for them. */
-private val DAY_HOURS = 7..19
 
 private const val MIN_FIT = 0.6f
 private const val STALE_ICON_ALPHA = 0.55f
@@ -131,28 +147,37 @@ private const val HOURS_FULL = 4
 private const val HOURS_TALL = 2
 
 /**
+ * WIDE's temperature block at most (mockup px): «Ощущается как −12°» at 12 px (≈ 121); a longer condition
+ * shrinks within it instead of squeezing the hour columns.
+ */
+private const val WIDE_NOW_MAX = 124f
+
+/**
  * The weather face of the owner's mockups (the `.dc.html` files in `tmp/wx-mockups-src`) laid out by [arrangement]:
  * the header (mood dot, «Погода», the alert chip), the hero (animated icon, temperature, condition, «ощущается
  * как»), the side panel (max/min, wind, humidity) and «Сейчас» plus the next hours. A part without data is
  * left out. Stale: muted temperatures and the fetch time instead of «ощущается»; no place: the hint there.
  * [rowCondition] adds the condition to ROW (3×1). [font] is the home's text font (the bricks' skin, Graphite's).
+ * [minTextPx]: the smallest text in FitText px (Graphite's 19; none on the bricks).
  * The card and the glow ([WxGlowLayer]) are the caller's.
  */
 @Composable
+@Suppress("LongParameterList") // data, layout, font, place, the 3×1 condition, the text floor
 fun WxMockFace(
     d: WxFaceData, arrangement: WxArrangement, font: FontFamily?, modifier: Modifier, rowCondition: Boolean = false,
+    minTextPx: Float = 0f,
 ) {
     BoxWithConstraints(modifier) {
         val ref = wxRef(arrangement, rowCondition)
         val w = if (constraints.hasBoundedWidth) maxWidth.value else ref.w
         val h = if (constraints.hasBoundedHeight) maxHeight.value else ref.h
-        val u = Px(wxScale(arrangement, w, h, rowCondition), LocalDensity.current.fontScale, font)
+        val u = Px(wxScale(arrangement, w, h, rowCondition), LocalDensity.current.fontScale, font, minTextPx)
         val inner = Modifier.fillMaxSize().padding(u.dp(ref.pad))
         val spread = Arrangement.SpaceBetween
         when (arrangement) {
             WxArrangement.FULL -> Column(inner, verticalArrangement = spread) {
                 Header(d, u, chip = true, stack = false)
-                Hero(d, u, panel = true)
+                Hero(d, u, panel = true, notes = 2)
                 Divider(u)
                 Hours(d, u, HOURS_FULL)
             }
@@ -162,7 +187,7 @@ fun WxMockFace(
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         HeroIcon(d, u, 88f)
                         Spacer(Modifier.width(u.dp(14f)))
-                        NowText(d, u, status = false)
+                        NowText(d, u, notes = 2, feels = true, Modifier.widthIn(max = u.dp(WIDE_NOW_MAX)))
                         Spacer(Modifier.width(u.dp(14f)))
                         Panel(d, u)
                         Spacer(Modifier.width(u.dp(14f)))
@@ -172,26 +197,26 @@ fun WxMockFace(
             }
             WxArrangement.TALL_HOURS -> Column(inner, verticalArrangement = spread) {
                 Header(d, u, chip = true, stack = true)
-                Hero(d, u, panel = false)
+                Hero(d, u, panel = false, notes = 2)
                 PanelLine(d, u)
                 Divider(u)
                 Hours(d, u, HOURS_TALL)
             }
             WxArrangement.TALL -> Column(inner, verticalArrangement = spread) {
                 Header(d, u, chip = true, stack = true)
-                Hero(d, u, panel = false)
+                Hero(d, u, panel = false, notes = 2)
                 PanelLine(d, u)
             }
             WxArrangement.MAIN_PANEL -> Column(inner, verticalArrangement = spread) {
                 Header(d, u, chip = true, stack = false)
-                Hero(d, u, panel = true)
+                Hero(d, u, panel = true, notes = 1)
             }
             WxArrangement.COMPACT -> Column(inner, verticalArrangement = spread) {
                 Header(d, u, chip = false, stack = false)
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     HeroIcon(d, u, 88f)
                     Spacer(Modifier.width(u.dp(14f)))
-                    NowText(d, u, status = true, Modifier.weight(1f))
+                    NowText(d, u, notes = 1, feels = false, Modifier.weight(1f))
                 }
             }
             WxArrangement.ROW -> Row(inner, verticalAlignment = Alignment.CenterVertically) {
@@ -200,7 +225,7 @@ fun WxMockFace(
                 Temp(d, u, 54f)
                 if (rowCondition) {
                     Spacer(Modifier.width(u.dp(12f)))
-                    Words(stringResource(wxNameRes(d.r.now.cond)), u, 15f, WX_TEXT, FontWeight.Medium, Modifier.weight(1f, fill = false))
+                    Words(stringResource(wxNameRes(d.now.cond)), u, 15f, WX_TEXT, FontWeight.Medium, Modifier.weight(1f, fill = false))
                 }
             }
             WxArrangement.TINY -> Column(
@@ -220,8 +245,8 @@ fun WxMockFace(
 /** The dot, «Погода» and (with [chip]) the alert chip on the right, or under the title with [stack] when it does not fit. */
 @Composable
 private fun Header(d: WxFaceData, u: Px, chip: Boolean, stack: Boolean) {
-    val alert = if (chip) remember(d.r, d.nowMs) { wxAlert(d.r, d.nowMs) } else null
-    val mood = wxMood(d.r.now.cond, d.r.now.isDay)
+    val alert = if (chip) remember(d) { wxFaceAlert(d) } else null
+    val mood = wxMood(d.now.cond, d.now.isDay)
     HeaderLayout(
         u, stack,
         title = {
@@ -276,6 +301,7 @@ private fun MoodDot(m: WxMood, u: Px) {
     Canvas(Modifier.size(u.dp(7f))) {
         val r = size.minDimension / 2f
         val glow = r + 8f * u.s * density
+        if (glow <= 0f) return@Canvas // a zero-size dot: no gradient (its stop r / glow would be NaN)
         drawCircle(
             Brush.radialGradient(
                 0f to c.copy(alpha = 0.7f), r / glow to c.copy(alpha = 0.5f), 1f to c.copy(alpha = 0f),
@@ -297,37 +323,19 @@ private fun AlertChip(a: WxAlert, d: WxFaceData, u: Px) {
         horizontalArrangement = Arrangement.spacedBy(u.dp(5f)),
     ) {
         Glyph(Modifier.size(u.dp(12f))) { alertGlyph(a, fg) }
-        Words(alertText(a, d), u, 11f, fg, FontWeight.Medium)
+        Words(wxAlertText(a, d.r, d.is24).text(), u, 11f, fg, FontWeight.Medium)
     }
-}
-
-@Composable
-private fun alertText(a: WxAlert, d: WxFaceData): String = when (a) {
-    is WxAlert.Storm -> stringResource(R.string.bricks_wx_storm_until, hourText(localHour(d.r, a.untilEpochSec), d.is24))
-    WxAlert.Ice -> stringResource(R.string.bricks_wx_ice)
-    WxAlert.Frost -> stringResource(R.string.bricks_wx_frost)
-    is WxAlert.Precip -> stringResource(R.string.bricks_wx_precip, a.pct)
-    is WxAlert.Gusts -> stringResource(R.string.bricks_wx_gusts, a.ms)
-    is WxAlert.Uv -> stringResource(R.string.bricks_wx_uv, a.index, stringResource(uvNameRes(a.level)))
-}
-
-@StringRes
-private fun uvNameRes(l: UvLevel): Int = when (l) {
-    UvLevel.MODERATE -> R.string.bricks_wx_uv_moderate
-    UvLevel.HIGH -> R.string.bricks_wx_uv_high
-    UvLevel.VERY_HIGH -> R.string.bricks_wx_uv_very_high
-    UvLevel.EXTREME -> R.string.bricks_wx_uv_extreme
 }
 
 // ---- hero ----
 
-/** The hero icon, the temperature block and (with [panel]) the side panel on the right. */
+/** The hero icon, the temperature block (up to [notes] small lines) and (with [panel]) the side panel on the right. */
 @Composable
-private fun Hero(d: WxFaceData, u: Px, panel: Boolean) {
+private fun Hero(d: WxFaceData, u: Px, panel: Boolean, notes: Int) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         HeroIcon(d, u, 88f)
         Spacer(Modifier.width(u.dp(14f)))
-        NowText(d, u, status = false, Modifier.weight(1f))
+        NowText(d, u, notes, feels = true, Modifier.weight(1f))
         if (panel) {
             Spacer(Modifier.width(u.dp(14f)))
             Panel(d, u)
@@ -338,8 +346,8 @@ private fun Hero(d: WxFaceData, u: Px, panel: Boolean) {
 /** The animated icon of now, [side] mockup px, with the mockup's drop shadow (0 8 16 @.45); dimmed when stale. */
 @Composable
 private fun HeroIcon(d: WxFaceData, u: Px, side: Float) {
-    val name = stringResource(wxNameRes(d.r.now.cond))
-    ArtIcon(wxArt(d.r.now.cond, d.r.now.isDay), animate = true, u, side, shadowDy = 8f, shadowAlpha = 0.45f, d.stale,
+    val name = stringResource(wxNameRes(d.now.cond))
+    ArtIcon(wxArt(d.now.cond, d.now.isDay), animate = true, u, side, shadowDy = 8f, shadowAlpha = 0.45f, d.stale,
         Modifier.semantics { contentDescription = name })
 }
 
@@ -351,14 +359,13 @@ private fun ArtIcon(
     modifier: Modifier = Modifier,
 ) {
     val alpha = if (stale) STALE_ICON_ALPHA else 1f
-    val shade = Modifier.drawBehind {
+    // built once per size: the hero's shade is not redrawn with its animation (that runs in the icon's own layer)
+    val shade = Modifier.drawWithCache {
         val c = Offset(size.width / 2f, size.height / 2f + shadowDy * u.s * density)
         val r = size.minDimension * SHADE_REACH
         val a = shadowAlpha * SHADE_STRENGTH * alpha
-        drawCircle(
-            Brush.radialGradient(0f to Color.Black.copy(alpha = a), 1f to Color.Transparent, center = c, radius = r),
-            radius = r, center = c,
-        )
+        val brush = if (r > 0f) Brush.radialGradient(0f to Color.Black.copy(alpha = a), 1f to Color.Transparent, center = c, radius = r) else null
+        onDrawBehind { if (brush != null) drawCircle(brush, radius = r, center = c) }
     }
     WxArtIcon(art, animate, modifier.size(u.dp(side)).then(shade), alpha)
 }
@@ -366,44 +373,33 @@ private fun ArtIcon(
 private const val SHADE_REACH = 0.48f
 private const val SHADE_STRENGTH = 0.6f
 
-/** The temperature (54 px light, −1.5 tracking at full size), muted when stale. */
+/** The temperature (54 px light, −1.5 tracking, line height = size as the mockup's 54 / 54 px), muted when stale. */
 @Composable
 private fun Temp(d: WxFaceData, u: Px, size: Float, modifier: Modifier = Modifier) {
     val color = if (d.stale) WX_MUTED else WX_TEMP
-    val style = u.text(color, FontWeight.Light, u.sp(-1.5f * size / 54f))
-    FitText(tempText(d.r.now.tempC), style, maxSize = u.fit(size), minSize = u.fit(size) * MIN_FIT, modifier = modifier)
+    val style = u.text(color, FontWeight.Light, u.sp(-1.5f * size / 54f)).copy(lineHeight = 1.em)
+    FitText(tempText(d.now.tempC), style, maxSize = u.fit(size), minSize = u.fitMin(size), modifier = modifier)
 }
 
-/**
- * Temperature, condition and the small line: the fetch time when stale and the no-place hint (they replace
- * «ощущается как»), else «Ощущается как N°». [status]: the small line only for stale / no place (COMPACT).
- */
+/** Temperature, condition and up to [notes] small lines ([wxNotes]; «Ощущается как N°» only with [feels]). */
 @Composable
-private fun NowText(d: WxFaceData, u: Px, status: Boolean, modifier: Modifier = Modifier) {
-    val notes = statusLines(d)
-    val small = when {
-        notes.isNotEmpty() -> if (status) notes.take(1) else notes
-        status -> emptyList()
-        else -> listOfNotNull(d.r.now.feelsC?.let { stringResource(R.string.bricks_wx_feels, tempText(it)) })
-    }
+private fun NowText(d: WxFaceData, u: Px, notes: Int, feels: Boolean, modifier: Modifier = Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(u.dp(3f))) {
         Temp(d, u, 54f)
-        Words(stringResource(wxNameRes(d.r.now.cond)), u, 15f, WX_TEXT, FontWeight.Medium)
-        for (line in small) Words(line, u, 12f, WX_MUTED, FontWeight.Normal)
+        Words(stringResource(wxNameRes(d.now.cond)), u, 15f, WX_TEXT, FontWeight.Medium)
+        for (note in wxNotes(d, notes, feels)) Words(noteText(note, d), u, 12f, WX_MUTED, FontWeight.Normal)
     }
 }
 
-/** «Нет места: укажите город» and «Обновлено …» (both, as the brick always showed them). */
 @Composable
-private fun statusLines(d: WxFaceData): List<String> {
-    val out = ArrayList<String>(2)
-    if (d.noPlace) out += stringResource(R.string.bricks_weather_no_place)
-    if (d.stale) {
+private fun noteText(n: WxNote, d: WxFaceData): String = when (n) {
+    WxNote.NO_PLACE -> stringResource(R.string.bricks_weather_no_place)
+    WxNote.UPDATED -> {
         val stamp = wxStamp(d.r.fetchedAtMs, d.nowMs, ZoneId.systemDefault())
         val clock = clockParts(stamp.at.hour, stamp.at.minute, d.is24).let { amPmText("${it.hours}:${it.minutes}", it.pm) }
-        out += stringResource(R.string.bricks_weather_updated, wxUpdatedText(stamp, clock, Locale.getDefault()))
+        stringResource(R.string.bricks_weather_updated, wxUpdatedText(stamp, clock, Locale.getDefault()))
     }
-    return out
+    WxNote.FEELS -> stringResource(R.string.bricks_wx_feels, tempText(d.now.feelsC ?: d.now.tempC))
 }
 
 // ---- side panel ----
@@ -413,7 +409,7 @@ private fun statusLines(d: WxFaceData): List<String> {
 private fun Panel(d: WxFaceData, u: Px) {
     val today = remember(d.r, d.nowMs) { WeatherPick.today(d.r, d.nowMs) }
     val wind = windText(d)
-    val hum = d.r.now.humidity?.let { "$it%" }
+    val hum = d.now.humidity?.let { "$it%" }
     if (today == null && wind == null && hum == null) return
     val shape = RoundedCornerShape(u.dp(12f))
     Column(
@@ -433,7 +429,7 @@ private fun Panel(d: WxFaceData, u: Px) {
 private fun PanelLine(d: WxFaceData, u: Px) {
     val today = remember(d.r, d.nowMs) { WeatherPick.today(d.r, d.nowMs) }
     val wind = windText(d)
-    val hum = d.r.now.humidity?.let { "$it%" }
+    val hum = d.now.humidity?.let { "$it%" }
     if (today == null && wind == null && hum == null) return
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(u.dp(14f))) {
         if (today != null) MaxMin(today, d, u)
@@ -444,7 +440,7 @@ private fun PanelLine(d: WxFaceData, u: Px) {
 
 @Composable
 private fun windText(d: WxFaceData): String? =
-    d.r.now.windMs?.let { stringResource(R.string.bricks_wx_wind, Math.round(it).toInt()) }
+    d.now.windMs?.let { stringResource(R.string.bricks_wx_wind, Math.round(it).toInt()) }
 
 /** «↑27° ↓16°»: the arrows in their colours, the temperatures muted when stale. */
 @Composable
@@ -457,7 +453,7 @@ private fun MaxMin(today: WeatherDay, d: WxFaceData, u: Px) {
                 withStyle(SpanStyle(color = tint)) { append(arrow) }
                 append(tempText(t))
             }
-            FitText(text, style, maxSize = u.fit(12f), minSize = u.fit(12f) * MIN_FIT, modifier = Modifier)
+            FitText(text, style, maxSize = u.fit(12f), minSize = u.fitMin(12f), modifier = Modifier)
         }
     }
 }
@@ -483,12 +479,11 @@ private fun Divider(u: Px) {
 private fun Hours(d: WxFaceData, u: Px, count: Int, modifier: Modifier = Modifier) {
     val hours = remember(d.r, d.nowMs, count) { WeatherPick.nextHours(d.r, d.nowMs, count) }
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(u.dp(6f))) {
-        val now = d.r.now
+        val now = d.now
         HourCell(stringResource(R.string.bricks_wx_now), wxArt(now.cond, now.isDay), tempText(now.tempC), true, d, u, Modifier.weight(1f))
         for (h in hours) {
-            val hour = localHour(d.r, h.epochSec)
-            val art = wxArt(h.cond, h.isDay ?: (hour in DAY_HOURS))
-            HourCell(hourText(hour, d.is24), art, tempText(h.tempC), false, d, u, Modifier.weight(1f))
+            val art = wxArt(h.cond, wxHourIsDay(d.r, h))
+            HourCell(hourText(wxLocalHour(d.r, h.epochSec), d.is24), art, tempText(h.tempC), false, d, u, Modifier.weight(1f))
         }
         repeat(count - hours.size) { Spacer(Modifier.weight(1f)) }
     }
@@ -520,7 +515,7 @@ private fun HourCell(label: String, art: WxArt, temp: String, now: Boolean, d: W
 @Composable
 @Suppress("LongParameterList") // text, scale, size, colour, weight, place
 private fun Words(text: String, u: Px, size: Float, color: Color, weight: FontWeight, modifier: Modifier = Modifier) {
-    FitText(text, u.text(color, weight), maxSize = u.fit(size), minSize = u.fit(size) * MIN_FIT, modifier = modifier)
+    FitText(text, u.text(color, weight), maxSize = u.fit(size), minSize = u.fitMin(size), modifier = modifier)
 }
 
 /** The name of a condition. */
@@ -539,10 +534,6 @@ internal fun wxNameRes(c: WeatherCond): Int = when (c) {
     WeatherCond.THUNDER_HAIL -> R.string.bricks_wx_thunder_hail
     WeatherCond.UNKNOWN -> R.string.bricks_wx_unknown
 }
-
-/** The hour of [epochSec] at the report's place. */
-private fun localHour(r: WeatherReport, epochSec: Long): Int =
-    LocalDateTime.ofEpochSecond(epochSec + r.utcOffsetSec, 0, ZoneOffset.UTC).hour
 
 /** «15:00», «3 PM» or «下午3» as the system clock is set. */
 @Composable

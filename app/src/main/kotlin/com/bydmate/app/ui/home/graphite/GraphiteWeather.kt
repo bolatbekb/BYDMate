@@ -29,8 +29,9 @@ import kotlinx.coroutines.withContext
 
 /**
  * The weather in the photo carousel's place («Погода вместо фото», [GraphiteLookState.weatherCard]): the
- * «Погода» brick's face ([WxMockFace]) over its glow, laid out WIDE on the car's wide slot and FULL on a
- * squarer one ([graphiteArrangement]), in the home's font. The place is GPS, else the card's own city.
+ * «Погода» brick's face ([WxMockFace]) over its glow, laid out by the slot's shape ([graphiteArrangement]: the
+ * centre slot is always 846 × 404 design px, 2.09:1, so FULL — WIDE's one row needs 2.43:1), in the home's font
+ * and no text under the home's 19 px ([GR_WX_MIN_TEXT]). The place is GPS, else the card's own city.
  * Fetches only while it is composed and the home is started (the carousel shows when the setting is off,
  * and then nothing here runs). Without a report: the grey cloud and the issue, or «—».
  */
@@ -51,13 +52,16 @@ fun GraphiteWeatherCard(modifier: Modifier) {
         val arrangement = graphiteArrangement(maxWidth.value, maxHeight.value)
         if (data == null) {
             val shape = if (arrangement == WxArrangement.WIDE) SizeShape.ROW else SizeShape.BOX
-            Box(Modifier.fillMaxSize().padding(horizontal = px(34), vertical = px(30))) { WxEmpty(shape, st?.issue, font) }
+            Box(Modifier.fillMaxSize().padding(horizontal = px(34), vertical = px(30))) { WxEmpty(shape, st?.issue, font, GR_WX_MIN_TEXT) }
         } else {
-            WxGlowLayer(wxMood(data.r.now.cond, data.r.now.isDay), Modifier.matchParentSize(), arrangement)
-            WxMockFace(data, arrangement, font, Modifier.fillMaxSize())
+            WxGlowLayer(wxMood(data.now.cond, data.now.isDay), Modifier.matchParentSize(), arrangement)
+            WxMockFace(data, arrangement, font, Modifier.fillMaxSize(), minTextPx = GR_WX_MIN_TEXT)
         }
     }
 }
+
+/** The Graphite home's smallest text (design px, FitText's unit): nothing under 19. */
+internal const val GR_WX_MIN_TEXT = 19f
 
 /** The Graphite home's text font: Inter, or the system one (Roboto) under DiLink, as [grStyle] sets text. */
 internal fun grTextFont(font: GrFont): FontFamily = if (font == GrFont.DILINK) FontFamily.Default else GrInter

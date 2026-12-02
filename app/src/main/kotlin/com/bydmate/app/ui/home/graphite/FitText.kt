@@ -130,6 +130,6 @@ private class FitPolicy(
         boxHeight(layoutFor(width))
 }
 
-/** [this] at [size] mockup px; a set line height keeps grStyle's 1.2 ratio. */
+/** [this] at [size] mockup px; a set line height keeps grStyle's 1.2 ratio, one in em keeps its own (it follows the size). */
 private fun TextStyle.sized(size: Float): TextStyle =
-    copy(fontSize = fs(size), lineHeight = if (lineHeight.isSpecified) fs(size * 1.2f) else lineHeight)
+    copy(fontSize = fs(size), lineHeight = if (lineHeight.isSpecified && !lineHeight.isEm) fs(size * 1.2f) else lineHeight)

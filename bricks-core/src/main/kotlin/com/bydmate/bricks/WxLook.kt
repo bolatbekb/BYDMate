@@ -70,12 +70,12 @@ private fun windowHours(r: WeatherReport, nowSec: Long, windowH: Int): List<Weat
 /** A thunderstorm, with or without hail. */
 private val WeatherCond?.storm: Boolean get() = this == WeatherCond.THUNDER || this == WeatherCond.THUNDER_HAIL
 
-/** End of the first unbroken storm (THUNDER or THUNDER_HAIL) run of the window, following the run past the window through [WeatherReport.hours]. */
+/**
+ * End of the first unbroken storm (THUNDER or THUNDER_HAIL) run of the window, following the run past the window
+ * through [WeatherReport.hours]; null without a storm hour in the window (a storm «now» alone gives no end to show).
+ */
 private fun stormUntil(r: WeatherReport, nowSec: Long): Long? {
-    val first = windowHours(r, nowSec, STORM_WINDOW_H).firstOrNull { it.cond.storm }
-    if (first == null) {
-        return if (r.now.cond.storm) Math.floorDiv(nowSec, HOUR_SEC) * HOUR_SEC + HOUR_SEC else null
-    }
+    val first = windowHours(r, nowSec, STORM_WINDOW_H).firstOrNull { it.cond.storm } ?: return null
     var end = first.epochSec + HOUR_SEC
     val byStart = r.hours.associateBy { it.epochSec }
     while (byStart[end]?.cond.storm) end += HOUR_SEC
@@ -83,21 +83,21 @@ private fun stormUntil(r: WeatherReport, nowSec: Long): Long? {
 }
 
 /**
- * The single alert chip for [r] at [nowMs] (epoch ms); the first rule that holds wins.
+ * The single alert chip for [r] at [nowMs] (epoch ms) with [n] as «now» (the report's own, or [wxNowAt]'s for a
+ * stale one); the first rule that holds wins.
  * Windows: an hour counts when `epochSec + 3600 > nowSec && epochSec <= nowSec + N * 3600`.
  *
  * | # | Alert  | Rule |
  * |---|--------|------|
- * | 1 | Storm  | now is a storm (THUNDER or THUNDER_HAIL) or a storm hour in the 6 h window; until = end of the first unbroken storm run (followed past the window), or the end of the current hour when only now is a storm |
+ * | 1 | Storm  | a storm hour (THUNDER or THUNDER_HAIL) in the 6 h window; until = end of the first unbroken storm run (followed past the window); a storm «now» without a storm hour has no end, so no chip |
  * | 2 | Ice    | now is SLEET or a SLEET hour in the 6 h window |
  * | 3 | Frost  | now.tempC <= -15.0 |
  * | 4 | Precip | max of now.precipProb and the 3 h window hours' precipProb >= 50, that max |
  * | 5 | Gusts  | now.gustMs rounded (half up) >= 10, the rounded value |
  * | 6 | Uv     | now.isDay and uvLevel(round(now.uv)) is not null |
  */
-fun wxAlert(r: WeatherReport, nowMs: Long): WxAlert? {
+fun wxAlert(r: WeatherReport, nowMs: Long, n: WeatherNow = r.now): WxAlert? {
     val nowSec = Math.floorDiv(nowMs, 1000L)
-    val n = r.now
     stormUntil(r, nowSec)?.let { return WxAlert.Storm(it) }
     if (n.cond == WeatherCond.SLEET || windowHours(r, nowSec, STORM_WINDOW_H).any { it.cond == WeatherCond.SLEET }) {
         return WxAlert.Ice
@@ -132,5 +132,39 @@ fun wxArrangement(size: BrickSize): WxArrangement = when (size) {
     BrickSize.C1x1 -> WxArrangement.TINY
 }
 
-/** Graphite slot to layout: WIDE from 2:1, else FULL. */
-fun graphiteArrangement(w: Float, h: Float): WxArrangement = if (w >= 2 * h) WxArrangement.WIDE else WxArrangement.FULL
+/** The WIDE reference box (mockup px): FULL's 258 height and the width its one row needs. */
+const val WX_WIDE_W = 628f
+const val WX_WIDE_H = 258f
+
+/**
+ * Graphite slot to layout: WIDE once the slot is at least as wide as WIDE's box ([WX_WIDE_W] × [WX_WIDE_H],
+ * ≈ 2.43:1), so its row fits at the height's scale; else FULL. The home's centre slot is always 846 × 404
+ * design px (2.09:1): FULL.
+ */
+fun graphiteArrangement(w: Float, h: Float): WxArrangement =
+    if (w * WX_WIDE_H >= h * WX_WIDE_W) WxArrangement.WIDE else WxArrangement.FULL
+
+/** Local hours drawn as day when the forecast has no `is_day` for an hour. */
+val WX_DAY_HOURS = 7..19
+
+/** The hour of [epochSec] at the report's place. */
+fun wxLocalHour(r: WeatherReport, epochSec: Long): Int =
+    Math.floorMod(epochSec + r.utcOffsetSec, DAY_SEC).toInt() / HOUR_SEC.toInt()
+
+/** Whether [h] is drawn by day: its own `is_day`, else its local hour in [WX_DAY_HOURS]. */
+fun wxHourIsDay(r: WeatherReport, h: WeatherHour): Boolean = h.isDay ?: (wxLocalHour(r, h.epochSec) in WX_DAY_HOURS)
+
+private const val DAY_SEC = 86_400L
+
+/**
+ * «Now» at [nowMs]: the report's own while it is fresh (at most [staleMs] old, or from the future); for a
+ * stale one the forecast hour covering [nowMs] — its temperature, condition, day/night ([wxHourIsDay]) and
+ * precipitation chance; feels-like, wind, gusts, humidity and UV are unknown (null). Null when no hour
+ * covers [nowMs]: the caller keeps the old «now», muted, and shows no chip.
+ */
+fun wxNowAt(r: WeatherReport, nowMs: Long, staleMs: Long): WeatherNow? {
+    if (nowMs - r.fetchedAtMs <= staleMs) return r.now
+    val nowSec = Math.floorDiv(nowMs, 1000L)
+    val h = r.hours.firstOrNull { nowSec >= it.epochSec && nowSec < it.epochSec + HOUR_SEC } ?: return null
+    return WeatherNow(h.tempC, h.cond, wxHourIsDay(r, h), precipProb = h.precipProb)
+}
