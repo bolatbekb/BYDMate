@@ -86,8 +86,6 @@ object WeatherSchedule {
     fun stale(report: WeatherReport, nowMs: Long): Boolean = nowMs - report.fetchedAtMs > STALE_MS
 }
 
-enum class LaterWhen { EVENING, MORNING }
-
 object WeatherPick {
     private const val TOLERANCE_SEC = 5_400L
 
@@ -98,14 +96,6 @@ object WeatherPick {
 
     private fun nearest(r: WeatherReport, targetSec: Long): WeatherHour? =
         r.hours.minByOrNull { Math.abs(it.epochSec - targetSec) }?.takeIf { Math.abs(it.epochSec - targetSec) <= TOLERANCE_SEC }
-
-    /** 20:00 today while local time is before 18:00, else 08:00 tomorrow. */
-    fun later(r: WeatherReport, nowMs: Long): Pair<LaterWhen, WeatherHour>? {
-        val l = local(r, nowMs)
-        val (w, at) = if (l.hour < 18) LaterWhen.EVENING to l.toLocalDate().atTime(20, 0)
-        else LaterWhen.MORNING to l.toLocalDate().plusDays(1).atTime(8, 0)
-        return nearest(r, epochOf(r, at))?.let { w to it }
-    }
 
     /** First whole hour after now, then every [stepH] hours; targets with no data are skipped. */
     fun nextHours(r: WeatherReport, nowMs: Long, count: Int, stepH: Int = 3): List<WeatherHour> {
@@ -124,16 +114,4 @@ object WeatherPick {
         val d: LocalDate = local(r, nowMs).toLocalDate()
         return r.days.filter { it.date >= d }.sortedBy { it.date }.take(count.coerceAtLeast(0))
     }
-}
-
-data class WeatherShow(val minMax: Boolean, val later: Boolean, val condText: Boolean, val hours: Int, val days: Int)
-
-fun weatherShow(size: BrickSize): WeatherShow = when (size) {
-    BrickSize.C1x1 -> WeatherShow(false, false, false, 0, 0)
-    BrickSize.C2x1 -> WeatherShow(true, false, false, 0, 0)
-    BrickSize.C3x1 -> WeatherShow(false, true, false, 0, 0)
-    BrickSize.S, BrickSize.C4x2, BrickSize.C3x3 -> WeatherShow(true, false, true, 3, 0)
-    BrickSize.M, BrickSize.C3x4 -> WeatherShow(true, false, true, 4, 0)
-    BrickSize.C4x4 -> WeatherShow(true, false, true, 4, 5)
-    BrickSize.L -> WeatherShow(true, false, true, 6, 5)
 }

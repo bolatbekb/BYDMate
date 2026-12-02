@@ -35,7 +35,7 @@ class WeatherSourcesTest {
         assertEquals(1L, r.fetchedAtMs)
         val path = server.takeRequest().path!!
         assertTrue(path, path.startsWith("/v1/forecast?latitude=55.76&longitude=37.62&"))
-        assertTrue(path, path.contains("forecast_days=6") && path.contains("timeformat=unixtime") && path.contains("timezone=auto"))
+        assertTrue(path, path.contains("forecast_days=2") && path.contains("timeformat=unixtime") && path.contains("timezone=auto"))
     }
 
     @Test fun serverErrorIsIo() = runBlocking {

@@ -100,7 +100,7 @@ class WeatherParseTest {
     @Test fun urlRoundsCoordinates() {
         val om = WeatherUrls.openMeteo(55.7558, 37.6173)
         assertTrue(om, om.startsWith("https://api.open-meteo.com/v1/forecast?latitude=55.76&longitude=37.62&"))
-        assertTrue(om, om.contains("forecast_days=6") && om.contains("timeformat=unixtime") && om.contains("timezone=auto"))
+        assertTrue(om, om.contains("forecast_days=2") && om.contains("timeformat=unixtime") && om.contains("timezone=auto"))
         assertEquals(om, WeatherProvider.OPEN_METEO.url(55.7558, 37.6173))
         assertEquals("0.00", coordText(-0.004))
     }

@@ -75,20 +75,9 @@ class WeatherPlanTest {
         listOf(WeatherDay(LocalDate.of(2026, 12, 1), -5.0, 1.0, WeatherCond.CLEAR), WeatherDay(LocalDate.of(2026, 12, 2), -3.0, 2.0, WeatherCond.SNOW)),
         10_800, at)
     private fun msk(day: Int, h: Int, m: Int = 0) = (start + (day - 1) * 86_400L + h * 3600L + m * 60L) * 1000
-    @Test fun laterEveningOrMorning() {
-        assertEquals(LaterWhen.EVENING to 20.0, WeatherPick.later(report(0), msk(1, 12, 30))!!.let { it.first to it.second.tempC })
-        assertEquals(LaterWhen.MORNING to 32.0, WeatherPick.later(report(0), msk(1, 19))!!.let { it.first to it.second.tempC })
-    }
     @Test fun nextHoursEveryThree() = assertEquals(listOf(13.0, 16.0, 19.0), WeatherPick.nextHours(report(0), msk(1, 12, 30), 3).map { it.tempC })
     @Test fun todayAndDays() {
         assertEquals(LocalDate.of(2026, 12, 1), WeatherPick.today(report(0), msk(1, 23, 30))!!.date)
         assertEquals(listOf(LocalDate.of(2026, 12, 2)), WeatherPick.days(report(0), msk(2, 1), 5).map { it.date })
     }
-    @Test fun showBySize() = assertEquals(
-        listOf(WeatherShow(false, false, false, 0, 0), WeatherShow(true, false, false, 0, 0), WeatherShow(false, true, false, 0, 0),
-            WeatherShow(true, false, true, 3, 0), WeatherShow(true, false, true, 3, 0), WeatherShow(true, false, true, 3, 0),
-            WeatherShow(true, false, true, 4, 0), WeatherShow(true, false, true, 4, 0),
-            WeatherShow(true, false, true, 4, 5), WeatherShow(true, false, true, 6, 5)),
-        listOf(BrickSize.C1x1, BrickSize.C2x1, BrickSize.C3x1, BrickSize.S, BrickSize.C4x2, BrickSize.C3x3,
-            BrickSize.M, BrickSize.C3x4, BrickSize.C4x4, BrickSize.L).map(::weatherShow))
 }
