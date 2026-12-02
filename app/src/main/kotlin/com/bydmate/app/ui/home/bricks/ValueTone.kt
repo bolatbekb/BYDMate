@@ -23,7 +23,8 @@ private val WARM_ORANGE = Color(0xFFFB923C)
  * alone (rules judge numbers and ranges only, so a multi value ignores one); without one, and with [colorful] on, the fixed temperature scale does. Null is the usual colour.
  */
 internal fun valueTone(key: String, thresholds: Thresholds?, v: MetricValue?, colorful: Boolean): Tone? {
-    if (v !is MetricValue.Multi && thresholds != null && (thresholds.warn != null || thresholds.alarm != null)) {
+    val hasRule = thresholds != null && (thresholds.warn != null || thresholds.alarm != null)
+    if (hasRule && v !is MetricValue.Multi) {
         return when (thresholdLevel(thresholds, v)) {
             Level.ALARM -> Tone.ALARM
             Level.WARN -> Tone.WARN
