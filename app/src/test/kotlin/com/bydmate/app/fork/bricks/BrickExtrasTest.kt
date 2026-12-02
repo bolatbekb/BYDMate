@@ -206,10 +206,11 @@ class BrickExtrasTest {
         fun live(fuel: Double) = DemoCar.snapshot(now).copy(fuelTotalL = fuel)
         val baseline = FuelTripBaseline()
         suspend fun at(km: Double, fuel: Double) = brickValuesFlow(
-            flowOf(DashboardUiState()), flowOf(live(fuel)), flowOf(km), flowOf(null), flowOf(null),
+            flowOf(DashboardUiState()), flowOf(live(fuel)), flowOf(km), flowOf(null), flowOf(5L),
             setOf("phev.fuelTrip"), BrickExtraSources.NONE, EmptyCoroutineContext, baseline,
         ).first()
         assertEquals(mapOf("phev.fuelTrip" to null), at(0.0, 50.0))
-        assertEquals(mapOf("phev.fuelTrip" to MetricValue.Num(5.0)), at(20.0, 51.0))
+        assertEquals(mapOf("phev.fuelTrip" to null), at(1.0, 50.5)) // the counter's first step: the baseline
+        assertEquals(mapOf("phev.fuelTrip" to MetricValue.Num(5.0)), at(21.0, 51.5))
     }
 }

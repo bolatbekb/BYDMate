@@ -368,6 +368,8 @@ internal fun brickValuesFlow(
             System.currentTimeMillis(), v[5] as BrickExtras,
         )
     }.sampleBuild(HOME_SAMPLE_MS, context) { i ->
-        val trip = fuel.update(i.tripKm ?: i.state.tripDistanceKm, i.state.fuelTotalL ?: i.live?.fuelTotalL)
+        val trip = fuel.update(
+            i.tripKm ?: i.state.tripDistanceKm, i.state.fuelTotalL ?: i.live?.fuelTotalL, i.sessionStartedAt,
+        )
         MetricSources.snapshot(keys, i.copy(fuelTripL100 = trip))
     }

@@ -5,57 +5,81 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class FuelTripBaselineTest {
-    @Test fun litresPer100SinceTripStart() {
-        val b = FuelTripBaseline()
-        assertNull(b.update(0.0, 50.0))
-        assertEquals(5.0, b.update(20.0, 51.0)!!, 1e-9)
+    private val s1 = 1_000L
+    private val s2 = 2_000L
+
+    /** A trip whose counter first steps at km 1.0 (50.0 → 50.1): the baseline is (1.0 km, 50.1 L). */
+    private fun started(b: FuelTripBaseline = FuelTripBaseline(), session: Long? = s1): FuelTripBaseline {
+        assertNull(b.update(0.0, 50.0, session))
+        assertNull(b.update(1.0, 50.1, session))
+        return b
+    }
+
+    @Test fun litresPer100SinceTheFirstCounterStep() {
+        val b = started()
+        assertEquals(5.0, b.update(21.0, 51.1, s1)!!, 1e-9)
     }
 
     @Test fun shortTripIsNull() {
+        val b = started()
+        assertNull(b.update(3.0, 50.2, s1)) // 2 km since the baseline
+    }
+
+    @Test fun baselineWaitsForTheCounterToStep() {
         val b = FuelTripBaseline()
-        b.update(0.0, 50.0)
-        assertNull(b.update(2.0, 50.1))
+        assertNull(b.update(0.0, 50.0, s1))
+        // the counter sits at 50.0 (mid-step): no baseline yet, however far the car goes
+        assertNull(b.update(10.0, 50.0, s1))
+        assertNull(b.update(12.0, 50.1, s1)) // first step: baseline (12 km, 50.1 L)
+        assertNull(b.update(14.9, 50.2, s1)) // 2.9 km since the baseline
+        assertEquals(1.0 / 20.0 * 100.0, b.update(32.0, 51.1, s1)!!, 1e-9)
     }
 
     @Test fun tripResetReBaselines() {
-        val b = FuelTripBaseline()
-        b.update(0.0, 50.0)
-        assertEquals(5.0, b.update(20.0, 51.0)!!, 1e-9)
-        // a new trip: km drops back to ~0, the baseline is the fuel at the reset
-        assertNull(b.update(0.2, 52.0))
-        assertEquals(5.0, b.update(10.2, 52.5)!!, 1e-9)
+        val b = started()
+        assertEquals(5.0, b.update(21.0, 51.1, s1)!!, 1e-9)
+        // km drops back to ~0: a new trip, its baseline is the counter's next step
+        assertNull(b.update(0.2, 52.0, s1))
+        assertNull(b.update(1.2, 52.1, s1))
+        assertEquals(5.0, b.update(11.2, 52.6, s1)!!, 1e-9)
     }
 
     @Test fun smallKmJitterIsNoReset() {
-        val b = FuelTripBaseline()
-        b.update(0.0, 50.0)
-        b.update(20.0, 51.0)
-        // a drop under 1 km (odometer jitter) keeps the trip
-        assertEquals(1.0 / 19.5 * 100.0, b.update(19.5, 51.0)!!, 1e-9)
-        assertEquals(1.5 / 30.0 * 100.0, b.update(30.0, 51.5)!!, 1e-9)
+        val b = started()
+        b.update(21.0, 51.1, s1)
+        assertEquals(1.0 / 19.5 * 100.0, b.update(20.5, 51.1, s1)!!, 1e-9)
+        assertEquals(1.5 / 30.0 * 100.0, b.update(31.0, 51.6, s1)!!, 1e-9)
     }
 
     @Test fun tripKmNullToValueReBaselines() {
-        val b = FuelTripBaseline()
-        b.update(0.0, 50.0)
-        assertNull(b.update(null, 51.0))
-        assertNull(b.update(5.0, 51.0))
-        assertEquals(4.0, b.update(15.0, 51.4)!!, 1e-9)
+        val b = started()
+        assertNull(b.update(null, 51.0, null))
+        assertNull(b.update(5.0, 51.0, s1))
+        assertNull(b.update(6.0, 51.1, s1))
+        assertEquals(4.0, b.update(16.0, 51.5, s1)!!, 1e-9)
+    }
+
+    @Test fun newSessionUnseenInBetweenReBaselines() {
+        // trip 1 to 20 km; the home stops collecting; trip 2 runs to 25 km; the home sees 20 → 25 km
+        val b = started()
+        assertEquals(5.0, b.update(21.0, 51.1, s1)!!, 1e-9)
+        assertNull(b.update(25.0, 53.0, s2))
+        assertNull(b.update(26.0, 53.1, s2))
+        assertEquals(5.0, b.update(36.0, 53.6, s2)!!, 1e-9)
     }
 
     @Test fun fuelNullIsNull() {
         val b = FuelTripBaseline()
-        assertNull(b.update(0.0, null))
-        assertNull(b.update(20.0, null))
-        // the first sample with fuel sets the baseline
-        assertNull(b.update(21.0, 50.0))
-        assertEquals(5.0, b.update(41.0, 51.0)!!, 1e-9)
-        assertNull(b.update(50.0, null))
+        assertNull(b.update(0.0, null, s1))
+        assertNull(b.update(20.0, null, s1))
+        assertNull(b.update(21.0, 50.0, s1)) // first fuel seen: waits for the step
+        assertNull(b.update(22.0, 50.1, s1)) // baseline (22 km, 50.1 L)
+        assertEquals(5.0, b.update(42.0, 51.1, s1)!!, 1e-9)
+        assertNull(b.update(50.0, null, s1))
     }
 
     @Test fun negativeDeltaIsNull() {
-        val b = FuelTripBaseline()
-        b.update(0.0, 50.0)
-        assertNull(b.update(20.0, 49.0))
+        val b = started()
+        assertNull(b.update(21.0, 49.0, s1))
     }
 }
