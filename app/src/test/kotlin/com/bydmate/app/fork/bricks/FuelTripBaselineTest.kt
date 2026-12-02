@@ -28,8 +28,8 @@ class FuelTripBaselineTest {
     @Test fun baselineWaitsForTheCounterToStep() {
         val b = FuelTripBaseline()
         assertNull(b.update(0.0, 50.0, s1))
-        // the counter sits at 50.0 (mid-step): no baseline yet, however far the car goes
-        assertNull(b.update(10.0, 50.0, s1))
+        // the counter sits at 50.0 (mid-step): no baseline yet; ≥ 3 km without a step is under 0.1 L burnt
+        assertEquals(0.0, b.update(10.0, 50.0, s1)!!, 1e-9)
         assertNull(b.update(12.0, 50.1, s1)) // first step: baseline (12 km, 50.1 L)
         assertNull(b.update(14.9, 50.2, s1)) // 2.9 km since the baseline
         assertEquals(1.0 / 20.0 * 100.0, b.update(32.0, 51.1, s1)!!, 1e-9)
@@ -81,5 +81,25 @@ class FuelTripBaselineTest {
     @Test fun negativeDeltaIsNull() {
         val b = started()
         assertNull(b.update(21.0, 49.0, s1))
+    }
+
+    @Test fun evOnlyStretchIsZeroUntilTheCounterSteps() {
+        val b = FuelTripBaseline()
+        assertNull(b.update(0.0, 50.0, s1))
+        assertNull(b.update(2.9, 50.0, s1)) // below 3 km: «—»
+        assertEquals(0.0, b.update(3.0, 50.0, s1)!!, 1e-9)
+        assertEquals(0.0, b.update(10.0, 50.0, s1)!!, 1e-9)
+        // the engine starts: the first step is the baseline (10.5 km, 50.1 L), then the usual rule
+        assertNull(b.update(10.5, 50.1, s1))
+        assertNull(b.update(12.0, 50.2, s1))
+        assertEquals(5.0, b.update(30.5, 51.1, s1)!!, 1e-9)
+    }
+
+    @Test fun zeroCountsKmFromWhenTheCounterWasFirstSeen() {
+        val b = FuelTripBaseline()
+        assertNull(b.update(0.0, null, s1))
+        assertNull(b.update(10.0, 50.0, s1)) // the counter first seen at 10 km
+        assertNull(b.update(12.0, 50.0, s1))
+        assertEquals(0.0, b.update(13.0, 50.0, s1)!!, 1e-9)
     }
 }
