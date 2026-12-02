@@ -17,9 +17,9 @@ fun tankLitres(percent: Int?, tankL: Double?, curve: TankCurve? = null): Double?
     return c?.litresAt(percent) ?: (tankL * percent.coerceIn(0, 100) / 100.0)
 }
 
-/** Litres that still fit before the tank is full: [tankL] less [tankLitres]. */
+/** Litres that still fit before the tank is full: [tankL] less [tankLitres], never below zero. */
 fun tankToFull(percent: Int?, tankL: Double?, curve: TankCurve? = null): Double? =
-    tankLitres(percent, tankL, curve)?.let { tankL!! - it }
+    tankLitres(percent, tankL, curve)?.let { (tankL!! - it).coerceAtLeast(0.0) }
 
 /** [curve] unless it is stale (built for another tank volume) or there is no [tankL]. */
 fun tankCurveFor(curve: TankCurve?, tankL: Double?): TankCurve? =

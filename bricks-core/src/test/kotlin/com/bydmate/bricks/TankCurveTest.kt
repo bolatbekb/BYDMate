@@ -134,8 +134,47 @@ class TankCurveTest {
         assertFalse(c2.confidentAt(45)); assertFalse(c2.confidentAt(10))
         assertEquals(2, c2.binCount[4]); assertEquals(0, c2.binCount[3])
         val c3 = fit(two + TankObs(52, 42, 6.0, 1.0))
-        assertTrue(c3.confidentAt(45)); assertTrue(c3.confidentAt(55)); assertFalse(c3.confidentAt(65))
+        // 52→42 covers only 20 % of the 50–60 % bin: it counts toward 40–50 % alone
+        assertTrue(c3.confidentAt(45)); assertFalse(c3.confidentAt(55)); assertFalse(c3.confidentAt(65))
+        assertEquals(3, c3.binCount[4]); assertEquals(2, c3.binCount[5])
         assertFalse(c3.confidentAt(100)); assertFalse(c3.confidentAt(0))
         assertEquals(3, c3.points)
+    }
+
+    @Test fun wideRefuelsAreNotConfidence() {
+        // historic refuels span most of the tank: they shape the fit but make no bin confident
+        val wide = listOf(TankObs(15, 95, 52.0, 3.0), TankObs(20, 100, 50.0, 3.0), TankObs(25, 90, 42.0, 3.0))
+        val c = fit(wide)
+        (0..100).forEach { assertFalse("confident at $it %", c.confidentAt(it)) }
+        assertEquals(List(10) { 0 }, c.binCount)
+        assertEquals(3, c.points)
+        // ... though the fit still uses them
+        assertTrue(c.binLitres.any { kotlin.math.abs(it - flat) > 0.1 })
+    }
+
+    @Test fun narrowTripsAreConfidence() {
+        val c = fit(List(3) { TankObs(50, 40, 6.0, 1.0) })
+        assertTrue(c.confidentAt(45))
+        assertEquals(3, c.binCount[4])
+        assertFalse(c.confidentAt(35)); assertFalse(c.confidentAt(55))
+    }
+
+    @Test fun smallCoverOfABinDoesNotCount() {
+        // 43→23 covers 30 % of the 40–50 % bin: it counts toward 20–30 % (70 %) and 30–40 %, not 40–50 %
+        val c = fit(List(3) { TankObs(43, 23, 12.0, 1.0) })
+        assertEquals(0, c.binCount[4])
+        assertEquals(3, c.binCount[3])
+        assertEquals(3, c.binCount[2])
+        assertFalse(c.confidentAt(45))
+    }
+
+    @Test fun fractionalPercentInterpolatesInTheBin() {
+        val c = TankCurve(60.0, List(10) { if (it < 5) 7.2 else 4.8 }, List(10) { 3 }, 0.0)
+        assertEquals(36.0 + 0.25 * 4.8, c.litresAt(52.5), 1e-9)
+        assertEquals(c.litresAt(50), c.litresAt(50.0), 1e-9)
+        assertEquals(60.0, c.litresAt(100.0), 0.0)
+        assertEquals(60.0, c.litresAt(130.0), 0.0)
+        assertEquals(0.0, c.litresAt(-1.0), 0.0)
+        assertEquals(0.0, c.litresAt(Double.NaN), 0.0)
     }
 }

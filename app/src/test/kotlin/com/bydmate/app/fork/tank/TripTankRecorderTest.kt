@@ -105,6 +105,18 @@ class TripTankRecorderTest {
         Unit
     }
 
+    @Test fun zeroPercentEdgeIgnored() = runBlocking {
+        // 0 % is the car's glitch (the refuel detector takes 1..100 only): no start edge, and no end edge either
+        recorder.onOpen(START, tick(pct = 0, fuel = 858.0))
+        assertNull(db.tripTankDao().byTrip(START))
+
+        recorder.onOpen(START + 1, tick(pct = 64, fuel = 858.0))
+        recorder.onClose(START + 1, tick(pct = 0, fuel = 859.2))
+        val row = db.tripTankDao().byTrip(START + 1)!!
+        assertEquals(64, row.pctStart)
+        assertNull(row.pctEnd)
+    }
+
     private companion object {
         const val START = 1_700_000_000_000L
     }

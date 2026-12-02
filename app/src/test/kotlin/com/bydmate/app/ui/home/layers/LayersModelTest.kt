@@ -2,10 +2,12 @@ package com.bydmate.app.ui.home.layers
 
 import androidx.compose.ui.geometry.Offset
 import com.bydmate.bricks.TankCurve
+import com.bydmate.bricks.TankFit
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 import java.util.Locale
+import kotlin.math.roundToInt
 
 class LayersModelTest {
     @Test
@@ -50,6 +52,18 @@ class LayersModelTest {
         // no curve, or a stale one: the old labels
         assertEquals(LayersModel.tankScale(83.0, "л"), LayersModel.tankScale(83.0, "л", null))
         assertEquals(listOf("10 л", "20 л", "30 л", "40 л", "50 л", "60 л"), LayersModel.tankScale(60.0, "л", TankCurve(50.0, List(10) { 5.0 }, List(10) { 3 }, 0.0)))
+    }
+
+    @Test
+    fun `day one labels are the old linear ones`() {
+        // the label sits at a fractional % (2/12 …): rounding it to whole % first moved 45 L's 37 to 38
+        for (v in listOf(45.0, 53.0, 65.0)) {
+            val old = List(LayersModel.TANK_LABELS) { i -> "${(v * (i + 1) * 2 / 12).roundToInt()} л" }
+            assertEquals(old, LayersModel.tankScale(v, "л"))
+            assertEquals(old, LayersModel.tankScale(v, "л", null))
+            val linear = TankFit.fit(emptyList(), v)!!
+            assertEquals(old, LayersModel.tankScale(v, "л", linear).map { it.removePrefix("≈") })
+        }
     }
 
     @Test

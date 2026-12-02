@@ -27,7 +27,7 @@ class TankObservationsTest {
     }
 
     @Test fun tripObsFromCounters() {
-        val obs = tankObservations(listOf(trip(1_000L, 64, 51, 858.0, 864.3)), emptyList(), sinceMs = 0L)
+        val obs = tankObservations(listOf(trip(1_000L, 64, 51, 858.0, 864.3)), emptyList(), sinceMs = 0L, tankL = TANK)
         assertEquals(1, obs.size)
         assertObs(TankObs(64, 51, 6.3, 1.0), obs[0])
     }
@@ -39,31 +39,31 @@ class TankObservationsTest {
         val flat = trip(2_000L, 50, 50, 858.0, 860.0)
         val noFuel = trip(3_000L, 60, 50, 858.0, 858.0)
         val backwards = trip(4_000L, 60, 50, 858.0, 850.0)
-        assertTrue(tankObservations(listOf(rise, flat, noFuel, backwards), emptyList(), 0L).isEmpty())
+        assertTrue(tankObservations(listOf(rise, flat, noFuel, backwards), emptyList(), 0L, tankL = TANK).isEmpty())
     }
 
     @Test fun refuelDraftIgnored() {
         val draft = refuel(1_000L, 20, 80, 36.0, status = "draft")
         val confirmed = refuel(2_000L, 20, 80, 38.5)
-        val obs = tankObservations(emptyList(), listOf(draft, confirmed), 0L)
+        val obs = tankObservations(emptyList(), listOf(draft, confirmed), 0L, tankL = TANK)
         assertEquals(1, obs.size)
         assertEquals(38.5, obs[0].litres, 1e-9)
     }
 
     @Test fun refuelWeighsThree() {
-        val obs = tankObservations(emptyList(), listOf(refuel(1_000L, 20, 80, 36.0)), 0L)
+        val obs = tankObservations(emptyList(), listOf(refuel(1_000L, 20, 80, 36.0)), 0L, tankL = TANK)
         assertEquals(1, obs.size)
         assertObs(TankObs(20, 80, 36.0, 3.0), obs[0])
         // a confirmed refuel whose % did not rise, or with no litres, says nothing about the tank
         val down = refuel(2_000L, 80, 20, 36.0)
         val noLiters = refuel(3_000L, 20, 80, 0.0)
-        assertTrue(tankObservations(emptyList(), listOf(down, noLiters), 0L).isEmpty())
+        assertTrue(tankObservations(emptyList(), listOf(down, noLiters), 0L, tankL = TANK).isEmpty())
     }
 
     @Test fun resetDropsOlder() {
         val trips = listOf(trip(1_000L, 64, 51, 858.0, 864.3), trip(5_000L, 51, 40, 864.3, 869.0))
         val refuels = listOf(refuel(2_000L, 20, 80, 36.0), refuel(6_000L, 30, 90, 37.0))
-        val obs = tankObservations(trips, refuels, sinceMs = 3_000L)
+        val obs = tankObservations(trips, refuels, sinceMs = 3_000L, tankL = TANK)
         assertEquals(2, obs.size)
         assertObs(TankObs(51, 40, 4.7, 1.0), obs[0])
         assertObs(TankObs(30, 90, 37.0, 3.0), obs[1])
@@ -78,6 +78,38 @@ class TankObservationsTest {
             trip(4_000L, 64, 51, 858.0, null),
         )
         val refuels = listOf(refuel(5_000L, null, 80, 36.0), refuel(6_000L, 20, null, 36.0))
-        assertTrue(tankObservations(trips, refuels, 0L).isEmpty())
+        assertTrue(tankObservations(trips, refuels, 0L, tankL = TANK).isEmpty())
+    }
+
+    @Test fun zeroPercentGlitchDropped() {
+        // the car sends a stray 0 % at an edge: 64 → 0 for 1.2 L would drag the curve's middle down by half
+        val glitch = trip(1_000L, 64, 0, 858.0, 859.2)
+        val over = trip(2_000L, 101, 80, 858.0, 870.0)
+        val ok = trip(3_000L, 64, 51, 858.0, 864.3)
+        val refuelFromZero = refuel(4_000L, 0, 60, 36.0)
+        val obs = tankObservations(listOf(glitch, over, ok), listOf(refuelFromZero), 0L, tankL = TANK)
+        assertEquals(1, obs.size)
+        assertObs(TankObs(64, 51, 6.3, 1.0), obs[0])
+    }
+
+    @Test fun implausibleLitresDropped() {
+        // 60 L tank: 50 → 40 % is about 6 L; 1.5 L or 20 L is not that tank's 10 %
+        val tooFew = trip(1_000L, 50, 40, 858.0, 859.5)
+        val tooMany = trip(2_000L, 50, 40, 858.0, 878.0)
+        val refuelTooFew = refuel(3_000L, 20, 80, 9.0)
+        val refuelTooMany = refuel(4_000L, 20, 30, 20.0)
+        assertTrue(tankObservations(listOf(tooFew, tooMany), listOf(refuelTooFew, refuelTooMany), 0L, tankL = TANK).isEmpty())
+    }
+
+    @Test fun bottomHeavyLitresKept() {
+        // a tank whose % reads low holds 0.72 × the linear litres over a span: plausible, kept
+        val trip = trip(1_000L, 50, 25, 858.0, 858.0 + 0.72 * 25 * TANK / 100)
+        val refuel = refuel(2_000L, 20, 80, 0.72 * 60 * TANK / 100)
+        val obs = tankObservations(listOf(trip), listOf(refuel), 0L, tankL = TANK)
+        assertEquals(2, obs.size)
+    }
+
+    private companion object {
+        const val TANK = 60.0
     }
 }

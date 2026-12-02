@@ -9,6 +9,9 @@ private const val MIN_DELTA_PCT = 5
 private const val CONFIDENT_COUNT = 3
 private const val PRIOR_WEIGHT = 0.5
 private const val MIN_BIN_SHARE = 0.2
+private const val FULL_PCT = 100.0
+private const val CONFIDENT_MAX_SPAN_PCT = 30
+private const val CONFIDENT_MIN_COVER = 0.5
 
 /**
  * One observation of the tank: between [fromPct] and [toPct] (order irrelevant) there are [litres] (> 0),
@@ -17,8 +20,9 @@ private const val MIN_BIN_SHARE = 0.2
 data class TankObs(val fromPct: Int, val toPct: Int, val litres: Double, val weight: Double)
 
 /**
- * Litres by tank %: [binLitres] in each of the 10 bins of 10 % (sum = [tankL]); [binCount] usable observations
- * covering each bin; [rmsL] weighted RMS of the observations' residuals; [points] usable observations in total.
+ * Litres by tank %: [binLitres] in each of the 10 bins of 10 % (sum = [tankL]); [binCount] narrow observations
+ * (span ≤ 30 %) covering at least half of each bin — the evidence behind its confidence; [rmsL] weighted RMS
+ * of the observations' residuals; [points] usable observations in total (wide ones included: the fit uses all).
  */
 class TankCurve(
     val tankL: Double,
@@ -28,14 +32,18 @@ class TankCurve(
     val points: Int = 0,
 ) {
     /** Litres in the tank at [pct]: the full bins below plus the covered fraction of its bin. */
-    fun litresAt(pct: Int): Double {
-        val p = pct.coerceIn(0, 100)
-        val full = p / BIN_PCT
-        val below = binLitres.take(full).sum()
-        return if (full >= BINS) below else below + binLitres[full] * (p % BIN_PCT) / BIN_PCT.toDouble()
+    fun litresAt(pct: Int): Double = litresAt(pct.toDouble())
+
+    /** Litres in the tank at a fractional [pct], interpolated within its bin. */
+    fun litresAt(pct: Double): Double {
+        // the ends are exact: a sum of the bins can land a few ULPs off the tank, and «до полного» shows «-0»
+        if (pct.isNaN() || pct <= 0.0) return 0.0
+        if (pct >= FULL_PCT) return tankL
+        val full = (pct / BIN_PCT).toInt()
+        return binLitres.take(full).sum() + binLitres[full] * (pct - full * BIN_PCT) / BIN_PCT
     }
 
-    /** True when the bin holding [pct] is covered by at least 3 observations. */
+    /** True when the bin holding [pct] is covered by at least 3 narrow observations (see [binCount]). */
     fun confidentAt(pct: Int): Boolean = binCount[binOf(pct)] >= CONFIDENT_COUNT
 
     private fun binOf(pct: Int) = (pct.coerceIn(0, 100) / BIN_PCT).coerceAtMost(BINS - 1)
@@ -73,7 +81,10 @@ object TankFit {
             sw += o.weight
             swr2 += o.weight * r * r
         }
-        val counts = List(BINS) { i -> rows.count { (c, _) -> c[i] > 0.0 } }
+        // confidence needs narrow evidence: a wide refuel shapes the fit but vouches for no single bin
+        val counts = List(BINS) { i ->
+            rows.count { (c, o) -> hi(o) - lo(o) <= CONFIDENT_MAX_SPAN_PCT && c[i] >= CONFIDENT_MIN_COVER }
+        }
         return TankCurve(tankL, bins, counts, if (sw > 0.0) sqrt(swr2 / sw) else 0.0, rows.size)
     }
 

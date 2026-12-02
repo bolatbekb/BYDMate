@@ -75,4 +75,24 @@ class TankTest {
     }
     @Test fun needsTheTankSize() =
         assertEquals(setOf(ExtraNeed.RANGE), extraNeeds(setOf("phev.fuelLitres", "phev.fuelToFull")))
+    @Test fun fullTankHasNothingToFull() {
+        // the day-one linear fit sums its bins: on 42, 47, 52 L that sum lands a few ULPs above the tank
+        for (v in listOf(42.0, 47.0, 52.0)) {
+            val linear = TankFit.fit(emptyList(), v)!!
+            assertEquals(0.0, tankToFull(100, v, linear)!!, 0.0)
+            assertEquals(v, tankLitres(100, v, linear)!!, 0.0)
+            assertEquals(0.0, tankLitres(0, v, linear)!!, 0.0)
+        }
+    }
+    @Test fun toFullNeverNegative() {
+        var v = 30.0
+        while (v <= 99.5) {
+            val linear = TankFit.fit(emptyList(), v)!!
+            for (p in 0..100) {
+                assertTrue("to full at $p % of $v L", tankToFull(p, v, linear)!! >= 0.0)
+                assertTrue("litres at $p % of $v L", tankLitres(p, v, linear)!! <= v)
+            }
+            v += 0.5
+        }
+    }
 }

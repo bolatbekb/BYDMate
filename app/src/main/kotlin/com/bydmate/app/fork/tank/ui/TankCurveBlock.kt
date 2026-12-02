@@ -23,6 +23,8 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -63,14 +65,15 @@ private fun TankCurveContent(curve: TankCurve?, onReset: () -> Unit) {
     when (val status = tankCurveStatus(curve, locale)) {
         TankCurveStatus.Collecting -> SettingInfoRow(title = title, description = stringResource(R.string.tank_curve_collecting))
         is TankCurveStatus.Ready -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            val stats = pluralStringResource(R.plurals.tank_curve_stats, status.points, status.points, status.accuracy)
             SettingActionRow(
                 title = title,
-                description = pluralStringResource(R.plurals.tank_curve_stats, status.points, status.points, status.accuracy),
+                description = stats,
                 buttonLabel = stringResource(R.string.tank_curve_reset),
                 onClick = { confirm = true },
             )
             if (curve != null) {
-                TankCurveChart(curve, locale)
+                TankCurveChart(curve, locale, description = "$title. $stats")
                 TankCurveLegend(sparse = (0 until BINS).any { !curve.confidentAt(it * BIN_PCT) })
             }
         }
@@ -94,14 +97,15 @@ private fun TankCurveContent(curve: TankCurve?, onReset: () -> Unit) {
 }
 
 @Composable
-private fun TankCurveChart(curve: TankCurve, locale: Locale) {
+private fun TankCurveChart(curve: TankCurve, locale: Locale, description: String) {
     val measurer = rememberTextMeasurer()
     val curveColor = AccentOrange
     val lineColor = TextMuted
     val axisColor = CardBorder
     val labelStyle = TextStyle(color = TextMuted, fontSize = 11.sp)
     val topLabel = stringResource(R.string.tank_curve_axis_litres, litresText(curve.tankL, locale, trimWhole = true))
-    Canvas(modifier = Modifier.fillMaxWidth().height(160.dp)) {
+    // a picture to TalkBack: it reads the block's title and stats
+    Canvas(modifier = Modifier.fillMaxWidth().height(160.dp).semantics { contentDescription = description }) {
         val top = measurer.measure(topLabel, labelStyle)
         val zero = measurer.measure("0", labelStyle)
         val xLabels = listOf(0, 50, 100).map { it to measurer.measure(if (it == 100) "100 %" else "$it", labelStyle) }

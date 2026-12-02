@@ -61,7 +61,8 @@ class TankCurveSource internal constructor(
     ) { t, r, s ->
         // a volume that is not yet the curve's one is settling (or about to reset the curve): no curve meanwhile
         val settled = s.tankL?.takeIf { s.volumeL == null || it == s.volumeL }
-        Inputs(tankObservations(t, r, s.resetMs), settled)
+        // the plausibility filter reads litres against the tank: no settled volume, no observations (and no fit)
+        Inputs(settled?.let { tankObservations(t, r, s.resetMs, it) }.orEmpty(), settled)
     }
         .distinctUntilChanged()
         .map { (obs, tankL) -> tankL?.let { TankFit.fit(obs, it) } }

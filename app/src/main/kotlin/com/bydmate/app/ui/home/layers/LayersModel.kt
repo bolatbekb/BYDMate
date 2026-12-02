@@ -40,10 +40,12 @@ internal object LayersModel {
             val slices = (i + 1) * 2
             when {
                 c != null -> {
-                    val pct = (slices * 100.0 / 12).roundToInt()
+                    val exact = slices * 100.0 / 12
+                    val pct = exact.roundToInt()
                     // «≈» where the curve is not yet confident; full is the tank volume itself
                     val mark = if (pct < FULL_PCT) tankApproxMark(pct, tankL, c) else ""
-                    "$mark${c.litresAt(pct).roundToInt()} $litre"
+                    // litres at the slice's own fractional %: on day one (linear) the old label to the litre
+                    "$mark${c.litresAt(exact).roundToInt()} $litre"
                 }
                 tankL != null && tankL > 0.0 -> "${(tankL * slices / 12).roundToInt()} $litre"
                 else -> "${slices * 100 / 12} %"
