@@ -36,4 +36,6 @@
     <string name="home_gr_set_edges_desc">Chanfro arredondado nas bordas dos cartões, como o vidro 2.5D</string>
     <string name="home_gr_set_media_left">Leitor à esquerda</string>
     <string name="home_gr_set_media_left_desc">Troca de lugar a autonomia e o leitor</string>
+    <string name="home_gr_set_weather">Tempo em vez de fotos</string>
+    <string name="home_gr_set_weather_desc">Mostra o tempo na tela inicial Graphite em vez das fotos do Leopard 5 (Open-Meteo, a cada 30 minutos)</string>
 </resources>

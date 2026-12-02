@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -30,6 +31,7 @@ import com.bydmate.app.ui.home.bricks.clockStyleRes
 import com.bydmate.bricks.BrickInstance
 import com.bydmate.bricks.BrickSettings
 import com.bydmate.bricks.ClockStyle
+import com.bydmate.bricks.WeatherCity
 import com.bydmate.bricks.WeatherExtra
 import com.bydmate.bricks.validPlace
 import dagger.hilt.android.EntryPointAccessors
@@ -81,22 +83,34 @@ private sealed interface FindResult {
     data object Offline : FindResult
 }
 
-/**
- * «Город (если нет GPS)»: a field and «Найти». Only the key asks the network (geocoding through
- * [WeatherPlaces]); typing never does. A found city is written to the brick's `extra` at once.
- */
+/** «Город (если нет GPS)» of a brick: [WeatherCityEditor] writing the brick's `extra`. */
 @Composable
 private fun WeatherCityRow(instance: BrickInstance, onChange: (BrickSettings) -> Unit) {
+    val latest by rememberUpdatedState(instance)
+    val change by rememberUpdatedState(onChange)
+    key(instance.id) {
+        WeatherCityEditor(WeatherExtra.read(instance.settings.extra).city) { c ->
+            val s = latest.settings
+            change(s.copy(extra = WeatherExtra.withCity(s.extra, c)))
+        }
+    }
+}
+
+/**
+ * «Город (если нет GPS)»: a field, «Очистить» while a city is set, and «Найти». Only the key asks the
+ * network (geocoding through [WeatherPlaces]); typing never does. A found city goes to [onCity] at once,
+ * «Очистить» sends null. Shared by the «Погода» brick and the Graphite weather card.
+ */
+@Composable
+internal fun WeatherCityEditor(city: WeatherCity?, onCity: (WeatherCity?) -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     // The app language (per-app locale) for city names.
     val language = LocalConfiguration.current.locales[0].toLanguageTag()
-    val latest by rememberUpdatedState(instance)
-    val change by rememberUpdatedState(onChange)
-    val city = WeatherExtra.read(instance.settings.extra).city
-    var text by rememberSaveable(instance.id) { mutableStateOf(city?.name.orEmpty()) }
-    var busy by remember(instance.id) { mutableStateOf(false) }
-    var result by remember(instance.id) { mutableStateOf<FindResult?>(null) }
+    val send by rememberUpdatedState(onCity)
+    var text by rememberSaveable { mutableStateOf(city?.name.orEmpty()) }
+    var busy by remember { mutableStateOf(false) }
+    var result by remember { mutableStateOf<FindResult?>(null) }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         SectionTitle(stringResource(R.string.bricks_set_weather_city))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -106,8 +120,7 @@ private fun WeatherCityRow(instance: BrickInstance, onChange: (BrickSettings) ->
             }
             if (city != null) {
                 EditTextKey(stringResource(R.string.bricks_weather_clear)) {
-                    val s = latest.settings
-                    change(s.copy(extra = WeatherExtra.withCity(s.extra, null)))
+                    send(null)
                     text = ""
                     result = null
                 }
@@ -121,8 +134,7 @@ private fun WeatherCityRow(instance: BrickInstance, onChange: (BrickSettings) ->
                     busy = false
                     result = found.fold(
                         onSuccess = { c ->
-                            val s = latest.settings
-                            change(s.copy(extra = WeatherExtra.withCity(s.extra, c)))
+                            send(c)
                             text = c.name
                             FindResult.Found(c.name)
                         },
@@ -140,12 +152,17 @@ private fun WeatherCityRow(instance: BrickInstance, onChange: (BrickSettings) ->
     }
 }
 
-/** «Сейчас: по GPS машины», «Сейчас: Казань», or «Нет места: укажите город». */
+/** «Сейчас: по GPS машины», «Сейчас: Казань», or «Нет места: укажите город» for a brick. */
 @Composable
 private fun WeatherPlaceLine(instance: BrickInstance) {
+    WeatherPlaceLine(WeatherExtra.read(instance.settings.extra).city)
+}
+
+/** «Сейчас: по GPS машины», «Сейчас: [city]», or «Нет места: укажите город». */
+@Composable
+internal fun WeatherPlaceLine(city: WeatherCity?) {
     val gps by remember { TrackingService.lastLocation.map { it != null && validPlace(it.latitude, it.longitude) }.distinctUntilChanged() }
         .collectAsStateWithLifecycle(false)
-    val city = WeatherExtra.read(instance.settings.extra).city
     val text = when {
         gps -> stringResource(R.string.bricks_weather_place_gps)
         city != null -> stringResource(R.string.bricks_weather_place_city, city.name)

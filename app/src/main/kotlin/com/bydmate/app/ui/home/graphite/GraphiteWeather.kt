@@ -1,0 +1,63 @@
+package com.bydmate.app.ui.home.graphite
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontFamily
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
+import com.bydmate.app.fork.bricks.weather.BrickWeather
+import com.bydmate.app.ui.home.bricks.WxEmpty
+import com.bydmate.app.ui.home.bricks.rememberWeatherState
+import com.bydmate.app.ui.home.bricks.rememberWxFaceData
+import com.bydmate.app.ui.home.bricks.wx.WxGlowLayer
+import com.bydmate.app.ui.home.bricks.wx.WxMockFace
+import com.bydmate.app.ui.home.common.px
+import com.bydmate.bricks.SizeShape
+import com.bydmate.bricks.WeatherQuery
+import com.bydmate.bricks.WxArrangement
+import com.bydmate.bricks.graphiteArrangement
+import com.bydmate.bricks.wxMood
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+/**
+ * The weather in the photo carousel's place («Погода вместо фото», [GraphiteLookState.weatherCard]): the
+ * «Погода» brick's face ([WxMockFace]) over its glow, laid out WIDE on the car's wide slot and FULL on a
+ * squarer one ([graphiteArrangement]), in the home's font. The place is GPS, else the card's own city.
+ * Fetches only while it is composed and the home is started (the carousel shows when the setting is off,
+ * and then nothing here runs). Without a report: the grey cloud and the issue, or «—».
+ */
+@Composable
+fun GraphiteWeatherCard(modifier: Modifier) {
+    val p = LocalGr.current
+    val appContext = LocalContext.current.applicationContext
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val query = WeatherQuery(GraphiteLookState.weatherCity)
+    LaunchedEffect(Unit) { withContext(Dispatchers.IO) { BrickWeather.ensureLoaded(appContext) } }
+    LaunchedEffect(query, lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { BrickWeather.run(appContext, setOf(query)) }
+    }
+    val st = rememberWeatherState(query.key)
+    val data = rememberWxFaceData(st)
+    val font = grTextFont(GraphiteLookState.font)
+    BoxWithConstraints(modifier.grCard(p)) {
+        val arrangement = graphiteArrangement(maxWidth.value, maxHeight.value)
+        if (data == null) {
+            val shape = if (arrangement == WxArrangement.WIDE) SizeShape.ROW else SizeShape.BOX
+            Box(Modifier.fillMaxSize().padding(horizontal = px(34), vertical = px(30))) { WxEmpty(shape, st?.issue, font) }
+        } else {
+            WxGlowLayer(wxMood(data.r.now.cond, data.r.now.isDay), Modifier.matchParentSize(), arrangement)
+            WxMockFace(data, arrangement, font, Modifier.fillMaxSize())
+        }
+    }
+}
+
+/** The Graphite home's text font: Inter, or the system one (Roboto) under DiLink, as [grStyle] sets text. */
+internal fun grTextFont(font: GrFont): FontFamily = if (font == GrFont.DILINK) FontFamily.Default else GrInter

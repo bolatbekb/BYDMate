@@ -36,4 +36,6 @@
     <string name="home_gr_set_edges_desc">Скруглённый скос по краю карточек, как у стекла 2.5D</string>
     <string name="home_gr_set_media_left">Плеер слева</string>
     <string name="home_gr_set_media_left_desc">Меняет местами запас хода и плеер</string>
+    <string name="home_gr_set_weather">Погода вместо фото</string>
+    <string name="home_gr_set_weather_desc">На главной Graphite вместо фото Leopard 5 — погода (Open-Meteo, раз в 30 минут)</string>
 </resources>

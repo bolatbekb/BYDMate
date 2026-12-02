@@ -18,6 +18,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -37,6 +39,7 @@ import com.bydmate.bricks.WeatherExtra
 import com.bydmate.bricks.WeatherIssue
 import com.bydmate.bricks.WeatherQuery
 import com.bydmate.bricks.WeatherSchedule
+import com.bydmate.bricks.WeatherState
 import com.bydmate.bricks.WxArt
 import com.bydmate.bricks.shape
 import com.bydmate.bricks.sizeOf
@@ -54,34 +57,55 @@ import java.time.ZoneId
 fun WeatherBrick(instance: BrickInstance) {
     val size = sizeOf(instance.rect) ?: BrickSize.M
     val key = remember(instance.settings.extra) { WeatherQuery(WeatherExtra.read(instance.settings.extra).city).key }
-    val states by BrickWeather.state.collectAsStateWithLifecycle()
-    val st = states[key]
-    val minute by rememberMinuteNow()
-    val context = LocalContext.current
-    val is24 = remember(minute, context) { DateFormat.is24HourFormat(context) }
-    val nowMs = remember(minute) { minute.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli() }
-    val report = st?.report
+    val st = rememberWeatherState(key)
+    val data = rememberWxFaceData(st)
     val font = LocalBrickSkin.current.text.family()
     BrickCard {
-        if (report == null) {
+        if (data == null) {
             val pad = if (size.shape == SizeShape.TINY) 8.dp else 14.dp
             Box(Modifier.fillMaxSize().padding(pad)) { WxEmpty(size.shape, st?.issue) }
         } else {
-            val data = WxFaceData(
-                report, nowMs, is24, WeatherSchedule.stale(report, nowMs), st?.issue == WeatherIssue.NO_PLACE,
-            )
             val arrangement = wxArrangement(size)
             Box(Modifier.fillMaxSize()) {
-                WxGlowLayer(wxMood(report.now.cond, report.now.isDay), Modifier.matchParentSize(), arrangement)
+                WxGlowLayer(wxMood(data.r.now.cond, data.r.now.isDay), Modifier.matchParentSize(), arrangement)
                 WxMockFace(data, arrangement, font, Modifier.fillMaxSize(), rowCondition = size == BrickSize.C3x1)
             }
         }
     }
 }
 
-/** No report yet: the grey cloud and the issue, or «—» while the first answer is on its way. */
+/** The weather state of the query [key] in [BrickWeather] (the «Погода» brick, the Graphite weather card). */
 @Composable
-private fun WxEmpty(shape: SizeShape, issue: WeatherIssue?) {
+internal fun rememberWeatherState(key: String): WeatherState? {
+    val states by BrickWeather.state.collectAsStateWithLifecycle()
+    return states[key]
+}
+
+/**
+ * What the weather face shows of [st], re-read once a minute (the time, the system 12/24-hour setting,
+ * staleness); null without a report.
+ */
+@Composable
+internal fun rememberWxFaceData(st: WeatherState?): WxFaceData? {
+    val minute by rememberMinuteNow()
+    val context = LocalContext.current
+    val is24 = remember(minute, context) { DateFormat.is24HourFormat(context) }
+    val nowMs = remember(minute) { minute.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli() }
+    return remember(st, nowMs, is24) { wxFaceData(st, nowMs, is24) }
+}
+
+/** The face data of [st] at [nowMs]: stale after [WeatherSchedule.stale], «no place» from its issue; null without a report. */
+internal fun wxFaceData(st: WeatherState?, nowMs: Long, is24: Boolean): WxFaceData? {
+    val report = st?.report ?: return null
+    return WxFaceData(report, nowMs, is24, WeatherSchedule.stale(report, nowMs), st.issue == WeatherIssue.NO_PLACE)
+}
+
+/**
+ * No report yet: the grey cloud and the issue, or «—» while the first answer is on its way. [font]: the
+ * home's text font (the bricks' skin by default; the Graphite home passes its own).
+ */
+@Composable
+internal fun WxEmpty(shape: SizeShape, issue: WeatherIssue?, font: FontFamily? = LocalBrickSkin.current.text.family()) {
     val text = when {
         shape == SizeShape.TINY || issue == null -> DASH
         issue == WeatherIssue.NO_PLACE -> stringResource(R.string.bricks_weather_no_place)
@@ -89,7 +113,7 @@ private fun WxEmpty(shape: SizeShape, issue: WeatherIssue?) {
     }
     val name = stringResource(R.string.bricks_wx_unknown)
     val icon = Modifier.semantics { contentDescription = name }
-    val style = brickText(WX_MUTED, FontWeight.Medium)
+    val style = TextStyle(color = WX_MUTED, fontWeight = FontWeight.Medium, fontFamily = font)
     if (shape == SizeShape.ROW) {
         Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
             WxArtIcon(WxArt.CLOUD, false, icon.fillMaxHeight().aspectRatio(1f), EMPTY_ICON_ALPHA)
