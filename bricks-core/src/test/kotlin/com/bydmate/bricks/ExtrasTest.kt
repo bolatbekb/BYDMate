@@ -10,5 +10,6 @@ class ExtrasTest {
         assertEquals(setOf(ExtraNeed.RANGE, ExtraNeed.CELLS, ExtraNeed.DTC, ExtraNeed.ALERTS, ExtraNeed.LAST_CHARGE, ExtraNeed.TODAY),
             extraNeeds(setOf("range.real", "bat.diagProbes", "health.errors", "health.alerts", "charge.cost", "period.todayKm")))
         assertEquals(setOf(ExtraNeed.CLOCK), extraNeeds(setOf("trip.avgSpeed")))
+        assertEquals(setOf(ExtraNeed.COOLANT, ExtraNeed.FUEL_WEEK), extraNeeds(setOf("phev.coolant", "phev.fuelWeek", "phev.fuelTrip")))
     }
 }

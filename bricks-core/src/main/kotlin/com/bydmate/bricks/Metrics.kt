@@ -39,9 +39,11 @@ const val VIEW_GRAPH60 = "graph60"
 const val VIEW_GAUGE = "gauge"
 const val VIEW_BAR = "bar"
 const val VIEW_RING = "ring"
+const val VIEW_TACHO = "tacho"
 
 private fun MetricDef.hasScale() = scaleMin != null && scaleMax != null
 
+/** Views of a single-value brick's metric (no tachometer: a single brick has no dial). */
 fun singleViews(def: MetricDef): List<String> = when (def.kind) {
     MetricKind.NUMBER -> buildList {
         add(VIEW_NUMBER)
@@ -53,7 +55,9 @@ fun singleViews(def: MetricDef): List<String> = when (def.kind) {
     MetricKind.MULTI -> listOf(VIEW_NUMBER)
 }
 
-fun groupViews(def: MetricDef): List<String> = singleViews(def) - VIEW_GAUGE
+/** Views of a metric in a group brick: no gauge; a tachometer for a metric with a [Tacho] scale. */
+fun groupViews(def: MetricDef): List<String> =
+    (singleViews(def) - VIEW_GAUGE) + listOfNotNull(VIEW_TACHO.takeIf { Tacho.scale(def.key) != null })
 
 fun isGraphView(view: String): Boolean = view == VIEW_GRAPH5 || view == VIEW_GRAPH15 || view == VIEW_GRAPH60
 
@@ -191,6 +195,9 @@ object Metrics {
         m("phev.kmEv", P, N, availability = Availability.PHEV),
         m("phev.kmHev", P, N, availability = Availability.PHEV),
         m("phev.evShare", P, N, false, 0.0, 100.0, Availability.PHEV),
+        m("phev.coolant", P, N, availability = Availability.PHEV),
+        m("phev.fuelTrip", P, N, availability = Availability.PHEV),
+        m("phev.fuelWeek", P, N, availability = Availability.PHEV),
     )
 
     private val index = ALL.associateBy { it.key }

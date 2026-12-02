@@ -70,10 +70,10 @@ class CatalogTest {
 
     @Test fun typeTablePinned() {
         assertEquals(listOf("battery", "climate", "trip", "phev", "single", "player", "buttons", "clock", "weather",
-            "range", "charging", "drive", "tyres", "body", "cabin", "health", "period", "navigator", "photos"),
+            "range", "charging", "drive", "speedo", "engine", "motors", "tyres", "body", "cabin", "health", "period", "navigator", "photos"),
             BrickTypes.ALL.map { it.id })
         sizesPerType()
-        assertEquals(listOf("phev"), BrickTypes.ALL.filter { it.phevOnly }.map { it.id })
+        assertEquals(listOf("phev", "engine"), BrickTypes.ALL.filter { it.phevOnly }.map { it.id })
         assertEquals("graph15", BrickTypes.byId("battery")!!.defaultViews["bat.power"])
         assertEquals(8, BrickTypes.byId("battery")!!.defaults.size)
         assertEquals(listOf("drive.speed", "drive.gear", "drive.mode", "drive.power", "drive.split", "drive.motorTempF",
@@ -86,10 +86,10 @@ class CatalogTest {
     }
 
     @Test fun catalogOrderAndPhev() {
-        assertEquals(listOf("battery", "range", "charging", "climate", "drive", "tyres", "body", "cabin", "health", "trip",
-            "period", "clock", "weather", "navigator", "player", "photos", "buttons", "single"), Catalog.types(false).map { it.id })
-        assertEquals(listOf("battery", "range", "charging", "phev", "climate", "drive", "tyres", "body", "cabin", "health",
-            "trip", "period", "clock", "weather", "navigator", "player", "photos", "buttons", "single"), Catalog.types(true).map { it.id })
+        assertEquals(listOf("battery", "range", "charging", "climate", "drive", "speedo", "motors", "tyres", "body", "cabin",
+            "health", "trip", "period", "clock", "weather", "navigator", "player", "photos", "buttons", "single"), Catalog.types(false).map { it.id })
+        assertEquals(listOf("battery", "range", "charging", "phev", "engine", "climate", "drive", "speedo", "motors", "tyres", "body",
+            "cabin", "health", "trip", "period", "clock", "weather", "navigator", "player", "photos", "buttons", "single"), Catalog.types(true).map { it.id })
     }
 
     @Test fun evOnlyAndLeopard5() {
@@ -117,7 +117,7 @@ class CatalogTest {
             enabledKeys(BrickSettings(), BrickTypes.byId("range")!!, isPhev = false))
     }
 
-    @Test fun carGroupHoldsCarBricks() = assertEquals(listOf("drive", "tyres", "body", "cabin", "health"),
+    @Test fun carGroupHoldsCarBricks() = assertEquals(listOf("drive", "speedo", "motors", "tyres", "body", "cabin", "health"),
         BrickTypes.ALL.filter { it.group == CatalogGroup.CAR }.map { it.id })
 
     @Test fun areaFitFirst() {

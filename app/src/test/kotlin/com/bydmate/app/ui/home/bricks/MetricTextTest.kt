@@ -12,7 +12,7 @@ import org.junit.Test
 class MetricTextTest {
     private val names = mapOf(
         "unit_bar" to "bar", "unit_psi" to "psi", "unit_deg" to "°", "unit_pct" to "%", "unit_min" to "min",
-        "unit_km" to "km", "unit_kw" to "kW", "unit_v" to "V", "unit_mv" to "mV", "unit_kwh100" to "kWh/100",
+        "unit_km" to "km", "unit_kw" to "kW", "unit_v" to "V", "unit_mv" to "mV", "unit_kwh100" to "kWh/100", "unit_l100" to "l/100 km",
         "gear_p" to "P", "gear_d" to "D", "mode_sport" to "Sport", "state_hev" to "HEV",
         "state_locked" to "locked", "state_open" to "open", "state_low" to "low", "state_ok" to "ok",
         "state_on" to "on", "multi_closed" to "closed",
@@ -67,6 +67,18 @@ class MetricTextTest {
         assertEquals("45 min", f("charge.duration", MetricValue.Num(45.0)))
         assertEquals("3", f("health.errors", MetricValue.Num(3.0)))
         assertEquals("2", f("climate.seatHeatD", MetricValue.Num(2.0)))
+        assertEquals("85°", f("phev.coolant", MetricValue.Num(85.4)))
+        assertEquals("6.5 l/100 km", f("phev.fuelTrip", MetricValue.Num(6.46)))
+        assertEquals("5.8 l/100 km", f("phev.fuelWeek", MetricValue.Num(5.81)))
+    }
+
+    @Test fun newLabelsAndTitles() {
+        assertEquals(R.string.bricks_label_phev_coolant, metricLabelRes("phev.coolant"))
+        assertEquals(R.string.bricks_label_phev_fuelTrip, metricLabelRes("phev.fuelTrip"))
+        assertEquals(R.string.bricks_label_phev_fuelWeek, metricLabelRes("phev.fuelWeek"))
+        assertEquals(R.string.bricks_title_speedo, brickTitleRes(BrickTypes.SPEEDO))
+        assertEquals(R.string.bricks_title_engine, brickTitleRes(BrickTypes.ENGINE))
+        assertEquals(R.string.bricks_title_motors, brickTitleRes(BrickTypes.MOTORS))
     }
 
     @Test fun everyKeyHasALabelAndEveryTypeATitle() {

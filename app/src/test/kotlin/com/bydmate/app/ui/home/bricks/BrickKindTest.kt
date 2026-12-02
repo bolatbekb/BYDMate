@@ -13,7 +13,7 @@ import java.time.ZonedDateTime
 
 class BrickKindTest {
     @Test fun kindsPinned() {
-        listOf("battery", "climate", "trip", "phev", "range", "charging", "drive").forEach { assertEquals(it, BrickKind.GROUP, brickKind(it)) }
+        listOf("battery", "climate", "trip", "phev", "range", "charging", "drive", "speedo", "engine", "motors").forEach { assertEquals(it, BrickKind.GROUP, brickKind(it)) }
         listOf("tyres", "body", "cabin").forEach { assertEquals(it, BrickKind.SCHEMA, brickKind(it)) }
         assertEquals(BrickKind.PERIOD, brickKind("period")); assertEquals(BrickKind.HEALTH, brickKind("health"))
         assertEquals(BrickKind.NAVIGATOR, brickKind("navigator")); assertEquals(BrickKind.PHOTOS, brickKind("photos"))

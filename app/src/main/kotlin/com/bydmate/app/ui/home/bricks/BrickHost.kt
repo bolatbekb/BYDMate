@@ -53,6 +53,7 @@ enum class BrickKind { GROUP, SCHEMA, PERIOD, HEALTH, SINGLE, PLAYER, BUTTONS, C
 internal fun brickKind(typeId: String): BrickKind = when (typeId) {
     BrickTypes.BATTERY, BrickTypes.CLIMATE, BrickTypes.TRIP, BrickTypes.PHEV,
     BrickTypes.RANGE, BrickTypes.CHARGING, BrickTypes.DRIVE,
+    BrickTypes.SPEEDO, BrickTypes.ENGINE, BrickTypes.MOTORS,
     -> BrickKind.GROUP
     BrickTypes.TYRES, BrickTypes.BODY, BrickTypes.CABIN -> BrickKind.SCHEMA
     BrickTypes.PERIOD -> BrickKind.PERIOD

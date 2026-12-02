@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.bydmate.app.R
+import com.bydmate.app.fork.bricks.BricksHomeSettings
 import com.bydmate.app.ui.home.common.K
 import com.bydmate.app.ui.home.graphite.FitText
 import com.bydmate.app.ui.theme.SkinState
@@ -137,7 +138,7 @@ private fun SingleView(
     val text = metricText(key, v)
     val sample = widestSample(def)?.let { metricText(key, it) }
     val fitTo = widerMask(splitValue(text).first, sample?.let { splitValue(it).first })
-    val valueColor = alert ?: p.textPrimary
+    val valueColor = toneColor(valueTone(key, instance.settings.thresholds[key], v, BricksHomeSettings.colorful)) ?: p.textPrimary
     val gaugeColor = alert ?: p.accentGreen
     val num = (v as? MetricValue.Num)?.v
     when (view) {

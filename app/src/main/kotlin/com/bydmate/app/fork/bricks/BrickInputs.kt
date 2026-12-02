@@ -12,4 +12,6 @@ data class BrickInputs(
     val sessionStartedAt: Long?,
     val nowMs: Long,
     val extras: BrickExtras = BrickExtras(),
+    /** Litres per 100 km of the trip under way ([FuelTripBaseline]). */
+    val fuelTripL100: Double? = null,
 )

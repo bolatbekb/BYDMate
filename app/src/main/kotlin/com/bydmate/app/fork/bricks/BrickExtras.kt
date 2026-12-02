@@ -15,6 +15,10 @@ data class BrickExtras(
     val lastCharge: ChargeLite? = null,
     val todayKm: Double? = null,
     val tickMs: Long = 0L,
+    /** Coolant °C (Leopard 5 only), polled while a page shows `phev.coolant`. */
+    val coolantC: Int? = null,
+    /** Litres per 100 km of the last 7 days' trips with fuel. */
+    val fuelWeekL100: Double? = null,
 )
 
 /** The inputs of the real range forecast besides the car's own numbers (Ruling 18). */

@@ -41,6 +41,7 @@ import com.bydmate.bricks.Metrics
 import com.bydmate.bricks.SettingsOps
 import com.bydmate.bricks.Thresholds
 import com.bydmate.bricks.VIEW_NUMBER
+import com.bydmate.bricks.VIEW_TACHO
 import com.bydmate.bricks.enabledKeys
 import com.bydmate.bricks.graphRoom
 import com.bydmate.bricks.groupView
@@ -128,15 +129,18 @@ private fun GroupMetricRow(
         }
         if (row.on) def.collect?.let { CollectNote(it) }
         if (row.on) {
-            val views = groupViews(def)
-            val current = (settings.views[key] ?: spec.defaultViews[key])?.takeIf { it in views } ?: VIEW_NUMBER
+            // only the hero is drawn as a dial: the others are not offered «Тахометр»
+            val views = groupViews(def).filter { row.hero || it != VIEW_TACHO }
+            val saved = settings.views[key] ?: spec.defaultViews[key]
+            val current = saved?.takeIf { it in views } ?: VIEW_NUMBER
             if (views.size > 1) {
                 ViewChips(views, current, graphsOff = !graphRoom(size)) {
                     onChange(SettingsOps.setView(settings, key, it))
                 }
-                // Ruling 8: at this size the brick may draw the chosen view as a number; say so.
-                if (groupView(settings, spec, key, size) != current) SizeNumberNote(size)
             }
+            // Ruling 8: the brick may draw the chosen view as a number (at this size, or a dial off the hero).
+            val heldTacho = !row.hero && saved == VIEW_TACHO && VIEW_TACHO in groupViews(def)
+            if ((views.size > 1 && groupView(settings, spec, key, size) != current) || heldTacho) SizeNumberNote(size)
             ThresholdsBlock(def, settings, onChange)
         }
     }

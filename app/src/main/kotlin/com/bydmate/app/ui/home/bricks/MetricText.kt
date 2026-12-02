@@ -119,6 +119,9 @@ fun metricLabelRes(key: String): Int = when (key) {
     "charge.gained" -> R.string.bricks_label_charge_gained
     "charge.duration" -> R.string.bricks_label_charge_duration
     "charge.cost" -> R.string.bricks_label_charge_cost
+    "phev.coolant" -> R.string.bricks_label_phev_coolant
+    "phev.fuelTrip" -> R.string.bricks_label_phev_fuelTrip
+    "phev.fuelWeek" -> R.string.bricks_label_phev_fuelWeek
     else -> R.string.bricks_label_unknown
 }
 
@@ -144,6 +147,9 @@ fun brickTitleRes(typeId: String): Int = when (typeId) {
     BrickTypes.PERIOD -> R.string.bricks_title_period
     BrickTypes.NAVIGATOR -> R.string.bricks_title_navigator
     BrickTypes.PHOTOS -> R.string.bricks_title_photos
+    BrickTypes.SPEEDO -> R.string.bricks_title_speedo
+    BrickTypes.ENGINE -> R.string.bricks_title_engine
+    BrickTypes.MOTORS -> R.string.bricks_title_motors
     else -> R.string.bricks_label_unknown
 }
 
@@ -160,7 +166,8 @@ internal fun brickIconRes(typeId: String, metric: MetricDef?): Int = when (typeI
     BrickTypes.PHEV -> R.drawable.gr_ic_fuel
     BrickTypes.RANGE -> R.drawable.gr_ic_gauge
     BrickTypes.CHARGING -> R.drawable.gr_ic_plug
-    BrickTypes.DRIVE -> R.drawable.gr_ic_speed
+    BrickTypes.DRIVE, BrickTypes.SPEEDO, BrickTypes.MOTORS -> R.drawable.gr_ic_speed
+    BrickTypes.ENGINE -> R.drawable.gr_ic_fuel
     BrickTypes.TYRES -> R.drawable.gr_ic_wheel
     BrickTypes.BODY, BrickTypes.PHOTOS -> R.drawable.gr_ic_car
     BrickTypes.CABIN -> R.drawable.gr_ic_seat
@@ -190,7 +197,7 @@ internal val METRIC_STRING_NAMES = listOf(
     "gear_p", "gear_r", "gear_n", "gear_d", "mode_eco", "mode_sport", "mode_normal", "mode_snow",
     "state_on", "state_off", "state_auto", "state_ev", "state_hev",
     "state_locked", "state_unlocked", "state_open", "state_closed", "state_low", "state_ok",
-    "multi_closed", "multi_open", "multi_buckled", "multi_unbuckled", "multi_occupied",
+    "multi_closed", "multi_open", "multi_buckled", "multi_unbuckled", "multi_occupied", "unit_l100",
 )
 
 @Suppress("CyclomaticComplexMethod") // a flat name to string-resource table
@@ -223,6 +230,7 @@ private fun resFor3b(name: String): Int = when (name) {
     "unit_bar" -> R.string.bricks_unit_bar
     "unit_psi" -> R.string.bricks_unit_psi
     "unit_m" -> R.string.bricks_unit_m
+    "unit_l100" -> R.string.bricks_unit_l100
     "gear_p" -> R.string.bricks_gear_p
     "gear_r" -> R.string.bricks_gear_r
     "gear_n" -> R.string.bricks_gear_n
@@ -277,7 +285,8 @@ private fun fmtOf3b(key: String): Fmt = when {
     key in setOf("drive.split", "drive.accel", "drive.brake", "body.sunroof", "charge.soc") -> Fmt("unit_pct", 0)
     key.startsWith("drive.rpm") -> Fmt("unit_rpm", 0)
     key.startsWith("drive.motorTemp") || key.startsWith("drive.invTemp") -> Fmt("unit_deg", 0)
-    key == "tyre.temp" || key == "bat.diagProbes" -> Fmt("unit_deg", 0)
+    key == "tyre.temp" || key == "bat.diagProbes" || key == "phev.coolant" -> Fmt("unit_deg", 0)
+    key == "phev.fuelTrip" || key == "phev.fuelWeek" -> Fmt("unit_l100", 1)
     key == "bat.diagSpread" -> Fmt("unit_mv", 0)
     key == "health.v12" -> Fmt("unit_v", 1)
     key == "charge.gained" -> Fmt("unit_kwh", 1)

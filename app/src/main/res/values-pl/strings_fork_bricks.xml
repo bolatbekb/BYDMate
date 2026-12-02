@@ -70,6 +70,8 @@
     <string name="bricks_next">Następny</string>
     <string name="bricks_set_dots">Kropki stron</string>
     <string name="bricks_set_dots_desc">Pokazuj nad kartami, która strona jest otwarta</string>
+    <string name="bricks_set_color">Kolorowe ikony i temperatury</string>
+    <string name="bricks_set_color_desc">Pogoda w kolorowych ikonach, temperatury kolorowane wg skali: niebieski to zimno, pomarańczowy ciepło, czerwony gorąco. Własny próg wskaźnika ma pierwszeństwo przed skalą.</string>
     <string name="bricks_set_status_date">Data</string>
     <string name="bricks_set_status_drive">Tryb jazdy</string>
     <string name="bricks_set_status_drive_desc">ECO, NORMAL lub SPORT</string>
@@ -296,4 +298,12 @@
     <string name="bricks_set_photo_count">Zdjęcia w folderze: %1$d</string>
     <string name="bricks_set_photo_empty">Brak zdjęć w folderze — pokazano wbudowane</string>
     <string name="bricks_set_photo_no_access">Brak dostępu do folderu — pokazano wbudowane</string>
+    <string name="bricks_label_phev_coolant">Płyn chłodniczy</string>
+    <string name="bricks_label_phev_fuelTrip">Spalanie w podróży</string>
+    <string name="bricks_label_phev_fuelWeek">Spalanie w tygodniu</string>
+    <string name="bricks_unit_l100">l/100 km</string>
+    <string name="bricks_view_tacho">Obrotomierz</string>
+    <string name="bricks_title_speedo">Prędkościomierz</string>
+    <string name="bricks_title_engine">Silnik spalinowy</string>
+    <string name="bricks_title_motors">Silniki elektryczne</string>
 </resources>

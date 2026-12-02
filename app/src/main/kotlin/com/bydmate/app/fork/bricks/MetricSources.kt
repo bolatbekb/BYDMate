@@ -310,6 +310,9 @@ object MetricSources {
             "phev.rpm" -> num(s.engineRpm ?: l?.engineRpm)
             "phev.fuelRange" -> num(s.fuelRangeKm ?: l?.fuelRangeKm)
             "phev.fuelTotal" -> num(s.fuelTotalL ?: l?.fuelTotalL)
+            "phev.coolant" -> num(i.extras.coolantC)
+            "phev.fuelTrip" -> num(i.fuelTripL100)
+            "phev.fuelWeek" -> num(i.extras.fuelWeekL100)
             "phev.kmEv" -> num(s.mileageEvKm ?: l?.mileageEvKm)
             "phev.kmHev" -> num(s.mileageHevKm ?: l?.mileageHevKm)
             "phev.evShare" -> {
@@ -336,11 +339,17 @@ fun brickValuesFlow(
     context: CoroutineContext = Dispatchers.Default,
 ): Flow<Map<String, MetricValue?>> = brickValuesFlow(
     state, TrackingService.lastData, TrackingService.tripDistanceKm, TrackingService.tripKwhConsumed,
-    TrackingService.sessionStartedAt, keys, sources, context,
+    TrackingService.sessionStartedAt, keys, sources, context, tripFuel,
 )
 
-/** [brickValuesFlow] over given live sources (tests feed their own). */
-@Suppress("LongParameterList") // the five live inputs, the keys, the extra sources, the context
+/** One trip-fuel baseline for the process: a page change keeps the trip's start. */
+private val tripFuel = FuelTripBaseline()
+
+/**
+ * [brickValuesFlow] over given live sources (tests feed their own). Every build feeds [fuel] with the trip
+ * km and the fuel counter, whatever the keys, so the trip's baseline is kept while any page is on screen.
+ */
+@Suppress("LongParameterList") // the five live inputs, the keys, the extra sources, the context, the baseline
 internal fun brickValuesFlow(
     state: Flow<DashboardUiState>,
     live: Flow<DiParsData?>,
@@ -350,6 +359,7 @@ internal fun brickValuesFlow(
     keys: Set<String>,
     sources: BrickExtraSources,
     context: CoroutineContext,
+    fuel: FuelTripBaseline = FuelTripBaseline(),
 ): Flow<Map<String, MetricValue?>> =
     combine(state, live, tripKm, tripKwh, sessionStartedAt, brickExtrasFlow(extraNeeds(keys), sources)) { v ->
         @Suppress("UNCHECKED_CAST")
@@ -357,4 +367,9 @@ internal fun brickValuesFlow(
             v[0] as DashboardUiState, v[1] as DiParsData?, v[2] as Double?, v[3] as Double?, v[4] as Long?,
             System.currentTimeMillis(), v[5] as BrickExtras,
         )
-    }.sampleBuild(HOME_SAMPLE_MS, context) { MetricSources.snapshot(keys, it) }
+    }.sampleBuild(HOME_SAMPLE_MS, context) { i ->
+        val trip = fuel.update(
+            i.tripKm ?: i.state.tripDistanceKm, i.state.fuelTotalL ?: i.live?.fuelTotalL, i.sessionStartedAt,
+        )
+        MetricSources.snapshot(keys, i.copy(fuelTripL100 = trip))
+    }

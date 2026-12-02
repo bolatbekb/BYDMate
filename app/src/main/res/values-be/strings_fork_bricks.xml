@@ -70,6 +70,8 @@
     <string name="bricks_next">Далей</string>
     <string name="bricks_set_dots">Кропкі старонак</string>
     <string name="bricks_set_dots_desc">Паказваць над укладкамі, якая старонка адкрыта</string>
+    <string name="bricks_set_color">Каляровыя значкі і тэмпературы</string>
+    <string name="bricks_set_color_desc">Надвор\'е — каляровымі значкамі, тэмпературы — колерам па шкале: сіні холадна, аранжавы цёпла, чырвоны горача. Свой парог паказчыка важнейшы за шкалу.</string>
     <string name="bricks_set_status_date">Дата</string>
     <string name="bricks_set_status_drive">Рэжым руху</string>
     <string name="bricks_set_status_drive_desc">ECO, NORMAL або SPORT</string>
@@ -296,4 +298,12 @@
     <string name="bricks_set_photo_count">Фота ў папцы: %1$d</string>
     <string name="bricks_set_photo_empty">У папцы няма фота — паказаны ўбудаваныя</string>
     <string name="bricks_set_photo_no_access">Няма доступу да папкі — паказаны ўбудаваныя</string>
+    <string name="bricks_label_phev_coolant">АЖ</string>
+    <string name="bricks_label_phev_fuelTrip">Расход за паездку</string>
+    <string name="bricks_label_phev_fuelWeek">Расход за тыдзень</string>
+    <string name="bricks_unit_l100">л/100 км</string>
+    <string name="bricks_view_tacho">Тахометр</string>
+    <string name="bricks_title_speedo">Спідометр</string>
+    <string name="bricks_title_engine">ДУЗ</string>
+    <string name="bricks_title_motors">Электраматоры</string>
 </resources>

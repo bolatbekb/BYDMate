@@ -6,6 +6,7 @@ import com.bydmate.app.ui.home.bricks.edit.viewNameRes
 import com.bydmate.bricks.MetricGroup
 import com.bydmate.bricks.Metrics
 import com.bydmate.bricks.VIEW_NUMBER
+import com.bydmate.bricks.VIEW_TACHO
 import com.bydmate.bricks.singleViews
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
@@ -22,6 +23,10 @@ class ViewNamesTest {
                 }
             }
         }
+    }
+
+    @Test fun tachoName() {
+        assertEquals(R.string.bricks_view_tacho, viewNameRes(VIEW_TACHO))
     }
 
     @Test fun unknownViewIsNumber() {

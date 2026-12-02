@@ -70,6 +70,8 @@
     <string name="bricks_next">Вперёд</string>
     <string name="bricks_set_dots">Точки страниц</string>
     <string name="bricks_set_dots_desc">Показывать над вкладками, какая страница открыта</string>
+    <string name="bricks_set_color">Цветные иконки и температуры</string>
+    <string name="bricks_set_color_desc">Погода — цветными иконками, температуры — цветом по шкале: синий холодно, оранжевый тепло, красный горячо. Свой порог у показателя важнее шкалы.</string>
     <string name="bricks_set_status_date">Дата</string>
     <string name="bricks_set_status_drive">Режим движения</string>
     <string name="bricks_set_status_drive_desc">ECO, NORMAL или SPORT</string>
@@ -296,4 +298,12 @@
     <string name="bricks_set_photo_count">Фото в папке: %1$d</string>
     <string name="bricks_set_photo_empty">В папке нет фото — показаны встроенные</string>
     <string name="bricks_set_photo_no_access">Нет доступа к папке — показаны встроенные</string>
+    <string name="bricks_label_phev_coolant">ОЖ</string>
+    <string name="bricks_label_phev_fuelTrip">Расход за поездку</string>
+    <string name="bricks_label_phev_fuelWeek">Расход за неделю</string>
+    <string name="bricks_unit_l100">л/100 км</string>
+    <string name="bricks_view_tacho">Тахометр</string>
+    <string name="bricks_title_speedo">Спидометр</string>
+    <string name="bricks_title_engine">ДВС</string>
+    <string name="bricks_title_motors">Электромоторы</string>
 </resources>

@@ -75,6 +75,12 @@ private fun BricksHomeRows() {
         onCheckedChange = { s.selectPageDots(context, it) },
     )
     SettingToggleRow(
+        title = stringResource(R.string.bricks_set_color),
+        description = stringResource(R.string.bricks_set_color_desc),
+        checked = s.colorful,
+        onCheckedChange = { s.selectColorful(context, it) },
+    )
+    SettingToggleRow(
         title = stringResource(R.string.bricks_set_status_date),
         checked = s.statusDate,
         onCheckedChange = { s.selectStatusDate(context, it) },

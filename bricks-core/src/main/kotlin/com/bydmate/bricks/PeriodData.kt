@@ -29,3 +29,23 @@ fun weekPer100(trips: List<TripLite>, today: LocalDate, zone: ZoneId): List<Doub
 /** Trips with km > 0.05, newest first. */
 fun periodEvents(trips: List<TripLite>, limit: Int): List<TripLite> =
     trips.filter { (it.km ?: 0.0) > 0.05 }.sortedByDescending { it.startMs }.take(limit)
+
+private const val WEEK_MS = 7L * 24 * 60 * 60 * 1000
+
+/**
+ * Litres per 100 km of the trips started in the 7 days before [nowMs]: Σ litres / Σ km of the trips with
+ * fuel × 100 (the Graphite stats' rule); null when no such trip has fuel.
+ */
+fun litresPer100(trips: List<TripLite>, nowMs: Long): Double? {
+    val from = nowMs - WEEK_MS
+    var litres = 0.0
+    var km = 0.0
+    for (t in trips) {
+        val d = t.km?.takeIf { it.isFinite() && it > 0.0 } ?: continue
+        val l = t.liters?.takeIf { it.isFinite() } ?: continue
+        if (t.startMs < from) continue
+        litres += l
+        km += d
+    }
+    return if (km > 0.0) litres / km * 100.0 else null
+}

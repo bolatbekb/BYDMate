@@ -70,6 +70,8 @@
     <string name="bricks_next">Next</string>
     <string name="bricks_set_dots">Page dots</string>
     <string name="bricks_set_dots_desc">Show above the tabs which page is open</string>
+    <string name="bricks_set_color">Colour icons and temperatures</string>
+    <string name="bricks_set_color_desc">Weather as colour icons, temperatures coloured by a scale: blue is cold, orange is warm, red is hot. A metric\'s own threshold beats the scale.</string>
     <string name="bricks_set_status_date">Date</string>
     <string name="bricks_set_status_drive">Drive mode</string>
     <string name="bricks_set_status_drive_desc">ECO, NORMAL or SPORT</string>
@@ -296,4 +298,12 @@
     <string name="bricks_set_photo_count">Photos in folder: %1$d</string>
     <string name="bricks_set_photo_empty">No photos in the folder — showing built-in ones</string>
     <string name="bricks_set_photo_no_access">No access to the folder — showing built-in ones</string>
+    <string name="bricks_label_phev_coolant">Coolant</string>
+    <string name="bricks_label_phev_fuelTrip">Trip fuel use</string>
+    <string name="bricks_label_phev_fuelWeek">Week fuel use</string>
+    <string name="bricks_unit_l100">L/100 km</string>
+    <string name="bricks_view_tacho">Tachometer</string>
+    <string name="bricks_title_speedo">Speedometer</string>
+    <string name="bricks_title_engine">Engine</string>
+    <string name="bricks_title_motors">Electric motors</string>
 </resources>
