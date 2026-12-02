@@ -1,27 +1,16 @@
 package com.bydmate.app.ui.home.bricks.edit
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.material3.ripple
-import androidx.compose.ui.semantics.Role
-import androidx.compose.foundation.layout.offset
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.drawOutline
-import androidx.compose.ui.graphics.drawscope.Stroke
-import com.bydmate.app.ui.home.bricks.BrickBox
-import com.bydmate.app.ui.home.bricks.brickTitleRes
-import com.bydmate.bricks.CellRect
-import com.bydmate.bricks.Gaps
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
@@ -30,38 +19,57 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.bydmate.app.R
 import com.bydmate.app.fork.bricks.visibleBricks
+import com.bydmate.app.ui.home.bricks.BrickBox
 import com.bydmate.app.ui.home.bricks.BrickDeps
 import com.bydmate.app.ui.home.bricks.BrickHost
+import com.bydmate.app.ui.home.bricks.CellSize
 import com.bydmate.app.ui.home.bricks.LocalBrickSkin
 import com.bydmate.app.ui.home.bricks.LocalBricksPhev
 import com.bydmate.app.ui.home.bricks.brickBounds
 import com.bydmate.app.ui.home.bricks.brickText
+import com.bydmate.app.ui.home.bricks.brickTitleRes
 import com.bydmate.app.ui.home.bricks.cellSize
 import com.bydmate.app.ui.skin.Card
 import com.bydmate.app.ui.theme.SkinState
 import com.bydmate.bricks.BrickInstance
 import com.bydmate.bricks.BrickTypes
+import com.bydmate.bricks.CellRect
 import com.bydmate.bricks.EditOps
 import com.bydmate.bricks.EditSession
+import com.bydmate.bricks.Gaps
 import com.bydmate.bricks.Grid
 import com.bydmate.bricks.MetricValue
+import com.bydmate.bricks.Push
+import com.bydmate.bricks.preview
 
 /** The touch target of every edit key (ruling 18: 40 dp keys). */
 private val KEY = 40.dp
@@ -87,6 +95,9 @@ private const val GAP_FILL_ALPHA = 0.08f
 /** The dashes of a gap's border. */
 private val DASH_ON = 6.dp
 private val DASH_OFF = 4.dp
+
+/** How long the finger holds a drop cell before the bricks it would push glide aside. */
+private const val PUSH_PREVIEW_DELAY_MS = 150L
 
 /** A brick this car does not show is drawn this faint in edit mode. */
 private const val HIDDEN_ALPHA = 0.35f
@@ -117,6 +128,13 @@ internal fun EditGrid(
     val bricks = remember(page, isPhev) { visibleBricks(page, isPhev) }
     val hidden = remember(page, bricks) { page.bricks - bricks.toSet() }
     val gaps = remember(page) { Gaps.emptyAreas(page).filter { Gaps.fittingSizes(it).isNotEmpty() } }
+    // The brick dragged and the cells it is over, live; the same once held PUSH_PREVIEW_DELAY_MS; the push shown.
+    var hover by remember { mutableStateOf<Pair<String, CellRect>?>(null) }
+    var settled by remember { mutableStateOf<Pair<String, CellRect>?>(null) }
+    LaunchedEffect(hover) { settleHover(hover, PUSH_PREVIEW_DELAY_MS) { settled = it } }
+    val shown = shownHover(hover, settled)
+    // Taken from the page itself, so a drop that lands is never drawn with a preview of the old page.
+    val preview = remember(page, shown) { shown?.let { (id, to) -> Push.preview(page, id, to) } ?: emptyMap() }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val cell = cellSize(maxWidth.value, maxHeight.value)
         CellLines()
@@ -125,7 +143,7 @@ internal fun EditGrid(
         }
         for (b in hidden) {
             key(b.id) {
-                HiddenBrick(b, brickBounds(b.rect, cell, gap.value)) {
+                HiddenBrick(b, brickBounds(b.rect, cell, gap.value), preview[b.id], cell) {
                     change(now.apply(EditOps.remove(now.current, now.page, b.id)))
                 }
             }
@@ -136,12 +154,14 @@ internal fun EditGrid(
                     brick = b,
                     box = brickBounds(b.rect, cell, gap.value),
                     cell = cell,
-                    canLand = { r -> Grid.canPlace(now.current.pages[now.page], r, b.id) },
+                    canLand = { r -> Push.plan(now.current.pages[now.page], b.id, r) != null },
                     onDrop = { r ->
-                        val next = EditOps.move(now.current, now.page, b.id, r.col, r.row)
+                        val next = EditOps.movePushing(now.current, now.page, b.id, r.col, r.row)
                         if (next != null) change(now.apply(next))
                         next != null
                     },
+                    onHover = { r -> hover = r?.let { b.id to it } },
+                    pushedTo = preview[b.id],
                     snap = { anchor, w, h -> EditOps.snapAnchored(now.current, now.page, b.id, anchor, w, h) },
                     onResize = { s, anchor ->
                         change(now.apply(EditOps.resizeAnchored(now.current, now.page, b.id, s, anchor)))
@@ -188,12 +208,27 @@ private fun GapBox(box: BrickBox, onClick: () -> Unit) {
 
 /**
  * A brick this car does not show, in edit mode only: the skin card at [HIDDEN_ALPHA] with the brick's
- * title, and its ✕ ([onRemove]), so the user sees what holds the cells and can free them.
+ * title, and its ✕ ([onRemove]), so the user sees what holds the cells and can free them. A drag
+ * pushes it like any brick: it stands shifted to [pushedTo] (cells of [cell]) while previewed.
  */
 @Composable
-private fun HiddenBrick(brick: BrickInstance, box: BrickBox, onRemove: () -> Unit) {
+private fun HiddenBrick(
+    brick: BrickInstance,
+    box: BrickBox,
+    pushedTo: CellRect?,
+    cell: CellSize,
+    onRemove: () -> Unit,
+) {
     val p = SkinState.palette
-    Box(Modifier.offset(box.x.dp, box.y.dp).size(box.w.dp, box.h.dp)) {
+    val density = LocalDensity.current.density
+    val shift = rememberPushShift(brick.rect, pushedTo, CellSize(cell.w * density, cell.h * density))
+    Box(
+        Modifier.offset(box.x.dp, box.y.dp).size(box.w.dp, box.h.dp).graphicsLayer {
+            val pushed = shift()
+            translationX = pushed.x
+            translationY = pushed.y
+        },
+    ) {
         Card(
             modifier = Modifier.fillMaxSize().alpha(HIDDEN_ALPHA),
             shape = LocalBrickSkin.current.card,
