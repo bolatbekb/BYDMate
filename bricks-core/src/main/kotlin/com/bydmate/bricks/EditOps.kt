@@ -17,6 +17,20 @@ object EditOps {
     }
 
     /**
+     * [move] that pushes the bricks on the target out of the way ([Push.plan]). Null when there is no plan;
+     * the same layout when nothing changes. The order of the page's bricks is kept.
+     */
+    fun movePushing(layout: BrickLayout, page: Int, id: String, col: Int, row: Int): BrickLayout? {
+        val p = layout.pageOrNull(page) ?: return null
+        val b = p.bricks.firstOrNull { it.id == id } ?: return null
+        val plan = Push.plan(p, id, b.rect.copy(col = col, row = row)) ?: return null
+        if (plan.isEmpty()) return layout
+        return layout.copy(pages = layout.pages.mapIndexed { i, pg ->
+            if (i == page) pg.copy(bricks = pg.bricks.map { br -> plan[br.id]?.let { br.copy(rect = it) } ?: br }) else pg
+        })
+    }
+
+    /**
      * The brick at [size] with its [anchor] corner where it was (the handle at the opposite corner was
      * dragged). Null if the new rect is out of the grid or on another brick; the same size is no change.
      */
