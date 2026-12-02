@@ -70,6 +70,8 @@
     <string name="bricks_next">Następny</string>
     <string name="bricks_set_dots">Kropki stron</string>
     <string name="bricks_set_dots_desc">Pokazuj nad kartami, która strona jest otwarta</string>
+    <string name="bricks_set_color">Kolorowe ikony i temperatury</string>
+    <string name="bricks_set_color_desc">Pogoda w kolorowych ikonach, temperatury kolorowane wg skali: niebieski to zimno, pomarańczowy ciepło, czerwony gorąco. Własny próg wskaźnika ma pierwszeństwo przed skalą.</string>
     <string name="bricks_set_status_date">Data</string>
     <string name="bricks_set_status_drive">Tryb jazdy</string>
     <string name="bricks_set_status_drive_desc">ECO, NORMAL lub SPORT</string>

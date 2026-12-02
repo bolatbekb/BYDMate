@@ -70,6 +70,8 @@
     <string name="bricks_next">Далей</string>
     <string name="bricks_set_dots">Кропкі старонак</string>
     <string name="bricks_set_dots_desc">Паказваць над укладкамі, якая старонка адкрыта</string>
+    <string name="bricks_set_color">Каляровыя значкі і тэмпературы</string>
+    <string name="bricks_set_color_desc">Надвор\'е — каляровымі значкамі, тэмпературы — колерам па шкале: сіні холадна, аранжавы цёпла, чырвоны горача. Свой парог паказчыка важнейшы за шкалу.</string>
     <string name="bricks_set_status_date">Дата</string>
     <string name="bricks_set_status_drive">Рэжым руху</string>
     <string name="bricks_set_status_drive_desc">ECO, NORMAL або SPORT</string>

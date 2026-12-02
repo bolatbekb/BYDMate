@@ -16,6 +16,7 @@ object BricksHomeSettings {
     private const val KEY_DATE = "status_date"
     private const val KEY_DRIVE = "status_drive_mode"
     private const val KEY_TERRAIN = "status_terrain"
+    private const val KEY_COLOR = "color_values"
 
     var pageDots: Boolean by mutableStateOf(false)
         private set
@@ -26,6 +27,9 @@ object BricksHomeSettings {
     var statusTerrain: Boolean by mutableStateOf(true)
         private set
 
+    var colorful: Boolean by mutableStateOf(true)
+        private set
+
     fun init(context: Context) {
         runCatching {
             val p = prefs(context)
@@ -33,6 +37,7 @@ object BricksHomeSettings {
             statusDate = p.getBoolean(KEY_DATE, true)
             statusDriveMode = p.getBoolean(KEY_DRIVE, true)
             statusTerrain = p.getBoolean(KEY_TERRAIN, true)
+            colorful = p.getBoolean(KEY_COLOR, true)
         }
     }
 
@@ -54,6 +59,11 @@ object BricksHomeSettings {
     fun selectStatusTerrain(context: Context, on: Boolean) {
         statusTerrain = on
         put(context, KEY_TERRAIN, on)
+    }
+
+    fun selectColorful(context: Context, on: Boolean) {
+        colorful = on
+        put(context, KEY_COLOR, on)
     }
 
     private fun put(context: Context, key: String, on: Boolean) {

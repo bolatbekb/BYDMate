@@ -33,6 +33,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.bydmate.app.R
+import com.bydmate.app.fork.bricks.BricksHomeSettings
 import com.bydmate.app.ui.home.common.K
 import com.bydmate.app.ui.home.graphite.FitText
 import com.bydmate.app.ui.theme.SkinState
@@ -40,6 +41,7 @@ import com.bydmate.bricks.BrickInstance
 import com.bydmate.bricks.BrickSize
 import com.bydmate.bricks.BrickTypeSpec
 import com.bydmate.bricks.BrickTypes
+import com.bydmate.bricks.Thresholds
 import com.bydmate.bricks.MetricValue
 import com.bydmate.bricks.MultiSummary
 import com.bydmate.bricks.SchemaPart
@@ -76,7 +78,7 @@ fun SchemaBrick(instance: BrickInstance, spec: BrickTypeSpec, values: Map<String
             when {
                 show.part == SchemaPart.SUMMARY && instance.typeId == BrickTypes.CABIN -> CabinSummary(enabled, shown, body)
                 show.part == SchemaPart.SUMMARY -> BodySummary(enabled, shown, body)
-                instance.typeId == BrickTypes.TYRES -> TyresSchema(enabled, shown, show.more, body)
+                instance.typeId == BrickTypes.TYRES -> TyresSchema(enabled, shown, s.thresholds["tyre.temp"], show.more, body)
                 instance.typeId == BrickTypes.BODY -> BodySchema(enabled, shown, show.more, body)
                 else -> CabinSchema(enabled, shown, show.more, body)
             }
@@ -190,7 +192,13 @@ private fun SummaryBox(
 // ---- schemas ----
 
 @Composable
-private fun TyresSchema(enabled: Set<String>, values: Map<String, MetricValue?>, more: Boolean, modifier: Modifier) {
+private fun TyresSchema(
+    enabled: Set<String>,
+    values: Map<String, MetricValue?>,
+    tempRule: Thresholds?,
+    more: Boolean,
+    modifier: Modifier,
+) {
     val p = SkinState.palette
     val hasP = "tyre.pressure" in enabled
     val hasT = "tyre.temp" in enabled && (more || !hasP)
@@ -201,7 +209,10 @@ private fun TyresSchema(enabled: Set<String>, values: Map<String, MetricValue?>,
     val labels = List(4) { i ->
         val lines = buildList {
             if (hasP) add(oneText("tyre.pressure", kpa[i]) to if (marks[i] == Mark.OPEN) p.socYellow else p.textPrimary)
-            if (hasT) add(oneText("tyre.temp", temp[i]) to p.textSecondary)
+            if (hasT) {
+                val tone = temp[i]?.let { valueTone("tyre.temp", tempRule, MetricValue.Num(it), BricksHomeSettings.colorful) }
+                add(oneText("tyre.temp", temp[i]) to (toneColor(tone) ?: p.textSecondary))
+            }
         }
         SideLabel(CarOutline.axleY[i / 2], i % 2 == 0, lines)
     }.filter { it.lines.isNotEmpty() }

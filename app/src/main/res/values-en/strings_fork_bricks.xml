@@ -70,6 +70,8 @@
     <string name="bricks_next">Next</string>
     <string name="bricks_set_dots">Page dots</string>
     <string name="bricks_set_dots_desc">Show above the tabs which page is open</string>
+    <string name="bricks_set_color">Colour icons and temperatures</string>
+    <string name="bricks_set_color_desc">Weather as colour icons, temperatures coloured by a scale: blue is cold, orange is warm, red is hot. A metric\'s own threshold beats the scale.</string>
     <string name="bricks_set_status_date">Date</string>
     <string name="bricks_set_status_drive">Drive mode</string>
     <string name="bricks_set_status_drive_desc">ECO, NORMAL or SPORT</string>

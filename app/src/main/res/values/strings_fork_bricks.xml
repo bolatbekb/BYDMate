@@ -70,6 +70,8 @@
     <string name="bricks_next">Вперёд</string>
     <string name="bricks_set_dots">Точки страниц</string>
     <string name="bricks_set_dots_desc">Показывать над вкладками, какая страница открыта</string>
+    <string name="bricks_set_color">Цветные иконки и температуры</string>
+    <string name="bricks_set_color_desc">Погода — цветными иконками, температуры — цветом по шкале: синий холодно, оранжевый тепло, красный горячо. Свой порог у показателя важнее шкалы.</string>
     <string name="bricks_set_status_date">Дата</string>
     <string name="bricks_set_status_drive">Режим движения</string>
     <string name="bricks_set_status_drive_desc">ECO, NORMAL или SPORT</string>

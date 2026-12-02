@@ -70,6 +70,8 @@
     <string name="bricks_next">下一首</string>
     <string name="bricks_set_dots">页面圆点</string>
     <string name="bricks_set_dots_desc">在标签栏上方显示当前页面</string>
+    <string name="bricks_set_color">彩色图标和温度</string>
+    <string name="bricks_set_color_desc">天气用彩色图标显示，温度按色阶着色：蓝色表示冷，橙色表示暖，红色表示热。指标自身的阈值优先于色阶。</string>
     <string name="bricks_set_status_date">日期</string>
     <string name="bricks_set_status_drive">驾驶模式</string>
     <string name="bricks_set_status_drive_desc">ECO、NORMAL 或 SPORT</string>

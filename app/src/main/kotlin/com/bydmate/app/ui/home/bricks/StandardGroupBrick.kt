@@ -44,6 +44,7 @@ import com.bydmate.app.R
 import com.bydmate.app.ui.home.common.K
 import com.bydmate.app.ui.home.graphite.FitText
 import com.bydmate.app.ui.theme.SkinState
+import com.bydmate.app.fork.bricks.BricksHomeSettings
 import com.bydmate.bricks.BrickInstance
 import com.bydmate.bricks.BrickSettings
 import com.bydmate.bricks.BrickSize
@@ -250,7 +251,8 @@ private fun RowValue(key: String?, values: Map<String, MetricValue?>, s: BrickSe
     val v = key?.let { values[it] }
     val text = key?.let { metricText(it, v) } ?: DASH
     val fitTo = key?.let { k -> Metrics.byKey(k)?.let(::widestSample)?.let { widerMask(text, metricText(k, it)) } }
-    ValueText(text, fitTo, alertColor(key?.let { s.thresholds[it] }, v) ?: p.textPrimary, f, hero = true, modifier)
+    val tone = key?.let { toneColor(valueTone(it, s.thresholds[it], v, BricksHomeSettings.colorful)) }
+    ValueText(text, fitTo, tone ?: p.textPrimary, f, hero = true, modifier)
 }
 
 /**
@@ -375,7 +377,7 @@ internal fun MetricCell(
     val barH = if (hero) 8.dp else 5.dp
     val bar = view == VIEW_BAR && def != null
     val valueH = (heightDp.dp - labelH).coerceAtLeast(0.dp)
-    val valueColor = alert ?: p.textPrimary
+    val valueColor = toneColor(valueTone(key, thresholds, v, BricksHomeSettings.colorful)) ?: p.textPrimary
     Column(modifier) {
         FitText(
             text = stringResource(metricLabelRes(key)),
@@ -444,6 +446,7 @@ private fun GraphStrip(
     val minutes = graphMinutes(view)
     val alert = alertColor(thresholds, v)
     val text = metricText(key, v)
+    val valueColor = toneColor(valueTone(key, thresholds, v, BricksHomeSettings.colorful)) ?: p.textPrimary
     val enough by rememberEnoughPoints(key, minutes, tick)
     BoxWithConstraints(modifier) {
         val lineDp = maxHeight.value * STRIP_LINE_SHARE
@@ -459,7 +462,7 @@ private fun GraphStrip(
                 Spacer(Modifier.width(12.dp))
                 FitText(
                     text = text,
-                    style = brickNumber(text, valueSp / K, alert ?: p.textPrimary, hero = false),
+                    style = brickNumber(text, valueSp / K, valueColor, hero = false),
                     maxSize = valueSp / K, minSize = f.minValueSp / K, modifier = Modifier,
                 )
             }

@@ -70,6 +70,8 @@
     <string name="bricks_next">Próxima</string>
     <string name="bricks_set_dots">Pontos de página</string>
     <string name="bricks_set_dots_desc">Mostrar acima das abas qual página está aberta</string>
+    <string name="bricks_set_color">Ícones e temperaturas coloridos</string>
+    <string name="bricks_set_color_desc">Clima com ícones coloridos e temperaturas coloridas por escala: azul é frio, laranja é quente, vermelho é muito quente. O limite próprio do indicador vale mais que a escala.</string>
     <string name="bricks_set_status_date">Data</string>
     <string name="bricks_set_status_drive">Modo de condução</string>
     <string name="bricks_set_status_drive_desc">ECO, NORMAL ou SPORT</string>
