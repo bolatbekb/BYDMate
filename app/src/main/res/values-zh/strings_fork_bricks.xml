@@ -162,6 +162,9 @@
     <!-- «Погода» (plan 3a) -->
     <string name="bricks_title_weather">天气</string>
     <string name="bricks_set_weather_city">城市（无 GPS 时）</string>
+    <string name="bricks_set_weather_icons">图标</string>
+    <string name="bricks_set_weather_icons_animated">动态</string>
+    <string name="bricks_set_weather_icons_classic">经典</string>
     <string name="bricks_weather_find">查找</string>
     <string name="bricks_weather_clear">清除</string>
     <string name="bricks_weather_city_found">已找到：%1$s</string>

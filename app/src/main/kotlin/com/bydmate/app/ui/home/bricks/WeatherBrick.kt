@@ -1,6 +1,7 @@
 package com.bydmate.app.ui.home.bricks
 
 import android.text.format.DateFormat
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -14,7 +15,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -30,12 +33,15 @@ import com.bydmate.app.ui.home.bricks.wx.WxArtIcon
 import com.bydmate.app.ui.home.bricks.wx.WxFaceData
 import com.bydmate.app.ui.home.bricks.wx.WxGlowLayer
 import com.bydmate.app.ui.home.bricks.wx.WxMockFace
+import com.bydmate.app.ui.home.bricks.wx.wxClassicIconRes
 import com.bydmate.app.ui.home.graphite.FitText
 import com.bydmate.app.ui.skin.family
 import com.bydmate.bricks.BrickInstance
 import com.bydmate.bricks.BrickSize
 import com.bydmate.bricks.SizeShape
+import com.bydmate.bricks.WeatherCond
 import com.bydmate.bricks.WeatherExtra
+import com.bydmate.bricks.WeatherIcons
 import com.bydmate.bricks.WeatherIssue
 import com.bydmate.bricks.WeatherQuery
 import com.bydmate.bricks.WeatherSchedule
@@ -52,24 +58,29 @@ import java.time.ZoneId
  * «Погода» (rulings 18, 19, 21; owner's mockups 2026-12-02): the brick's place (GPS, else its city), drawn
  * as the mockup face ([WxMockFace]) laid out for its size over the weather glow ([WxGlowLayer]). Without a
  * report, the issue («Нет места…», «Нет связи») or «—»; a stale report has muted temperatures and its
- * fetch time. Recomposes once a minute and on a new state.
+ * fetch time. The icons are the brick's choice ([WeatherExtra.ICONS]: animated or classic). Recomposes once
+ * a minute and on a new state.
  */
 @Composable
 fun WeatherBrick(instance: BrickInstance) {
     val size = sizeOf(instance.rect) ?: BrickSize.M
-    val key = remember(instance.settings.extra) { WeatherQuery(WeatherExtra.read(instance.settings.extra).city).key }
+    val settings = remember(instance.settings.extra) { WeatherExtra.read(instance.settings.extra) }
+    val key = remember(settings.city) { WeatherQuery(settings.city).key }
     val st = rememberWeatherState(key)
     val data = rememberWxFaceData(st)
     val font = LocalBrickSkin.current.text.family()
     BrickCard {
         if (data == null) {
             val pad = if (size.shape == SizeShape.TINY) 8.dp else 14.dp
-            Box(Modifier.fillMaxSize().padding(pad)) { WxEmpty(size.shape, st?.issue) }
+            Box(Modifier.fillMaxSize().padding(pad)) { WxEmpty(size.shape, st?.issue, icons = settings.icons) }
         } else {
             val arrangement = wxArrangement(size)
             Box(Modifier.fillMaxSize()) {
                 WxGlowLayer(wxMood(data.now.cond, data.now.isDay), Modifier.matchParentSize(), arrangement)
-                WxMockFace(data, arrangement, font, Modifier.fillMaxSize(), rowCondition = size == BrickSize.C3x1)
+                WxMockFace(
+                    data, arrangement, font, Modifier.fillMaxSize(), rowCondition = size == BrickSize.C3x1,
+                    icons = settings.icons,
+                )
             }
         }
     }
@@ -110,11 +121,12 @@ internal fun wxFaceData(st: WeatherState?, nowMs: Long, is24: Boolean): WxFaceDa
 /**
  * No report yet: the grey cloud and the issue, or «—» while the first answer is on its way. [font]: the
  * home's text font (the bricks' skin by default; the Graphite home passes its own); [minText] the smallest
- * text it may shrink to (FitText px).
+ * text it may shrink to (FitText px); [icons]: the still art cloud, or the classic «unknown» icon in grey.
  */
 @Composable
 internal fun WxEmpty(
     shape: SizeShape, issue: WeatherIssue?, font: FontFamily? = LocalBrickSkin.current.text.family(), minText: Float = 12f,
+    icons: WeatherIcons = WeatherIcons.ANIMATED,
 ) {
     val text = when {
         shape == SizeShape.TINY || issue == null -> DASH
@@ -126,16 +138,31 @@ internal fun WxEmpty(
     val style = TextStyle(color = WX_MUTED, fontWeight = FontWeight.Medium, fontFamily = font)
     if (shape == SizeShape.ROW) {
         Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
-            WxArtIcon(WxArt.CLOUD, false, icon.fillMaxHeight().aspectRatio(1f), EMPTY_ICON_ALPHA)
+            EmptyIcon(icons, icon.fillMaxHeight().aspectRatio(1f))
             FitText(text, style, maxSize = 26f, minSize = minText, modifier = Modifier.weight(1f).padding(start = 10.dp))
         }
     } else {
         Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
-            WxArtIcon(WxArt.CLOUD, false, icon.fillMaxWidth().weight(1f), EMPTY_ICON_ALPHA)
+            EmptyIcon(icons, icon.fillMaxWidth().weight(1f))
             FitText(text, style, maxSize = 26f, minSize = minText, modifier = Modifier.padding(top = 6.dp))
         }
     }
 }
 
-/** «Нет данных → облако серое» (spec): the still cloud, faded. */
+/** «Нет данных → облако серое» (spec): the still cloud, faded; classic: the «unknown» icon in the muted colour. */
+@Composable
+private fun EmptyIcon(icons: WeatherIcons, modifier: Modifier) {
+    if (icons == WeatherIcons.CLASSIC) {
+        Image(
+            painterResource(wxClassicIconRes(WeatherCond.UNKNOWN, day = true, color = false)),
+            contentDescription = null,
+            modifier = modifier,
+            colorFilter = ColorFilter.tint(WX_MUTED),
+        )
+    } else {
+        WxArtIcon(WxArt.CLOUD, false, modifier, EMPTY_ICON_ALPHA)
+    }
+}
+
+
 private const val EMPTY_ICON_ALPHA = 0.55f

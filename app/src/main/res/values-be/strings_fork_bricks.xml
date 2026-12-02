@@ -162,6 +162,9 @@
     <!-- «Погода» (plan 3a) -->
     <string name="bricks_title_weather">Надвор\'е</string>
     <string name="bricks_set_weather_city">Горад (калі няма GPS)</string>
+    <string name="bricks_set_weather_icons">Іконкі</string>
+    <string name="bricks_set_weather_icons_animated">Анімаваныя</string>
+    <string name="bricks_set_weather_icons_classic">Класічныя</string>
     <string name="bricks_weather_find">Знайсці</string>
     <string name="bricks_weather_clear">Скінуць</string>
     <string name="bricks_weather_city_found">Знойдзена: %1$s</string>

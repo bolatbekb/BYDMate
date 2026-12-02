@@ -4,6 +4,7 @@ package com.bydmate.app.ui.home.bricks.wx
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -29,6 +30,7 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
@@ -39,6 +41,7 @@ import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -55,6 +58,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.bydmate.app.R
+import com.bydmate.app.fork.bricks.BricksHomeSettings
 import com.bydmate.app.ui.home.bricks.amPmText
 import com.bydmate.app.ui.home.bricks.wxStamp
 import com.bydmate.app.ui.home.bricks.wxUpdatedText
@@ -64,12 +68,12 @@ import com.bydmate.bricks.WX_WIDE_H
 import com.bydmate.bricks.WX_WIDE_W
 import com.bydmate.bricks.WeatherCond
 import com.bydmate.bricks.WeatherDay
+import com.bydmate.bricks.WeatherIcons
 import com.bydmate.bricks.WeatherNow
 import com.bydmate.bricks.WeatherPick
 import com.bydmate.bricks.WeatherReport
 import com.bydmate.bricks.WxAlert
 import com.bydmate.bricks.WxArrangement
-import com.bydmate.bricks.WxArt
 import com.bydmate.bricks.WxMood
 import com.bydmate.bricks.clockParts
 import com.bydmate.bricks.tempText
@@ -130,9 +134,9 @@ internal fun wxScale(a: WxArrangement, w: Float, h: Float, rowCondition: Boolean
 /**
  * Mockup px to dp and to FitText sizes at the face's scale; text follows the dp size whatever the font scale.
  * [font]: the home's text font (null: the system one). [minText]: no text smaller than this FitText size
- * (the Graphite home's 19; 0 on the bricks), shrinking to fit included.
+ * (the Graphite home's 19; 0 on the bricks), shrinking to fit included. [icons]: the face's icon style.
  */
-private class Px(val s: Float, val fontScale: Float, val font: FontFamily?, val minText: Float) {
+private class Px(val s: Float, val fontScale: Float, val font: FontFamily?, val minText: Float, val icons: WeatherIcons) {
     fun text(color: Color, weight: FontWeight, letterSpacing: TextUnit = TextUnit.Unspecified): TextStyle =
         TextStyle(color = color, fontWeight = weight, fontFamily = font, letterSpacing = letterSpacing)
     fun dp(v: Float): Dp = (v * s).dp
@@ -158,20 +162,21 @@ private const val WIDE_NOW_MAX = 124f
  * как»), the side panel (max/min, wind, humidity) and «Сейчас» plus the next hours. A part without data is
  * left out. Stale: muted temperatures and the fetch time instead of «ощущается»; no place: the hint there.
  * [rowCondition] adds the condition to ROW (3×1). [font] is the home's text font (the bricks' skin, Graphite's).
- * [minTextPx]: the smallest text in FitText px (Graphite's 19; none on the bricks).
+ * [minTextPx]: the smallest text in FitText px (Graphite's 19; none on the bricks). [icons]: the animated art
+ * (Graphite's always) or the classic still icons ([wxClassicIconRes]).
  * The card and the glow ([WxGlowLayer]) are the caller's.
  */
 @Composable
-@Suppress("LongParameterList") // data, layout, font, place, the 3×1 condition, the text floor
+@Suppress("LongParameterList") // data, layout, font, place, the 3×1 condition, the text floor, the icons
 fun WxMockFace(
     d: WxFaceData, arrangement: WxArrangement, font: FontFamily?, modifier: Modifier, rowCondition: Boolean = false,
-    minTextPx: Float = 0f,
+    minTextPx: Float = 0f, icons: WeatherIcons = WeatherIcons.ANIMATED,
 ) {
     BoxWithConstraints(modifier) {
         val ref = wxRef(arrangement, rowCondition)
         val w = if (constraints.hasBoundedWidth) maxWidth.value else ref.w
         val h = if (constraints.hasBoundedHeight) maxHeight.value else ref.h
-        val u = Px(wxScale(arrangement, w, h, rowCondition), LocalDensity.current.fontScale, font, minTextPx)
+        val u = Px(wxScale(arrangement, w, h, rowCondition), LocalDensity.current.fontScale, font, minTextPx, icons)
         val inner = Modifier.fillMaxSize().padding(u.dp(ref.pad))
         val spread = Arrangement.SpaceBetween
         when (arrangement) {
@@ -343,20 +348,24 @@ private fun Hero(d: WxFaceData, u: Px, panel: Boolean, notes: Int) {
     }
 }
 
-/** The animated icon of now, [side] mockup px, with the mockup's drop shadow (0 8 16 @.45); dimmed when stale. */
+/** The icon of now (animated art), [side] mockup px, with the mockup's drop shadow (0 8 16 @.45); dimmed when stale. */
 @Composable
 private fun HeroIcon(d: WxFaceData, u: Px, side: Float) {
     val name = stringResource(wxNameRes(d.now.cond))
-    ArtIcon(wxArt(d.now.cond, d.now.isDay), animate = true, u, side, shadowDy = 8f, shadowAlpha = 0.45f, d.stale,
+    ArtIcon(d.now.cond, d.now.isDay, animate = true, u, side, shadowDy = 8f, shadowAlpha = 0.45f, d.stale,
         Modifier.semantics { contentDescription = name })
 }
 
-/** An icon with a soft shadow under it: CSS drop-shadow has no Compose twin before API 31, so a radial shade stands in. */
+/**
+ * The icon of [cond] by day or night in the face's style ([Px.icons]): the art ([animate]d or still), or the
+ * classic still icon (multicolour with «Цветные значения», else white). A soft shadow sits under it: CSS
+ * drop-shadow has no Compose twin before API 31, so a radial shade stands in.
+ */
 @Composable
-@Suppress("LongParameterList") // icon, motion, scale, size, shadow offset and strength, stale, place
+@Suppress("LongParameterList") // condition, day, motion, scale, size, shadow offset and strength, stale, place
 private fun ArtIcon(
-    art: WxArt, animate: Boolean, u: Px, side: Float, shadowDy: Float, shadowAlpha: Float, stale: Boolean,
-    modifier: Modifier = Modifier,
+    cond: WeatherCond, day: Boolean, animate: Boolean, u: Px, side: Float, shadowDy: Float, shadowAlpha: Float,
+    stale: Boolean, modifier: Modifier = Modifier,
 ) {
     val alpha = if (stale) STALE_ICON_ALPHA else 1f
     // built once per size: the hero's shade is not redrawn with its animation (that runs in the icon's own layer)
@@ -367,7 +376,19 @@ private fun ArtIcon(
         val brush = if (r > 0f) Brush.radialGradient(0f to Color.Black.copy(alpha = a), 1f to Color.Transparent, center = c, radius = r) else null
         onDrawBehind { if (brush != null) drawCircle(brush, radius = r, center = c) }
     }
-    WxArtIcon(art, animate, modifier.size(u.dp(side)).then(shade), alpha)
+    val place = modifier.size(u.dp(side)).then(shade)
+    if (u.icons == WeatherIcons.CLASSIC) {
+        val color = BricksHomeSettings.colorful
+        Image(
+            painterResource(wxClassicIconRes(cond, day, color)),
+            contentDescription = null,
+            modifier = place,
+            alpha = alpha,
+            colorFilter = if (color) null else ColorFilter.tint(WX_TITLE),
+        )
+    } else {
+        WxArtIcon(wxArt(cond, day), animate, place, alpha)
+    }
 }
 
 private const val SHADE_REACH = 0.48f
@@ -480,18 +501,20 @@ private fun Hours(d: WxFaceData, u: Px, count: Int, modifier: Modifier = Modifie
     val hours = remember(d.r, d.nowMs, count) { WeatherPick.nextHours(d.r, d.nowMs, count) }
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(u.dp(6f))) {
         val now = d.now
-        HourCell(stringResource(R.string.bricks_wx_now), wxArt(now.cond, now.isDay), tempText(now.tempC), true, d, u, Modifier.weight(1f))
+        HourCell(stringResource(R.string.bricks_wx_now), now.cond, now.isDay, tempText(now.tempC), true, d, u, Modifier.weight(1f))
         for (h in hours) {
-            val art = wxArt(h.cond, wxHourIsDay(d.r, h))
-            HourCell(hourText(wxLocalHour(d.r, h.epochSec), d.is24), art, tempText(h.tempC), false, d, u, Modifier.weight(1f))
+            val label = hourText(wxLocalHour(d.r, h.epochSec), d.is24)
+            HourCell(label, h.cond, wxHourIsDay(d.r, h), tempText(h.tempC), false, d, u, Modifier.weight(1f))
         }
         repeat(count - hours.size) { Spacer(Modifier.weight(1f)) }
     }
 }
 
 @Composable
-@Suppress("LongParameterList") // one hour column: label, icon, value, «Сейчас», data, scale, place
-private fun HourCell(label: String, art: WxArt, temp: String, now: Boolean, d: WxFaceData, u: Px, modifier: Modifier) {
+@Suppress("LongParameterList") // one hour column: label, condition, day, value, «Сейчас», data, scale, place
+private fun HourCell(
+    label: String, cond: WeatherCond, day: Boolean, temp: String, now: Boolean, d: WxFaceData, u: Px, modifier: Modifier,
+) {
     val shape = RoundedCornerShape(u.dp(12f))
     val box = if (now) {
         Modifier.clip(shape).background(Color.White.copy(alpha = 0.05f)).border(u.dp(1f), Color.White.copy(alpha = 0.06f), shape)
@@ -504,7 +527,7 @@ private fun HourCell(label: String, art: WxArt, temp: String, now: Boolean, d: W
         verticalArrangement = Arrangement.spacedBy(u.dp(4f)),
     ) {
         Words(label, u, 11f, if (now) WX_NOW_LABEL else WX_MUTED, FontWeight.Medium)
-        ArtIcon(art, animate = false, u, 32f, shadowDy = 2f, shadowAlpha = 0.35f, d.stale)
+        ArtIcon(cond, day, animate = false, u, 32f, shadowDy = 2f, shadowAlpha = 0.35f, d.stale)
         Words(temp, u, 14f, if (d.stale) WX_MUTED else WX_TITLE, FontWeight.Medium)
     }
 }

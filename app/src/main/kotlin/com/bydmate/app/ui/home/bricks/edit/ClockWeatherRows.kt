@@ -1,5 +1,6 @@
 package com.bydmate.app.ui.home.bricks.edit
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -33,6 +34,7 @@ import com.bydmate.bricks.BrickSettings
 import com.bydmate.bricks.ClockStyle
 import com.bydmate.bricks.WeatherCity
 import com.bydmate.bricks.WeatherExtra
+import com.bydmate.bricks.WeatherIcons
 import com.bydmate.bricks.validPlace
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -68,12 +70,36 @@ private fun ClockStyleRow(instance: BrickInstance, onChange: (BrickSettings) -> 
 
 /**
  * The settings of a «Погода» brick (Open-Meteo only, no keys): the city for when there is no GPS
- * («Найти» geocodes it), where the brick takes its weather from now, and the network note.
+ * («Найти» geocodes it), where the brick takes its weather from now, the network note and the icons.
  */
 internal fun LazyListScope.weatherItems(instance: BrickInstance, onChange: (BrickSettings) -> Unit) {
     item(key = "weatherCity") { WeatherCityRow(instance, onChange) }
     item(key = "weatherPlace") { WeatherPlaceLine(instance) }
     item(key = "weatherNote") { RowNote(stringResource(R.string.bricks_weather_net_note)) }
+    item(key = "weatherIcons") { WeatherIconsRow(instance, onChange) }
+}
+
+/** «Иконки»: «Анимированные» (the default) or «Классические»; the chosen one is in the accent. Writes `extra["icons"]`. */
+@Composable
+private fun WeatherIconsRow(instance: BrickInstance, onChange: (BrickSettings) -> Unit) {
+    val s = instance.settings
+    val chosen = WeatherExtra.read(s.extra).icons
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        SectionTitle(stringResource(R.string.bricks_set_weather_icons))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            for (icons in WeatherIcons.entries) {
+                EditTextKey(stringResource(weatherIconsRes(icons)), accent = icons == chosen) {
+                    onChange(s.copy(extra = WeatherExtra.withIcons(s.extra, icons)))
+                }
+            }
+        }
+    }
+}
+
+@StringRes
+private fun weatherIconsRes(icons: WeatherIcons): Int = when (icons) {
+    WeatherIcons.ANIMATED -> R.string.bricks_set_weather_icons_animated
+    WeatherIcons.CLASSIC -> R.string.bricks_set_weather_icons_classic
 }
 
 /** What the last «Найти» answered. */

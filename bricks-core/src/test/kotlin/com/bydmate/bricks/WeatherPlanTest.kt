@@ -24,6 +24,19 @@ class WeatherPlanTest {
         assertEquals(mapOf("style" to "x", "city" to "Казань", "lat" to "55.80", "lon" to "49.11"), e)
         assertEquals(mapOf("style" to "x"), WeatherExtra.withCity(e, null))
     }
+    @Test fun iconsDefaultAndDecoding() {
+        assertEquals(WeatherIcons.ANIMATED, WeatherSettings(null).icons)
+        assertEquals(WeatherIcons.ANIMATED, WeatherExtra.read(emptyMap()).icons)
+        assertEquals(WeatherIcons.ANIMATED, WeatherExtra.read(mapOf("city" to "Москва", "lat" to "55.76", "lon" to "37.62")).icons)
+        assertEquals(WeatherIcons.ANIMATED, WeatherExtra.read(mapOf("icons" to "animated")).icons)
+        assertEquals(WeatherIcons.CLASSIC, WeatherExtra.read(mapOf("icons" to "classic")).icons)
+        assertEquals(WeatherIcons.ANIMATED, WeatherExtra.read(mapOf("icons" to "neon")).icons)
+        val city = WeatherCity("Казань", 55.80, 49.11)
+        val e = WeatherExtra.withIcons(WeatherExtra.withCity(emptyMap(), city), WeatherIcons.CLASSIC)
+        assertEquals(WeatherSettings(city, WeatherIcons.CLASSIC), WeatherExtra.read(e))
+        assertEquals(WeatherIcons.CLASSIC, WeatherExtra.read(WeatherExtra.withCity(e, null)).icons)
+        assertEquals(WeatherIcons.ANIMATED, WeatherExtra.read(WeatherExtra.withIcons(e, WeatherIcons.ANIMATED)).icons)
+    }
     @Test fun queryKeys() { assertEquals("open-meteo|auto", auto.key); assertEquals("open-meteo|55.76,37.62", msq.key) }
     @Test fun queriesOfLayout() {
         val l = BrickLayout(pages = listOf(BrickPage("p", listOf(wx("a"), wx("b", r = CellRect(3, 0, 3, 2)),

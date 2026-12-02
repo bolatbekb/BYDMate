@@ -5,21 +5,36 @@ import java.time.LocalDateTime
 import java.time.ZoneOffset
 
 data class WeatherCity(val name: String, val lat: Double, val lon: Double)
-data class WeatherSettings(val city: WeatherCity?)
+data class WeatherSettings(val city: WeatherCity?, val icons: WeatherIcons = WeatherIcons.ANIMATED)
 
-/** Weather settings kept in a brick's `extra`: only the optional city (Open-Meteo needs nothing else). */
+/** The icons of a «Погода» brick: the mockups' animated art, or the classic (4.6.0.2) line icons. */
+enum class WeatherIcons(val id: String) {
+    ANIMATED("animated"),
+    CLASSIC("classic"),
+    ;
+
+    companion object {
+        /** The icons stored as [id]; anything else (an old brick without the key) is [ANIMATED]. */
+        fun of(id: String?): WeatherIcons = entries.firstOrNull { it.id == id } ?: ANIMATED
+    }
+}
+
+/** Weather settings kept in a brick's `extra`: the optional city (Open-Meteo needs nothing else) and the icons. */
 object WeatherExtra {
     const val CITY = "city"
     const val LAT = "lat"
     const val LON = "lon"
+    const val ICONS = "icons"
 
     fun read(extra: Map<String, String>): WeatherSettings {
         val name = extra[CITY]?.trim().orEmpty()
         val lat = extra[LAT]?.toDoubleOrNull()
         val lon = extra[LON]?.toDoubleOrNull()
         val ok = name.isNotEmpty() && lat != null && lon != null && validPlace(lat, lon)
-        return WeatherSettings(if (ok) WeatherCity(name, round2(lat!!), round2(lon!!)) else null)
+        return WeatherSettings(if (ok) WeatherCity(name, round2(lat!!), round2(lon!!)) else null, WeatherIcons.of(extra[ICONS]))
     }
+
+    fun withIcons(extra: Map<String, String>, icons: WeatherIcons): Map<String, String> = extra + (ICONS to icons.id)
 
     fun withCity(extra: Map<String, String>, city: WeatherCity?): Map<String, String> {
         val base = extra - CITY - LAT - LON

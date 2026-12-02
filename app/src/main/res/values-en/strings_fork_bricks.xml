@@ -162,6 +162,9 @@
     <!-- «Погода» (plan 3a) -->
     <string name="bricks_title_weather">Weather</string>
     <string name="bricks_set_weather_city">City (when there is no GPS)</string>
+    <string name="bricks_set_weather_icons">Icons</string>
+    <string name="bricks_set_weather_icons_animated">Animated</string>
+    <string name="bricks_set_weather_icons_classic">Classic</string>
     <string name="bricks_weather_find">Find</string>
     <string name="bricks_weather_clear">Clear</string>
     <string name="bricks_weather_city_found">Found: %1$s</string>

@@ -162,6 +162,9 @@
     <!-- «Погода» (plan 3a) -->
     <string name="bricks_title_weather">Tempo</string>
     <string name="bricks_set_weather_city">Cidade (sem GPS)</string>
+    <string name="bricks_set_weather_icons">Ícones</string>
+    <string name="bricks_set_weather_icons_animated">Animados</string>
+    <string name="bricks_set_weather_icons_classic">Clássicos</string>
     <string name="bricks_weather_find">Procurar</string>
     <string name="bricks_weather_clear">Limpar</string>
     <string name="bricks_weather_city_found">Encontrado: %1$s</string>
