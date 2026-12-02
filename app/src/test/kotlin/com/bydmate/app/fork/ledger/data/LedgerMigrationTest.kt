@@ -2,7 +2,12 @@ package com.bydmate.app.fork.ledger.data
 
 import androidx.room.testing.MigrationTestHelper
 import androidx.test.platform.app.InstrumentationRegistry
+import android.content.Context
+import androidx.test.core.app.ApplicationProvider
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -62,5 +67,34 @@ class LedgerMigrationTest {
             assertEquals(0, c.getInt(0))
         }
         migrated.close()
+    }
+
+    /** The app's own builder must carry the migration: an existing v1 install opens as v2 with its refuels. */
+    @Test
+    fun `a v1 file opens through build with its refuels and an empty trip_tank`() {
+        val name = "ledger-build-v1.db"
+        helper.createDatabase(name, 1).use { old ->
+            old.execSQL(
+                "INSERT INTO refuels (id, date, odometer_km, liters, total_cost, price_per_liter, full_tank, " +
+                    "missed_before, car_fuel_total_l, tank_percent_before, tank_percent_after, lat, lon, place, " +
+                    "note, source, status, import_key) VALUES " +
+                    "(7, 1000, 12345.6, 41.5, 90.0, 2.17, 1, 0, 858.0, 20, 95, NULL, NULL, NULL, NULL, " +
+                    "'manual', 'confirmed', NULL)"
+            )
+        }
+        val ctx = ApplicationProvider.getApplicationContext<Context>()
+        val db = LedgerDatabase.build(ctx, name)
+        try {
+            runBlocking {
+                assertEquals(41.5, db.refuelDao().getAllAsc().single().liters, 1e-9)
+                assertTrue(db.tripTankDao().all().first().isEmpty())
+                db.tripTankDao().upsertStart(1L, 64, 858.0)
+                assertEquals(64, db.tripTankDao().byTrip(1L)!!.pctStart)
+            }
+            assertEquals(LedgerDatabase.SCHEMA_VERSION, db.openHelper.writableDatabase.version)
+        } finally {
+            db.close()
+            ctx.deleteDatabase(name)
+        }
     }
 }

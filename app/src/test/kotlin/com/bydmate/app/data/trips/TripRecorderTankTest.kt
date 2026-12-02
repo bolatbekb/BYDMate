@@ -70,12 +70,13 @@ class TripRecorderTankTest {
         assertEquals(pctByFuel.getValue(endFuel), close.captured.fuelPercent)
     }
 
-    @Test fun `EV - no end edge, no close call`() = runTest {
+    @Test fun `EV - no tank calls at either edge`() = runTest {
         val rec = recorder(VehicleKind.EV)
         rec.at(0, diParsData(powerState = 2, mileage = 1000.0, soc = 60).copy(fuelPercent = 255))
         rec.at(10_000, diParsData(powerState = 0, mileage = 1012.0, soc = 55).copy(fuelPercent = 255))
 
         coVerify(exactly = 1) { tripDao.insert(any()) }
+        coVerify(exactly = 0) { tank.onOpen(any(), any()) }
         coVerify(exactly = 0) { tank.onClose(any(), any()) }
     }
 }

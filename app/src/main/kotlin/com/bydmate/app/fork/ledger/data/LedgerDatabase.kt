@@ -77,6 +77,7 @@ abstract class LedgerDatabase : RoomDatabase() {
         fun build(context: Context, fileName: String): LedgerDatabase =
             Room.databaseBuilder(context.applicationContext, LedgerDatabase::class.java, fileName)
                 .addCallback(seedCallback())
+                .addMigrations(MIGRATION_1_2)
                 .build()
     }
 }

@@ -88,7 +88,7 @@ class TripRecorder @Inject @Suppress("LongParameterList") constructor( // inject
         val startFuel = if (hybrid) data.fuelTotalL else null
         val startHev = if (hybrid) data.mileageHevKm?.toDouble() else null
         open = Open(startTs, data.soc, data.mileage, data.totalElecConsumption, data.exteriorTemp, startFuel, startHev)
-        tripTank?.onOpen(startTs, data) // fork: tank % at the open tick
+        if (hybrid) tripTank?.onOpen(startTs, data) // fork: tank % at the open tick, PHEV only like the end edge
         Log.i(TAG, "trip open: ts=$startTs soc=${data.soc} ext_temp=${data.exteriorTemp}")
         // Spec §96-100: persist open trip to last_state so cold-start can resume.
         val updated = lastStateDao.openTrip(

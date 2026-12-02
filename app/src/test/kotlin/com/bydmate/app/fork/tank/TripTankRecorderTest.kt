@@ -10,11 +10,13 @@ import com.bydmate.app.fork.ledger.data.TripTankDao
 import com.bydmate.app.fork.ledger.data.TripTankEntity
 import io.mockk.coEvery
 import io.mockk.mockk
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -89,6 +91,18 @@ class TripTankRecorderTest {
         rec.onOpen(START, tick(pct = 64, fuel = 858.0))
         rec.onClose(START, tick(pct = 51, fuel = 864.3))
         // reaching here is the assertion: TripRecorder never sees the failure
+    }
+
+    @Test fun cancellationStillPropagates() = runBlocking {
+        val cancelled = mockk<TripTankDao> {
+            coEvery { upsertStart(any(), any(), any()) } throws CancellationException("scope gone")
+            coEvery { setEnd(any(), any(), any()) } throws CancellationException("scope gone")
+        }
+        val rec = TripTankRecorder(cancelled)
+
+        assertThrows(CancellationException::class.java) { runBlocking { rec.onOpen(START, tick(pct = 64, fuel = 858.0)) } }
+        assertThrows(CancellationException::class.java) { runBlocking { rec.onClose(START, tick(pct = 51, fuel = 864.3)) } }
+        Unit
     }
 
     private companion object {
