@@ -55,6 +55,7 @@ class TankCurveTest {
             assertEquals(tank, c.binLitres.sum(), 1e-9)
             assertEquals(tank, c.litresAt(100), 1e-9)
             assertEquals(c.binLitres.subList(0, 4).sum(), c.litresAt(40), 1e-9)
+            assertTrue("the observation must move the fit", c.litresAt(60) - c.litresAt(40) > 12.0)
         }
     }
 
@@ -102,6 +103,24 @@ class TankCurveTest {
         assertEquals(List(10) { 0 }, empty.binCount)
         assertEquals(0.0, empty.rmsL, 0.0)
         assertEquals(36.0, empty.litresAt(60), 1e-9)
+    }
+
+    @Test fun nonFiniteInputsAreIgnored() {
+        assertNull(TankFit.fit(listOf(TankObs(10, 50, 20.0, 1.0)), Double.NaN))
+        assertNull(TankFit.fit(emptyList(), Double.POSITIVE_INFINITY))
+        val base = listOf(TankObs(20, 50, 20.0, 1.0))
+        val a = fit(base)
+        val bad = base + listOf(
+            TankObs(60, 80, Double.NaN, 1.0), TankObs(60, 80, Double.POSITIVE_INFINITY, 1.0),
+            TankObs(60, 80, 12.0, -3.0), TankObs(60, 80, 12.0, Double.NaN), TankObs(60, 80, 12.0, 0.0),
+            TankObs(60, 80, -12.0, 1.0), TankObs(60, 80, 0.0, 1.0),
+        )
+        val b = fit(bad)
+        (0 until 10).forEach { assertEquals(a.binLitres[it], b.binLitres[it], 1e-12) }
+        assertEquals(1, b.points)
+        b.binLitres.forEach { assertTrue(it.isFinite() && it > 0.0) }
+        assertEquals(tank, b.binLitres.sum(), 1e-9)
+        assertTrue(b.rmsL.isFinite())
     }
 
     @Test fun noTankIsNull() {

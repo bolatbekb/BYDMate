@@ -43,11 +43,14 @@ class TankCurve(
 
 /** Least-squares fit of a [TankCurve] from [TankObs]. */
 object TankFit {
-    /** Null without a tank volume; with no usable observation (|Δ%| ≥ 5) — the linear curve. */
+    /**
+     * Null without a finite positive tank volume; with no usable observation (|Δ%| ≥ 5, finite positive litres
+     * and weight) — the linear curve.
+     */
     fun fit(obs: List<TankObs>, tankL: Double): TankCurve? {
-        if (tankL <= 0.0) return null
+        if (!tankL.isFinite() || tankL <= 0.0) return null
         val prior = tankL / BINS
-        val rows = obs.map { coverage(it) to it }.filter { (c, _) -> c.sum() * BIN_PCT >= MIN_DELTA_PCT }
+        val rows = obs.filter { usable(it) }.map { coverage(it) to it }
         if (rows.isEmpty()) return TankCurve(tankL, List(BINS) { prior }, List(BINS) { 0 }, 0.0, 0)
 
         // Weighted normal equations (AᵀWA) s = AᵀW b, with prior rows s_i = prior at weight 0.5.
@@ -74,10 +77,18 @@ object TankFit {
         return TankCurve(tankL, bins, counts, if (sw > 0.0) sqrt(swr2 / sw) else 0.0, rows.size)
     }
 
+    private fun lo(o: TankObs) = minOf(o.fromPct, o.toPct).coerceIn(0, 100)
+    private fun hi(o: TankObs) = maxOf(o.fromPct, o.toPct).coerceIn(0, 100)
+
+    /** Finite positive litres and weight, and a clamped span of at least 5 %. */
+    private fun usable(o: TankObs): Boolean =
+        o.litres.isFinite() && o.litres > 0.0 && o.weight.isFinite() && o.weight > 0.0 &&
+            hi(o) - lo(o) >= MIN_DELTA_PCT
+
     /** Fraction of each bin covered by [o]'s % span (clamped to 0–100). */
     private fun coverage(o: TankObs): DoubleArray {
-        val lo = minOf(o.fromPct, o.toPct).coerceIn(0, 100)
-        val hi = maxOf(o.fromPct, o.toPct).coerceIn(0, 100)
+        val lo = lo(o)
+        val hi = hi(o)
         return DoubleArray(BINS) { i ->
             (minOf(hi, i * BIN_PCT + BIN_PCT) - maxOf(lo, i * BIN_PCT)).coerceAtLeast(0) / BIN_PCT.toDouble()
         }
