@@ -3,10 +3,27 @@ package com.bydmate.bricks
 import java.time.LocalDate
 import java.util.Locale
 
-enum class WeatherCond { CLEAR, PARTLY, CLOUDY, FOG, DRIZZLE, RAIN, SHOWERS, SLEET, SNOW, THUNDER, UNKNOWN }
+enum class WeatherCond { CLEAR, PARTLY, CLOUDY, FOG, DRIZZLE, RAIN, SHOWERS, SLEET, SNOW, THUNDER, THUNDER_HAIL, UNKNOWN }
 
-data class WeatherNow(val tempC: Double, val cond: WeatherCond, val isDay: Boolean)
-data class WeatherHour(val epochSec: Long, val tempC: Double, val cond: WeatherCond)
+/** Extras are null when Open-Meteo did not send them (or the cache was written before they existed). Wind in m/s. */
+data class WeatherNow(
+    val tempC: Double,
+    val cond: WeatherCond,
+    val isDay: Boolean,
+    val feelsC: Double? = null,
+    val humidity: Int? = null,
+    val windMs: Double? = null,
+    val gustMs: Double? = null,
+    val uv: Double? = null,
+    val precipProb: Int? = null,
+)
+data class WeatherHour(
+    val epochSec: Long,
+    val tempC: Double,
+    val cond: WeatherCond,
+    val isDay: Boolean? = null,
+    val precipProb: Int? = null,
+)
 data class WeatherDay(val date: LocalDate, val minC: Double, val maxC: Double, val cond: WeatherCond)
 data class WeatherReport(
     val now: WeatherNow,
@@ -43,7 +60,8 @@ fun wmoCond(code: Int): WeatherCond = when (code) {
     61, 63, 65 -> WeatherCond.RAIN
     71, 73, 75, 77, 85, 86 -> WeatherCond.SNOW
     in 80..82 -> WeatherCond.SHOWERS
-    95, 96, 99 -> WeatherCond.THUNDER
+    95 -> WeatherCond.THUNDER
+    96, 99 -> WeatherCond.THUNDER_HAIL
     else -> WeatherCond.UNKNOWN
 }
 

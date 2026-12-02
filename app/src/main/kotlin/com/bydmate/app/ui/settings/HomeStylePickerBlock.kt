@@ -22,13 +22,15 @@ import com.bydmate.app.ui.home.graphite.GrFont
 import com.bydmate.app.ui.home.graphite.GrRelief
 import com.bydmate.app.ui.home.graphite.GrScheme
 import com.bydmate.app.ui.home.graphite.rememberGrLang
+import com.bydmate.app.ui.home.bricks.edit.WeatherCityEditor
+import com.bydmate.app.ui.home.bricks.edit.WeatherPlaceLine
 import com.bydmate.app.ui.theme.CardSurfaceElevated
 import com.bydmate.app.ui.theme.Skin
 import com.bydmate.app.ui.theme.SkinState
 
 /**
- * Settings › Appearance: which home screen the first tab shows; «Плеер слева» only with the Graphite
- * home, the one screen it moves. The Graphite look has its own block, [GraphiteLookBlock]. fork-local.
+ * Settings › Appearance: which home screen the first tab shows; «Плеер слева» and «Погода вместо фото»
+ * only with the Graphite home, the one screen they change. The Graphite look has its own block, [GraphiteLookBlock]. fork-local.
  */
 @Composable
 internal fun HomeStylePickerBlock() {
@@ -56,9 +58,30 @@ internal fun HomeStylePickerBlock() {
                     checked = GraphiteLookState.mediaLeft,
                     onCheckedChange = { GraphiteLookState.selectMediaLeft(context, it) },
                 )
+                GraphiteWeatherRows()
             }
             if (HomeStyleState.current == HomeStyle.BRICKS) BricksHomeRows()
         }
+    }
+}
+
+/**
+ * With the Graphite home: «Погода вместо фото», and while it is on the card's city for when there is no
+ * GPS (the «Погода» brick's editor) and where the weather comes from now.
+ */
+@Composable
+private fun GraphiteWeatherRows() {
+    val context = LocalContext.current
+    SettingDivider()
+    SettingToggleRow(
+        title = stringResource(R.string.home_gr_set_weather),
+        description = stringResource(R.string.home_gr_set_weather_desc),
+        checked = GraphiteLookState.weatherCard,
+        onCheckedChange = { GraphiteLookState.selectWeatherCard(context, it) },
+    )
+    if (GraphiteLookState.weatherCard) {
+        WeatherCityEditor(GraphiteLookState.weatherCity) { GraphiteLookState.selectWeatherCity(context, it) }
+        WeatherPlaceLine(GraphiteLookState.weatherCity)
     }
 }
 

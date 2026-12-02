@@ -162,6 +162,9 @@
     <!-- «Погода» (plan 3a) -->
     <string name="bricks_title_weather">Pogoda</string>
     <string name="bricks_set_weather_city">Miasto (gdy brak GPS)</string>
+    <string name="bricks_set_weather_icons">Ikony</string>
+    <string name="bricks_set_weather_icons_animated">Animowane</string>
+    <string name="bricks_set_weather_icons_classic">Klasyczne</string>
     <string name="bricks_weather_find">Szukaj</string>
     <string name="bricks_weather_clear">Wyczyść</string>
     <string name="bricks_weather_city_found">Znaleziono: %1$s</string>
@@ -171,8 +174,6 @@
     <string name="bricks_weather_no_place">Brak miejsca: ustaw miasto</string>
     <string name="bricks_weather_offline">Brak sieci</string>
     <string name="bricks_weather_updated">Zaktualizowano %1$s</string>
-    <string name="bricks_weather_evening">Wieczorem</string>
-    <string name="bricks_weather_morning">Rano</string>
     <string name="bricks_weather_net_note">Współrzędne zaokrąglone do ~1 km trafiają do Open-Meteo co 30 minut, gdy kafelek jest na ekranie głównym; nazwa miasta tylko po naciśnięciu „Szukaj”</string>
     <string name="bricks_wx_clear">Bezchmurnie</string>
     <string name="bricks_wx_partly">Częściowe zachmurzenie</string>
@@ -184,7 +185,21 @@
     <string name="bricks_wx_sleet">Deszcz ze śniegiem</string>
     <string name="bricks_wx_snow">Śnieg</string>
     <string name="bricks_wx_thunder">Burza</string>
+    <string name="bricks_wx_thunder_hail">Burza z gradem</string>
     <string name="bricks_wx_unknown">Brak danych</string>
+    <string name="bricks_wx_feels">Odczuwalna %1$s</string>
+    <string name="bricks_wx_now">Teraz</string>
+    <string name="bricks_wx_wind">%1$d m/s</string>
+    <string name="bricks_wx_storm_until">Burza do %1$s</string>
+    <string name="bricks_wx_ice">Gołoledź</string>
+    <string name="bricks_wx_frost">Silny mróz</string>
+    <string name="bricks_wx_precip">Opady %1$d%%</string>
+    <string name="bricks_wx_gusts">Porywy do %1$d m/s</string>
+    <string name="bricks_wx_uv">UV %1$d · %2$s</string>
+    <string name="bricks_wx_uv_moderate">umiarkowany</string>
+    <string name="bricks_wx_uv_high">wysoki</string>
+    <string name="bricks_wx_uv_very_high">bardzo wysoki</string>
+    <string name="bricks_wx_uv_extreme">ekstremalny</string>
 
     <!-- plan 3b: new metrics, brick titles, value texts -->
     <string name="bricks_label_bat_diagSpread">Rozrzut ogniw (diagnostyka)</string>

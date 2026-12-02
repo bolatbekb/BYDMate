@@ -23,6 +23,12 @@ object OpenMeteoParser {
             cur.getDouble("temperature_2m"),
             wmoCond(cur.getInt("weather_code")),
             cur.optInt("is_day", 1) == 1,
+            num(cur, "apparent_temperature"),
+            num(cur, "relative_humidity_2m")?.let { Math.round(it).toInt() },
+            num(cur, "wind_speed_10m"),
+            num(cur, "wind_gusts_10m"),
+            num(cur, "uv_index"),
+            num(cur, "precipitation_probability")?.let { Math.round(it).toInt() },
         )
         WeatherReport(now, hours(root.optJSONObject("hourly")), days(root.optJSONObject("daily"), offset), offset, fetchedAtMs)
     } catch (e: JSONException) {
@@ -31,8 +37,22 @@ object OpenMeteoParser {
 
     private fun hours(h: JSONObject?): List<WeatherHour> {
         val t = h?.optJSONArray("time"); val v = h?.optJSONArray("temperature_2m"); val c = h?.optJSONArray("weather_code")
-        return rows(t, v, c) { i -> WeatherHour(t!!.getLong(i), v!!.getDouble(i), wmoCond(c!!.getInt(i))) }
+        val pp = h?.optJSONArray("precipitation_probability"); val dy = h?.optJSONArray("is_day")
+        return rows(t, v, c) { i ->
+            WeatherHour(
+                t!!.getLong(i), v!!.getDouble(i), wmoCond(c!!.getInt(i)),
+                dy?.let { a -> numAt(a, i)?.let { it.toInt() == 1 } },
+                pp?.let { a -> numAt(a, i)?.let { Math.round(it).toInt() } },
+            )
+        }
     }
+
+    /** A number, or null when the key is absent, JSON null or not a number. */
+    private fun num(o: JSONObject, key: String): Double? =
+        if (o.isNull(key)) null else try { o.getDouble(key) } catch (_: JSONException) { null }
+
+    private fun numAt(a: JSONArray, i: Int): Double? =
+        if (i >= a.length() || a.isNull(i)) null else try { a.getDouble(i) } catch (_: JSONException) { null }
 
     private fun days(d: JSONObject?, offset: Int): List<WeatherDay> {
         val t = d?.optJSONArray("time"); val c = d?.optJSONArray("weather_code")

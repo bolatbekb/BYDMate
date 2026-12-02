@@ -79,7 +79,9 @@ internal class WeatherBook {
         _state.value.mapNotNull { (k, s) -> s.report?.let { k to it } }.toMap()
 
     /**
-     * Prunes the states to [queries], then marks or fetches what [WeatherSchedule.steps] says.
+     * Prunes the states to [queries], then marks or fetches what [WeatherSchedule.steps] says. A state off
+     * [queries] stays while its report is younger than [KEEP_MS] (the other home's card or brick, on a key of
+     * its own), so [reports] keeps writing it to the cache; issue-only states and older reports go.
      * Offline (any failure) keeps the last report. A place out of range never gets here:
      * [WeatherQuery.place] drops it, so it is «no place» before any request.
      * Returns whether a fetch succeeded.
@@ -87,10 +89,11 @@ internal class WeatherBook {
     suspend fun tick(queries: Set<WeatherQuery>, gps: Pair<Double, Double>?, nowMs: Long, source: WeatherSource): Boolean {
         val byKey = queries.associateBy { it.key }
         _state.update { m ->
-            m.filterKeys { it in byKey }.mapValues { (k, s) ->
-                // A place found since (a fix, a city) lifts «no place» even when no fetch is due.
-                if (s.issue == WeatherIssue.NO_PLACE && byKey.getValue(k).place(gps) != null) s.copy(issue = null) else s
-            }
+            m.filter { (k, s) -> k in byKey || s.report.let { it != null && nowMs - it.fetchedAtMs < KEEP_MS } }
+                .mapValues { (k, s) ->
+                    // A place found since (a fix, a city) lifts «no place» even when no fetch is due.
+                    if (s.issue == WeatherIssue.NO_PLACE && byKey[k]?.place(gps) != null) s.copy(issue = null) else s
+                }
         }
         var ok = false
         for (step in WeatherSchedule.steps(queries, _state.value, gps, nowMs)) {
@@ -110,6 +113,11 @@ internal class WeatherBook {
             }
         }
         return ok
+    }
+
+    private companion object {
+        /** How long a report off the current queries is kept for its home's return: 24 h. */
+        const val KEEP_MS = 86_400_000L
     }
 
     private inline fun put(key: String, crossinline f: (WeatherState?) -> WeatherState) {

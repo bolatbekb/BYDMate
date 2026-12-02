@@ -120,7 +120,8 @@ fun GraphiteHome(
                         TempsCard(data, pmSides, Modifier.fillMaxWidth().height(bottomH))
                     }
                     Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(px(20))) {
-                        GalleryCard(Modifier.fillMaxWidth().height(px(404)))
+                        val centreTop = Modifier.fillMaxWidth().height(px(404))
+                        if (GraphiteLookState.weatherCard) GraphiteWeatherCard(centreTop) else GalleryCard(centreTop)
                         EnergyCard(energy, period, vm::select, hasFuelTank, Modifier.fillMaxWidth().weight(1f))
                     }
                     Column(Modifier.width(px(SIDE_COLUMN)).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(px(20))) {

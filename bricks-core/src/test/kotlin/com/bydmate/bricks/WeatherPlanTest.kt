@@ -24,6 +24,19 @@ class WeatherPlanTest {
         assertEquals(mapOf("style" to "x", "city" to "Казань", "lat" to "55.80", "lon" to "49.11"), e)
         assertEquals(mapOf("style" to "x"), WeatherExtra.withCity(e, null))
     }
+    @Test fun iconsDefaultAndDecoding() {
+        assertEquals(WeatherIcons.ANIMATED, WeatherSettings(null).icons)
+        assertEquals(WeatherIcons.ANIMATED, WeatherExtra.read(emptyMap()).icons)
+        assertEquals(WeatherIcons.ANIMATED, WeatherExtra.read(mapOf("city" to "Москва", "lat" to "55.76", "lon" to "37.62")).icons)
+        assertEquals(WeatherIcons.ANIMATED, WeatherExtra.read(mapOf("icons" to "animated")).icons)
+        assertEquals(WeatherIcons.CLASSIC, WeatherExtra.read(mapOf("icons" to "classic")).icons)
+        assertEquals(WeatherIcons.ANIMATED, WeatherExtra.read(mapOf("icons" to "neon")).icons)
+        val city = WeatherCity("Казань", 55.80, 49.11)
+        val e = WeatherExtra.withIcons(WeatherExtra.withCity(emptyMap(), city), WeatherIcons.CLASSIC)
+        assertEquals(WeatherSettings(city, WeatherIcons.CLASSIC), WeatherExtra.read(e))
+        assertEquals(WeatherIcons.CLASSIC, WeatherExtra.read(WeatherExtra.withCity(e, null)).icons)
+        assertEquals(WeatherIcons.ANIMATED, WeatherExtra.read(WeatherExtra.withIcons(e, WeatherIcons.ANIMATED)).icons)
+    }
     @Test fun queryKeys() { assertEquals("open-meteo|auto", auto.key); assertEquals("open-meteo|55.76,37.62", msq.key) }
     @Test fun queriesOfLayout() {
         val l = BrickLayout(pages = listOf(BrickPage("p", listOf(wx("a"), wx("b", r = CellRect(3, 0, 3, 2)),
@@ -75,20 +88,9 @@ class WeatherPlanTest {
         listOf(WeatherDay(LocalDate.of(2026, 12, 1), -5.0, 1.0, WeatherCond.CLEAR), WeatherDay(LocalDate.of(2026, 12, 2), -3.0, 2.0, WeatherCond.SNOW)),
         10_800, at)
     private fun msk(day: Int, h: Int, m: Int = 0) = (start + (day - 1) * 86_400L + h * 3600L + m * 60L) * 1000
-    @Test fun laterEveningOrMorning() {
-        assertEquals(LaterWhen.EVENING to 20.0, WeatherPick.later(report(0), msk(1, 12, 30))!!.let { it.first to it.second.tempC })
-        assertEquals(LaterWhen.MORNING to 32.0, WeatherPick.later(report(0), msk(1, 19))!!.let { it.first to it.second.tempC })
-    }
     @Test fun nextHoursEveryThree() = assertEquals(listOf(13.0, 16.0, 19.0), WeatherPick.nextHours(report(0), msk(1, 12, 30), 3).map { it.tempC })
     @Test fun todayAndDays() {
         assertEquals(LocalDate.of(2026, 12, 1), WeatherPick.today(report(0), msk(1, 23, 30))!!.date)
         assertEquals(listOf(LocalDate.of(2026, 12, 2)), WeatherPick.days(report(0), msk(2, 1), 5).map { it.date })
     }
-    @Test fun showBySize() = assertEquals(
-        listOf(WeatherShow(false, false, false, 0, 0), WeatherShow(true, false, false, 0, 0), WeatherShow(false, true, false, 0, 0),
-            WeatherShow(true, false, true, 3, 0), WeatherShow(true, false, true, 3, 0), WeatherShow(true, false, true, 3, 0),
-            WeatherShow(true, false, true, 4, 0), WeatherShow(true, false, true, 4, 0),
-            WeatherShow(true, false, true, 4, 5), WeatherShow(true, false, true, 6, 5)),
-        listOf(BrickSize.C1x1, BrickSize.C2x1, BrickSize.C3x1, BrickSize.S, BrickSize.C4x2, BrickSize.C3x3,
-            BrickSize.M, BrickSize.C3x4, BrickSize.C4x4, BrickSize.L).map(::weatherShow))
 }

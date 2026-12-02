@@ -162,6 +162,9 @@
     <!-- «Погода» (plan 3a) -->
     <string name="bricks_title_weather">Weather</string>
     <string name="bricks_set_weather_city">City (when there is no GPS)</string>
+    <string name="bricks_set_weather_icons">Icons</string>
+    <string name="bricks_set_weather_icons_animated">Animated</string>
+    <string name="bricks_set_weather_icons_classic">Classic</string>
     <string name="bricks_weather_find">Find</string>
     <string name="bricks_weather_clear">Clear</string>
     <string name="bricks_weather_city_found">Found: %1$s</string>
@@ -171,8 +174,6 @@
     <string name="bricks_weather_no_place">No place: set a city</string>
     <string name="bricks_weather_offline">Offline</string>
     <string name="bricks_weather_updated">Updated %1$s</string>
-    <string name="bricks_weather_evening">Evening</string>
-    <string name="bricks_weather_morning">Morning</string>
     <string name="bricks_weather_net_note">Coordinates rounded to ~1 km go to Open-Meteo every 30 minutes while the brick is on the home; the city name only when you tap Find</string>
     <string name="bricks_wx_clear">Clear</string>
     <string name="bricks_wx_partly">Partly cloudy</string>
@@ -184,7 +185,21 @@
     <string name="bricks_wx_sleet">Sleet</string>
     <string name="bricks_wx_snow">Snow</string>
     <string name="bricks_wx_thunder">Thunderstorm</string>
+    <string name="bricks_wx_thunder_hail">Thunderstorm with hail</string>
     <string name="bricks_wx_unknown">No data</string>
+    <string name="bricks_wx_feels">Feels like %1$s</string>
+    <string name="bricks_wx_now">Now</string>
+    <string name="bricks_wx_wind">%1$d m/s</string>
+    <string name="bricks_wx_storm_until">Thunderstorm until %1$s</string>
+    <string name="bricks_wx_ice">Icy roads</string>
+    <string name="bricks_wx_frost">Severe frost</string>
+    <string name="bricks_wx_precip">Precipitation %1$d%%</string>
+    <string name="bricks_wx_gusts">Gusts up to %1$d m/s</string>
+    <string name="bricks_wx_uv">UV %1$d · %2$s</string>
+    <string name="bricks_wx_uv_moderate">moderate</string>
+    <string name="bricks_wx_uv_high">high</string>
+    <string name="bricks_wx_uv_very_high">very high</string>
+    <string name="bricks_wx_uv_extreme">extreme</string>
 
     <!-- plan 3b: new metrics, brick titles, value texts -->
     <string name="bricks_label_bat_diagSpread">Cell spread (diagnostics)</string>

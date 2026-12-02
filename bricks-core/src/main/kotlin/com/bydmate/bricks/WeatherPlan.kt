@@ -5,21 +5,36 @@ import java.time.LocalDateTime
 import java.time.ZoneOffset
 
 data class WeatherCity(val name: String, val lat: Double, val lon: Double)
-data class WeatherSettings(val city: WeatherCity?)
+data class WeatherSettings(val city: WeatherCity?, val icons: WeatherIcons = WeatherIcons.ANIMATED)
 
-/** Weather settings kept in a brick's `extra`: only the optional city (Open-Meteo needs nothing else). */
+/** The icons of a «Погода» brick: the mockups' animated art, or the classic (4.6.0.2) line icons. */
+enum class WeatherIcons(val id: String) {
+    ANIMATED("animated"),
+    CLASSIC("classic"),
+    ;
+
+    companion object {
+        /** The icons stored as [id]; anything else (an old brick without the key) is [ANIMATED]. */
+        fun of(id: String?): WeatherIcons = entries.firstOrNull { it.id == id } ?: ANIMATED
+    }
+}
+
+/** Weather settings kept in a brick's `extra`: the optional city (Open-Meteo needs nothing else) and the icons. */
 object WeatherExtra {
     const val CITY = "city"
     const val LAT = "lat"
     const val LON = "lon"
+    const val ICONS = "icons"
 
     fun read(extra: Map<String, String>): WeatherSettings {
         val name = extra[CITY]?.trim().orEmpty()
         val lat = extra[LAT]?.toDoubleOrNull()
         val lon = extra[LON]?.toDoubleOrNull()
         val ok = name.isNotEmpty() && lat != null && lon != null && validPlace(lat, lon)
-        return WeatherSettings(if (ok) WeatherCity(name, round2(lat!!), round2(lon!!)) else null)
+        return WeatherSettings(if (ok) WeatherCity(name, round2(lat!!), round2(lon!!)) else null, WeatherIcons.of(extra[ICONS]))
     }
+
+    fun withIcons(extra: Map<String, String>, icons: WeatherIcons): Map<String, String> = extra + (ICONS to icons.id)
 
     fun withCity(extra: Map<String, String>, city: WeatherCity?): Map<String, String> {
         val base = extra - CITY - LAT - LON
@@ -86,8 +101,6 @@ object WeatherSchedule {
     fun stale(report: WeatherReport, nowMs: Long): Boolean = nowMs - report.fetchedAtMs > STALE_MS
 }
 
-enum class LaterWhen { EVENING, MORNING }
-
 object WeatherPick {
     private const val TOLERANCE_SEC = 5_400L
 
@@ -98,14 +111,6 @@ object WeatherPick {
 
     private fun nearest(r: WeatherReport, targetSec: Long): WeatherHour? =
         r.hours.minByOrNull { Math.abs(it.epochSec - targetSec) }?.takeIf { Math.abs(it.epochSec - targetSec) <= TOLERANCE_SEC }
-
-    /** 20:00 today while local time is before 18:00, else 08:00 tomorrow. */
-    fun later(r: WeatherReport, nowMs: Long): Pair<LaterWhen, WeatherHour>? {
-        val l = local(r, nowMs)
-        val (w, at) = if (l.hour < 18) LaterWhen.EVENING to l.toLocalDate().atTime(20, 0)
-        else LaterWhen.MORNING to l.toLocalDate().plusDays(1).atTime(8, 0)
-        return nearest(r, epochOf(r, at))?.let { w to it }
-    }
 
     /** First whole hour after now, then every [stepH] hours; targets with no data are skipped. */
     fun nextHours(r: WeatherReport, nowMs: Long, count: Int, stepH: Int = 3): List<WeatherHour> {
@@ -124,16 +129,4 @@ object WeatherPick {
         val d: LocalDate = local(r, nowMs).toLocalDate()
         return r.days.filter { it.date >= d }.sortedBy { it.date }.take(count.coerceAtLeast(0))
     }
-}
-
-data class WeatherShow(val minMax: Boolean, val later: Boolean, val condText: Boolean, val hours: Int, val days: Int)
-
-fun weatherShow(size: BrickSize): WeatherShow = when (size) {
-    BrickSize.C1x1 -> WeatherShow(false, false, false, 0, 0)
-    BrickSize.C2x1 -> WeatherShow(true, false, false, 0, 0)
-    BrickSize.C3x1 -> WeatherShow(false, true, false, 0, 0)
-    BrickSize.S, BrickSize.C4x2, BrickSize.C3x3 -> WeatherShow(true, false, true, 3, 0)
-    BrickSize.M, BrickSize.C3x4 -> WeatherShow(true, false, true, 4, 0)
-    BrickSize.C4x4 -> WeatherShow(true, false, true, 4, 5)
-    BrickSize.L -> WeatherShow(true, false, true, 6, 5)
 }

@@ -162,6 +162,9 @@
     <!-- «Погода» (plan 3a) -->
     <string name="bricks_title_weather">Погода</string>
     <string name="bricks_set_weather_city">Город (если нет GPS)</string>
+    <string name="bricks_set_weather_icons">Иконки</string>
+    <string name="bricks_set_weather_icons_animated">Анимированные</string>
+    <string name="bricks_set_weather_icons_classic">Классические</string>
     <string name="bricks_weather_find">Найти</string>
     <string name="bricks_weather_clear">Сбросить</string>
     <string name="bricks_weather_city_found">Найдено: %1$s</string>
@@ -171,8 +174,6 @@
     <string name="bricks_weather_no_place">Нет места: укажите город</string>
     <string name="bricks_weather_offline">Нет связи</string>
     <string name="bricks_weather_updated">Обновлено %1$s</string>
-    <string name="bricks_weather_evening">Вечером</string>
-    <string name="bricks_weather_morning">Утром</string>
     <string name="bricks_weather_net_note">Координаты, округлённые до ~1 км, уходят в Open-Meteo раз в 30 минут, пока кирпичик на главной; название города — только когда вы нажимаете «Найти»</string>
     <string name="bricks_wx_clear">Ясно</string>
     <string name="bricks_wx_partly">Переменная облачность</string>
@@ -184,7 +185,21 @@
     <string name="bricks_wx_sleet">Мокрый снег</string>
     <string name="bricks_wx_snow">Снег</string>
     <string name="bricks_wx_thunder">Гроза</string>
+    <string name="bricks_wx_thunder_hail">Гроза с градом</string>
     <string name="bricks_wx_unknown">Нет данных</string>
+    <string name="bricks_wx_feels">Ощущается как %1$s</string>
+    <string name="bricks_wx_now">Сейчас</string>
+    <string name="bricks_wx_wind">%1$d м/с</string>
+    <string name="bricks_wx_storm_until">Гроза до %1$s</string>
+    <string name="bricks_wx_ice">Гололедица</string>
+    <string name="bricks_wx_frost">Сильный мороз</string>
+    <string name="bricks_wx_precip">Осадки %1$d%%</string>
+    <string name="bricks_wx_gusts">Порывы до %1$d м/с</string>
+    <string name="bricks_wx_uv">UV %1$d · %2$s</string>
+    <string name="bricks_wx_uv_moderate">умеренный</string>
+    <string name="bricks_wx_uv_high">высокий</string>
+    <string name="bricks_wx_uv_very_high">очень высокий</string>
+    <string name="bricks_wx_uv_extreme">экстремальный</string>
 
     <!-- plan 3b: new metrics, brick titles, value texts -->
     <string name="bricks_label_bat_diagSpread">Разброс ячеек (диагностика)</string>
