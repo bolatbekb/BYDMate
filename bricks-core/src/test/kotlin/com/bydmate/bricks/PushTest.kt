@@ -36,6 +36,9 @@ class PushTest {
         assertEquals(
             mapOf("a" to CellRect(6, 0, 4, 3), "s1" to CellRect(3, 0, 3, 2), "t" to CellRect(10, 0, 1, 1)), r)
     }
+    @Test fun placementOrderLargerFirst() = assertEquals(
+        mapOf("a" to CellRect(3, 0, 3, 2), "s1" to CellRect(0, 0, 3, 2), "t" to CellRect(6, 0, 1, 1)),
+        Push.plan(page(b("a", 9, 4, S), b("s1", 1, 0, S), b("t", 4, 0, C1x1)), "a", CellRect(3, 0, 3, 2)))
     @Test fun noRoomIsNull() = assertNull(Push.plan(fullPage(), "a", CellRect(1, 0, 3, 2)))
     @Test fun fullPageStillSwaps() = assertEquals(
         mapOf("a" to CellRect(3, 0, 3, 2), "b" to CellRect(0, 0, 3, 2)), Push.plan(fullPage(), "a", CellRect(3, 0, 3, 2)))
@@ -63,7 +66,7 @@ class PushTest {
     @Test fun randomLayoutsStayValid() {
         val rnd = Random(42)
         val sizes = BrickSize.entries
-        repeat(500) {
+        repeat(500) { round ->
             var pg = BrickPage("p", emptyList())
             repeat(2 + rnd.nextInt(7)) { n ->
                 val s = sizes[rnd.nextInt(sizes.size)]
@@ -75,14 +78,16 @@ class PushTest {
             val drag = pg.bricks[rnd.nextInt(pg.bricks.size)]
             val t = CellRect(rnd.nextInt(Grid.COLS - drag.rect.w + 1), rnd.nextInt(Grid.ROWS - drag.rect.h + 1), drag.rect.w, drag.rect.h)
             val plan = Push.plan(pg, drag.id, t) ?: return@repeat
+            val msg = "round $round target $t"
+            if (plan.isNotEmpty()) assertEquals(msg, t, plan[drag.id])
             val after = pg.bricks.map { br -> plan[br.id]?.let { br.copy(rect = it) } ?: br }
-            after.forEach { assertTrue(Grid.inBounds(it.rect)) }
-            for (i in after.indices) for (j in i + 1 until after.size) assertTrue(!Grid.overlaps(after[i].rect, after[j].rect))
+            after.forEach { assertTrue(msg, Grid.inBounds(it.rect)) }
+            for (i in after.indices) for (j in i + 1 until after.size) assertTrue(msg, !Grid.overlaps(after[i].rect, after[j].rect))
             pg.bricks.zip(after).forEach { (o, n) ->
-                assertEquals(o.id, n.id)
-                assertEquals(o.rect.w, n.rect.w)
-                assertEquals(o.rect.h, n.rect.h)
-                if (o.rect != n.rect) assertTrue(o.id == drag.id || Grid.overlaps(o.rect, t))
+                assertEquals(msg, o.id, n.id)
+                assertEquals(msg, o.rect.w, n.rect.w)
+                assertEquals(msg, o.rect.h, n.rect.h)
+                if (o.rect != n.rect) assertTrue(msg, o.id == drag.id || Grid.overlaps(o.rect, t))
             }
         }
     }
