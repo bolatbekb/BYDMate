@@ -2,12 +2,8 @@
 
 package com.bydmate.app.ui.home.bricks.wx
 
+import android.os.SystemClock
 import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
@@ -15,7 +11,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -33,23 +32,32 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import com.bydmate.bricks.WeatherCond
 import com.bydmate.bricks.WxArt
 import com.bydmate.bricks.wxArt
+import kotlinx.coroutines.delay
 import kotlin.math.min
 
 /**
  * A weather icon from the owner's mockups (the `*.dc.html` exports in `tmp/wx-mockups-src`, the `<g id="ic-…">` defs),
  * drawn in their 64 × 64 viewBox scaled to the largest centred square of [modifier] and clipped to it
  * like the inline SVG. With [animate] the hero's motion runs (rays turn 40 s, drops fall 1.5 s, the bolt
- * flashes 4 s, flakes drift 3.2 s, stars twinkle 3 s — the mockup CSS keyframes); without it the icon is
- * the still first frame and costs no frames. [alpha] fades the whole icon as one layer. The hero's drop
- * shadow and the `contentDescription` are the caller's.
+ * flashes 4 s, flakes drift 3.2 s, stars twinkle 3 s — the mockup CSS keyframes) in ~20 steps a second, in
+ * its own layer, so a step redraws only the icon, not the card or the home around it; without it the icon
+ * is the still first frame and costs no frames. [alpha] fades the whole icon as one layer. The hero's
+ * drop shadow and the `contentDescription` are the caller's.
  */
 @Composable
 fun WxArtIcon(art: WxArt, animate: Boolean, modifier: Modifier, alpha: Float = 1f) {
     val clock: State<Float>? = if (animate && art.moves) rememberWxClock() else null
-    val layer = if (alpha < 1f) Modifier.graphicsLayer { this.alpha = alpha } else Modifier
+    val layer = when {
+        alpha < 1f -> Modifier.graphicsLayer { this.alpha = alpha }
+        clock != null -> Modifier.graphicsLayer()
+        else -> Modifier
+    }
     Canvas(modifier.then(layer)) {
         val side = min(size.width, size.height)
         val k = side / VIEW
@@ -83,16 +91,25 @@ private val WxArt.moves: Boolean
 
 /**
  * One linear clock for every motion, in ms over [CYCLE_MS] — a common multiple of all the periods,
- * so each one wraps seamlessly. Read only in the draw phase: a tick redraws, never recomposes.
+ * so each one wraps seamlessly. It steps every [WX_TICK_MS] (~20 a second, not every vsync; the periods
+ * are unchanged) while the screen is started and keeps its place while it is not. Read only in the draw
+ * phase: a step redraws the icon's layer, never recomposes.
  */
 @Composable
-private fun rememberWxClock(): State<Float> =
-    rememberInfiniteTransition(label = "wxArt").animateFloat(
-        initialValue = 0f,
-        targetValue = CYCLE_MS,
-        animationSpec = infiniteRepeatable(tween(CYCLE_MS.toInt(), easing = LinearEasing)),
-        label = "wxClock",
-    )
+private fun rememberWxClock(): State<Float> {
+    val clock = remember { mutableFloatStateOf(0f) }
+    val owner = LocalLifecycleOwner.current
+    LaunchedEffect(owner) {
+        owner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            val start = SystemClock.elapsedRealtime() - clock.floatValue.toLong()
+            while (true) {
+                clock.floatValue = ((SystemClock.elapsedRealtime() - start) % CYCLE_MS.toLong()).toFloat()
+                delay(WX_TICK_MS)
+            }
+        }
+    }
+    return clock
+}
 
 /** Draws [art] in viewBox units at clock [t] (ms), or the still frame when [t] is null. */
 private fun DrawScope.drawArt(art: WxArt, t: Float?) = when (art) {
@@ -296,7 +313,8 @@ private fun there(p: Float): Float =
 private fun flashAlpha(t: Float?): Float {
     if (t == null) return 1f
     val p = phase(t, FLASH_MS, 0f)
-    val i = (1 until FLASH_AT.size).first { p <= FLASH_AT[it] }
+    var i = 1
+    while (i < FLASH_AT.size - 1 && p > FLASH_AT[i]) i++
     val f = (p - FLASH_AT[i - 1]) / (FLASH_AT[i] - FLASH_AT[i - 1])
     return FLASH_OP[i - 1] + (FLASH_OP[i] - FLASH_OP[i - 1]) * f
 }
@@ -356,6 +374,9 @@ private object WxShapes {
 }
 
 private const val VIEW = 64f
+
+/** The motion clock's step: 50 ms, ~20 frames a second. */
+private const val WX_TICK_MS = 50L
 
 private const val SPIN_MS = 40_000f
 private const val FALL_MS = 1_500f
