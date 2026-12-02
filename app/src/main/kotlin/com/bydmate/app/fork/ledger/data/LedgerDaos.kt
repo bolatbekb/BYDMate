@@ -101,6 +101,10 @@ interface LedgerSettingDao {
     @Query("SELECT value FROM ledger_settings WHERE `key` = :key")
     suspend fun get(key: String): String?
 
+    /** fork tank curve: these keys in one read (one consistent snapshot), re-read on any settings write. */
+    @Query("SELECT * FROM ledger_settings WHERE `key` IN (:keys)")
+    fun observe(keys: List<String>): Flow<List<LedgerSettingEntity>>
+
     @Upsert
     suspend fun set(e: LedgerSettingEntity)
 }
