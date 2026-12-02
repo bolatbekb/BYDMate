@@ -72,6 +72,7 @@ internal fun HomeStylePickerBlock() {
 @Composable
 private fun GraphiteWeatherRows() {
     val context = LocalContext.current
+    SettingDivider()
     SettingToggleRow(
         title = stringResource(R.string.home_gr_set_weather),
         description = stringResource(R.string.home_gr_set_weather_desc),
