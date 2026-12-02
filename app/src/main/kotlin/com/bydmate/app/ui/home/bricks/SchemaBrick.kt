@@ -41,10 +41,10 @@ import com.bydmate.bricks.BrickInstance
 import com.bydmate.bricks.BrickSize
 import com.bydmate.bricks.BrickTypeSpec
 import com.bydmate.bricks.BrickTypes
-import com.bydmate.bricks.Thresholds
 import com.bydmate.bricks.MetricValue
 import com.bydmate.bricks.MultiSummary
 import com.bydmate.bricks.SchemaPart
+import com.bydmate.bricks.Thresholds
 import com.bydmate.bricks.bodyOpen
 import com.bydmate.bricks.enabledKeys
 import com.bydmate.bricks.multiSummary

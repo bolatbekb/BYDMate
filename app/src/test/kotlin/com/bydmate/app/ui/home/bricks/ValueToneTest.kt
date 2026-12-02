@@ -33,4 +33,9 @@ class ValueToneTest {
     @Test fun noScaleKey() {
         assertNull(valueTone("bat.soc", null, Num(5.0), true))
     }
+
+    @Test fun multiIgnoresRule() {
+        val tyres = com.bydmate.bricks.MetricValue.Multi(listOf(20.0, 85.0, null, 30.0))
+        assertEquals(Tone.HOT, valueTone("tyre.temp", Thresholds(50.0, 70.0), tyres, true))
+    }
 }
