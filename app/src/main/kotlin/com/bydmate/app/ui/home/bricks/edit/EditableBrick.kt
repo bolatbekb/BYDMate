@@ -89,7 +89,7 @@ private val OUTLINE_LABEL = 44.sp
  * One brick in edit mode at [box] (dp) of a grid of [cell] (dp): it wobbles; a drag moves it, with the
  * cells it would land on outlined ([canLand] green, else red); on release [onDrop] gets those cells
  * and says whether the brick moved there, else it slides back. While dragging, [onHover] gets the cells
- * the drag is over when they change (null back on its own cells and at the end, before the drop). The
+ * the drag is over when they change (its own rect back on its own cells; null at the end, before the drop). The
  * brick stands shifted to [pushedTo] while a drag of another brick would push it there. A drag that starts on one of the four
  * corner handles resizes instead: the opposite corner (the anchor) stays, [snap] says which size the
  * outline shows for the cells the finger asks for (red when that want is blocked), and on release
@@ -198,7 +198,7 @@ internal fun EditableBrick(
                             change.consume()
                             held += amount
                             val at = held + back.value
-                            hover.at(rect, dropCell(rect, at.x, at.y, cellPx), hoverNow)
+                            hover.at(dropCell(rect, at.x, at.y, cellPx), hoverNow)
                         },
                         onDragEnd = {
                             val from = rect
