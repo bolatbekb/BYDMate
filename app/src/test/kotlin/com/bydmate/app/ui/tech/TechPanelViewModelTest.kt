@@ -8,6 +8,7 @@ import com.bydmate.app.data.dtc.DtcScanPhase
 import com.bydmate.app.data.dtc.DtcScanRepository
 import com.bydmate.app.data.dtc.DtcScanState
 import com.bydmate.app.data.nativestack.HybridTechFixture
+import com.bydmate.app.data.nativestack.MotorPresence
 import com.bydmate.app.data.nativestack.MotorSplit
 import com.bydmate.app.data.nativestack.motorSplitPercent
 import com.bydmate.app.domain.battery.AvgSoc
@@ -146,7 +147,11 @@ class TechPanelViewModelTest {
         coEvery { it.read() } returns answer
     }
 
-    // fork: one motor °C source — emptyPresenceStore() and the motorPresence parameter removed (MotorTempsSourceTest)
+    private fun emptyPresenceStore() = object : com.bydmate.app.data.nativestack.MotorPresenceStore {
+        override fun load(): Set<String> = emptySet()
+        override fun save(absent: Set<String>) = Unit
+    }
+
     @Suppress("LongParameterList") // test factory: every override is optional
     private fun buildViewModel(
         battery: BatteryState? = null,
@@ -156,6 +161,7 @@ class TechPanelViewModelTest {
         kind: com.bydmate.app.data.nativestack.VehicleKind = com.bydmate.app.data.nativestack.VehicleKind.EV,
         carStatus: CarServiceStatus? = null,
         pm25: Pm25Reader = pm25Reader(null),
+        motorPresence: MotorPresence = MotorPresence(emptyPresenceStore()),
     ): TechPanelViewModel {
         val repo = mockk<BatteryStateRepository>()
         coEvery { repo.refresh() } returns (
@@ -169,8 +175,7 @@ class TechPanelViewModelTest {
             )
         every { charges.getAllCharges() } returns chargeLog
         val settings = settings().also { coEvery { it.getBatteryCapacity() } returns capacityKwh }
-        // fork: one motor °C source — no MotorPresence argument
-        return scoped(TechPanelViewModel(repo, avgProvider, settings, charges, com.bydmate.app.data.nativestack.kindMonitor(kind), carStatusReader(carStatus), dtcRepo(), pm25))
+        return scoped(TechPanelViewModel(repo, avgProvider, settings, charges, com.bydmate.app.data.nativestack.kindMonitor(kind), carStatusReader(carStatus), dtcRepo(), pm25, motorPresence))
     }
 
     // --- null mapping -------------------------------------------------------
@@ -275,8 +280,8 @@ class TechPanelViewModelTest {
 
     /**
      * Hybrid dump 2026-10-04: SoC 39% and the remaining-energy fid answers 0.0, never pushing an
-     * event. A pack holding charge cannot be empty, so the row is «—». (The rear inverter's 202 °C:
-     * fork, MotorTempsSourceTest — motor °C come from the one source now.)
+     * event. A pack holding charge cannot be empty, so the row is «—»; the rear inverter's 202 °C
+     * is «—» too, the rear motor's real 12 °C stays.
      */
     @Test
     fun `hybrid dump shows a dash for zero remaining energy and the impossible inverter temp`() = runTest {
@@ -289,10 +294,54 @@ class TechPanelViewModelTest {
         val state = vm.uiState.value
         assertEquals(39, state.soc)
         assertNull(state.remainKwh)
+        assertNull(state.inverterTempRear)
+        assertEquals(12, state.motorTempRear)
         assertTrue(state.showBatteryNow)
     }
 
-    // fork: the #426 absent-axle tests moved to fork/cells/motors/MotorTempsSourceTest (the one source of motor °C).
+    /** #426: a Qin L DM-i drive, the front motor spinning while the rear axle answers readable zeros. */
+    private fun rearAbsentPresence(): MotorPresence = MotorPresence(emptyPresenceStore()).also { presence ->
+        val driving = diParsData().copy(
+            motorRpmFront = 5000, motorRpmRear = 0, motorCurrentFront = 30f, motorCurrentRear = 0f,
+        )
+        for (t in 0L..24_000L step 2_000L) presence.onSnapshot(driving, t)
+    }
+
+    private val qinTemps = diParsData().copy(
+        motorTempFront = 20, motorTempRear = -36, inverterTempRear = 58,
+        motorRpmFront = 5000, motorRpmRear = 0, motorCurrentRear = 0f,
+    )
+
+    @Test
+    fun `rear motor and inverter show a dash once the rear axle is absent`() = runTest {
+        val presence = rearAbsentPresence()
+        assertTrue(presence.rearAbsent)
+        val vm = buildViewModel(motorPresence = presence)
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        liveDataFlow().value = qinTemps
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        val state = vm.uiState.value
+        assertNull(state.motorTempRear)
+        assertNull(state.inverterTempRear)
+        assertEquals(20, state.motorTempFront)
+        assertEquals(0, state.motorRpmRear)
+        assertTrue(state.showMotors)
+    }
+
+    @Test
+    fun `without a verdict every temperature passes as before`() = runTest {
+        val vm = buildViewModel()
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        liveDataFlow().value = qinTemps
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        val state = vm.uiState.value
+        assertEquals(-36, state.motorTempRear)
+        assertEquals(58, state.inverterTempRear)
+    }
 
     /** Leopard 3, 2026-09-23 on the car: SoC 63%, the BMS reports 42.9 kWh — shown as is. */
     @Test
@@ -331,8 +380,7 @@ class TechPanelViewModelTest {
         val avgProvider = mockk<AvgSocProvider>()
         coEvery { avgProvider.compute(any()) } returns AvgSoc(null, null)
 
-        // fork: one motor °C source — no MotorPresence argument
-        val vm = scoped(TechPanelViewModel(repo, avgProvider, settings(), mockk(relaxed = true), com.bydmate.app.data.nativestack.kindMonitor(), carStatusReader(null), dtcRepo(), pm25Reader(null)))
+        val vm = scoped(TechPanelViewModel(repo, avgProvider, settings(), mockk(relaxed = true), com.bydmate.app.data.nativestack.kindMonitor(), carStatusReader(null), dtcRepo(), pm25Reader(null), MotorPresence(emptyPresenceStore())))
         testDispatcher.scheduler.advanceUntilIdle()
 
         assertEquals(false, vm.uiState.value.autoserviceOnline)

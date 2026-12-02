@@ -11,7 +11,7 @@ import com.bydmate.app.data.dtc.DtcLabels
 import com.bydmate.app.data.dtc.DtcParser
 import com.bydmate.app.data.dtc.DtcSavedScan
 import com.bydmate.app.data.dtc.DtcScanRepository
-// fork: one motor °C source — MotorPresence import removed (moved to fork/cells/motors/MotorTempsSource)
+import com.bydmate.app.data.nativestack.MotorPresence
 import com.bydmate.app.data.nativestack.VehicleKindMonitor
 import com.bydmate.app.data.repository.ChargeRepository
 import com.bydmate.app.data.repository.SettingsRepository
@@ -43,7 +43,7 @@ class TechPanelViewModel @Inject constructor(
     private val carStatusReader: CarStatusReader,
     private val dtcScanRepository: DtcScanRepository,
     private val pm25Reader: Pm25Reader,
-    // fork: MotorPresence (#426) moved to fork/cells/motors/MotorTempsSource, the one source of motor °C
+    private val motorPresence: MotorPresence,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(TechPanelUiState())
@@ -143,8 +143,11 @@ class TechPanelViewModel @Inject constructor(
                             bmsMaxDischargeKw = data?.bmsMaxDischargeKw,
                             cellMin = data?.minCellVoltage,
                             cellMax = data?.maxCellVoltage,
-                            // fork: motor and inverter °C (and #426, a motor the car does not have) come from the
-                            // one source by the chosen car, fork/cells/motors/MotorTempsSource, applied by the card.
+                            // #426: a motor the car does not have reports made-up temperatures.
+                            motorTempFront = data?.motorTempFront?.takeUnless { motorPresence.frontAbsent },
+                            motorTempRear = data?.motorTempRear?.takeUnless { motorPresence.rearAbsent },
+                            inverterTempFront = data?.inverterTempFront?.takeUnless { motorPresence.frontAbsent },
+                            inverterTempRear = data?.inverterTempRear?.takeUnless { motorPresence.rearAbsent },
                             motorRpmFront = data?.motorRpmFront,
                             motorRpmRear = data?.motorRpmRear,
                             motorCurrentFront = data?.motorCurrentFront,
