@@ -21,6 +21,7 @@ class BrickIconsTest {
             "tyres" to R.drawable.gr_ic_wheel, "body" to R.drawable.gr_ic_car, "cabin" to R.drawable.gr_ic_seat,
             "health" to R.drawable.gr_ic_heart, "period" to R.drawable.gr_ic_clock, "navigator" to R.drawable.gr_ic_route,
             "photos" to R.drawable.gr_ic_car,
+            "speedo" to R.drawable.gr_ic_speed, "motors" to R.drawable.gr_ic_speed, "engine" to R.drawable.gr_ic_fuel,
         ).forEach { (type, icon) -> assertEquals(type, icon, brickIconRes(type, null)) }
     }
 }

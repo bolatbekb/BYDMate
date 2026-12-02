@@ -298,4 +298,12 @@
     <string name="bricks_set_photo_count">Photos in folder: %1$d</string>
     <string name="bricks_set_photo_empty">No photos in the folder — showing built-in ones</string>
     <string name="bricks_set_photo_no_access">No access to the folder — showing built-in ones</string>
+    <string name="bricks_label_phev_coolant">Coolant</string>
+    <string name="bricks_label_phev_fuelTrip">Trip fuel use</string>
+    <string name="bricks_label_phev_fuelWeek">Week fuel use</string>
+    <string name="bricks_unit_l100">L/100 km</string>
+    <string name="bricks_view_tacho">Tachometer</string>
+    <string name="bricks_title_speedo">Speedometer</string>
+    <string name="bricks_title_engine">Engine</string>
+    <string name="bricks_title_motors">Electric motors</string>
 </resources>

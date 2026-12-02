@@ -6,6 +6,7 @@ import com.bydmate.app.data.repository.SettingsRepository
 import com.bydmate.app.data.repository.TripRepository
 import com.bydmate.app.domain.cost.CostCalculator
 import com.bydmate.app.fork.alerts.center.AlertCenter
+import com.bydmate.app.fork.cells.coolant.CoolantReader
 import com.bydmate.app.fork.cells.data.CellRepository
 import com.bydmate.app.fork.cells.data.CellsSettings
 import dagger.hilt.EntryPoint
@@ -24,4 +25,5 @@ interface BricksDataEntryPoint {
     fun chargeRepository(): ChargeRepository
     fun tripRepository(): TripRepository
     fun settingsRepository(): SettingsRepository
+    fun coolantReader(): CoolantReader
 }

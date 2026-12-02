@@ -298,4 +298,12 @@
     <string name="bricks_set_photo_count">Фото в папке: %1$d</string>
     <string name="bricks_set_photo_empty">В папке нет фото — показаны встроенные</string>
     <string name="bricks_set_photo_no_access">Нет доступа к папке — показаны встроенные</string>
+    <string name="bricks_label_phev_coolant">ОЖ</string>
+    <string name="bricks_label_phev_fuelTrip">Расход за поездку</string>
+    <string name="bricks_label_phev_fuelWeek">Расход за неделю</string>
+    <string name="bricks_unit_l100">л/100 км</string>
+    <string name="bricks_view_tacho">Тахометр</string>
+    <string name="bricks_title_speedo">Спидометр</string>
+    <string name="bricks_title_engine">ДВС</string>
+    <string name="bricks_title_motors">Электромоторы</string>
 </resources>

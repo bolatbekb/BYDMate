@@ -20,6 +20,7 @@ import com.bydmate.app.ui.home.DayMileage
 import com.bydmate.app.ui.home.graphite.GraphiteViewModel
 import com.bydmate.app.ui.tech.TyrePressureUnit
 import com.bydmate.bricks.ExtraNeed
+import com.bydmate.bricks.litresPer100
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -29,6 +30,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
@@ -41,6 +43,12 @@ private const val CLOCK_TICK_MS = 60_000L
 
 /** How far back the last completed charge is looked for. */
 private const val LAST_CHARGE_WINDOW_MS = 90L * 24 * 60 * 60 * 1000
+
+/** How often the coolant is read while shown: the «Топливо» card's pace. */
+private const val COOLANT_POLL_MS = 5_000L
+
+/** The week of `phev.fuelWeek`: trips started this far back. */
+private const val FUEL_WEEK_MS = 7L * 24 * 60 * 60 * 1000
 
 /** A completed charge row (ChargeEntity.status). */
 private const val COMPLETED = "COMPLETED"
@@ -59,6 +67,8 @@ class BrickExtraSources(
     val lastCharge: Flow<ChargeLite?>,
     val todayKm: Flow<Double?>,
     val clock: Flow<Long>,
+    val coolant: Flow<Int?> = flowOf(null),
+    val fuelWeek: Flow<Double?> = flowOf(null),
 ) {
     companion object {
         val NONE = BrickExtraSources(
@@ -79,6 +89,8 @@ fun brickExtrasFlow(needs: Set<ExtraNeed>, src: BrickExtraSources): Flow<BrickEx
         part(ExtraNeed.LAST_CHARGE, src.lastCharge),
         part(ExtraNeed.TODAY, src.todayKm),
         part(ExtraNeed.CLOCK, src.clock),
+        part(ExtraNeed.COOLANT, src.coolant),
+        part(ExtraNeed.FUEL_WEEK, src.fuelWeek),
     )
     return combine(parts) { v ->
         BrickExtras(
@@ -90,6 +102,8 @@ fun brickExtrasFlow(needs: Set<ExtraNeed>, src: BrickExtraSources): Flow<BrickEx
             lastCharge = v[5] as ChargeLite?,
             todayKm = v[6] as Double?,
             tickMs = v[7] as Long? ?: 0L,
+            coolantC = v[8] as Int?,
+            fuelWeekL100 = v[9] as Double?,
         )
     }
 }
@@ -163,6 +177,37 @@ internal fun tripRateFlow(
     }
 }
 
+/**
+ * Coolant °C, read every [pollMs] by [read] (the existing [com.bydmate.app.fork.cells.coolant.CoolantReader],
+ * a getInt only) while [leopard5] holds; null elsewhere, without a single read. A failed read is null.
+ */
+@OptIn(ExperimentalCoroutinesApi::class)
+internal fun coolantFlow(
+    leopard5: Flow<Boolean>,
+    pollMs: Long = COOLANT_POLL_MS,
+    read: suspend () -> Int?,
+): Flow<Int?> = leopard5.distinctUntilChanged().flatMapLatest { on ->
+    if (!on) {
+        flowOf(null)
+    } else {
+        flow {
+            while (true) {
+                emit(
+                    try {
+                        read()
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (@Suppress("TooGenericExceptionCaught") e: Exception) { // a failed read is «—»
+                        Log.w(TAG, "coolant failed", e)
+                        null
+                    },
+                )
+                delay(pollMs)
+            }
+        }
+    }
+}
+
 /** The live extra sources, from the existing repositories and the Graphite home's range inputs (Ruling 18). */
 fun bricksExtraSources(context: Context, graphite: GraphiteViewModel): BrickExtraSources {
     val ep = entryPoint(context)
@@ -172,6 +217,8 @@ fun bricksExtraSources(context: Context, graphite: GraphiteViewModel): BrickExtr
     val dtc = ep.dtcScanRepository()
     val alerts = ep.alertCenter()
     val charges = ep.chargeRepository()
+    val coolant = ep.coolantReader()
+    val trips = ep.tripRepository()
     return BrickExtraSources(
         tripRate = tripRateFlow(TrackingService.sessionStartedAt, cost.pricingVersion) { cost.tripRateAt(it) }
             .flowOn(Dispatchers.IO),
@@ -195,6 +242,15 @@ fun bricksExtraSources(context: Context, graphite: GraphiteViewModel): BrickExtr
                 delay(CLOCK_TICK_MS)
             }
         },
+        coolant = coolantFlow(cells.config.map { it.profile == CarProfile.LEOPARD5_318 }) { coolant.readC() }
+            .flowOn(Dispatchers.IO),
+        // Trips since a week before the subscription; each new trip re-reads, the window from that moment.
+        fuelWeek = flow {
+            emitAll(
+                trips.getTripsByDateRange(System.currentTimeMillis() - FUEL_WEEK_MS, Long.MAX_VALUE)
+                    .map { list -> litresPer100(list.map(::tripLite), System.currentTimeMillis()) },
+            )
+        }.retrying("fuel week", null).flowOn(Dispatchers.IO),
     )
 }
 

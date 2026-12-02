@@ -298,4 +298,12 @@
     <string name="bricks_set_photo_count">文件夹中的照片：%1$d</string>
     <string name="bricks_set_photo_empty">文件夹中没有照片 — 显示内置照片</string>
     <string name="bricks_set_photo_no_access">无法访问文件夹 — 显示内置照片</string>
+    <string name="bricks_label_phev_coolant">冷却液</string>
+    <string name="bricks_label_phev_fuelTrip">本次行程油耗</string>
+    <string name="bricks_label_phev_fuelWeek">本周油耗</string>
+    <string name="bricks_unit_l100">L/100 km</string>
+    <string name="bricks_view_tacho">转速表</string>
+    <string name="bricks_title_speedo">车速表</string>
+    <string name="bricks_title_engine">发动机</string>
+    <string name="bricks_title_motors">电机</string>
 </resources>

@@ -4,10 +4,12 @@ import com.bydmate.app.data.dtc.DtcSavedScan
 import com.bydmate.app.data.local.entity.ChargeEntity
 import com.bydmate.app.data.nativestack.VehicleKind
 import com.bydmate.app.data.remote.DiParsData
+import com.bydmate.app.demo.DemoCar
 import com.bydmate.app.fork.bricks.data.BrickExtraSources
 import com.bydmate.app.fork.bricks.data.brickExtrasFlow
 import com.bydmate.app.fork.bricks.data.cellsReading
 import com.bydmate.app.fork.bricks.data.chargeLite
+import com.bydmate.app.fork.bricks.data.coolantFlow
 import com.bydmate.app.fork.bricks.data.dtcCount
 import com.bydmate.app.fork.bricks.data.retryDelayMs
 import com.bydmate.app.fork.bricks.data.retrying
@@ -174,5 +176,40 @@ class BrickExtrasTest {
             setOf("trip.cost"), src, EmptyCoroutineContext,
         ).first()
         assertEquals(mapOf("trip.cost" to MetricValue.Money(2.0, "BYN")), values)
+    }
+
+    @Test fun coolantPolledOnlyOnLeopard5() = runTest {
+        var reads = 0
+        val off = coolantFlow(flowOf(false), pollMs = 10L) { reads++; 85 }.first()
+        assertNull(off)
+        assertEquals(0, reads)
+        assertEquals(85, coolantFlow(flowOf(true), pollMs = 10L) { reads++; 85 }.first())
+        assertEquals(1, reads)
+        // a failed read is null, not a crash
+        assertNull(coolantFlow(flowOf(true), pollMs = 10L) { throw IOException("helper") }.first())
+    }
+
+    @Test fun coolantAndFuelWeekFromExtras() = runTest {
+        val src = BrickExtraSources.NONE.let {
+            BrickExtraSources(
+                it.tripRate, it.range, it.cells, it.dtcCount, it.alertCount, it.lastCharge, it.todayKm, it.clock,
+                coolant = flowOf(85), fuelWeek = flowOf(5.8),
+            )
+        }
+        val e = brickExtrasFlow(setOf(ExtraNeed.COOLANT, ExtraNeed.FUEL_WEEK), src).first()
+        assertEquals(MetricValue.Num(85.0), MetricSources.read("phev.coolant", inputs(extras = e)))
+        assertEquals(MetricValue.Num(5.8), MetricSources.read("phev.fuelWeek", inputs(extras = e)))
+        assertNull(brickExtrasFlow(emptySet(), src).first().coolantC)
+    }
+
+    @Test fun fuelTripWiredThroughValuesFlow() = runTest {
+        fun live(fuel: Double) = DemoCar.snapshot(now).copy(fuelTotalL = fuel)
+        val baseline = FuelTripBaseline()
+        suspend fun at(km: Double, fuel: Double) = brickValuesFlow(
+            flowOf(DashboardUiState()), flowOf(live(fuel)), flowOf(km), flowOf(null), flowOf(null),
+            setOf("phev.fuelTrip"), BrickExtraSources.NONE, EmptyCoroutineContext, baseline,
+        ).first()
+        assertEquals(mapOf("phev.fuelTrip" to null), at(0.0, 50.0))
+        assertEquals(mapOf("phev.fuelTrip" to MetricValue.Num(5.0)), at(20.0, 51.0))
     }
 }

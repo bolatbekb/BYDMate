@@ -298,4 +298,12 @@
     <string name="bricks_set_photo_count">Fotos na pasta: %1$d</string>
     <string name="bricks_set_photo_empty">Sem fotos na pasta — mostrando as integradas</string>
     <string name="bricks_set_photo_no_access">Sem acesso à pasta — mostrando as integradas</string>
+    <string name="bricks_label_phev_coolant">Arrefecimento</string>
+    <string name="bricks_label_phev_fuelTrip">Consumo na viagem</string>
+    <string name="bricks_label_phev_fuelWeek">Consumo na semana</string>
+    <string name="bricks_unit_l100">L/100 km</string>
+    <string name="bricks_view_tacho">Conta-giros</string>
+    <string name="bricks_title_speedo">Velocímetro</string>
+    <string name="bricks_title_engine">Motor a combustão</string>
+    <string name="bricks_title_motors">Motores elétricos</string>
 </resources>

@@ -2,7 +2,7 @@
 
 package com.bydmate.bricks
 
-enum class ExtraNeed { TARIFF, RANGE, CELLS, DTC, ALERTS, LAST_CHARGE, TODAY, CLOCK }
+enum class ExtraNeed { TARIFF, RANGE, CELLS, DTC, ALERTS, LAST_CHARGE, TODAY, CLOCK, COOLANT, FUEL_WEEK }
 
 /** Which lazy extra sources the metrics on screen need (Ruling 17). */
 fun extraNeeds(keys: Set<String>): Set<ExtraNeed> = keys.mapNotNullTo(HashSet()) {
@@ -15,6 +15,8 @@ fun extraNeeds(keys: Set<String>): Set<ExtraNeed> = keys.mapNotNullTo(HashSet())
         "charge.soc", "charge.gained", "charge.duration", "charge.cost" -> ExtraNeed.LAST_CHARGE
         "period.todayKm" -> ExtraNeed.TODAY
         "trip.duration", "trip.avgSpeed" -> ExtraNeed.CLOCK
+        "phev.coolant" -> ExtraNeed.COOLANT
+        "phev.fuelWeek" -> ExtraNeed.FUEL_WEEK
         else -> null
     }
 }

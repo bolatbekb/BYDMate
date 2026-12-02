@@ -246,10 +246,11 @@ class MetricSourcesTest {
             tripRate = 0.2, range = RangeInputs(ConsumptionModel(), tankL = 60.0, capacityKwh = 60.0, reservePct = 20),
             cells = CellsReading(10, 20, 25), dtcCount = 0, alertCount = 0,
             lastCharge = ChargeLite(20.0, 80, now - 3_600_000L, now, 5.0), todayKm = 12.3,
+            coolantC = 85, fuelWeekL100 = 5.8,
         )
         val i = inputs(
             state = state, live = live, tripKm = 12.0, tripKwh = 2.0, started = now - 600_000L, extras = extras,
-        )
+        ).copy(fuelTripL100 = 6.5)
         Metrics.ALL.forEach { assertNotNull(it.key, MetricSources.read(it.key, i)) }
     }
 
