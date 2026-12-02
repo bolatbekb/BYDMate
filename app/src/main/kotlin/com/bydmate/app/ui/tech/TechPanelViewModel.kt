@@ -11,6 +11,7 @@ import com.bydmate.app.data.dtc.DtcLabels
 import com.bydmate.app.data.dtc.DtcParser
 import com.bydmate.app.data.dtc.DtcSavedScan
 import com.bydmate.app.data.dtc.DtcScanRepository
+// fork: one motor °C source — MotorPresence import removed (moved to fork/cells/motors/MotorTempsSource)
 import com.bydmate.app.data.nativestack.VehicleKindMonitor
 import com.bydmate.app.data.repository.ChargeRepository
 import com.bydmate.app.data.repository.SettingsRepository

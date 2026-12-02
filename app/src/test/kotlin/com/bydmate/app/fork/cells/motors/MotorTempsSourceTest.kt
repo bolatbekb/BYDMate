@@ -93,9 +93,10 @@ class MotorTempsSourceTest {
         assertEquals(after, reads)
     }
 
-    @Test fun `a throwing reader is dashes, not a crash`() = runTest {
+    @Test fun `a throwing reader is dashes, not a crash, and polling goes on`() = runTest {
+        var reads = 0
         val reader = object : MotorTempsReader {
-            override suspend fun read(): MotorTemps? = error("helper down")
+            override suspend fun read(): MotorTemps? { reads++; error("helper down") }
         }
         val source = MotorTempsSource(
             flowOf(CarProfile.LEOPARD5_318), flowOf(null), reader, { false }, { false }, backgroundScope, pollMs = 1_000L,
@@ -103,6 +104,28 @@ class MotorTempsSourceTest {
         val job = launch(UnconfinedTestDispatcher(testScheduler)) { source.temps.collect { } }
         advanceTimeBy(2_500L)
         assertEquals(MotorTemps.NONE, source.temps.value)
+        assertEquals(true, reads >= 2)
+        job.cancel()
+    }
+
+    @Test fun `switching to the leopard 5 shows dashes until the first reply, not the old live values`() = runTest {
+        val gate = kotlinx.coroutines.CompletableDeferred<MotorTemps?>()
+        val reader = object : MotorTempsReader {
+            override suspend fun read(): MotorTemps? = gate.await()
+        }
+        val profile = MutableStateFlow(CarProfile.NONE)
+        val live = MutableStateFlow<DiParsData?>(
+            DemoCar.snapshot(0L).copy(motorTempFront = 52, inverterTempFront = 44, motorTempRear = 61, inverterTempRear = 47),
+        )
+        val source = MotorTempsSource(profile, live, reader, { false }, { false }, backgroundScope, pollMs = 1_000L)
+        val job = launch(UnconfinedTestDispatcher(testScheduler)) { source.temps.collect { } }
+        assertEquals(MotorTemps(44, 52, 47, 61), source.temps.first { it.motorFront == 52 })
+
+        profile.value = CarProfile.LEOPARD5_318
+        testScheduler.runCurrent()
+        assertEquals(MotorTemps.NONE, source.temps.value) // the reader is still suspended
+        gate.complete(MotorTemps(26, 37, 30, 39))
+        assertEquals(MotorTemps(26, 37, 30, 39), source.temps.first { it.motorFront == 37 })
         job.cancel()
     }
 }

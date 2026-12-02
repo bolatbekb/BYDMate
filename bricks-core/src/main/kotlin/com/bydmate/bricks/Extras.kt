@@ -2,7 +2,7 @@
 
 package com.bydmate.bricks
 
-enum class ExtraNeed { TARIFF, RANGE, CELLS, DTC, ALERTS, LAST_CHARGE, TODAY, CLOCK, COOLANT, FUEL_WEEK, MOTOR_TEMPS }
+enum class ExtraNeed { TARIFF, RANGE, CELLS, DTC, ALERTS, LAST_CHARGE, TODAY, CLOCK, COOLANT, FUEL_WEEK, MOTOR_TEMPS } // fork: one motor °C source (MOTOR_TEMPS)
 
 /** Which lazy extra sources the metrics on screen need (Ruling 17). */
 fun extraNeeds(keys: Set<String>): Set<ExtraNeed> = keys.mapNotNullTo(HashSet()) {
@@ -17,7 +17,7 @@ fun extraNeeds(keys: Set<String>): Set<ExtraNeed> = keys.mapNotNullTo(HashSet())
         "trip.duration", "trip.avgSpeed" -> ExtraNeed.CLOCK
         "phev.coolant" -> ExtraNeed.COOLANT
         "phev.fuelWeek" -> ExtraNeed.FUEL_WEEK
-        "drive.motorTempF", "drive.motorTempR", "drive.invTempF", "drive.invTempR" -> ExtraNeed.MOTOR_TEMPS
+        "drive.motorTempF", "drive.motorTempR", "drive.invTempF", "drive.invTempR" -> ExtraNeed.MOTOR_TEMPS // fork: one motor °C source
         else -> null
     }
 }

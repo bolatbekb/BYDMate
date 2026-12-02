@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 
 private const val POLL_MS = 3_000L
@@ -25,7 +26,7 @@ private const val TAG = "MotorTempsSource"
  * the car chosen in the battery diagnostics settings ([profile]): the Leopard 5 polls [reader] (frame 0x4DA) every
  * [pollMs], only while someone collects [temps]; any other car maps [live] (the author's fids). The choice itself
  * is [motorTempsFor]. [frontAbsent] / [rearAbsent]: the #426 verdict of
- * [com.bydmate.app.data.nativestack.MotorPresence]. One per process (CellsModule), shared by all collectors.
+ * [com.bydmate.app.data.nativestack.MotorPresence]. One per process (MotorTempsModule), shared by all collectors.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @Suppress("LongParameterList") // the profile, the two inputs, the #426 verdict and the plumbing
@@ -42,13 +43,14 @@ class MotorTempsSource(
     val temps: StateFlow<MotorTemps> = profile.distinctUntilChanged()
         .flatMapLatest { p ->
             if (p == CarProfile.LEOPARD5_318) {
-                poll().map { motorTempsFor(p, null, it) }
+                // dashes until the first reply, never the previous car's values
+                poll().onStart { emit(null) }.map { motorTempsFor(p, null, it) }
             } else {
                 live.map { motorTempsFor(p, it, null, frontAbsent(), rearAbsent()) }
             }
         }
         .distinctUntilChanged()
-        .stateIn(scope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), MotorTemps.NONE)
+        .stateIn(scope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS, replayExpirationMillis = 0), MotorTemps.NONE)
 
     /** A failed or throwing read is null (dashes), never a crash. */
     private fun poll(): Flow<MotorTemps?> = flow {

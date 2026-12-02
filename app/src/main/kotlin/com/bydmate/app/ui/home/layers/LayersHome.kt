@@ -54,7 +54,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.bydmate.app.R
 import com.bydmate.app.fork.cells.coolant.CoolantViewModel
-import com.bydmate.app.fork.cells.motors.MotorTempsViewModel
+import com.bydmate.app.fork.cells.motors.MotorTempsViewModel // fork: one motor °C source
 import com.bydmate.app.fork.cells.motors.denoiseMotorRpm
 import com.bydmate.app.fork.range.RealRangePredictor
 import com.bydmate.app.service.TrackingService
@@ -136,7 +136,7 @@ private val Chrome = Brush.verticalGradient(
 fun LayersHome(
     data: HomeData,
     gvm: GraphiteViewModel = hiltViewModel(),
-    motorsVm: MotorTempsViewModel = hiltViewModel(),
+    motorsVm: MotorTempsViewModel = hiltViewModel(), // fork: one motor °C source
     coolantVm: CoolantViewModel = hiltViewModel(),
 ) {
     val soh by gvm.sohPercent.collectAsStateWithLifecycle()
@@ -224,7 +224,7 @@ fun LayersHome(
                 )
             }
             ClimateBlock(data, soh, Modifier.align(Alignment.TopEnd).padding(top = px(70), end = px(80)))
-            // the one source picks the car's own fids (Leopard 5: frame 0x4DA)
+            // fork: the one source picks the car's own fids (Leopard 5: frame 0x4DA)
             val temps = MotorTempsView(motorTemps.motorFront, motorTemps.inverterFront, motorTemps.motorRear, motorTemps.inverterRear)
             EnginesBlock(
                 engineRpm = data.engineRpm?.let(::abs).takeIf { hasFuel || it != null },

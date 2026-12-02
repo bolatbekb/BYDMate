@@ -146,6 +146,7 @@ class TechPanelViewModelTest {
         coEvery { it.read() } returns answer
     }
 
+    // fork: one motor °C source — emptyPresenceStore() and the motorPresence parameter removed (MotorTempsSourceTest)
     @Suppress("LongParameterList") // test factory: every override is optional
     private fun buildViewModel(
         battery: BatteryState? = null,
@@ -168,6 +169,7 @@ class TechPanelViewModelTest {
             )
         every { charges.getAllCharges() } returns chargeLog
         val settings = settings().also { coEvery { it.getBatteryCapacity() } returns capacityKwh }
+        // fork: one motor °C source — no MotorPresence argument
         return scoped(TechPanelViewModel(repo, avgProvider, settings, charges, com.bydmate.app.data.nativestack.kindMonitor(kind), carStatusReader(carStatus), dtcRepo(), pm25))
     }
 
@@ -329,6 +331,7 @@ class TechPanelViewModelTest {
         val avgProvider = mockk<AvgSocProvider>()
         coEvery { avgProvider.compute(any()) } returns AvgSoc(null, null)
 
+        // fork: one motor °C source — no MotorPresence argument
         val vm = scoped(TechPanelViewModel(repo, avgProvider, settings(), mockk(relaxed = true), com.bydmate.app.data.nativestack.kindMonitor(), carStatusReader(null), dtcRepo(), pm25Reader(null)))
         testDispatcher.scheduler.advanceUntilIdle()
 
