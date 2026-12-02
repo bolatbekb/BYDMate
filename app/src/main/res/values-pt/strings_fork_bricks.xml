@@ -171,8 +171,6 @@
     <string name="bricks_weather_no_place">Sem local: defina uma cidade</string>
     <string name="bricks_weather_offline">Sem ligação</string>
     <string name="bricks_weather_updated">Atualizado %1$s</string>
-    <string name="bricks_weather_evening">À noite</string>
-    <string name="bricks_weather_morning">De manhã</string>
     <string name="bricks_weather_net_note">Coordenadas arredondadas a ~1 km vão para o Open-Meteo a cada 30 minutos enquanto o bloco está no início; o nome da cidade só quando você toca em Procurar</string>
     <string name="bricks_wx_clear">Limpo</string>
     <string name="bricks_wx_partly">Parcialmente nublado</string>
@@ -185,6 +183,19 @@
     <string name="bricks_wx_snow">Neve</string>
     <string name="bricks_wx_thunder">Trovoada</string>
     <string name="bricks_wx_unknown">Sem dados</string>
+    <string name="bricks_wx_feels">Sensação de %1$s</string>
+    <string name="bricks_wx_now">Agora</string>
+    <string name="bricks_wx_wind">%1$d m/s</string>
+    <string name="bricks_wx_storm_until">Trovoada até às %1$s</string>
+    <string name="bricks_wx_ice">Gelo na estrada</string>
+    <string name="bricks_wx_frost">Frio intenso</string>
+    <string name="bricks_wx_precip">Precipitação %1$d%%</string>
+    <string name="bricks_wx_gusts">Rajadas até %1$d m/s</string>
+    <string name="bricks_wx_uv">UV %1$d · %2$s</string>
+    <string name="bricks_wx_uv_moderate">moderado</string>
+    <string name="bricks_wx_uv_high">elevado</string>
+    <string name="bricks_wx_uv_very_high">muito elevado</string>
+    <string name="bricks_wx_uv_extreme">extremo</string>
 
     <!-- plan 3b: new metrics, brick titles, value texts -->
     <string name="bricks_label_bat_diagSpread">Dispersão das células (diagnóstico)</string>

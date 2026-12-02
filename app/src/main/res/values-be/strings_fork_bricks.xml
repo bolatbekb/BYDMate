@@ -171,8 +171,6 @@
     <string name="bricks_weather_no_place">Няма месца: укажыце горад</string>
     <string name="bricks_weather_offline">Няма сувязі</string>
     <string name="bricks_weather_updated">Абноўлена %1$s</string>
-    <string name="bricks_weather_evening">Увечары</string>
-    <string name="bricks_weather_morning">Раніцай</string>
     <string name="bricks_weather_net_note">Каардынаты, акругленыя да ~1 км, ідуць у Open-Meteo раз у 30 хвілін, пакуль цаглінка на галоўнай; назва горада — толькі калі вы націскаеце «Знайсці»</string>
     <string name="bricks_wx_clear">Ясна</string>
     <string name="bricks_wx_partly">Пераменная воблачнасць</string>
@@ -185,6 +183,19 @@
     <string name="bricks_wx_snow">Снег</string>
     <string name="bricks_wx_thunder">Навальніца</string>
     <string name="bricks_wx_unknown">Няма даных</string>
+    <string name="bricks_wx_feels">Адчуваецца як %1$s</string>
+    <string name="bricks_wx_now">Зараз</string>
+    <string name="bricks_wx_wind">%1$d м/с</string>
+    <string name="bricks_wx_storm_until">Навальніца да %1$s</string>
+    <string name="bricks_wx_ice">Галалёдзіца</string>
+    <string name="bricks_wx_frost">Моцны мароз</string>
+    <string name="bricks_wx_precip">Ападкі %1$d%%</string>
+    <string name="bricks_wx_gusts">Парывы да %1$d м/с</string>
+    <string name="bricks_wx_uv">UV %1$d · %2$s</string>
+    <string name="bricks_wx_uv_moderate">умераны</string>
+    <string name="bricks_wx_uv_high">высокі</string>
+    <string name="bricks_wx_uv_very_high">вельмі высокі</string>
+    <string name="bricks_wx_uv_extreme">экстрэмальны</string>
 
     <!-- plan 3b: new metrics, brick titles, value texts -->
     <string name="bricks_label_bat_diagSpread">Разкід ячэек (дыягностыка)</string>

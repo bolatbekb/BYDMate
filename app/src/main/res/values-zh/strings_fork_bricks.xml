@@ -171,8 +171,6 @@
     <string name="bricks_weather_no_place">没有位置：请设置城市</string>
     <string name="bricks_weather_offline">无网络</string>
     <string name="bricks_weather_updated">更新于 %1$s</string>
-    <string name="bricks_weather_evening">晚上</string>
-    <string name="bricks_weather_morning">早上</string>
     <string name="bricks_weather_net_note">模块在主页上时，约 1 公里精度的坐标每 30 分钟发送给 Open-Meteo 一次；城市名称仅在您点击“查找”时发送</string>
     <string name="bricks_wx_clear">晴朗</string>
     <string name="bricks_wx_partly">多云间晴</string>
@@ -185,6 +183,19 @@
     <string name="bricks_wx_snow">下雪</string>
     <string name="bricks_wx_thunder">雷暴</string>
     <string name="bricks_wx_unknown">无数据</string>
+    <string name="bricks_wx_feels">体感 %1$s</string>
+    <string name="bricks_wx_now">现在</string>
+    <string name="bricks_wx_wind">%1$d 米/秒</string>
+    <string name="bricks_wx_storm_until">雷暴持续至 %1$s</string>
+    <string name="bricks_wx_ice">道路结冰</string>
+    <string name="bricks_wx_frost">严寒</string>
+    <string name="bricks_wx_precip">降水概率 %1$d%%</string>
+    <string name="bricks_wx_gusts">阵风达 %1$d 米/秒</string>
+    <string name="bricks_wx_uv">紫外线 %1$d · %2$s</string>
+    <string name="bricks_wx_uv_moderate">中等</string>
+    <string name="bricks_wx_uv_high">强</string>
+    <string name="bricks_wx_uv_very_high">很强</string>
+    <string name="bricks_wx_uv_extreme">极强</string>
 
     <!-- plan 3b: new metrics, brick titles, value texts -->
     <string name="bricks_label_bat_diagSpread">电芯压差（诊断）</string>
