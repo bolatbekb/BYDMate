@@ -30,8 +30,8 @@ android {
         // on DiLink Android 12 (requestLegacyExternalStorage works).
         // targetSdk 30+ would break listFiles() on /storage/emulated/0/energydata/
         targetSdk = 29
-        versionCode = 5301  // fork: author's code * 10 + fork build, never below an official build
-        versionName = "4.6.0.1"  // fork: author's version + fork build number
+        versionCode = 5302  // fork: author's code * 10 + fork build, never below an official build
+        versionName = "4.6.0.2"  // fork: author's version + fork build number
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
