@@ -210,7 +210,7 @@ class BrickExtrasTest {
             setOf("phev.fuelTrip"), BrickExtraSources.NONE, EmptyCoroutineContext, baseline,
         ).first()
         assertEquals(mapOf("phev.fuelTrip" to null), at(0.0, 50.0))
-        assertEquals(mapOf("phev.fuelTrip" to null), at(1.0, 50.5)) // the counter's first step: the baseline
-        assertEquals(mapOf("phev.fuelTrip" to MetricValue.Num(5.0)), at(21.0, 51.5))
+        assertEquals(mapOf("phev.fuelTrip" to null), at(1.0, 50.5)) // under 3 km from the first sample
+        assertEquals(mapOf("phev.fuelTrip" to MetricValue.Num(5.0)), at(20.0, 51.0))
     }
 }
