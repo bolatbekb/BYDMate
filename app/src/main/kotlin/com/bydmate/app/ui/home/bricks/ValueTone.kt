@@ -15,12 +15,15 @@ internal enum class Tone { ALARM, WARN, COLD, WARM, HOT }
 
 private val COLD_BLUE = Color(0xFF4DA3FF)
 
+/** Fixed, not the skin's accentOrange: on several skins that is amber (like WARN) or near the text colour. */
+private val WARM_ORANGE = Color(0xFFFB923C)
+
 /**
  * The tone of [v] for [key]: the brick's own rule (a [Thresholds] with a warn or an alarm limit) decides
- * alone; without one, and with [colorful] on, the fixed temperature scale does. Null is the usual colour.
+ * alone (rules judge numbers and ranges only, so a multi value ignores one); without one, and with [colorful] on, the fixed temperature scale does. Null is the usual colour.
  */
 internal fun valueTone(key: String, thresholds: Thresholds?, v: MetricValue?, colorful: Boolean): Tone? {
-    if (thresholds != null && (thresholds.warn != null || thresholds.alarm != null)) {
+    if (v !is MetricValue.Multi && thresholds != null && (thresholds.warn != null || thresholds.alarm != null)) {
         return when (thresholdLevel(thresholds, v)) {
             Level.ALARM -> Tone.ALARM
             Level.WARN -> Tone.WARN
@@ -43,7 +46,7 @@ internal fun toneColor(t: Tone?): Color? {
         Tone.ALARM, Tone.HOT -> p.socRed
         Tone.WARN -> p.socYellow
         Tone.COLD -> COLD_BLUE
-        Tone.WARM -> p.accentOrange
+        Tone.WARM -> WARM_ORANGE
         null -> null
     }
 }
