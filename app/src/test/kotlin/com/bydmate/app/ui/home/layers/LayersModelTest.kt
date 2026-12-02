@@ -44,7 +44,9 @@ class LayersModelTest {
     @Test
     fun `tank scale reads the curve's litres`() {
         // slices 2, 4 … 12 of 12 → 17, 33, 50, 67, 83, 100 %
-        assertEquals(listOf("12 л", "24 л", "36 л", "44 л", "52 л", "60 л"), LayersModel.tankScale(60.0, "л", bottomHeavy))
+        // «≈» where the curve is not yet confident (50 % is in the 50–60 % bin, then 67 %, 83 %);
+        // full is the tank volume itself, never an estimate
+        assertEquals(listOf("12 л", "24 л", "≈36 л", "≈44 л", "≈52 л", "60 л"), LayersModel.tankScale(60.0, "л", bottomHeavy))
         // no curve, or a stale one: the old labels
         assertEquals(LayersModel.tankScale(83.0, "л"), LayersModel.tankScale(83.0, "л", null))
         assertEquals(listOf("10 л", "20 л", "30 л", "40 л", "50 л", "60 л"), LayersModel.tankScale(60.0, "л", TankCurve(50.0, List(10) { 5.0 }, List(10) { 3 }, 0.0)))

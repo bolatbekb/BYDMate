@@ -1,6 +1,7 @@
 package com.bydmate.app.ui.home.layers
 
 import com.bydmate.bricks.TankCurve
+import com.bydmate.bricks.tankApproxMark
 import com.bydmate.bricks.tankCurveFor
 import com.bydmate.bricks.tankLitres
 import java.util.Locale
@@ -10,6 +11,9 @@ import kotlin.math.roundToInt
 internal object LayersModel {
     /** Number of scale labels by the tank: one by every odd slice of the 12. */
     const val TANK_LABELS = 6
+
+    /** A full tank: its litres are the tank volume, never an estimate. */
+    private const val FULL_PCT = 100
 
     /** kWh in the pack: the BMS figure when it reports one, else charge × capacity; null without either. */
     fun kwhHeld(remainKwh: Double?, socPercent: Int?, capacityKwh: Double?): Double? {
@@ -27,14 +31,20 @@ internal object LayersModel {
 
     /**
      * The labels by the odd slices, bottom up: litres at the top of slices 2, 4 … 12 of [tankL] (by the learned
-     * [curve] when there is one for this tank), or the percentage when the tank size is unknown.
+     * [curve] when there is one for this tank, «≈» where it is not yet confident), or the percentage when the
+     * tank size is unknown.
      */
     fun tankScale(tankL: Double?, litre: String, curve: TankCurve? = null): List<String> {
         val c = tankCurveFor(curve, tankL)
         return List(TANK_LABELS) { i ->
             val slices = (i + 1) * 2
             when {
-                c != null -> "${c.litresAt((slices * 100.0 / 12).roundToInt()).roundToInt()} $litre"
+                c != null -> {
+                    val pct = (slices * 100.0 / 12).roundToInt()
+                    // «≈» where the curve is not yet confident; full is the tank volume itself
+                    val mark = if (pct < FULL_PCT) tankApproxMark(pct, tankL, c) else ""
+                    "$mark${c.litresAt(pct).roundToInt()} $litre"
+                }
                 tankL != null && tankL > 0.0 -> "${(tankL * slices / 12).roundToInt()} $litre"
                 else -> "${slices * 100 / 12} %"
             }

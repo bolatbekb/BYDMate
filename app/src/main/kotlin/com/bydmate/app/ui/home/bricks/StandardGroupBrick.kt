@@ -45,6 +45,7 @@ import com.bydmate.app.fork.bricks.BricksHomeSettings
 import com.bydmate.app.ui.home.common.K
 import com.bydmate.app.ui.home.graphite.FitText
 import com.bydmate.app.ui.theme.SkinState
+import com.bydmate.bricks.APPROX_MARK
 import com.bydmate.bricks.BrickInstance
 import com.bydmate.bricks.BrickSettings
 import com.bydmate.bricks.BrickSize
@@ -120,7 +121,9 @@ internal fun digitMask(s: String): String = s.map { if (it.isDigit()) '0' else i
 /** What to fit the size to: the wider (in characters) of [text] and [template], digits masked; null for a word. */
 internal fun widerMask(text: String, template: String?): String? {
     if (template == null) return null
-    val a = digitMask(template)
+    // an estimate's «≈» (tank litres) widens the template too, else the number is fitted without it and cut off
+    val sample = if (text.startsWith(APPROX_MARK) && !template.startsWith(APPROX_MARK)) APPROX_MARK + template else template
+    val a = digitMask(sample)
     val b = digitMask(text)
     return if (b.length > a.length) b else a
 }
