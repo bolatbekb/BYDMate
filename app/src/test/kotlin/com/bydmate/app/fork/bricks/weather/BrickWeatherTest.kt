@@ -112,10 +112,32 @@ class BrickWeatherTest {
         assertEquals(5_000L, book.state.value[city.key]!!.report!!.fetchedAtMs)
     }
 
-    @Test fun prunesQueriesNoLongerInTheLayout() = runBlocking {
+    @Test fun prunesIssueOnlyStatesNoLongerInTheLayout() = runBlocking {
+        val book = WeatherBook(); val src = Fake()
+        book.tick(setOf(auto, city), null, 1_000L, src)
+        assertEquals(WeatherIssue.NO_PLACE, book.state.value[auto.key]?.issue)
+        book.tick(setOf(city), null, 2_000L, src)
+        assertEquals(setOf(city.key), book.state.value.keys)
+    }
+
+    @Test fun otherHomesReportSurvivesADifferentQuerySet() = runBlocking {
+        // Graphite card on GPS, «Конструктор» brick on its own city: switching homes ticks only one key.
+        val book = WeatherBook(); val src = Fake()
+        val day = 86_400_000L
+        book.tick(setOf(city), null, 0L, src)
+        assertTrue(book.tick(setOf(auto), 55.7558 to 37.6173, 1_000L, src))
+        assertEquals(setOf(auto.key, city.key), book.reports().keys)
+        assertEquals(55.79, book.reports()[city.key]?.now?.tempC)
+        // still kept just under 24 h; the cache a success writes is reports(), so it keeps the city too
+        book.tick(setOf(auto), 55.7558 to 37.6173, day - 1, src)
+        assertEquals(setOf(auto.key, city.key), book.reports().keys)
+    }
+
+    @Test fun reportOlderThanADayOffTheLayoutIsPruned() = runBlocking {
         val book = WeatherBook()
-        book.load(mapOf(city.key to report(1.0, 0L), "open-meteo|1.00,1.00" to report(1.0, 0L)))
-        book.tick(setOf(city), null, 1L, Fake())
+        val day = 86_400_000L
+        book.load(mapOf(city.key to report(1.0, day), "open-meteo|1.00,1.00" to report(1.0, 0L)))
+        book.tick(setOf(city), null, day, Fake())
         assertEquals(setOf(city.key), book.state.value.keys)
         assertEquals(setOf(city.key), book.reports().keys)
     }
