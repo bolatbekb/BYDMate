@@ -275,7 +275,10 @@ private const val CELL_GAP_DP = 6f
 private const val MIN_CELL_DP = 56f
 private const val MIN_COL_DP = 96f
 
-/** Shares of the dial's radius. Labels sit inside the ticks; the needle starts clear of the centre text. */
+/**
+ * Shares of the dial's radius. Labels sit inside the ticks; the needle runs over the tick ring only,
+ * clear of the labels (on the emulator a longer resting needle hid the «0»).
+ */
 private const val ARC_AT = 0.95f
 private const val ARC_W = 0.025f
 private const val RED_W = 0.06f
@@ -288,9 +291,9 @@ private const val LABEL_AT = 0.66f
 private const val LABEL_SHARE = 0.15f
 private const val LABEL_SHARE_LONG = 0.12f
 private const val LONG_LABEL = 3
-private const val NEEDLE_IN = 0.52f
-private const val NEEDLE_OUT = 0.90f
-private const val NEEDLE_W = 0.04f
+private const val NEEDLE_IN = 0.76f
+private const val NEEDLE_OUT = 0.96f
+private const val NEEDLE_W = 0.05f
 
 /** The centre text: width, and each line's top (from the centre) and height, as shares of the radius. */
 private const val CENTRE_W = 0.84f
@@ -299,7 +302,7 @@ private const val NUMBER_H = 0.38f
 private const val UNIT_TOP = 0.17f
 private const val UNIT_H = 0.15f
 /** «×1000» in the arc's bottom gap: below the arc ends (0.475), the end labels (≤ 0.41) and the resting
- * needle (≤ 0.45), narrower than the needle's reach across (± 0.45). */
+ * needle (≤ 0.51), clear of the needle at rest (x ≈ −0.83). */
 private const val MULT_TOP = 0.58f
 private const val MULT_H = 0.12f
 private const val MULT_W = 0.5f
