@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tank_trip_row">Бак %1$d%% → %2$d%%</string>
+    <string name="tank_curve_title">Крывая бака</string>
+    <plurals name="tank_curve_stats">
+        <item quantity="one">%1$d пункт, дакладнасць ±%2$s л</item>
+        <item quantity="few">%1$d пункты, дакладнасць ±%2$s л</item>
+        <item quantity="many">%1$d пунктаў, дакладнасць ±%2$s л</item>
+        <item quantity="other">%1$d пункта, дакладнасць ±%2$s л</item>
+    </plurals>
+    <string name="tank_curve_collecting">Збіраем даныя: патрэбныя паездкі на бензіне і запраўкі</string>
+    <string name="tank_curve_reset">Скінуць</string>
+    <string name="tank_curve_reset_confirm">Пачаць збор нанова?</string>
+    <string name="tank_curve_cancel">Адмена</string>
+    <string name="tank_curve_axis_litres">%1$s л</string>
+    <string name="tank_curve_legend_curve">рэальная крывая</string>
+    <string name="tank_curve_legend_linear" formatted="false">прамы разлік (аб\'ём × %)</string>
+    <string name="tank_curve_legend_sparse">мала даных (≈)</string>
+</resources>

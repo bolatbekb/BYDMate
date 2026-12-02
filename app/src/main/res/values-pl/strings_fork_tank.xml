@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tank_trip_row">Bak %1$d%% → %2$d%%</string>
+    <string name="tank_curve_title">Krzywa baku</string>
+    <plurals name="tank_curve_stats">
+        <item quantity="one">%1$d punkt, dokładność ±%2$s l</item>
+        <item quantity="few">%1$d punkty, dokładność ±%2$s l</item>
+        <item quantity="many">%1$d punktów, dokładność ±%2$s l</item>
+        <item quantity="other">%1$d punktu, dokładność ±%2$s l</item>
+    </plurals>
+    <string name="tank_curve_collecting">Zbieramy dane: potrzebne są jazdy na benzynie i tankowania</string>
+    <string name="tank_curve_reset">Resetuj</string>
+    <string name="tank_curve_reset_confirm">Zacząć zbieranie od nowa?</string>
+    <string name="tank_curve_cancel">Anuluj</string>
+    <string name="tank_curve_axis_litres">%1$s l</string>
+    <string name="tank_curve_legend_curve">rzeczywista krzywa</string>
+    <string name="tank_curve_legend_linear" formatted="false">obliczenie liniowe (pojemność × %)</string>
+    <string name="tank_curve_legend_sparse">mało danych (≈)</string>
+</resources>
