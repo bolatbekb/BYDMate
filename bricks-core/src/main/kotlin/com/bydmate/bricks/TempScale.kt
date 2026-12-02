@@ -10,6 +10,7 @@ object TempScale {
     private val outside = Bounds(0.0, 28.0, 35.0)
     private val battery = Bounds(10.0, 35.0, 45.0)
     private val motor = Bounds(0.0, 90.0, 105.0)
+    private val coolant = Bounds(40.0, 100.0, 110.0)
     private val tyre = Bounds(5.0, 60.0, 80.0)
 
     private val bounds: Map<String, Bounds> = mapOf(
@@ -21,6 +22,7 @@ object TempScale {
         "drive.motorTempR" to motor,
         "drive.invTempF" to motor,
         "drive.invTempR" to motor,
+        "phev.coolant" to coolant,
         "tyre.temp" to tyre,
     )
 

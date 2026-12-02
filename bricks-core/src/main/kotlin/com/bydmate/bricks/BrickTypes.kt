@@ -29,6 +29,9 @@ object BrickTypes {
     const val RANGE = "range"
     const val CHARGING = "charging"
     const val DRIVE = "drive"
+    const val SPEEDO = "speedo"
+    const val ENGINE = "engine"
+    const val MOTORS = "motors"
     const val TYRES = "tyres"
     const val BODY = "body"
     const val CABIN = "cabin"
@@ -58,6 +61,15 @@ object BrickTypes {
         id, keys(prefix), defaults.map { "$prefix.$it" }, standard, catalog, phevOnly,
         defaultViews = views.mapKeys { "$prefix.${it.key}" },
     )
+
+    /** A group brick over explicit full metric keys (they may span several prefixes); all enabled by default. */
+    private fun fixed(
+        id: String,
+        metrics: List<String>,
+        catalog: CatalogGroup,
+        views: Map<String, String>,
+        phevOnly: Boolean = false,
+    ) = BrickTypeSpec(id, metrics, metrics, standard, catalog, phevOnly, defaultViews = views)
 
     private fun plain(id: String, catalog: CatalogGroup, sizes: List<BrickSize> = BrickSize.entries) =
         BrickTypeSpec(id, emptyList(), emptyList(), standard, catalog, sizes = sizes)
@@ -94,6 +106,16 @@ object BrickTypes {
             DRIVE, "drive", CatalogGroup.CAR,
             listOf("speed", "gear", "mode", "power", "split", "motorTempF", "motorTempR", "accel", "brake"),
             mapOf("speed" to "graph15", "split" to "bar", "accel" to "bar", "brake" to "bar"),
+        ),
+        fixed(SPEEDO, listOf("drive.speed", "drive.gear", "drive.mode"), CatalogGroup.CAR, mapOf("drive.speed" to VIEW_TACHO)),
+        fixed(
+            ENGINE, listOf("phev.rpm", "phev.coolant", "phev.fuelTrip", "phev.fuelWeek"), CatalogGroup.PHEV,
+            mapOf("phev.rpm" to VIEW_TACHO), phevOnly = true,
+        ),
+        fixed(
+            MOTORS,
+            listOf("drive.rpmFront", "drive.rpmRear", "drive.motorTempF", "drive.motorTempR", "drive.invTempF", "drive.invTempR"),
+            CatalogGroup.CAR, mapOf("drive.rpmFront" to VIEW_TACHO),
         ),
         group(TYRES, "tyre", CatalogGroup.CAR, listOf("pressure", "temp")),
         group(BODY, "body", CatalogGroup.CAR, listOf("lock", "doors", "trunk", "frunk", "windows", "sunroof", "hood")),

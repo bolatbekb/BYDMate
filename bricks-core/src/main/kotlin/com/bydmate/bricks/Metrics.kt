@@ -39,6 +39,7 @@ const val VIEW_GRAPH60 = "graph60"
 const val VIEW_GAUGE = "gauge"
 const val VIEW_BAR = "bar"
 const val VIEW_RING = "ring"
+const val VIEW_TACHO = "tacho"
 
 private fun MetricDef.hasScale() = scaleMin != null && scaleMax != null
 
@@ -47,6 +48,7 @@ fun singleViews(def: MetricDef): List<String> = when (def.kind) {
         add(VIEW_NUMBER)
         if (def.graphable) addAll(listOf(VIEW_GRAPH5, VIEW_GRAPH15, VIEW_GRAPH60))
         if (def.hasScale()) addAll(listOf(VIEW_GAUGE, VIEW_BAR, VIEW_RING))
+        if (Tacho.scale(def.key) != null) add(VIEW_TACHO)
     }
     MetricKind.SPAN -> listOf(VIEW_NUMBER, VIEW_BAR)
     MetricKind.STATE -> listOf(VIEW_NUMBER)
@@ -191,6 +193,9 @@ object Metrics {
         m("phev.kmEv", P, N, availability = Availability.PHEV),
         m("phev.kmHev", P, N, availability = Availability.PHEV),
         m("phev.evShare", P, N, false, 0.0, 100.0, Availability.PHEV),
+        m("phev.coolant", P, N, availability = Availability.PHEV),
+        m("phev.fuelTrip", P, N, availability = Availability.PHEV),
+        m("phev.fuelWeek", P, N, availability = Availability.PHEV),
     )
 
     private val index = ALL.associateBy { it.key }
