@@ -29,6 +29,7 @@ import com.bydmate.app.ui.home.bricks.wx.WxFaceData
 import com.bydmate.app.ui.home.bricks.wx.WxGlowLayer
 import com.bydmate.app.ui.home.bricks.wx.WxMockFace
 import com.bydmate.app.ui.home.graphite.FitText
+import com.bydmate.app.ui.skin.family
 import com.bydmate.bricks.BrickInstance
 import com.bydmate.bricks.BrickSize
 import com.bydmate.bricks.SizeShape
@@ -60,6 +61,7 @@ fun WeatherBrick(instance: BrickInstance) {
     val is24 = remember(minute, context) { DateFormat.is24HourFormat(context) }
     val nowMs = remember(minute) { minute.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli() }
     val report = st?.report
+    val font = LocalBrickSkin.current.text.family()
     BrickCard {
         if (report == null) {
             val pad = if (size.shape == SizeShape.TINY) 8.dp else 14.dp
@@ -71,7 +73,7 @@ fun WeatherBrick(instance: BrickInstance) {
             val arrangement = wxArrangement(size)
             Box(Modifier.fillMaxSize()) {
                 WxGlowLayer(wxMood(report.now.cond, report.now.isDay), Modifier.matchParentSize(), arrangement)
-                WxMockFace(data, arrangement, Modifier.fillMaxSize(), rowCondition = size == BrickSize.C3x1)
+                WxMockFace(data, arrangement, font, Modifier.fillMaxSize(), rowCondition = size == BrickSize.C3x1)
             }
         }
     }

@@ -42,7 +42,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Constraints
@@ -52,7 +54,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.bydmate.app.R
 import com.bydmate.app.ui.home.bricks.amPmText
-import com.bydmate.app.ui.home.bricks.brickText
 import com.bydmate.app.ui.home.bricks.wxStamp
 import com.bydmate.app.ui.home.bricks.wxUpdatedText
 import com.bydmate.app.ui.home.common.K
@@ -88,12 +89,13 @@ internal data class WxRef(val w: Float, val h: Float, val pad: Float)
 /**
  * The mockup box each arrangement is designed in: FULL is the mockup card (408 × 258, padding 14); the
  * others are the same parts in the box their sizes need. Height decides on the bricks (they are wider
- * than the mockup; WIDE goes by h / 230); the width only scales a narrow one down. A ROW with the condition
- * needs more width.
+ * than the mockup; WIDE has the mockup's inner height 230 + 2 × 14 padding, so its parts match FULL's at the
+ * same height, and the inner width 600 its one row needs); the width only scales a narrow one down. A ROW
+ * with the condition needs more width.
  */
 internal fun wxRef(a: WxArrangement, rowCondition: Boolean = false): WxRef = when (a) {
     WxArrangement.FULL -> WxRef(408f, 258f, 14f)
-    WxArrangement.WIDE -> WxRef(560f, 230f, 14f)
+    WxArrangement.WIDE -> WxRef(628f, 258f, 14f)
     WxArrangement.TALL_HOURS -> WxRef(270f, 300f, 14f)
     WxArrangement.TALL -> WxRef(270f, 220f, 14f)
     WxArrangement.MAIN_PANEL -> WxRef(360f, 150f, 14f)
@@ -108,8 +110,13 @@ internal fun wxScale(a: WxArrangement, w: Float, h: Float, rowCondition: Boolean
     return min(w / ref.w, h / ref.h)
 }
 
-/** Mockup px to dp and to FitText sizes at the face's scale; text follows the dp size whatever the font scale. */
-private class Px(val s: Float, val fontScale: Float) {
+/**
+ * Mockup px to dp and to FitText sizes at the face's scale; text follows the dp size whatever the font scale.
+ * [font]: the home's text font (null: the system one).
+ */
+private class Px(val s: Float, val fontScale: Float, val font: FontFamily?) {
+    fun text(color: Color, weight: FontWeight, letterSpacing: TextUnit = TextUnit.Unspecified): TextStyle =
+        TextStyle(color = color, fontWeight = weight, fontFamily = font, letterSpacing = letterSpacing)
     fun dp(v: Float): Dp = (v * s).dp
     fun sp(v: Float): TextUnit = (v * s / fontScale).sp
     fun fit(v: Float): Float = v * s / fontScale / K
@@ -128,15 +135,18 @@ private const val HOURS_TALL = 2
  * the header (mood dot, «Погода», the alert chip), the hero (animated icon, temperature, condition, «ощущается
  * как»), the side panel (max/min, wind, humidity) and «Сейчас» plus the next hours. A part without data is
  * left out. Stale: muted temperatures and the fetch time instead of «ощущается»; no place: the hint there.
- * [rowCondition] adds the condition to ROW (3×1). The card and the glow ([WxGlowLayer]) are the caller's.
+ * [rowCondition] adds the condition to ROW (3×1). [font] is the home's text font (the bricks' skin, Graphite's).
+ * The card and the glow ([WxGlowLayer]) are the caller's.
  */
 @Composable
-fun WxMockFace(d: WxFaceData, arrangement: WxArrangement, modifier: Modifier, rowCondition: Boolean = false) {
+fun WxMockFace(
+    d: WxFaceData, arrangement: WxArrangement, font: FontFamily?, modifier: Modifier, rowCondition: Boolean = false,
+) {
     BoxWithConstraints(modifier) {
         val ref = wxRef(arrangement, rowCondition)
         val w = if (constraints.hasBoundedWidth) maxWidth.value else ref.w
         val h = if (constraints.hasBoundedHeight) maxHeight.value else ref.h
-        val u = Px(wxScale(arrangement, w, h, rowCondition), LocalDensity.current.fontScale)
+        val u = Px(wxScale(arrangement, w, h, rowCondition), LocalDensity.current.fontScale, font)
         val inner = Modifier.fillMaxSize().padding(u.dp(ref.pad))
         val spread = Arrangement.SpaceBetween
         when (arrangement) {
@@ -360,7 +370,7 @@ private const val SHADE_STRENGTH = 0.6f
 @Composable
 private fun Temp(d: WxFaceData, u: Px, size: Float, modifier: Modifier = Modifier) {
     val color = if (d.stale) WX_MUTED else WX_TEMP
-    val style = brickText(color, FontWeight.Light, u.sp(-1.5f * size / 54f))
+    val style = u.text(color, FontWeight.Light, u.sp(-1.5f * size / 54f))
     FitText(tempText(d.r.now.tempC), style, maxSize = u.fit(size), minSize = u.fit(size) * MIN_FIT, modifier = modifier)
 }
 
@@ -440,7 +450,7 @@ private fun windText(d: WxFaceData): String? =
 @Composable
 private fun MaxMin(today: WeatherDay, d: WxFaceData, u: Px) {
     val color = if (d.stale) WX_MUTED else WX_TEXT
-    val style = brickText(color, FontWeight.Medium)
+    val style = u.text(color, FontWeight.Medium)
     Row(horizontalArrangement = Arrangement.spacedBy(u.dp(8f))) {
         for ((arrow, tint, t) in listOf(Triple("↑", WX_MAX_ARROW, today.maxC), Triple("↓", WX_MIN_ARROW, today.minC))) {
             val text = buildAnnotatedString {
@@ -510,7 +520,7 @@ private fun HourCell(label: String, art: WxArt, temp: String, now: Boolean, d: W
 @Composable
 @Suppress("LongParameterList") // text, scale, size, colour, weight, place
 private fun Words(text: String, u: Px, size: Float, color: Color, weight: FontWeight, modifier: Modifier = Modifier) {
-    FitText(text, brickText(color, weight), maxSize = u.fit(size), minSize = u.fit(size) * MIN_FIT, modifier = modifier)
+    FitText(text, u.text(color, weight), maxSize = u.fit(size), minSize = u.fit(size) * MIN_FIT, modifier = modifier)
 }
 
 /** The name of a condition. */

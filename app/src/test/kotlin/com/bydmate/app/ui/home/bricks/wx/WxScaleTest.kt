@@ -18,5 +18,9 @@ class WxScaleTest {
         assertEquals(300f / 360f, withCondition, 1e-6f)
     }
 
-    @Test fun wideScalesByHeightOver230() = assertEquals(345f / 230f, wxScale(WxArrangement.WIDE, 1000f, 345f), 1e-6f)
+    /** WIDE in FULL's units: outer height 258 (inner 230 + 2 × 14), so equal heights give equal scales. */
+    @Test fun wideScalesLikeFullByHeight() {
+        assertEquals(345f / 258f, wxScale(WxArrangement.WIDE, 1000f, 345f), 1e-6f)
+        assertEquals(wxScale(WxArrangement.FULL, 1000f, 345f), wxScale(WxArrangement.WIDE, 1000f, 345f), 1e-6f)
+    }
 }
