@@ -88,7 +88,9 @@ private val OUTLINE_LABEL = 44.sp
 /**
  * One brick in edit mode at [box] (dp) of a grid of [cell] (dp): it wobbles; a drag moves it, with the
  * cells it would land on outlined ([canLand] green, else red); on release [onDrop] gets those cells
- * and says whether the brick moved there, else it slides back. A drag that starts on one of the four
+ * and says whether the brick moved there, else it slides back. While dragging, [onHover] gets the cells
+ * the drag is over when they change (its own rect back on its own cells; null at the end, before the drop). The
+ * brick stands shifted to [pushedTo] while a drag of another brick would push it there. A drag that starts on one of the four
  * corner handles resizes instead: the opposite corner (the anchor) stays, [snap] says which size the
  * outline shows for the cells the finger asks for (red when that want is blocked), and on release
  * [onResize] gets the shown size and the anchor if it differs from the brick's own. [content] is the brick itself, drawn at
@@ -96,13 +98,15 @@ private val OUTLINE_LABEL = 44.sp
  * edit keys, which may stand a little past the brick's edge) is drawn over the cover.
  */
 @Composable
-@Suppress("LongParameterList", "LongMethod") // the brick, where it is, its four rules and its two layers
+@Suppress("LongParameterList", "LongMethod") // the brick, where it is, its rules, its push and its two layers
 internal fun EditableBrick(
     brick: BrickInstance,
     box: BrickBox,
     cell: CellSize,
     canLand: (CellRect) -> Boolean,
     onDrop: (CellRect) -> Boolean,
+    onHover: (CellRect?) -> Unit,
+    pushedTo: CellRect?,
     snap: (anchor: Corner, wantW: Int, wantH: Int) -> AnchoredSnap,
     onResize: (BrickSize, anchor: Corner) -> Unit,
     content: @Composable () -> Unit,
@@ -118,7 +122,10 @@ internal fun EditableBrick(
     val rect by rememberUpdatedState(brick.rect)
     val land by rememberUpdatedState(canLand)
     val drop by rememberUpdatedState(onDrop)
+    val hoverNow by rememberUpdatedState(onHover)
+    val hover = remember { HoverTrack() }
     val cellPx by rememberUpdatedState(CellSize(cell.w * density, cell.h * density))
+    val shift = rememberPushShift(brick.rect, pushedTo, cellPx)
     val wobble = rememberWobble(brick.id)
     val p = SkinState.palette
     val resize = remember { ResizeState() }
@@ -170,8 +177,9 @@ internal fun EditableBrick(
     ) {
         Box(
             Modifier.fillMaxSize().graphicsLayer {
-                translationX = held.x + back.value.x
-                translationY = held.y + back.value.y
+                val pushed = shift()
+                translationX = held.x + back.value.x + pushed.x
+                translationY = held.y + back.value.y + pushed.y
                 rotationZ = if (dragging || resize.handle != null) 0f else wobble.value
             },
         ) {
@@ -189,11 +197,15 @@ internal fun EditableBrick(
                         onDrag = { change, amount ->
                             change.consume()
                             held += amount
+                            val at = held + back.value
+                            hover.at(dropCell(rect, at.x, at.y, cellPx), hoverNow)
                         },
                         onDragEnd = {
                             val from = rect
                             val at = held + back.value
                             val to = dropCell(from, at.x, at.y, cellPx)
+                            // The preview goes in the same frame as the drop lands (or the brick slides back).
+                            hover.end(hoverNow)
                             // The brick now stands on its new cells: keep it where the finger left it.
                             val rest = if (to != from && drop(to)) {
                                 at - Offset((to.col - from.col) * cellPx.w, (to.row - from.row) * cellPx.h)
@@ -202,7 +214,10 @@ internal fun EditableBrick(
                             }
                             slideBack(rest)
                         },
-                        onDragCancel = { slideBack(held + back.value) },
+                        onDragCancel = {
+                            hover.end(hoverNow)
+                            slideBack(held + back.value)
+                        },
                     )
                 },
             )
