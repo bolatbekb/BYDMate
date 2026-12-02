@@ -5,6 +5,7 @@ package com.bydmate.app.ui.home.bricks
 import android.text.format.DateFormat
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,6 +29,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bydmate.app.R
+import com.bydmate.app.fork.bricks.BricksHomeSettings
 import com.bydmate.app.fork.bricks.weather.BrickWeather
 import com.bydmate.app.ui.home.graphite.FitText
 import com.bydmate.app.ui.home.graphite.rememberGrLang
@@ -59,7 +61,11 @@ import java.util.Locale
 
 /** The line icon of a condition (ruling 22): clear and partly have a night variant. */
 @DrawableRes
-internal fun wxIconRes(c: WeatherCond, day: Boolean): Int = when (c) {
+internal fun wxIconRes(c: WeatherCond, day: Boolean, color: Boolean = false): Int =
+    if (color) wxColorIconRes(c, day) else wxMonoIconRes(c, day)
+
+@DrawableRes
+private fun wxMonoIconRes(c: WeatherCond, day: Boolean): Int = when (c) {
     WeatherCond.CLEAR -> if (day) R.drawable.bricks_wx_clear_day else R.drawable.bricks_wx_clear_night
     WeatherCond.PARTLY -> if (day) R.drawable.bricks_wx_partly_day else R.drawable.bricks_wx_partly_night
     WeatherCond.CLOUDY -> R.drawable.bricks_wx_cloudy
@@ -71,6 +77,22 @@ internal fun wxIconRes(c: WeatherCond, day: Boolean): Int = when (c) {
     WeatherCond.SNOW -> R.drawable.bricks_wx_snow
     WeatherCond.THUNDER -> R.drawable.bricks_wx_thunder
     WeatherCond.UNKNOWN -> R.drawable.bricks_wx_unknown
+}
+
+/** The multicolour variant of the same icons (used when `BricksHomeSettings.colorful`). */
+@DrawableRes
+private fun wxColorIconRes(c: WeatherCond, day: Boolean): Int = when (c) {
+    WeatherCond.CLEAR -> if (day) R.drawable.bricks_wx_clear_day_color else R.drawable.bricks_wx_clear_night_color
+    WeatherCond.PARTLY -> if (day) R.drawable.bricks_wx_partly_day_color else R.drawable.bricks_wx_partly_night_color
+    WeatherCond.CLOUDY -> R.drawable.bricks_wx_cloudy_color
+    WeatherCond.FOG -> R.drawable.bricks_wx_fog_color
+    WeatherCond.DRIZZLE -> R.drawable.bricks_wx_drizzle_color
+    WeatherCond.RAIN -> R.drawable.bricks_wx_rain_color
+    WeatherCond.SHOWERS -> R.drawable.bricks_wx_showers_color
+    WeatherCond.SLEET -> R.drawable.bricks_wx_sleet_color
+    WeatherCond.SNOW -> R.drawable.bricks_wx_snow_color
+    WeatherCond.THUNDER -> R.drawable.bricks_wx_thunder_color
+    WeatherCond.UNKNOWN -> R.drawable.bricks_wx_unknown_color
 }
 
 /** The name of a condition. */
@@ -157,9 +179,26 @@ private fun WxEmpty(shape: SizeShape, issue: WeatherIssue?) {
     }
 }
 
+/** The mono tinted icon, or with [color] the multicolour one (dimmed when [stale]). */
 @Composable
-private fun WxIcon(c: WeatherCond, day: Boolean, modifier: Modifier, tint: Color = SkinState.palette.textPrimary) {
-    Icon(painterResource(wxIconRes(c, day)), contentDescription = stringResource(wxNameRes(c)), tint = tint, modifier = modifier)
+private fun WxIcon(
+    c: WeatherCond,
+    day: Boolean,
+    modifier: Modifier,
+    tint: Color = SkinState.palette.textPrimary,
+    color: Boolean = false,
+    stale: Boolean = false,
+) {
+    if (color && BricksHomeSettings.colorful) {
+        Image(
+            painterResource(wxIconRes(c, day, true)),
+            contentDescription = stringResource(wxNameRes(c)),
+            modifier = modifier,
+            alpha = if (stale) STALE_ICON_ALPHA else 1f,
+        )
+    } else {
+        Icon(painterResource(wxIconRes(c, day)), contentDescription = stringResource(wxNameRes(c)), tint = tint, modifier = modifier)
+    }
 }
 
 @Composable
@@ -192,7 +231,7 @@ private fun WxFace(size: BrickSize, show: WeatherShow, d: WxData) {
     val today = if (show.minMax) WeatherPick.today(r, d.nowMs) else null
     when {
         size == BrickSize.C1x1 -> Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
-            WxIcon(r.now.cond, r.now.isDay, Modifier.fillMaxWidth().weight(TINY_ICON_SHARE).padding(bottom = 2.dp))
+            WxIcon(r.now.cond, r.now.isDay, Modifier.fillMaxWidth().weight(TINY_ICON_SHARE).padding(bottom = 2.dp), color = true, stale = d.stale)
             Temp(tempText(r.now.tempC), 40f, tempColor(d), true, Modifier.weight(1f - TINY_ICON_SHARE))
         }
         size.shape == SizeShape.ROW -> Row(
@@ -200,7 +239,7 @@ private fun WxFace(size: BrickSize, show: WeatherShow, d: WxData) {
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            WxIcon(r.now.cond, r.now.isDay, Modifier.fillMaxHeight().aspectRatio(1f))
+            WxIcon(r.now.cond, r.now.isDay, Modifier.fillMaxHeight().aspectRatio(1f), color = true, stale = d.stale)
             Temp(tempText(r.now.tempC), 40f, tempColor(d), true, Modifier.weight(1f))
             if (today != null) Words(minMax(today), 26f, Modifier.weight(1f))
             if (show.later) Later(d, Modifier.weight(LATER_WEIGHT).fillMaxHeight())
@@ -235,7 +274,7 @@ private fun Later(d: WxData, modifier: Modifier) {
             22f, Modifier.fillMaxWidth(),
         )
         Row(Modifier.fillMaxWidth().weight(1f), verticalAlignment = Alignment.CenterVertically) {
-            WxIcon(h.cond, d.localHour(h) in DAY_HOURS, Modifier.fillMaxHeight().aspectRatio(1f))
+            WxIcon(h.cond, d.localHour(h) in DAY_HOURS, Modifier.fillMaxHeight().aspectRatio(1f), color = true, stale = d.stale)
             Temp(tempText(h.tempC), 30f, tempColor(d), false, Modifier.weight(1f).padding(start = 6.dp))
         }
     }
@@ -247,7 +286,7 @@ private fun NowBlock(d: WxData, today: WeatherDay?, show: WeatherShow, modifier:
     val p = SkinState.palette
     val r = d.r
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        WxIcon(r.now.cond, r.now.isDay, Modifier.fillMaxHeight().aspectRatio(1f))
+        WxIcon(r.now.cond, r.now.isDay, Modifier.fillMaxHeight().aspectRatio(1f), color = true, stale = d.stale)
         Column(Modifier.weight(1f).fillMaxHeight().padding(start = 12.dp), verticalArrangement = Arrangement.Center) {
             Temp(tempText(r.now.tempC), 96f, tempColor(d), true, Modifier.fillMaxWidth().weight(HERO_WEIGHT))
             if (show.condText) {
@@ -274,7 +313,7 @@ private fun HoursRow(d: WxData, count: Int, modifier: Modifier) {
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         for (h in hours) {
             val hour = d.localHour(h)
-            Cell(hourText(hour, d.is24), h.cond, hour in DAY_HOURS, tempText(h.tempC), tempColor(d), Modifier.weight(1f))
+            Cell(hourText(hour, d.is24), h.cond, hour in DAY_HOURS, tempText(h.tempC), tempColor(d), d.stale, Modifier.weight(1f))
         }
     }
 }
@@ -286,7 +325,7 @@ private fun HoursColumn(d: WxData, count: Int, modifier: Modifier) {
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         for (h in hours) {
             val hour = d.localHour(h)
-            Line(hourText(hour, d.is24), h.cond, hour in DAY_HOURS, tempText(h.tempC), tempColor(d), Modifier.weight(1f))
+            Line(hourText(hour, d.is24), h.cond, hour in DAY_HOURS, tempText(h.tempC), tempColor(d), d.stale, Modifier.weight(1f))
         }
     }
 }
@@ -297,7 +336,7 @@ private fun DaysRow(d: WxData, count: Int, modifier: Modifier) {
     val names = rememberGrLang().words.weekdays
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         for (day in WeatherPick.days(d.r, d.nowMs, count)) {
-            Cell(names[day.date.dayOfWeek.value - 1], day.cond, true, minMax(day), tempColor(d), Modifier.weight(1f))
+            Cell(names[day.date.dayOfWeek.value - 1], day.cond, true, minMax(day), tempColor(d), d.stale, Modifier.weight(1f))
         }
     }
 }
@@ -308,27 +347,27 @@ private fun DaysColumn(d: WxData, count: Int, modifier: Modifier) {
     val names = rememberGrLang().words.weekdays
     Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         for (day in WeatherPick.days(d.r, d.nowMs, count)) {
-            Line(names[day.date.dayOfWeek.value - 1], day.cond, true, minMax(day), tempColor(d), Modifier.weight(1f))
+            Line(names[day.date.dayOfWeek.value - 1], day.cond, true, minMax(day), tempColor(d), d.stale, Modifier.weight(1f))
         }
     }
 }
 
 @Composable
-@Suppress("LongParameterList") // one forecast cell: label, condition, day, value, colour, place
-private fun Cell(label: String, cond: WeatherCond, day: Boolean, value: String, color: Color, modifier: Modifier) {
+@Suppress("LongParameterList") // one forecast cell: label, condition, day, value, colour, stale, place
+private fun Cell(label: String, cond: WeatherCond, day: Boolean, value: String, color: Color, stale: Boolean, modifier: Modifier) {
     Column(modifier.fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
         Words(label, 22f, Modifier)
-        WxIcon(cond, day, Modifier.fillMaxWidth().weight(1f).padding(vertical = 2.dp))
+        WxIcon(cond, day, Modifier.fillMaxWidth().weight(1f).padding(vertical = 2.dp), color = true, stale = stale)
         Temp(value, 26f, color, false, Modifier)
     }
 }
 
 @Composable
-@Suppress("LongParameterList") // one forecast line: label, condition, day, value, colour, place
-private fun Line(label: String, cond: WeatherCond, day: Boolean, value: String, color: Color, modifier: Modifier) {
+@Suppress("LongParameterList") // one forecast line: label, condition, day, value, colour, stale, place
+private fun Line(label: String, cond: WeatherCond, day: Boolean, value: String, color: Color, stale: Boolean, modifier: Modifier) {
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Words(label, 22f, Modifier.weight(1f))
-        WxIcon(cond, day, Modifier.fillMaxHeight().aspectRatio(1f).padding(2.dp))
+        WxIcon(cond, day, Modifier.fillMaxHeight().aspectRatio(1f).padding(2.dp), color = true, stale = stale)
         Temp(value, 26f, color, false, Modifier.weight(1f).padding(start = 8.dp))
     }
 }
@@ -338,3 +377,4 @@ private const val DAYS_WEIGHT = 0.8f
 private const val NOW_WEIGHT_TALL = 1.1f
 private const val HERO_WEIGHT = 2.2f
 private const val LINE_WEIGHT = 1f
+private const val STALE_ICON_ALPHA = 0.55f
