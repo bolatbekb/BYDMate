@@ -82,3 +82,13 @@ data class LedgerSettingEntity(
     @PrimaryKey val key: String,
     val value: String?,
 )
+
+/** fork tank curve: one petrol trip's tank % (and fuel counter, L) at its open tick and its end edge. */
+@Entity(tableName = "trip_tank")
+data class TripTankEntity(
+    @PrimaryKey @ColumnInfo(name = "trip_start_ts") val tripStartTs: Long,
+    @ColumnInfo(name = "pct_start") val pctStart: Int?,
+    @ColumnInfo(name = "pct_end") val pctEnd: Int?,
+    @ColumnInfo(name = "fuel_total_start") val fuelTotalStart: Double?,
+    @ColumnInfo(name = "fuel_total_end") val fuelTotalEnd: Double?,
+)

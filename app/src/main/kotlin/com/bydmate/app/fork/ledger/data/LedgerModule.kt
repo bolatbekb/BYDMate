@@ -30,6 +30,9 @@ object LedgerModule {
             if (DemoMode.isOn(ctx)) LedgerDatabase.DEMO_FILE_NAME else LedgerDatabase.FILE_NAME,
         )
 
+    @Provides
+    fun provideTripTankDao(db: LedgerDatabase): TripTankDao = db.tripTankDao()
+
     @Provides @Named("ledgerCarData")
     fun provideLedgerCarData(): StateFlow<DiParsData?> = TrackingService.lastData
 

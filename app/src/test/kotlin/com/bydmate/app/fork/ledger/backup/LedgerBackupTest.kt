@@ -123,7 +123,7 @@ class LedgerBackupTest {
 
         val zip = manager().export(BackupPart.ALL)
 
-        assertEquals(1, JSONObject(BackupFixtures.entryBytes(zip, LedgerBackup.ENTRY_META)!!.decodeToString()).getInt("schema"))
+        assertEquals(LedgerDatabase.SCHEMA_VERSION, JSONObject(BackupFixtures.entryBytes(zip, LedgerBackup.ENTRY_META)!!.decodeToString()).getInt("schema"))
         val entry = BackupFixtures.openEntryDb(zip, LedgerBackup.ENTRY_DB, tmp.root)
         BackupFixtures.withDb(entry) { db ->
             assertEquals(LedgerDatabase.SCHEMA_VERSION, db.version)
@@ -177,12 +177,13 @@ class LedgerBackupTest {
         runBlocking { ledger.refuelDao().insert(refuel()) }
         val zip = manager().export(BackupPart.ALL)
         val newer = BackupFixtures.openEntryDb(zip, LedgerBackup.ENTRY_DB, tmp.root)
-        SQLiteDatabase.openDatabase(newer.path, null, SQLiteDatabase.OPEN_READWRITE).use { it.version = 2 }
+        val newerVersion = LedgerDatabase.SCHEMA_VERSION + 1
+        SQLiteDatabase.openDatabase(newer.path, null, SQLiteDatabase.OPEN_READWRITE).use { it.version = newerVersion }
         val patched = withLedgerEntry(zip, newer.readBytes())
 
         assertRefusedUntouched(
             patched,
-            AppStrings(context).get(com.bydmate.app.R.string.ledger_backup_error_newer, 2, LedgerDatabase.SCHEMA_VERSION),
+            AppStrings(context).get(com.bydmate.app.R.string.ledger_backup_error_newer, newerVersion, LedgerDatabase.SCHEMA_VERSION),
         )
     }
 
