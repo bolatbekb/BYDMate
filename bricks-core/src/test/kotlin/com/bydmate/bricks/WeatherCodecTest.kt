@@ -30,4 +30,22 @@ class WeatherCodecTest {
         val back = WeatherCodec.decode(WeatherCodec.encode(mapOf("a" to ok, "b" to bad)))
         assertEquals(mapOf("a" to ok.copy(hours = listOf(WeatherHour(2L, 2.0, WeatherCond.RAIN)), days = emptyList())), back)
     }
+    @Test fun roundTripExtras() {
+        val r = WeatherReport(WeatherNow(2.0, WeatherCond.CLOUDY, true, 0.0, 75, 2.79, 6.2, 1.0, 0),
+            listOf(WeatherHour(1L, 1.0, WeatherCond.RAIN, false, 80), WeatherHour(2L, 2.0, WeatherCond.RAIN, true, null)),
+            emptyList(), 0, 5L)
+        assertEquals(mapOf("a" to r), WeatherCodec.decode(WeatherCodec.encode(mapOf("a" to r))))
+    }
+    @Test fun decodesOldCache() {
+        val raw = """{"a":{"now":{"t":-3.4,"c":"SNOW","d":false},"hours":[{"e":1,"t":1.5,"c":"RAIN"}],""" +
+            """"days":[{"d":"2026-12-01","lo":-5.0,"hi":1.0,"c":"CLEAR"}],"off":10800,"at":123}}"""
+        val r = WeatherCodec.decode(raw).getValue("a")
+        assertEquals(WeatherNow(-3.4, WeatherCond.SNOW, false), r.now)
+        assertEquals(listOf(WeatherHour(1L, 1.5, WeatherCond.RAIN)), r.hours)
+    }
+    @Test fun nonFiniteExtrasDropped() {
+        val r = WeatherReport(WeatherNow(1.0, WeatherCond.CLEAR, true, windMs = Double.NaN, uv = 2.0), emptyList(), emptyList(), 0, 5L)
+        val back = WeatherCodec.decode(WeatherCodec.encode(mapOf("a" to r))).getValue("a")
+        assertEquals(WeatherNow(1.0, WeatherCond.CLEAR, true, uv = 2.0), back.now)
+    }
 }

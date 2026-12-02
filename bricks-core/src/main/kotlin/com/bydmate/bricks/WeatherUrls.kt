@@ -7,8 +7,9 @@ object WeatherUrls {
     fun openMeteo(lat: Double, lon: Double, base: String = OPEN_METEO): String {
         require(lat in -90.0..90.0 && lon in -180.0..180.0) { "coordinates out of range" }
         return "$base/v1/forecast?latitude=${coordText(lat)}&longitude=${coordText(lon)}" +
-            "&current=temperature_2m,weather_code,is_day" +
-            "&hourly=temperature_2m,weather_code" +
+            "&current=temperature_2m,weather_code,is_day,apparent_temperature,relative_humidity_2m," +
+            "wind_speed_10m,wind_gusts_10m,uv_index,precipitation_probability" +
+            "&hourly=temperature_2m,weather_code,precipitation_probability,is_day&wind_speed_unit=ms" +
             "&daily=weather_code,temperature_2m_max,temperature_2m_min" +
             "&forecast_days=6&timeformat=unixtime&timezone=auto"
     }

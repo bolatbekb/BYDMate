@@ -5,8 +5,25 @@ import java.util.Locale
 
 enum class WeatherCond { CLEAR, PARTLY, CLOUDY, FOG, DRIZZLE, RAIN, SHOWERS, SLEET, SNOW, THUNDER, UNKNOWN }
 
-data class WeatherNow(val tempC: Double, val cond: WeatherCond, val isDay: Boolean)
-data class WeatherHour(val epochSec: Long, val tempC: Double, val cond: WeatherCond)
+/** Extras are null when Open-Meteo did not send them (or the cache was written before they existed). Wind in m/s. */
+data class WeatherNow(
+    val tempC: Double,
+    val cond: WeatherCond,
+    val isDay: Boolean,
+    val feelsC: Double? = null,
+    val humidity: Int? = null,
+    val windMs: Double? = null,
+    val gustMs: Double? = null,
+    val uv: Double? = null,
+    val precipProb: Int? = null,
+)
+data class WeatherHour(
+    val epochSec: Long,
+    val tempC: Double,
+    val cond: WeatherCond,
+    val isDay: Boolean? = null,
+    val precipProb: Int? = null,
+)
 data class WeatherDay(val date: LocalDate, val minC: Double, val maxC: Double, val cond: WeatherCond)
 data class WeatherReport(
     val now: WeatherNow,

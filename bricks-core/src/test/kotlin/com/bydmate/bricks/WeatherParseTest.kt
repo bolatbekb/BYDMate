@@ -104,4 +104,36 @@ class WeatherParseTest {
         assertEquals("0.00", coordText(-0.004))
     }
     @Test fun temps() = assertEquals(listOf("0°", "−4°", "13°", "−2°"), listOf(-0.4, -3.6, 12.5, -2.5).map(::tempText))
+    private val oldBody = """{"utc_offset_seconds":0,"current":{"temperature_2m":1.0,"weather_code":0,"is_day":1}}"""
+    @Test fun parseExtras() {
+        val body = """{"utc_offset_seconds":0,"current":{"temperature_2m":2.0,"weather_code":3,"is_day":1,
+            "apparent_temperature":0.0,"relative_humidity_2m":75,"wind_speed_10m":2.79,"wind_gusts_10m":6.2,
+            "uv_index":1.0,"precipitation_probability":0},
+            "hourly":{"time":[100,200],"temperature_2m":[1.0,2.0],"weather_code":[0,61],
+            "precipitation_probability":[10,80],"is_day":[1,0]}}"""
+        val r = OpenMeteoParser.parse(body, 0)
+        assertEquals(WeatherNow(2.0, CLOUDY, true, 0.0, 75, 2.79, 6.2, 1.0, 0), r.now)
+        assertEquals(listOf(WeatherHour(100, 1.0, CLEAR, true, 10), WeatherHour(200, 2.0, RAIN, false, 80)), r.hours)
+    }
+    @Test fun parseMissingExtrasIsNull() {
+        val r = OpenMeteoParser.parse(oldBody, 0)
+        assertEquals(WeatherNow(1.0, CLEAR, true), r.now)
+        val h = OpenMeteoParser.parse("""{"utc_offset_seconds":0,"current":{"temperature_2m":1.0,"weather_code":0,
+            "apparent_temperature":null,"uv_index":null},"hourly":{"time":[1],"temperature_2m":[1.0],"weather_code":[0]}}""", 0)
+        assertEquals(WeatherNow(1.0, CLEAR, true), h.now)
+        assertEquals(listOf(WeatherHour(1, 1.0, CLEAR, null, null)), h.hours)
+    }
+    @Test fun hourlyExtrasOptionalPerIndex() {
+        val r = OpenMeteoParser.parse("""{"utc_offset_seconds":0,"current":{"temperature_2m":1.0,"weather_code":0},
+            "hourly":{"time":[1,2],"temperature_2m":[1.0,2.0],"weather_code":[0,0],"precipitation_probability":[null,40]}}""", 0)
+        assertEquals(listOf(WeatherHour(1, 1.0, CLEAR, null, null), WeatherHour(2, 2.0, CLEAR, null, 40)), r.hours)
+    }
+    @Test fun urlHasExtras() {
+        val u = WeatherUrls.openMeteo(55.0, 37.0)
+        listOf(
+            "current=temperature_2m,weather_code,is_day,apparent_temperature,relative_humidity_2m," +
+                "wind_speed_10m,wind_gusts_10m,uv_index,precipitation_probability",
+            "hourly=temperature_2m,weather_code,precipitation_probability,is_day", "&wind_speed_unit=ms",
+        ).forEach { assertTrue("$it in $u", u.contains(it)) }
+    }
 }
