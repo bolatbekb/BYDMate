@@ -53,6 +53,17 @@ class StandardGroupBrickTest {
         assertEquals("00000 km", widerMask("12345 km", "999 km"))
         assertNull(widerMask("On", null))
     }
+
+    @Test fun theApproxMarkIsPartOfTheFitTemplate() {
+        // «≈38» masks to «≈00», as long as the sample «000»: the mark must widen the template, not be cut off
+        assertEquals("≈000", widerMask("≈38", "999"))
+        assertEquals("≈000 l", widerMask("≈38 l", "999 l"))
+        assertEquals("≈00000", widerMask("≈12345", "999"))
+        // the single-value brick fits the number part of the text and of the sample
+        assertEquals("≈000", widerMask(splitValue("≈38 l").first, splitValue("999 l").first))
+        // an exact value keeps the old template
+        assertEquals("000", widerMask("38", "999"))
+    }
 }
 
 class BarVisibleTest {

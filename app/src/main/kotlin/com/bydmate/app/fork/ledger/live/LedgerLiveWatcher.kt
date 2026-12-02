@@ -8,6 +8,8 @@ import com.bydmate.app.fork.ledger.domain.DetectorAction
 import com.bydmate.app.fork.ledger.domain.DetectorState
 import com.bydmate.app.fork.ledger.domain.RefuelDetector
 import com.bydmate.app.fork.ledger.domain.TankReading
+import com.bydmate.bricks.TankCurve
+import com.bydmate.bricks.tankCurveFor
 import android.os.SystemClock
 import android.util.Log
 import kotlinx.coroutines.CancellationException
@@ -21,8 +23,10 @@ import kotlin.math.round
 
 /**
  * Watches the live tank level on a HYBRID car and keeps a refuel draft for a detected jump.
- * The baseline is persisted so it survives the head unit dying at ignition-off.
+ * The baseline is persisted so it survives the head unit dying at ignition-off. A draft's litres are
+ * estimated by the learned [tankCurve] (linear without one, or with one built for another tank volume).
  */
+@Suppress("LongParameterList") // the sources and test seams (clocks, tank curve), each defaulted where it can be
 class LedgerLiveWatcher(
     private val repo: LedgerRepository,
     private val data: StateFlow<DiParsData?>,
@@ -30,6 +34,7 @@ class LedgerLiveWatcher(
     private val scope: CoroutineScope,
     private val clock: () -> Long = System::currentTimeMillis,
     private val elapsed: () -> Long = SystemClock::elapsedRealtime,
+    private val tankCurve: () -> TankCurve? = { null },
 ) {
     private val started = AtomicBoolean(false)
     private var state: DetectorState? = null
@@ -152,7 +157,9 @@ class LedgerLiveWatcher(
 
     private suspend fun estimate(before: Int, after: Int): Double? {
         val cap = repo.tankCapacityL() ?: return null
-        return round((after - before) / 100.0 * cap * 100.0) / 100.0
+        val curve = tankCurveFor(tankCurve(), cap)
+        val litres = if (curve != null) curve.litresAt(after) - curve.litresAt(before) else (after - before) / 100.0 * cap
+        return round(litres * 100.0) / 100.0
     }
 
     private companion object {

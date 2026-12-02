@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tank_trip_row">Tanque %1$d%% → %2$d%%</string>
+    <string name="tank_curve_title">Curva do tanque</string>
+    <plurals name="tank_curve_stats">
+        <item quantity="one">%1$d ponto, precisão ±%2$s L</item>
+        <item quantity="other">%1$d pontos, precisão ±%2$s L</item>
+    </plurals>
+    <string name="tank_curve_collecting">Coletando dados: são necessárias viagens a gasolina e abastecimentos</string>
+    <string name="tank_curve_reset">Redefinir</string>
+    <string name="tank_curve_reset_confirm">Começar a coleta de novo?</string>
+    <string name="tank_curve_cancel">Cancelar</string>
+    <string name="tank_curve_axis_litres">%1$s L</string>
+    <string name="tank_curve_legend_curve">curva real</string>
+    <string name="tank_curve_legend_linear" formatted="false">cálculo linear (volume × %)</string>
+    <string name="tank_curve_legend_sparse">poucos dados (≈)</string>
+</resources>

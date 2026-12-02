@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tank_trip_row">油箱 %1$d%% → %2$d%%</string>
+    <string name="tank_curve_title">油箱曲线</string>
+    <plurals name="tank_curve_stats">
+        <item quantity="other">%1$d 个数据点，精度 ±%2$s 升</item>
+    </plurals>
+    <string name="tank_curve_collecting">正在收集数据：需要燃油行程和加油记录</string>
+    <string name="tank_curve_reset">重置</string>
+    <string name="tank_curve_reset_confirm">重新开始收集？</string>
+    <string name="tank_curve_cancel">取消</string>
+    <string name="tank_curve_axis_litres">%1$s 升</string>
+    <string name="tank_curve_legend_curve">实际曲线</string>
+    <string name="tank_curve_legend_linear" formatted="false">线性估算（容积 × %）</string>
+    <string name="tank_curve_legend_sparse">数据不足（≈）</string>
+</resources>

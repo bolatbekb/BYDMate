@@ -197,6 +197,7 @@ fun TripDetailDialog(
                                         add(StatRow(stringResource(R.string.trip_detail_fuel_label),
                                             trip.fuelLiters?.let { stringResource(R.string.dashboard_fuel_liters_value, it) } ?: "—",
                                             if ((trip.fuelLiters ?: 0.0) > 0.0) AccentOrange else TextPrimary))
+                                        com.bydmate.app.fork.tank.ui.tripTankRow(trip.startTs)?.let { (l, v) -> add(StatRow(l, v)) } // fork: tank % row
                                         val hev = trip.hevKm
                                         val dist = trip.distanceKm
                                         add(StatRow(stringResource(R.string.trip_detail_hev_ev_label),

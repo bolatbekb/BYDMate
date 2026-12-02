@@ -101,6 +101,31 @@ interface LedgerSettingDao {
     @Query("SELECT value FROM ledger_settings WHERE `key` = :key")
     suspend fun get(key: String): String?
 
+    /** fork tank curve: these keys in one read (one consistent snapshot), re-read on any settings write. */
+    @Query("SELECT * FROM ledger_settings WHERE `key` IN (:keys)")
+    fun observe(keys: List<String>): Flow<List<LedgerSettingEntity>>
+
     @Upsert
     suspend fun set(e: LedgerSettingEntity)
+}
+
+/** fork tank curve: tank % at the two parked edges of each petrol trip, keyed by the trip's start. */
+@Dao
+interface TripTankDao {
+    /** The trip opened: a fresh row (a reopened same start replaces it, end cleared). */
+    @Query(
+        "INSERT OR REPLACE INTO trip_tank (trip_start_ts, pct_start, pct_end, fuel_total_start, fuel_total_end) " +
+            "VALUES (:tripStartTs, :pct, NULL, :fuelTotal, NULL)"
+    )
+    suspend fun upsertStart(tripStartTs: Long, pct: Int, fuelTotal: Double?)
+
+    /** The trip closed: rows changed, 0 when the trip was opened without a tank %. */
+    @Query("UPDATE trip_tank SET pct_end = :pct, fuel_total_end = :fuelTotal WHERE trip_start_ts = :tripStartTs")
+    suspend fun setEnd(tripStartTs: Long, pct: Int, fuelTotal: Double?): Int
+
+    @Query("SELECT * FROM trip_tank ORDER BY trip_start_ts ASC")
+    fun all(): Flow<List<TripTankEntity>>
+
+    @Query("SELECT * FROM trip_tank WHERE trip_start_ts = :startTs")
+    suspend fun byTrip(startTs: Long): TripTankEntity?
 }

@@ -1,11 +1,14 @@
 package com.bydmate.app.ui.home.graphite
 
 import com.bydmate.app.data.autoservice.Pm25
+import com.bydmate.bricks.TankCurve
+import com.bydmate.bricks.tankApproxMark
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.math.roundToInt
 
 class GraphiteRulesTest {
     @Test fun scales() {
@@ -51,6 +54,22 @@ class GraphiteRulesTest {
     @Test fun litres() {
         assertEquals(30, litresFromPercent(50, 60.0))
         assertNull(litresFromPercent(null, 60.0))
+    }
+    @Test fun litresByTheCurve() {
+        val curve = TankCurve(60.0, List(10) { if (it < 5) 7.2 else 4.8 }, List(10) { if (it < 5) 3 else 1 }, 0.0)
+        assertEquals(36, litresFromPercent(50, 60.0, curve))
+        assertEquals(22, litresFromPercent(30, 60.0, curve)) // 21.6
+        assertEquals("", tankApproxMark(30, 60.0, curve))
+        assertEquals("≈", tankApproxMark(70, 60.0, curve))
+        assertEquals("≈", tankApproxMark(30, 60.0, null))
+        // a stale curve: the old linear number
+        assertEquals(25, litresFromPercent(50, 50.0, curve))
+    }
+    @Test fun litresWithoutACurveAreExactlyTheOldOnes() {
+        // the old formula's own rounding (e.g. 50 L at 29 %, 45 L at 70 %) is kept bit for bit
+        for (t in listOf(25.0, 45.0, 50.0, 60.0, 75.0, 83.0, 85.0, 90.0)) for (p in 0..100) {
+            assertEquals("$t L at $p %", (p / 100.0 * t).roundToInt(), litresFromPercent(p, t, null))
+        }
     }
     @Test fun pm25QualityByLevel() {
         assertEquals("отлично" to Tone.ELECTRIC, pm25Quality(1))

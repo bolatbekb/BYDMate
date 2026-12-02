@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fork: tank curve — tank % in trip details, the curve in «Мой автомобиль» -->
+<resources>
+    <string name="tank_trip_row">Бак %1$d%% → %2$d%%</string>
+    <string name="tank_curve_title">Кривая бака</string>
+    <plurals name="tank_curve_stats">
+        <item quantity="one">%1$d точка, точность ±%2$s л</item>
+        <item quantity="few">%1$d точки, точность ±%2$s л</item>
+        <item quantity="many">%1$d точек, точность ±%2$s л</item>
+        <item quantity="other">%1$d точек, точность ±%2$s л</item>
+    </plurals>
+    <string name="tank_curve_collecting">Собираем данные: нужны поездки на бензине и заправки</string>
+    <string name="tank_curve_reset">Сбросить</string>
+    <string name="tank_curve_reset_confirm">Начать сбор заново?</string>
+    <string name="tank_curve_cancel">Отмена</string>
+    <string name="tank_curve_axis_litres">%1$s л</string>
+    <string name="tank_curve_legend_curve">реальная кривая</string>
+    <string name="tank_curve_legend_linear" formatted="false">прямой расчёт (объём × %)</string>
+    <string name="tank_curve_legend_sparse">мало данных (≈)</string>
+</resources>

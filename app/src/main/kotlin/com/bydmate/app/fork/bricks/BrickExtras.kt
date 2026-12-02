@@ -2,6 +2,7 @@ package com.bydmate.app.fork.bricks
 
 import com.bydmate.app.fork.cells.motors.MotorTemps
 import com.bydmate.app.fork.range.ConsumptionModel
+import com.bydmate.bricks.TankCurve
 
 /**
  * fork (bricks): what a metric reads beyond the dashboard state and the live car data. Every part is null
@@ -24,12 +25,16 @@ data class BrickExtras(
     val motorTemps: MotorTemps? = null,
 )
 
-/** The inputs of the real range forecast besides the car's own numbers (Ruling 18). */
+/**
+ * The inputs of the real range forecast besides the car's own numbers (Ruling 18), and the learned
+ * [tankCurve] for the litres in the tank (null until there is one).
+ */
 data class RangeInputs(
     val model: ConsumptionModel,
     val tankL: Double?,
     val capacityKwh: Double?,
     val reservePct: Int,
+    val tankCurve: TankCurve? = null,
 )
 
 /** The latest stored battery diagnostics measurement (Ruling 3, CELLS). */

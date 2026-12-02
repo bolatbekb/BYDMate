@@ -84,6 +84,7 @@ fun GraphiteHome(
     val pmSides = remember(pm25, lang) { pm25Sides(pm25, lang) }
     val online = rememberOnline()
     val tankL by vm.tankCapacityL.collectAsStateWithLifecycle()
+    val tankCurve by vm.tankCurve.collectAsStateWithLifecycle()
     val capacityKwh by vm.batteryCapacityKwh.collectAsStateWithLifecycle()
     val consumption by vm.consumption.collectAsStateWithLifecycle()
     val batteryReserve by vm.batteryReservePct.collectAsStateWithLifecycle()
@@ -112,7 +113,7 @@ fun GraphiteHome(
                     @Composable
                     fun TopCard(card: SideCard, modifier: Modifier) = when (card) {
                         SideCard.RANGE ->
-                            RangeCard(data, soh, tankL, capacityKwh, consumption, batteryReserve, compact = pmSides != null, modifier)
+                            RangeCard(data, soh, tankL, capacityKwh, consumption, batteryReserve, compact = pmSides != null, modifier = modifier, tankCurve = tankCurve)
                         SideCard.MEDIA -> MediaCard(music, controls, compact = pmSides != null, modifier)
                     }
                     Column(Modifier.width(px(SIDE_COLUMN)).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(px(20))) {

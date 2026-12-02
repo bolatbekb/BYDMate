@@ -1,5 +1,7 @@
 package com.bydmate.app.ui.home.graphite
 
+import com.bydmate.bricks.TankCurve
+import com.bydmate.bricks.tankCurveFor
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.roundToInt
@@ -91,8 +93,12 @@ internal object ChargeEta {
     }
 }
 
-internal fun litresFromPercent(percent: Int?, tankL: Double?): Int? =
-    if (percent == null || tankL == null) null else (percent / 100.0 * tankL).roundToInt()
+/** Whole litres in the tank at [percent]: by the learned [curve] for this [tankL], else the linear figure as before. */
+internal fun litresFromPercent(percent: Int?, tankL: Double?, curve: TankCurve? = null): Int? {
+    if (percent == null || tankL == null) return null
+    val c = tankCurveFor(curve, tankL) ?: return (percent / 100.0 * tankL).roundToInt()
+    return c.litresAt(percent).roundToInt()
+}
 
 /** Longer than the slowest poll (60 s backoff), so a parked car between reads stays online. */
 internal const val LIVE_FRESH_MS = 90_000L

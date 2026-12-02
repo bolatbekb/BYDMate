@@ -11,10 +11,12 @@ import com.bydmate.app.data.backup.BackupPart
 import com.bydmate.app.data.backup.PostRestoreCheck
 import com.bydmate.app.data.local.database.AppDatabase
 import com.bydmate.app.fork.ledger.data.LedgerDatabase
+import com.bydmate.app.fork.ledger.data.LedgerV1File
 import com.bydmate.app.fork.ledger.data.RefuelEntity
 import com.bydmate.app.util.AppStrings
 import io.mockk.every
 import io.mockk.mockk
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
 import org.junit.After
@@ -123,12 +125,27 @@ class LedgerBackupTest {
 
         val zip = manager().export(BackupPart.ALL)
 
-        assertEquals(1, JSONObject(BackupFixtures.entryBytes(zip, LedgerBackup.ENTRY_META)!!.decodeToString()).getInt("schema"))
+        assertEquals(LedgerDatabase.SCHEMA_VERSION, JSONObject(BackupFixtures.entryBytes(zip, LedgerBackup.ENTRY_META)!!.decodeToString()).getInt("schema"))
         val entry = BackupFixtures.openEntryDb(zip, LedgerBackup.ENTRY_DB, tmp.root)
         BackupFixtures.withDb(entry) { db ->
             assertEquals(LedgerDatabase.SCHEMA_VERSION, db.version)
             assertEquals(1, BackupFixtures.count(db, "refuels"))
         }
+    }
+
+    @Test
+    fun restoreOfV1LedgerOpensThroughBuild() {
+        val zip = manager().export(BackupPart.ALL)
+        val v1 = LedgerV1File.create(context, File(tmp.root, "v1-ledger.db")) { LedgerV1File.insertRefuel(it, id = 5, liters = 37.5) }
+        val patched = withLedgerEntry(zip, v1.readBytes())
+
+        manager().restore(patched)
+
+        ledger.close()
+        ledger = LedgerDatabase.build(context, LedgerDatabase.FILE_NAME)
+        assertEquals(37.5, refuels().single().liters, 1e-9)
+        assertTrue(runBlocking { ledger.tripTankDao().all().first() }.isEmpty())
+        assertEquals(LedgerDatabase.SCHEMA_VERSION, ledger.openHelper.writableDatabase.version)
     }
 
     @Test
@@ -177,12 +194,13 @@ class LedgerBackupTest {
         runBlocking { ledger.refuelDao().insert(refuel()) }
         val zip = manager().export(BackupPart.ALL)
         val newer = BackupFixtures.openEntryDb(zip, LedgerBackup.ENTRY_DB, tmp.root)
-        SQLiteDatabase.openDatabase(newer.path, null, SQLiteDatabase.OPEN_READWRITE).use { it.version = 2 }
+        val newerVersion = LedgerDatabase.SCHEMA_VERSION + 1
+        SQLiteDatabase.openDatabase(newer.path, null, SQLiteDatabase.OPEN_READWRITE).use { it.version = newerVersion }
         val patched = withLedgerEntry(zip, newer.readBytes())
 
         assertRefusedUntouched(
             patched,
-            AppStrings(context).get(com.bydmate.app.R.string.ledger_backup_error_newer, 2, LedgerDatabase.SCHEMA_VERSION),
+            AppStrings(context).get(com.bydmate.app.R.string.ledger_backup_error_newer, newerVersion, LedgerDatabase.SCHEMA_VERSION),
         )
     }
 

@@ -12,7 +12,8 @@ enum class Availability { ALL, PHEV, EV, LEOPARD5 }
 enum class Collect { CELLS, DTC_SCAN }
 
 sealed interface MetricValue {
-    data class Num(val v: Double) : MetricValue
+    /** [approx]: an estimate, written with «≈» (the tank litres while the curve is not confident). */
+    data class Num(val v: Double, val approx: Boolean = false) : MetricValue
     data class Code(val v: Int) : MetricValue
     data class Flag(val on: Boolean) : MetricValue
     data class Span(val min: Double?, val avg: Double?, val max: Double?) : MetricValue

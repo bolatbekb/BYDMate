@@ -8,6 +8,7 @@ import com.bydmate.app.fork.range.ConsumptionModel
 import com.bydmate.app.ui.dashboard.DashboardUiState
 import com.bydmate.bricks.MetricValue
 import com.bydmate.bricks.Metrics
+import com.bydmate.bricks.TankCurve
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -221,6 +222,31 @@ class MetricSourcesTest {
         assertEquals(MetricValue.Num(40.0), MetricSources.read("trip.avgSpeed", i))
         assertNull(MetricSources.read("trip.duration", inputs(tripKm = 20.0)))
         assertNull(MetricSources.read("trip.avgSpeed", inputs(tripKm = 20.0, started = now - 30_000L)))
+    }
+
+    private fun tankInputs(pct: Int, tankL: Double?, curve: TankCurve?) = inputs(
+        state = DashboardUiState(fuelPercent = pct),
+        extras = BrickExtras(range = RangeInputs(ConsumptionModel(), tankL, null, 20, curve)),
+    )
+
+    @Test fun tankLitresFollowTheCurveAndMarkEstimates() {
+        // bottom-heavy: 0–50 % holds 36 of 60 L; bins 0–50 % confident, the rest not yet
+        val curve = TankCurve(60.0, List(10) { if (it < 5) 7.2 else 4.8 }, List(10) { if (it < 5) 3 else 1 }, 0.0)
+        assertEquals(MetricValue.Num(36.0 - 7.2 * 0.6), MetricSources.read("phev.fuelLitres", tankInputs(44, 60.0, curve)))
+        assertEquals(MetricValue.Num(24.0 + 7.2 * 0.6), MetricSources.read("phev.fuelToFull", tankInputs(44, 60.0, curve)))
+        val upper = MetricSources.read("phev.fuelLitres", tankInputs(64, 60.0, curve)) as MetricValue.Num
+        assertEquals(36.0 + 4.8 + 4.8 * 0.4, upper.v, 1e-9)
+        assertTrue(upper.approx)
+    }
+
+    @Test fun tankLitresWithoutACurveAreTheOldLinearEstimate() {
+        // exactly the old numbers, now marked as estimates
+        assertEquals(MetricValue.Num(38.4, approx = true), MetricSources.read("phev.fuelLitres", tankInputs(64, 60.0, null)))
+        assertEquals(MetricValue.Num(60.0 - 38.4, approx = true), MetricSources.read("phev.fuelToFull", tankInputs(64, 60.0, null)))
+        // a stale curve (built for 50 L) is ignored
+        val stale = TankCurve(50.0, List(10) { 5.0 }, List(10) { 3 }, 0.0)
+        assertEquals(MetricValue.Num(38.4, approx = true), MetricSources.read("phev.fuelLitres", tankInputs(64, 60.0, stale)))
+        assertNull(MetricSources.read("phev.fuelLitres", tankInputs(64, null, null)))
     }
 
     @Test fun everyCatalogKeyIsReadable() {

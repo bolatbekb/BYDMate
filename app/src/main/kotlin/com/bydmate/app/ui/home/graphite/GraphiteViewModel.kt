@@ -16,8 +16,10 @@ import com.bydmate.app.fork.range.ConsumptionModel
 import com.bydmate.app.fork.range.ConsumptionStore
 import com.bydmate.app.fork.range.RangeEstimator
 import com.bydmate.app.fork.range.toConsumption
+import com.bydmate.app.fork.tank.TankCurveSource
 import com.bydmate.app.ui.home.cdrive.ChartBuckets
 import com.bydmate.app.ui.home.cdrive.ChartPeriod
+import com.bydmate.bricks.TankCurve
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
@@ -53,6 +55,7 @@ class GraphiteViewModel @Inject constructor(
     private val pm25Reader: Pm25Reader,
     private val adb: AdbOnDeviceClient,
     @ApplicationContext ctx: Context,
+    tankCurveSource: TankCurveSource,
 ) : ViewModel() {
     private val prefs = ctx.getSharedPreferences("bydmate_home", Context.MODE_PRIVATE)
     private val demo = DemoMode.isOn(ctx)
@@ -178,6 +181,9 @@ class GraphiteViewModel @Inject constructor(
         .map { it.getOrNull() }
         .flowOn(Dispatchers.IO)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), GraphiteWarm.tankL)
+
+    /** The learned litres-by-tank-% curve (null until there is one): litres in the tank in every theme. */
+    val tankCurve: StateFlow<TankCurve?> = tankCurveSource.curve
 
     val batteryCapacityKwh: StateFlow<Double?> = flow { emit(runCatching { settings.getBatteryCapacity() }.getOrNull()) }
         .onEach { v -> v?.let { GraphiteWarm.capacityKwh = it } }

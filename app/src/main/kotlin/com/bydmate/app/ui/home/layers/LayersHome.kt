@@ -66,6 +66,7 @@ import com.bydmate.app.ui.home.common.px
 import com.bydmate.app.ui.home.graphite.GraphiteLookState
 import com.bydmate.app.ui.home.graphite.GraphiteViewModel
 import com.bydmate.app.ui.home.graphite.GrPalette
+import com.bydmate.bricks.tankApproxMark
 import kotlinx.coroutines.delay
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -141,6 +142,7 @@ fun LayersHome(
 ) {
     val soh by gvm.sohPercent.collectAsStateWithLifecycle()
     val tankL by gvm.tankCapacityL.collectAsStateWithLifecycle()
+    val tankCurve by gvm.tankCurve.collectAsStateWithLifecycle()
     val capacitySet by gvm.batteryCapacityKwh.collectAsStateWithLifecycle()
     val consumption by gvm.consumption.collectAsStateWithLifecycle()
     val reserve by gvm.batteryReservePct.collectAsStateWithLifecycle()
@@ -176,7 +178,7 @@ fun LayersHome(
         value = data.socPercent?.let { "$it %" } ?: "—",
         sub = stringResource(R.string.fork_layers_board_charge).uppercase(),
     )
-    val tankScale = remember(tankL, litreUnit) { LayersModel.tankScale(tankL, litreUnit) }
+    val tankScale = remember(tankL, litreUnit, tankCurve) { LayersModel.tankScale(tankL, litreUnit, tankCurve) }
     val tankSub = stringResource(R.string.fork_layers_board_tank).uppercase()
 
     MockupFrame(designH = DESIGN_H, letterbox = Bg, fillHeight = true) {
@@ -210,14 +212,19 @@ fun LayersHome(
                 modifier = Modifier.offset(px(760), px(74)),
             )
             if (hasFuel) {
-                val litres = LayersModel.litres(data.fuelPercent?.toFloat(), tankL)
+                val litres = LayersModel.litres(data.fuelPercent, tankL, tankCurve)
+                // «≈» while the tank curve is not confident at this level (or there is none yet)
+                val approx = data.fuelPercent?.let { tankApproxMark(it, tankL, tankCurve) }.orEmpty()
                 EnergyBlock(
                     caption = stringResource(R.string.fork_layers_fuel), color = Amber,
                     km = real.fuelKm ?: data.fuelRangeKm, carKm = data.fuelRangeKm,
                     lines = listOfNotNull(
                         stringResource(R.string.fork_layers_tank_pct, "${data.fuelPercent} %"),
                         litres?.let {
-                            stringResource(R.string.fork_layers_litres_line, LayersModel.dec1(it), LayersModel.dec1(LayersModel.toFull(it, tankL)))
+                            stringResource(
+                                R.string.fork_layers_litres_line,
+                                approx + LayersModel.dec1(it), approx + LayersModel.dec1(LayersModel.toFull(it, tankL)),
+                            )
                         },
                     ),
                     modifier = Modifier.offset(px(1290), px(74)),

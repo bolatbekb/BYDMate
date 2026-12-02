@@ -45,6 +45,7 @@ class GraphPathTest {
         assertEquals("12.5" to " кВт", splitValue("12.5 кВт"))
         assertEquals("-3" to "°", splitValue("-3°"))
         assertEquals("80" to "%", splitValue("80%"))
+        assertEquals("≈38" to " л", splitValue("≈38 л"))
         assertEquals("—" to "", splitValue("—"))
         assertEquals("EV" to "", splitValue("EV"))
     }

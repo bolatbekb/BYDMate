@@ -1,10 +1,13 @@
 package com.bydmate.app.ui.home.layers
 
 import androidx.compose.ui.geometry.Offset
+import com.bydmate.bricks.TankCurve
+import com.bydmate.bricks.TankFit
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 import java.util.Locale
+import kotlin.math.roundToInt
 
 class LayersModelTest {
     @Test
@@ -26,9 +29,41 @@ class LayersModelTest {
 
     @Test
     fun `litres follow the tank size`() {
-        assertEquals(40.67, LayersModel.litres(49f, 83.0)!!, 1e-9)
-        assertNull(LayersModel.litres(49f, null))
+        assertEquals(40.67, LayersModel.litres(49, 83.0)!!, 1e-9)
+        assertNull(LayersModel.litres(49, null))
         assertNull(LayersModel.litres(null, 83.0))
+    }
+
+    private val bottomHeavy = TankCurve(60.0, List(10) { if (it < 5) 7.2 else 4.8 }, List(10) { if (it < 5) 3 else 1 }, 0.0)
+
+    @Test
+    fun `litres follow the curve, linear without one or with a stale one`() {
+        assertEquals(36.0, LayersModel.litres(50, 60.0, bottomHeavy)!!, 1e-9)
+        assertEquals(30.0, LayersModel.litres(50, 60.0, null)!!, 1e-9)
+        assertEquals(25.0, LayersModel.litres(50, 50.0, bottomHeavy)!!, 1e-9)
+    }
+
+    @Test
+    fun `tank scale reads the curve's litres`() {
+        // slices 2, 4 … 12 of 12 → 17, 33, 50, 67, 83, 100 %
+        // «≈» where the curve is not yet confident (50 % is in the 50–60 % bin, then 67 %, 83 %);
+        // full is the tank volume itself, never an estimate
+        assertEquals(listOf("12 л", "24 л", "≈36 л", "≈44 л", "≈52 л", "60 л"), LayersModel.tankScale(60.0, "л", bottomHeavy))
+        // no curve, or a stale one: the old labels
+        assertEquals(LayersModel.tankScale(83.0, "л"), LayersModel.tankScale(83.0, "л", null))
+        assertEquals(listOf("10 л", "20 л", "30 л", "40 л", "50 л", "60 л"), LayersModel.tankScale(60.0, "л", TankCurve(50.0, List(10) { 5.0 }, List(10) { 3 }, 0.0)))
+    }
+
+    @Test
+    fun `day one labels are the old linear ones`() {
+        // the label sits at a fractional % (2/12 …): rounding it to whole % first moved 45 L's 37 to 38
+        for (v in listOf(45.0, 53.0, 65.0)) {
+            val old = List(LayersModel.TANK_LABELS) { i -> "${(v * (i + 1) * 2 / 12).roundToInt()} л" }
+            assertEquals(old, LayersModel.tankScale(v, "л"))
+            assertEquals(old, LayersModel.tankScale(v, "л", null))
+            val linear = TankFit.fit(emptyList(), v)!!
+            assertEquals(old, LayersModel.tankScale(v, "л", linear).map { it.removePrefix("≈") })
+        }
     }
 
     @Test
