@@ -59,6 +59,9 @@ import com.bydmate.bricks.shape
 import com.bydmate.bricks.Thresholds
 import com.bydmate.bricks.VIEW_BAR
 import com.bydmate.bricks.VIEW_RING
+import com.bydmate.bricks.VIEW_TACHO
+import com.bydmate.bricks.Tacho
+import com.bydmate.bricks.TachoScale
 import com.bydmate.bricks.enabledKeys
 import com.bydmate.bricks.graphMinutes
 import com.bydmate.bricks.groupView
@@ -170,14 +173,105 @@ internal fun GroupBody(instance: BrickInstance, spec: BrickTypeSpec, values: Map
         val lay = remember(enabled, s, spec, size, maxColumns) {
             sizedLayout(enabled, s.hero, size, { groupView(s, spec, it, size) }, maxColumns)
         }
-        when (size.shape) {
-            SizeShape.TINY -> TinyGroup(instance.typeId, lay, values, s, maxHeight.value)
-            SizeShape.ROW -> RowGroup(lay, lay.graph?.let { groupView(s, spec, it, size) }, values, s, maxHeight.value, tick)
+        val dial = heroTacho(lay.hero, s, spec, size)
+        when {
+            size.shape == SizeShape.TINY -> TinyGroup(instance.typeId, lay, values, s, maxHeight.value)
+            size.shape == SizeShape.ROW ->
+                RowGroup(lay, lay.graph?.let { groupView(s, spec, it, size) }, values, s, maxHeight.value, tick)
+            dial != null -> TachoGroup(
+                instance.typeId, dial, enabled, values, s, GroupCtx(spec, size, tick), maxWidth.value, maxHeight.value,
+            )
             else -> Column(Modifier.fillMaxSize()) {
                 BrickHeader(s.title ?: stringResource(brickTitleRes(instance.typeId)), lay.hidden)
                 Spacer(Modifier.height(6.dp))
                 BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
                     GroupRows(lay, size, maxHeight.value, values, s, spec, tick)
+                }
+            }
+        }
+    }
+}
+
+/** The hero metric drawn as a dial: its key and scale. */
+internal data class HeroDial(val key: String, val scale: TachoScale)
+
+/** The hero's dial when its resolved view is a tacho (only on sizes past 3×1), else null. */
+internal fun heroTacho(hero: String?, s: BrickSettings, spec: BrickTypeSpec, size: BrickSize): HeroDial? {
+    if (hero == null || groupView(s, spec, hero, size) != VIEW_TACHO) return null
+    return Tacho.scale(hero)?.let { HeroDial(hero, it) }
+}
+
+/** What every cell of a group needs from its brick: the type, the size and the graph ticker. */
+private data class GroupCtx(val spec: BrickTypeSpec, val size: BrickSize, val tick: State<Long>?)
+
+/**
+ * A group whose hero is a dial: under the title, the dial in a square at the left (wide body) or the top
+ * (tall body), the other metrics as small cells in the rest, as many as fit, in order (the others count in
+ * «+N»); with none of them, or no room, the dial takes the whole body.
+ */
+@Composable
+@Suppress("LongParameterList")
+private fun TachoGroup(
+    typeId: String,
+    dial: HeroDial,
+    enabled: List<String>,
+    values: Map<String, MetricValue?>,
+    s: BrickSettings,
+    ctx: GroupCtx,
+    wDp: Float,
+    hDp: Float,
+) {
+    val rest = enabled.filter { it != dial.key }
+    val plan = tachoLayout(rest.size, wDp, hDp - HEADER_DP)
+    val shown = rest.take(plan.grid.shown)
+    val gauge: @Composable (Modifier) -> Unit = { m ->
+        Tachometer(dial.key, values[dial.key], dial.scale, m, s.thresholds[dial.key])
+    }
+    Column(Modifier.fillMaxSize()) {
+        BrickHeader(s.title ?: stringResource(brickTitleRes(typeId)), rest.size - shown.size)
+        Spacer(Modifier.height(6.dp))
+        Box(Modifier.fillMaxWidth().weight(1f)) {
+            when {
+                shown.isEmpty() -> gauge(Modifier.fillMaxSize())
+                plan.beside -> Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+                    gauge(Modifier.fillMaxHeight().width(plan.side.dp))
+                    Spacer(Modifier.width(DIAL_GAP_DP.dp))
+                    RestCells(shown, plan.grid.columns, values, s, ctx, Modifier.weight(1f).fillMaxHeight())
+                }
+                else -> Column(Modifier.fillMaxSize()) {
+                    gauge(Modifier.fillMaxWidth().height(plan.side.dp))
+                    Spacer(Modifier.height(DIAL_GAP_DP.dp))
+                    RestCells(shown, plan.grid.columns, values, s, ctx, Modifier.weight(1f).fillMaxWidth())
+                }
+            }
+        }
+    }
+}
+
+/** The small cells beside or under a dial: [columns] across, the rows centred, each at most [MAX_DIAL_CELL] tall. */
+@Composable
+@Suppress("LongParameterList")
+private fun RestCells(
+    keys: List<String>,
+    columns: Int,
+    values: Map<String, MetricValue?>,
+    s: BrickSettings,
+    ctx: GroupCtx,
+    modifier: Modifier,
+) {
+    val rows = keys.chunked(columns.coerceAtLeast(1))
+    BoxWithConstraints(modifier) {
+        val cellH = ((maxHeight.value + ROW_GAP.value) / rows.size - ROW_GAP.value).coerceIn(0f, MAX_DIAL_CELL)
+        Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(ROW_GAP, Alignment.CenterVertically)) {
+            for (row in rows) {
+                Row(Modifier.fillMaxWidth().height(cellH.dp), horizontalArrangement = Arrangement.spacedBy(COL_GAP)) {
+                    for (key in row) {
+                        MetricCell(
+                            key, values[key], groupView(s, ctx.spec, key, ctx.size), s.thresholds[key], hero = false,
+                            heightDp = cellH, tick = ctx.tick, modifier = Modifier.weight(1f).fillMaxHeight(),
+                        )
+                    }
+                    repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
                 }
             }
         }
@@ -550,6 +644,10 @@ private const val LINE_FACTOR = 1.25f
 /** Largest size (mockup px) of the «+N» tag. */
 private const val PLUS_MAX = 24f
 private val ROW_GAP = 6.dp
+
+/** A dial group's title line and the gap under it (dp), and its tallest small cell. */
+private const val HEADER_DP = 26f
+private const val MAX_DIAL_CELL = 96f
 private val COL_GAP = 16.dp
 
 /** Share of the graph strip's height its label-and-value line takes, and the line's largest value (sp). */
