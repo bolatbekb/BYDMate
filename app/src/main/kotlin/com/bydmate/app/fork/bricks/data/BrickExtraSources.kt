@@ -15,6 +15,7 @@ import com.bydmate.app.fork.bricks.RangeInputs
 import com.bydmate.app.fork.cells.data.CarProfile
 import com.bydmate.app.fork.cells.data.CellsConfig
 import com.bydmate.app.fork.cells.data.SnapshotSummary
+import com.bydmate.app.fork.cells.motors.MotorTemps
 import com.bydmate.app.service.TrackingService
 import com.bydmate.app.ui.home.DayMileage
 import com.bydmate.app.ui.home.graphite.GraphiteViewModel
@@ -69,6 +70,7 @@ class BrickExtraSources(
     val clock: Flow<Long>,
     val coolant: Flow<Int?> = flowOf(null),
     val fuelWeek: Flow<Double?> = flowOf(null),
+    val motorTemps: Flow<MotorTemps?> = flowOf(null),
 ) {
     companion object {
         val NONE = BrickExtraSources(
@@ -91,6 +93,7 @@ fun brickExtrasFlow(needs: Set<ExtraNeed>, src: BrickExtraSources): Flow<BrickEx
         part(ExtraNeed.CLOCK, src.clock),
         part(ExtraNeed.COOLANT, src.coolant),
         part(ExtraNeed.FUEL_WEEK, src.fuelWeek),
+        part(ExtraNeed.MOTOR_TEMPS, src.motorTemps),
     )
     return combine(parts) { v ->
         BrickExtras(
@@ -104,6 +107,7 @@ fun brickExtrasFlow(needs: Set<ExtraNeed>, src: BrickExtraSources): Flow<BrickEx
             tickMs = v[7] as Long? ?: 0L,
             coolantC = v[8] as Int?,
             fuelWeekL100 = v[9] as Double?,
+            motorTemps = v[10] as MotorTemps?,
         )
     }
 }
@@ -251,6 +255,8 @@ fun bricksExtraSources(context: Context, graphite: GraphiteViewModel): BrickExtr
                     .map { list -> litresPer100(list.map(::tripLite), System.currentTimeMillis()) },
             )
         }.retrying("fuel week", null).flowOn(Dispatchers.IO),
+        // the one source of motor °C by the chosen car (Leopard 5: polled only while a page shows one)
+        motorTemps = ep.motorTempsSource().temps,
     )
 }
 

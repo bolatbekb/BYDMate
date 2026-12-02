@@ -18,6 +18,7 @@ import com.bydmate.app.fork.cells.data.CarProfile
 import com.bydmate.app.fork.cells.data.CellsConfig
 import com.bydmate.app.fork.cells.data.CheckView
 import com.bydmate.app.fork.cells.data.SnapshotSummary
+import com.bydmate.app.fork.cells.motors.MotorTemps
 import com.bydmate.app.fork.range.ConsumptionModel
 import com.bydmate.app.ui.dashboard.DashboardUiState
 import com.bydmate.bricks.ExtraNeed
@@ -200,6 +201,20 @@ class BrickExtrasTest {
         assertEquals(MetricValue.Num(85.0), MetricSources.read("phev.coolant", inputs(extras = e)))
         assertEquals(MetricValue.Num(5.8), MetricSources.read("phev.fuelWeek", inputs(extras = e)))
         assertNull(brickExtrasFlow(emptySet(), src).first().coolantC)
+    }
+
+    @Test fun motorTempsFromTheOneSourceOnlyWhenShown() = runTest {
+        var collected = false
+        val temps = flow { collected = true; emit(MotorTemps(26, 37, 30, 39)) }
+        val src = BrickExtraSources(
+            flowOf(null), flowOf(null), flowOf(null), flowOf(null), flowOf(null), flowOf(null), flowOf(null), flowOf(0L),
+            motorTemps = temps,
+        )
+        assertNull(brickExtrasFlow(emptySet(), src).first().motorTemps)
+        assertFalse(collected) // no page shows a motor °C: the source is never subscribed
+        val e = brickExtrasFlow(setOf(ExtraNeed.MOTOR_TEMPS), src).first()
+        assertEquals(MotorTemps(26, 37, 30, 39), e.motorTemps)
+        assertEquals(MetricValue.Num(37.0), MetricSources.read("drive.motorTempF", inputs(extras = e)))
     }
 
     @Test fun fuelTripWiredThroughValuesFlow() = runTest {

@@ -17,7 +17,7 @@ import kotlinx.coroutines.flow.flowOf
  *    SOC and temperature.
  *  - COOLANT_TEMP: poll [com.bydmate.app.fork.cells.coolant.CoolantReader] on a ticker; the high
  *    threshold (~105 °C) is well known, the polling plumbing is the deferred part.
- *  - MOTOR_TEMP: poll [com.bydmate.app.fork.cells.motors.MotorTempsReader]; needs car-verified
+ *  - MOTOR_TEMP: collect [com.bydmate.app.fork.cells.motors.MotorTempsSource] (the one source); needs car-verified
  *    high thresholds (the reader clamps to ≤150 °C; normal is <50 °C under load).
  */
 class StubAlertSource(override val id: AlertSourceId) : AlertSource {

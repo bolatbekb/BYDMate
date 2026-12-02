@@ -54,7 +54,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.bydmate.app.R
 import com.bydmate.app.fork.cells.coolant.CoolantViewModel
-import com.bydmate.app.fork.cells.motors.Leopard5MotorsViewModel
+import com.bydmate.app.fork.cells.motors.MotorTempsViewModel
 import com.bydmate.app.fork.cells.motors.denoiseMotorRpm
 import com.bydmate.app.fork.range.RealRangePredictor
 import com.bydmate.app.service.TrackingService
@@ -136,7 +136,7 @@ private val Chrome = Brush.verticalGradient(
 fun LayersHome(
     data: HomeData,
     gvm: GraphiteViewModel = hiltViewModel(),
-    motorsVm: Leopard5MotorsViewModel = hiltViewModel(),
+    motorsVm: MotorTempsViewModel = hiltViewModel(),
     coolantVm: CoolantViewModel = hiltViewModel(),
 ) {
     val soh by gvm.sohPercent.collectAsStateWithLifecycle()
@@ -144,8 +144,7 @@ fun LayersHome(
     val capacitySet by gvm.batteryCapacityKwh.collectAsStateWithLifecycle()
     val consumption by gvm.consumption.collectAsStateWithLifecycle()
     val reserve by gvm.batteryReservePct.collectAsStateWithLifecycle()
-    val l5 by motorsVm.active.collectAsStateWithLifecycle()
-    val l5Temps by motorsVm.temps.collectAsStateWithLifecycle()
+    val motorTemps by motorsVm.temps.collectAsStateWithLifecycle()
     val coolant by coolantVm.tempC.collectAsStateWithLifecycle()
     val live by TrackingService.lastData.collectAsStateWithLifecycle()
 
@@ -225,11 +224,8 @@ fun LayersHome(
                 )
             }
             ClimateBlock(data, soh, Modifier.align(Alignment.TopEnd).padding(top = px(70), end = px(80)))
-            val temps = if (l5) {
-                MotorTempsView(l5Temps?.motorFront, l5Temps?.inverterFront, l5Temps?.motorRear, l5Temps?.inverterRear)
-            } else {
-                MotorTempsView(live?.motorTempFront, live?.inverterTempFront, live?.motorTempRear, live?.inverterTempRear)
-            }
+            // the one source picks the car's own fids (Leopard 5: frame 0x4DA)
+            val temps = MotorTempsView(motorTemps.motorFront, motorTemps.inverterFront, motorTemps.motorRear, motorTemps.inverterRear)
             EnginesBlock(
                 engineRpm = data.engineRpm?.let(::abs).takeIf { hasFuel || it != null },
                 coolant = coolant,

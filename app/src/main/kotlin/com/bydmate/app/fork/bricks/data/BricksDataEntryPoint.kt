@@ -9,6 +9,7 @@ import com.bydmate.app.fork.alerts.center.AlertCenter
 import com.bydmate.app.fork.cells.coolant.CoolantReader
 import com.bydmate.app.fork.cells.data.CellRepository
 import com.bydmate.app.fork.cells.data.CellsSettings
+import com.bydmate.app.fork.cells.motors.MotorTempsSource
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
@@ -26,4 +27,5 @@ interface BricksDataEntryPoint {
     fun tripRepository(): TripRepository
     fun settingsRepository(): SettingsRepository
     fun coolantReader(): CoolantReader
+    fun motorTempsSource(): MotorTempsSource
 }

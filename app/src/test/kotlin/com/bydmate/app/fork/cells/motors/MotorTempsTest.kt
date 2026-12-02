@@ -60,7 +60,7 @@ class MotorTempsTest {
             inverterTempFront = null, motorTempFront = null, inverterTempRear = 200, motorTempRear = 12,
             motorRpmFront = -5793, motorRpmRear = 6052, engineRpm = 1450,
         )
-        val out = applyLeopard5Motors(state, MotorTemps(inverterFront = 26, motorFront = 37, inverterRear = 30, motorRear = 39))
+        val out = applyMotorsCard(state, MotorTemps(inverterFront = 26, motorFront = 37, inverterRear = 30, motorRear = 39), leopard5 = true)
         assertEquals(26, out.inverterTempFront)
         assertEquals(37, out.motorTempFront)
         assertEquals(30, out.inverterTempRear)
@@ -72,7 +72,7 @@ class MotorTempsTest {
 
     @Test fun `reverse reads positive too, and an unread card shows dashes not the wrong fids`() {
         val state = TechPanelUiState(inverterTempRear = 200, motorRpmFront = 384, motorRpmRear = -388)
-        val out = applyLeopard5Motors(state, null)
+        val out = applyMotorsCard(state, null, leopard5 = true)
         assertNull(out.inverterTempRear)
         assertEquals(384, out.motorRpmFront)
         assertEquals(388, out.motorRpmRear)
@@ -80,10 +80,22 @@ class MotorTempsTest {
 
     @Test fun `at-rest electric-motor dither below 10 reads 0, engine rpm is untouched`() {
         val state = TechPanelUiState(motorRpmFront = 0, motorRpmRear = -1, engineRpm = 3)
-        val out = applyLeopard5Motors(state, null)
+        val out = applyMotorsCard(state, null, leopard5 = true)
         assertEquals(0, out.motorRpmFront)
         assertEquals(0, out.motorRpmRear)
         assertEquals(3, out.engineRpm) // ICE, not an electric motor — no noise floor
+    }
+
+    @Test fun `other cars take the source's temperatures and keep their rpm as is`() {
+        val state = TechPanelUiState(motorTempFront = 99, motorRpmFront = -1, motorRpmRear = -388, engineRpm = -3)
+        val out = applyMotorsCard(state, MotorTemps(44, 52, 47, 61), leopard5 = false)
+        assertEquals(52, out.motorTempFront)
+        assertEquals(44, out.inverterTempFront)
+        assertEquals(61, out.motorTempRear)
+        assertEquals(47, out.inverterTempRear)
+        assertEquals(-1, out.motorRpmFront)
+        assertEquals(-388, out.motorRpmRear)
+        assertEquals(-3, out.engineRpm)
     }
 
     @Test fun `rpm noise floor clamps under 10 and keeps 10 and up as a magnitude`() {

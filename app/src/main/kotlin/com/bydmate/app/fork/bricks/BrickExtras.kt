@@ -1,5 +1,6 @@
 package com.bydmate.app.fork.bricks
 
+import com.bydmate.app.fork.cells.motors.MotorTemps
 import com.bydmate.app.fork.range.ConsumptionModel
 
 /**
@@ -19,6 +20,8 @@ data class BrickExtras(
     val coolantC: Int? = null,
     /** Litres per 100 km of the last 7 days' trips with fuel. */
     val fuelWeekL100: Double? = null,
+    /** Motor and inverter °C from the one source by the chosen car, while a page shows one of them. */
+    val motorTemps: MotorTemps? = null,
 )
 
 /** The inputs of the real range forecast besides the car's own numbers (Ruling 18). */

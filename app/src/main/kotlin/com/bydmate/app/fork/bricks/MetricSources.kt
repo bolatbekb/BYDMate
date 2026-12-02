@@ -197,10 +197,11 @@ object MetricSources {
             "drive.split" -> num(frontShare(l)?.let { it * 100.0 })
             "drive.rpmFront" -> num(denoiseMotorRpm(l?.motorRpmFront))
             "drive.rpmRear" -> num(denoiseMotorRpm(l?.motorRpmRear))
-            "drive.motorTempF" -> temp(l?.motorTempFront)
-            "drive.motorTempR" -> temp(l?.motorTempRear)
-            "drive.invTempF" -> temp(l?.inverterTempFront)
-            "drive.invTempR" -> temp(l?.inverterTempRear)
+            // motor and inverter °C: the one source by the chosen car (MotorTempsSource), never the raw live fids
+            "drive.motorTempF" -> temp(i.extras.motorTemps?.motorFront)
+            "drive.motorTempR" -> temp(i.extras.motorTemps?.motorRear)
+            "drive.invTempF" -> temp(i.extras.motorTemps?.inverterFront)
+            "drive.invTempR" -> temp(i.extras.motorTemps?.inverterRear)
             "drive.accel" -> num(l?.pedalAccel?.takeIf { it in 0..100 })
             "drive.brake" -> num(l?.pedalBrake?.takeIf { it in 0..100 })
             else -> null

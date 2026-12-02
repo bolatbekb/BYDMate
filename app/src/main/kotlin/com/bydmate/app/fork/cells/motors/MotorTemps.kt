@@ -3,6 +3,7 @@ package com.bydmate.app.fork.cells.motors
 import com.bydmate.app.data.remote.DiParsData
 import com.bydmate.app.data.vehicle.BatchReadItem
 import com.bydmate.app.data.vehicle.HelperClient
+import com.bydmate.app.fork.cells.data.CarProfile
 import com.bydmate.app.ui.tech.TechPanelUiState
 import kotlinx.coroutines.flow.StateFlow
 import kotlin.math.abs
@@ -30,10 +31,43 @@ data class MotorTemps(
     val motorFront: Int?,
     val inverterRear: Int?,
     val motorRear: Int?,
-)
+) {
+    companion object {
+        /** Nothing read: every value a dash. */
+        val NONE = MotorTemps(null, null, null, null)
+    }
+}
 
 /** −39..150 is a temperature; −40 (no data), 65535 and everything else is none. */
 internal fun motorTempOrNull(raw: Int): Int? = if (raw in MIN_C..MAX_C) raw else null
+
+/**
+ * The one rule for motor and inverter °C, whatever the theme ([MotorTempsSource] feeds them all). The Leopard 5
+ * profile takes [l5Read] (frame 0x4DA, [MOTOR_TEMP_ITEMS]) and never [live]: the author's fids read −40 or 182–209
+ * on that car, so a failed read is dashes, not those numbers. Any other profile takes [live]; an axle
+ * [com.bydmate.app.data.nativestack.MotorPresence] judged absent (#426) is dashes there. Every value passes
+ * [motorTempOrNull].
+ */
+internal fun motorTempsFor(
+    profile: CarProfile,
+    live: DiParsData?,
+    l5Read: MotorTemps?,
+    frontAbsent: Boolean = false,
+    rearAbsent: Boolean = false,
+): MotorTemps {
+    fun t(v: Int?): Int? = v?.let(::motorTempOrNull)
+    if (profile == CarProfile.LEOPARD5_318) {
+        val r = l5Read ?: return MotorTemps.NONE
+        return MotorTemps(t(r.inverterFront), t(r.motorFront), t(r.inverterRear), t(r.motorRear))
+    }
+    val l = live ?: return MotorTemps.NONE
+    return MotorTemps(
+        inverterFront = t(l.inverterTempFront).takeUnless { frontAbsent },
+        motorFront = t(l.motorTempFront).takeUnless { frontAbsent },
+        inverterRear = t(l.inverterTempRear).takeUnless { rearAbsent },
+        motorRear = t(l.motorTempRear).takeUnless { rearAbsent },
+    )
+}
 
 /**
  * At rest the electric-motor rpm signal dithers (±1 in the drive log), which [abs] would show as a
@@ -63,17 +97,22 @@ class DemoMotorTempsReader(private val live: StateFlow<DiParsData?>) : MotorTemp
 }
 
 /**
- * The «Моторы» card for the Leopard 5: temperatures from [temps] (a dash while unread), every rpm as a magnitude,
- * with the electric motors denoised so the at-rest dither (±1) reads 0 ([denoiseMotorRpm]). On this car the front
- * motor turns negative forward and the rear negative in reverse (drive log 2026-11-23); the sign says nothing to
- * the driver (owner, 2026-11-23).
+ * The «Моторы» card: the temperatures always from [temps] (the one source, a dash while unread). On the Leopard 5
+ * every rpm is a magnitude, with the electric motors denoised so the at-rest dither (±1) reads 0 ([denoiseMotorRpm]):
+ * there the front motor turns negative forward and the rear negative in reverse (drive log 2026-11-23); the sign
+ * says nothing to the driver (owner, 2026-11-23). Other cars keep their rpm as the author shows it.
  */
-internal fun applyLeopard5Motors(state: TechPanelUiState, temps: MotorTemps?): TechPanelUiState = state.copy(
-    inverterTempFront = temps?.inverterFront,
-    motorTempFront = temps?.motorFront,
-    inverterTempRear = temps?.inverterRear,
-    motorTempRear = temps?.motorRear,
-    motorRpmFront = denoiseMotorRpm(state.motorRpmFront),
-    motorRpmRear = denoiseMotorRpm(state.motorRpmRear),
-    engineRpm = state.engineRpm?.let(::abs),
-)
+internal fun applyMotorsCard(state: TechPanelUiState, temps: MotorTemps?, leopard5: Boolean): TechPanelUiState {
+    val withTemps = state.copy(
+        inverterTempFront = temps?.inverterFront,
+        motorTempFront = temps?.motorFront,
+        inverterTempRear = temps?.inverterRear,
+        motorTempRear = temps?.motorRear,
+    )
+    if (!leopard5) return withTemps
+    return withTemps.copy(
+        motorRpmFront = denoiseMotorRpm(state.motorRpmFront),
+        motorRpmRear = denoiseMotorRpm(state.motorRpmRear),
+        engineRpm = state.engineRpm?.let(::abs),
+    )
+}

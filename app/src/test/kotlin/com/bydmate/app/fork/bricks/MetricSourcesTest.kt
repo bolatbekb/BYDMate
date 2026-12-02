@@ -3,6 +3,7 @@ package com.bydmate.app.fork.bricks
 import com.bydmate.app.data.remote.DiParsData
 import com.bydmate.app.data.nativestack.VehicleKind
 import com.bydmate.app.demo.DemoCar
+import com.bydmate.app.fork.cells.motors.MotorTemps
 import com.bydmate.app.fork.range.ConsumptionModel
 import com.bydmate.app.ui.dashboard.DashboardUiState
 import com.bydmate.bricks.MetricValue
@@ -162,8 +163,13 @@ class MetricSourcesTest {
     @Test fun splitAndMotorTemps() {
         val l = car().copy(motorCurrentFront = -10f, motorCurrentRear = 30f, motorTempFront = -40, motorTempRear = 60)
         assertEquals(MetricValue.Num(25.0), MetricSources.read("drive.split", inputs(live = l)))
-        assertNull(MetricSources.read("drive.motorTempF", inputs(live = l)))
-        assertEquals(MetricValue.Num(60.0), MetricSources.read("drive.motorTempR", inputs(live = l)))
+        // motor °C come only from the one source (extras), never the raw live fids
+        assertNull(MetricSources.read("drive.motorTempR", inputs(live = l)))
+        val src = BrickExtras(motorTemps = MotorTemps(inverterFront = 26, motorFront = -40, inverterRear = 30, motorRear = 39))
+        assertNull(MetricSources.read("drive.motorTempF", inputs(live = l, extras = src)))
+        assertEquals(MetricValue.Num(39.0), MetricSources.read("drive.motorTempR", inputs(live = l, extras = src)))
+        assertEquals(MetricValue.Num(26.0), MetricSources.read("drive.invTempF", inputs(live = l, extras = src)))
+        assertEquals(MetricValue.Num(30.0), MetricSources.read("drive.invTempR", inputs(live = l, extras = src)))
         assertNull(MetricSources.read("tyre.temp", inputs(live = l)))
         val idle = car().copy(motorCurrentFront = 0f, motorCurrentRear = 0f)
         assertNull(MetricSources.read("drive.split", inputs(live = idle)))
@@ -246,7 +252,7 @@ class MetricSourcesTest {
             tripRate = 0.2, range = RangeInputs(ConsumptionModel(), tankL = 60.0, capacityKwh = 60.0, reservePct = 20),
             cells = CellsReading(10, 20, 25), dtcCount = 0, alertCount = 0,
             lastCharge = ChargeLite(20.0, 80, now - 3_600_000L, now, 5.0), todayKm = 12.3,
-            coolantC = 85, fuelWeekL100 = 5.8,
+            coolantC = 85, fuelWeekL100 = 5.8, motorTemps = MotorTemps(40, 50, 41, 51),
         )
         val i = inputs(
             state = state, live = live, tripKm = 12.0, tripKwh = 2.0, started = now - 600_000L, extras = extras,

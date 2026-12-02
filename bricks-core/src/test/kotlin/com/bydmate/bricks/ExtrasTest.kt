@@ -11,5 +11,7 @@ class ExtrasTest {
             extraNeeds(setOf("range.real", "bat.diagProbes", "health.errors", "health.alerts", "charge.cost", "period.todayKm")))
         assertEquals(setOf(ExtraNeed.CLOCK), extraNeeds(setOf("trip.avgSpeed")))
         assertEquals(setOf(ExtraNeed.COOLANT, ExtraNeed.FUEL_WEEK), extraNeeds(setOf("phev.coolant", "phev.fuelWeek", "phev.fuelTrip")))
+        assertEquals(setOf(ExtraNeed.MOTOR_TEMPS),
+            extraNeeds(setOf("drive.motorTempF", "drive.motorTempR", "drive.invTempF", "drive.invTempR", "drive.rpmFront")))
     }
 }
