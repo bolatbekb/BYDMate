@@ -10,6 +10,7 @@ import com.bydmate.app.fork.ledger.data.LedgerRepository
 import com.bydmate.app.fork.ledger.data.RefuelDao
 import com.bydmate.app.fork.ledger.data.RefuelEntity
 import com.bydmate.app.fork.ledger.domain.car
+import com.bydmate.bricks.TankCurve
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -80,7 +81,9 @@ class LedgerLiveWatcherTest {
         db.close()
     }
 
-    private fun watcher(r: LedgerRepository = repo) = LedgerLiveWatcher(r, data, kind, scope, clock = { time.addAndGet(1000L) }, elapsed = { elapsed.get() }).also { it.start() }
+    private fun watcher(r: LedgerRepository = repo, curve: TankCurve? = null) =
+        LedgerLiveWatcher(r, data, kind, scope, clock = { time.addAndGet(1000L) }, elapsed = { elapsed.get() }, tankCurve = { curve })
+            .also { it.start() }
 
     private fun until(what: String, cond: suspend () -> Boolean) = runBlocking {
         repeat(100) {
@@ -125,6 +128,29 @@ class LedgerLiveWatcherTest {
     @Test fun estimateUsesTankCapacity() {
         runBlocking { repo.setTankCapacityL(60.0) }
         watcher()
+        emit(30)
+        until("baseline") { repo.detectorState() != null }
+        emit(80)
+        until("draft") { db.refuelDao().openDraft() != null }
+        assertEquals(30.0, runBlocking { db.refuelDao().openDraft()!!.liters }, 0.001)
+    }
+
+    @Test fun estimateFollowsTheTankCurve() {
+        // bottom-heavy 60 L: 30 % holds 21.6 L, 80 % holds 50.4 L
+        val curve = TankCurve(60.0, List(10) { if (it < 5) 7.2 else 4.8 }, List(10) { 3 }, 0.0)
+        runBlocking { repo.setTankCapacityL(60.0) }
+        watcher(curve = curve)
+        emit(30)
+        until("baseline") { repo.detectorState() != null }
+        emit(80)
+        until("draft") { db.refuelDao().openDraft() != null }
+        assertEquals(28.8, runBlocking { db.refuelDao().openDraft()!!.liters }, 0.001)
+    }
+
+    @Test fun staleCurveEstimatesLinearly() {
+        val curve = TankCurve(50.0, List(10) { if (it < 5) 6.0 else 4.0 }, List(10) { 3 }, 0.0)
+        runBlocking { repo.setTankCapacityL(60.0) }
+        watcher(curve = curve)
         emit(30)
         until("baseline") { repo.detectorState() != null }
         emit(80)

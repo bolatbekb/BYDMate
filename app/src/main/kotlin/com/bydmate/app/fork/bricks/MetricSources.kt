@@ -14,6 +14,7 @@ import com.bydmate.app.ui.home.sampleBuild
 import com.bydmate.bricks.MetricValue
 import com.bydmate.bricks.beltSeats
 import com.bydmate.bricks.extraNeeds
+import com.bydmate.bricks.tankApprox
 import com.bydmate.bricks.tankLitres
 import com.bydmate.bricks.tankToFull
 import com.bydmate.bricks.tripCost
@@ -55,6 +56,10 @@ object MetricSources {
 
     private fun money(v: Double?, i: BrickInputs): MetricValue? =
         v?.let { MetricValue.Money(it, i.state.currencySymbol) }
+
+    /** Tank litres at [pct]: by the learned curve, marked «≈» while it is not confident there (or linear). */
+    private fun tank(v: Double?, pct: Int?, r: RangeInputs?): MetricValue? =
+        if (v == null || pct == null) null else MetricValue.Num(v, approx = tankApprox(pct, r?.tankL, r?.tankCurve))
 
     private fun isPhev(i: BrickInputs) = i.state.vehicleKind == VehicleKind.HYBRID
 
@@ -307,10 +312,12 @@ object MetricSources {
     private fun phev(key: String, i: BrickInputs): MetricValue? {
         val s = i.state
         val l = i.live
+        val pct = s.fuelPercent ?: l?.fuelPercent
+        val r = i.extras.range
         return when (key) {
-            "phev.fuel" -> num(s.fuelPercent ?: l?.fuelPercent)
-            "phev.fuelLitres" -> num(tankLitres(s.fuelPercent ?: l?.fuelPercent, i.extras.range?.tankL))
-            "phev.fuelToFull" -> num(tankToFull(s.fuelPercent ?: l?.fuelPercent, i.extras.range?.tankL))
+            "phev.fuel" -> num(pct)
+            "phev.fuelLitres" -> tank(tankLitres(pct, r?.tankL, r?.tankCurve), pct, r)
+            "phev.fuelToFull" -> tank(tankToFull(pct, r?.tankL, r?.tankCurve), pct, r)
             "phev.mode" -> l?.workMode?.takeIf { it in 1..3 }?.let { MetricValue.Code(it) }
             "phev.rpm" -> num(s.engineRpm ?: l?.engineRpm)
             "phev.fuelRange" -> num(s.fuelRangeKm ?: l?.fuelRangeKm)

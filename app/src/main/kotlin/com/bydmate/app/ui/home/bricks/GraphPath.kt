@@ -56,7 +56,7 @@ internal fun splitValue(text: String): Pair<String, String> {
 
 private fun startsWithNumber(text: String): Boolean {
     val first = text.firstOrNull() ?: return false
-    return first.isDigit() || (first in "-−" && text.getOrNull(1)?.isDigit() == true)
+    return first.isDigit() || (first in "-−≈" && text.getOrNull(1)?.isDigit() == true)
 }
 
-private const val NUMBER_CHARS = "-−.,…"
+private const val NUMBER_CHARS = "-−.,…≈"

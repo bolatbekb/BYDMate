@@ -1,7 +1,10 @@
 package com.bydmate.bricks
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class TankTest {
@@ -44,6 +47,31 @@ class TankTest {
         assertEquals(38.4, tankLitres(64, 60.0, null)!!, 1e-9)
         assertEquals(21.6, tankToFull(64, 60.0, null)!!, 1e-9)
         assertEquals(60.0, tankLitres(130, 60.0, null)!!, 1e-9)
+    }
+    @Test fun approxUnlessTheCurveIsConfidentThere() {
+        // bins 0–40 % covered by 3 observations, the rest by fewer
+        val curve = TankCurve(60.0, List(10) { 6.0 }, List(10) { if (it < 4) 3 else 2 }, 0.0)
+        assertTrue(tankApprox(20, 60.0, null))
+        assertFalse(tankApprox(20, 60.0, curve))
+        assertTrue(tankApprox(55, 60.0, curve))
+        // a stale curve (built for another volume) is the linear estimate: approximate everywhere
+        assertTrue(tankApprox(20, 50.0, curve))
+        assertTrue(tankApprox(20, null, curve))
+        assertEquals("≈", tankApproxMark(20, 60.0, null))
+        assertEquals("", tankApproxMark(20, 60.0, curve))
+        assertEquals("≈", tankApproxMark(55, 60.0, curve))
+    }
+    @Test fun curveForTheTankOnly() {
+        val curve = TankCurve(60.0, List(10) { 6.0 }, List(10) { 3 }, 0.0)
+        assertSame(curve, tankCurveFor(curve, 60.0))
+        assertSame(curve, tankCurveFor(curve, 60.005))
+        assertNull(tankCurveFor(curve, 50.0))
+        assertNull(tankCurveFor(curve, null))
+        assertNull(tankCurveFor(null, 60.0))
+    }
+    @Test fun numIsExactByDefault() {
+        assertFalse(MetricValue.Num(1.0).approx)
+        assertTrue(MetricValue.Num(1.0, approx = true).approx)
     }
     @Test fun needsTheTankSize() =
         assertEquals(setOf(ExtraNeed.RANGE), extraNeeds(setOf("phev.fuelLitres", "phev.fuelToFull")))

@@ -48,6 +48,8 @@ import com.bydmate.app.ui.home.HomeData
 import com.bydmate.app.ui.home.common.LocalMockupExtra
 import com.bydmate.app.ui.home.common.fs
 import com.bydmate.app.ui.home.common.px
+import com.bydmate.bricks.TankCurve
+import com.bydmate.bricks.tankApproxMark
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -64,6 +66,7 @@ fun RangeCard(
     floorSoc: Int,
     compact: Boolean,
     modifier: Modifier,
+    tankCurve: TankCurve? = null,
 ) {
     val p = LocalGr.current
     val lang = LocalGrLang.current
@@ -129,7 +132,14 @@ fun RangeCard(
                 Modifier.weight(1f), R.drawable.gr_ic_fuel, R.drawable.gr_ic_fuel, stringResource(R.string.home_gr_fuel),
                 data.fuelPercent,
                 p.fuel,
-                kmLine(data.fuelRangeKm, litresFromPercent(data.fuelPercent, tankL)?.let { "($it ${w.litre})" }, lang),
+                kmLine(
+                    data.fuelRangeKm,
+                    data.fuelPercent?.let { pct ->
+                        // «≈» while the tank curve is not confident at this level (or there is none yet)
+                        litresFromPercent(pct, tankL, tankCurve)?.let { "(${tankApproxMark(pct, tankL, tankCurve)}$it ${w.litre})" }
+                    },
+                    lang,
+                ),
                 rpm = data.engineRpm,
                 rpmSlot = rpmSlot,
                 realLine = real.fuelKm?.let { stringResource(R.string.home_gr_range_real, grInt(it, lang)) },

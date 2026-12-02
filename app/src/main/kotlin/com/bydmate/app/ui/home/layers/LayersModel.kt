@@ -1,5 +1,8 @@
 package com.bydmate.app.ui.home.layers
 
+import com.bydmate.bricks.TankCurve
+import com.bydmate.bricks.tankCurveFor
+import com.bydmate.bricks.tankLitres
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -19,17 +22,23 @@ internal object LayersModel {
     fun toFull(held: Double?, capacity: Double?): Double? =
         if (held == null || capacity == null) null else (capacity - held).coerceAtLeast(0.0)
 
-    /** Litres in the tank at [percent] of [tankL]. */
-    fun litres(percent: Float?, tankL: Double?): Double? =
-        if (percent == null || tankL == null || tankL <= 0.0) null else tankL * percent.coerceIn(0f, 100f) / 100.0
+    /** Litres in the tank at [percent] of [tankL]: by the learned [curve], linear without one. */
+    fun litres(percent: Int?, tankL: Double?, curve: TankCurve? = null): Double? = tankLitres(percent, tankL, curve)
 
     /**
-     * The labels by the odd slices, bottom up: litres at the top of slices 2, 4 … 12 of [tankL], or the
-     * percentage when the tank size is unknown.
+     * The labels by the odd slices, bottom up: litres at the top of slices 2, 4 … 12 of [tankL] (by the learned
+     * [curve] when there is one for this tank), or the percentage when the tank size is unknown.
      */
-    fun tankScale(tankL: Double?, litre: String): List<String> = List(TANK_LABELS) { i ->
-        val slices = (i + 1) * 2
-        if (tankL != null && tankL > 0.0) "${(tankL * slices / 12).roundToInt()} $litre" else "${slices * 100 / 12} %"
+    fun tankScale(tankL: Double?, litre: String, curve: TankCurve? = null): List<String> {
+        val c = tankCurveFor(curve, tankL)
+        return List(TANK_LABELS) { i ->
+            val slices = (i + 1) * 2
+            when {
+                c != null -> "${c.litresAt((slices * 100.0 / 12).roundToInt()).roundToInt()} $litre"
+                tankL != null && tankL > 0.0 -> "${(tankL * slices / 12).roundToInt()} $litre"
+                else -> "${slices * 100 / 12} %"
+            }
+        }
     }
 
     /** "18,8" in the app language's decimal mark; a dash when unknown. */

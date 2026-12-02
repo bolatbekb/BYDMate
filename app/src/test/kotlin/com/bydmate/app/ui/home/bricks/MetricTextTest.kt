@@ -72,6 +72,9 @@ class MetricTextTest {
         assertEquals("5.8 l/100 km", f("phev.fuelWeek", MetricValue.Num(5.81)))
         assertEquals("38 l", f("phev.fuelLitres", MetricValue.Num(38.4)))
         assertEquals("22 l", f("phev.fuelToFull", MetricValue.Num(21.6)))
+        // an estimate (no confident tank curve) carries «≈»; the number itself is unchanged
+        assertEquals("≈38 l", f("phev.fuelLitres", MetricValue.Num(38.4, approx = true)))
+        assertEquals("≈22 l", f("phev.fuelToFull", MetricValue.Num(21.6, approx = true)))
     }
 
     @Test fun newLabelsAndTitles() {

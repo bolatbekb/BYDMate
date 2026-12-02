@@ -228,6 +228,7 @@ fun bricksExtraSources(context: Context, graphite: GraphiteViewModel): BrickExtr
             .flowOn(Dispatchers.IO),
         range = combine(
             graphite.consumption, graphite.tankCapacityL, graphite.batteryCapacityKwh, graphite.batteryReservePct,
+            graphite.tankCurve,
             ::RangeInputs,
         ),
         cells = combine(cells.config, cellRepo.measurements(1).map { it.firstOrNull() }, ::cellsReading)

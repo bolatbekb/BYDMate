@@ -11,6 +11,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import com.bydmate.app.R
+import com.bydmate.bricks.APPROX_MARK
 import com.bydmate.bricks.BrickTypes
 import com.bydmate.bricks.MetricDef
 import com.bydmate.bricks.MetricGroup
@@ -372,6 +373,9 @@ private fun formatSpan(v: MetricValue.Span, deg: String, number: (Double) -> Str
     }
 }
 
+/** «≈» before an estimate (the tank litres while the curve is not confident). */
+private fun approxMark(v: MetricValue.Num): String = if (v.approx) APPROX_MARK else ""
+
 /**
  * Pure text of one value; [str] resolves a name from [METRIC_STRING_NAMES].
  * Percent and degree stick to the number, other units follow after a space.
@@ -392,7 +396,7 @@ internal fun formatMetric(
         else -> s + " " + str(f.unit)
     }
     return when (v) {
-        is MetricValue.Num -> withUnit(number(v.v))
+        is MetricValue.Num -> approxMark(v) + withUnit(number(v.v))
         is MetricValue.Code -> formatCode(key, v.v, str)
         is MetricValue.Flag -> formatFlag(key, v.on, str)
         is MetricValue.Span -> {
