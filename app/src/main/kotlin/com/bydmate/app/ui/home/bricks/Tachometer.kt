@@ -118,8 +118,8 @@ internal fun tachoLayout(others: Int, wDp: Float, hDp: Float): TachoLayout {
 /**
  * A round dial for [key] on [scale]: a 240° arc open at the bottom with major ticks and their labels, a
  * minor tick half way, the red zone, the needle (it alone moves, animated, clamped to the scale; no value
- * leaves it at the minimum), and the value in the middle with the unit under it («×1000» under that when
- * the labels are thousands). Every size follows the dial's side. The number takes [thresholds]' tone.
+ * leaves it at the minimum), and the value in the middle with the unit under it («×1000» small in the
+ * bottom gap when the labels are thousands). Every size follows the dial's side. The number takes [thresholds]' tone.
  */
 @Composable
 internal fun Tachometer(
@@ -186,7 +186,10 @@ private fun Needle(fraction: Float, modifier: Modifier) {
     }
 }
 
-/** The value (its number), the unit under it and «×1000» under that, sized by the dial's radius [rDp]. */
+/**
+ * The value (its number) and the unit under it, sized by the dial's radius [rDp]; «×1000» small in the
+ * arc's bottom gap, apart from them, so it labels the scale and does not read as a multiplier on the number.
+ */
 @Composable
 private fun DialCentre(key: String, v: MetricValue?, scale: TachoScale, thresholds: Thresholds?, rDp: Float) {
     val p = SkinState.palette
@@ -206,25 +209,38 @@ private fun DialCentre(key: String, v: MetricValue?, scale: TachoScale, threshol
     }
     if (unit.isNotEmpty()) CentreWord(unit, rDp, UNIT_TOP, UNIT_H, brickText(p.textMuted, FontWeight.Medium))
     if (scale.labelDiv == THOUSAND) {
-        CentreWord(TIMES_THOUSAND, rDp, MULT_TOP, MULT_H, brickText(p.textMuted, FontWeight.Medium))
+        CentreWord(TIMES_THOUSAND, rDp, MULT_TOP, MULT_H, brickText(p.textSecondary, FontWeight.Medium), MULT_W)
     }
 }
 
 @Composable
 @Suppress("LongParameterList")
-private fun CentreWord(text: String, rDp: Float, top: Float, height: Float, style: TextStyle) {
+private fun CentreWord(
+    text: String,
+    rDp: Float,
+    top: Float,
+    height: Float,
+    style: TextStyle,
+    width: Float = CENTRE_W,
+) {
     val sp = rDp * height / LINE
-    CentreLine(rDp, top, height) {
+    CentreLine(rDp, top, height, width) {
         FitText(text = text, style = style, maxSize = sp / K, minSize = MIN_TEXT_SP / K, modifier = Modifier)
     }
 }
 
-/** A line [height] tall (shares of the radius [rDp]) whose top is [top] from the centre, centred across. */
+/** A line [width] wide, [height] tall (shares of the radius [rDp]), its top [top] from the centre, centred across. */
 @Composable
-private fun CentreLine(rDp: Float, top: Float, height: Float, content: @Composable () -> Unit) {
-    val w: Dp = (rDp * CENTRE_W).dp
+private fun CentreLine(
+    rDp: Float,
+    top: Float,
+    height: Float,
+    width: Float = CENTRE_W,
+    content: @Composable () -> Unit,
+) {
+    val w: Dp = (rDp * width).dp
     Box(
-        Modifier.offset(x = (rDp - rDp * CENTRE_W / 2f).dp, y = (rDp + rDp * top).dp).size(w, (rDp * height).dp),
+        Modifier.offset(x = (rDp - rDp * width / 2f).dp, y = (rDp + rDp * top).dp).size(w, (rDp * height).dp),
         contentAlignment = Alignment.Center,
     ) { content() }
 }
@@ -282,5 +298,8 @@ private const val NUMBER_TOP = -0.22f
 private const val NUMBER_H = 0.38f
 private const val UNIT_TOP = 0.17f
 private const val UNIT_H = 0.15f
-private const val MULT_TOP = 0.33f
-private const val MULT_H = 0.13f
+/** «×1000» in the arc's bottom gap: below the arc ends (0.475), the end labels (≤ 0.41) and the resting
+ * needle (≤ 0.45), narrower than the needle's reach across (± 0.45). */
+private const val MULT_TOP = 0.58f
+private const val MULT_H = 0.12f
+private const val MULT_W = 0.5f
