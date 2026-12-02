@@ -43,19 +43,21 @@ const val VIEW_TACHO = "tacho"
 
 private fun MetricDef.hasScale() = scaleMin != null && scaleMax != null
 
+/** Views of a single-value brick's metric (no tachometer: a single brick has no dial). */
 fun singleViews(def: MetricDef): List<String> = when (def.kind) {
     MetricKind.NUMBER -> buildList {
         add(VIEW_NUMBER)
         if (def.graphable) addAll(listOf(VIEW_GRAPH5, VIEW_GRAPH15, VIEW_GRAPH60))
         if (def.hasScale()) addAll(listOf(VIEW_GAUGE, VIEW_BAR, VIEW_RING))
-        if (Tacho.scale(def.key) != null) add(VIEW_TACHO)
     }
     MetricKind.SPAN -> listOf(VIEW_NUMBER, VIEW_BAR)
     MetricKind.STATE -> listOf(VIEW_NUMBER)
     MetricKind.MULTI -> listOf(VIEW_NUMBER)
 }
 
-fun groupViews(def: MetricDef): List<String> = singleViews(def) - VIEW_GAUGE
+/** Views of a metric in a group brick: no gauge; a tachometer for a metric with a [Tacho] scale. */
+fun groupViews(def: MetricDef): List<String> =
+    (singleViews(def) - VIEW_GAUGE) + listOfNotNull(VIEW_TACHO.takeIf { Tacho.scale(def.key) != null })
 
 fun isGraphView(view: String): Boolean = view == VIEW_GRAPH5 || view == VIEW_GRAPH15 || view == VIEW_GRAPH60
 

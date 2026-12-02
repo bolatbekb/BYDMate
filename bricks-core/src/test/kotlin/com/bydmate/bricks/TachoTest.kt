@@ -51,7 +51,12 @@ class TachoTest {
         assertEquals(VIEW_TACHO, groupView(BrickSettings(), spec, "drive.speed", BrickSize.M))
         assertFalse(VIEW_TACHO in groupViews(Metrics.byKey("bat.soc")!!))
         assertTrue(VIEW_TACHO in groupViews(Metrics.byKey("phev.rpm")!!))
-        assertTrue(VIEW_TACHO in singleViews(Metrics.byKey("drive.rpmRear")!!))
+        val rear = Metrics.byKey("drive.rpmRear")!!
+        assertTrue(VIEW_TACHO in groupViews(rear))
+        // a single-value brick has no dial: not offered, a saved one falls back to a number
+        assertFalse(VIEW_TACHO in singleViews(rear))
+        BrickSize.values().forEach { assertFalse(VIEW_TACHO in singleViewsFor(rear, it)) }
+        assertEquals(VIEW_NUMBER, singleView(BrickSettings(views = mapOf("drive.rpmRear" to VIEW_TACHO)), rear, BrickSize.M))
         val bat = BrickTypes.byId("battery")!!
         assertEquals(VIEW_NUMBER, groupView(BrickSettings(views = mapOf("bat.soc" to VIEW_TACHO)), bat, "bat.soc", BrickSize.M))
     }
