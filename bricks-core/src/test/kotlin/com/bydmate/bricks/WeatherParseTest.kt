@@ -10,6 +10,7 @@ import com.bydmate.bricks.WeatherCond.SHOWERS
 import com.bydmate.bricks.WeatherCond.SLEET
 import com.bydmate.bricks.WeatherCond.SNOW
 import com.bydmate.bricks.WeatherCond.THUNDER
+import com.bydmate.bricks.WeatherCond.THUNDER_HAIL
 import com.bydmate.bricks.WeatherCond.UNKNOWN
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
@@ -46,7 +47,7 @@ class WeatherParseTest {
             61 to RAIN, 63 to RAIN, 65 to RAIN, 66 to SLEET, 67 to SLEET,
             71 to SNOW, 73 to SNOW, 75 to SNOW, 77 to SNOW, 79 to UNKNOWN,
             80 to SHOWERS, 81 to SHOWERS, 82 to SHOWERS, 83 to UNKNOWN, 85 to SNOW, 86 to SNOW,
-            95 to THUNDER, 96 to THUNDER, 99 to THUNDER, 42 to UNKNOWN, -1 to UNKNOWN,
+            95 to THUNDER, 96 to THUNDER_HAIL, 99 to THUNDER_HAIL, 42 to UNKNOWN, -1 to UNKNOWN,
         )
         m.forEach { (code, cond) -> assertEquals("code $code", cond, wmoCond(code)) }
     }

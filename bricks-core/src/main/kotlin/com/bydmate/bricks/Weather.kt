@@ -3,7 +3,7 @@ package com.bydmate.bricks
 import java.time.LocalDate
 import java.util.Locale
 
-enum class WeatherCond { CLEAR, PARTLY, CLOUDY, FOG, DRIZZLE, RAIN, SHOWERS, SLEET, SNOW, THUNDER, UNKNOWN }
+enum class WeatherCond { CLEAR, PARTLY, CLOUDY, FOG, DRIZZLE, RAIN, SHOWERS, SLEET, SNOW, THUNDER, THUNDER_HAIL, UNKNOWN }
 
 /** Extras are null when Open-Meteo did not send them (or the cache was written before they existed). Wind in m/s. */
 data class WeatherNow(
@@ -60,7 +60,8 @@ fun wmoCond(code: Int): WeatherCond = when (code) {
     61, 63, 65 -> WeatherCond.RAIN
     71, 73, 75, 77, 85, 86 -> WeatherCond.SNOW
     in 80..82 -> WeatherCond.SHOWERS
-    95, 96, 99 -> WeatherCond.THUNDER
+    95 -> WeatherCond.THUNDER
+    96, 99 -> WeatherCond.THUNDER_HAIL
     else -> WeatherCond.UNKNOWN
 }
 

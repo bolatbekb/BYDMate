@@ -9,6 +9,11 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.ui.Modifier
@@ -26,7 +31,11 @@ import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.bydmate.bricks.WeatherCond
 import com.bydmate.bricks.WxArt
+import com.bydmate.bricks.wxArt
 import kotlin.math.min
 
 /**
@@ -50,6 +59,20 @@ fun WxArtIcon(art: WxArt, animate: Boolean, modifier: Modifier, alpha: Float = 1
             clipRect(0f, 0f, VIEW, VIEW)
         }) {
             drawArt(art, clock?.value)
+        }
+    }
+}
+
+/** Every condition by day (left) and night (right), still; SHOWERS, SLEET, THUNDER_HAIL are beyond the mockups. */
+@Preview(widthDp = 120, heightDp = 640)
+@Composable
+private fun WxArtGridPreview() {
+    Column(Modifier.background(Color(0xFF1B2230)).padding(4.dp)) {
+        WeatherCond.entries.forEach { c ->
+            Row {
+                WxArtIcon(wxArt(c, true), false, Modifier.size(52.dp))
+                WxArtIcon(wxArt(c, false), false, Modifier.size(52.dp))
+            }
         }
     }
 }
@@ -83,6 +106,9 @@ private fun DrawScope.drawArt(art: WxArt, t: Float?) = when (art) {
     WxArt.SNOW -> drawSnow(t)
     WxArt.MOON -> drawMoon(t)
     WxArt.MOON_CLOUD -> drawMoonCloud()
+    WxArt.SLEET -> drawSleet(t)
+    WxArt.SHOWERS -> drawShowers(t)
+    WxArt.STORM_HAIL -> drawStormHail(t)
 }
 
 // ---- icons (ic-…) ----
@@ -159,6 +185,34 @@ private fun DrawScope.drawMoon(t: Float?) {
 private fun DrawScope.drawMoonCloud() {
     use(-1f, -7f, 0.72f) { drawPath(WxShapes.moon, WxShapes.gMoon) }
     use(6f, 9f) { drawPath(WxShapes.cloud, WxShapes.gCloud) }
+}
+
+// ---- beyond the mockups (owner, 2026-12-02): the same cloud, gradients and motions ----
+
+/** Freezing drizzle / rain: a dim cloud, two falling drops and a smaller drifting flake between them. */
+private fun DrawScope.drawSleet(t: Float?) {
+    use(0f, -6f) { drawPath(WxShapes.cloud, WxShapes.gCloudDim) }
+    falling(t, 0f) { a -> use(22f, 50f) { drawPath(WxShapes.drop, WxShapes.gDrop, alpha = a) } }
+    drifting(t, DELAY_2) { use(32f, 56f, SLEET_FLAKE) { flake() } }
+    falling(t, DELAY_3) { a -> use(44f, 50f) { drawPath(WxShapes.drop, WxShapes.gDrop, alpha = a) } }
+}
+
+/** Showers: a dim cloud and four denser, more slanted streaks, staggered a quarter of a fall apart. */
+private fun DrawScope.drawShowers(t: Float?) {
+    use(0f, -6f) { drawPath(WxShapes.cloud, WxShapes.gCloudDim) }
+    falling(t, 0f) { a -> streak(RAIN, 20f, 45f, 15f, 54f, 2.8f, a) }
+    falling(t, DELAY_2) { a -> streak(RAIN, 29f, 48f, 24f, 57f, 2.8f, a) }
+    falling(t, DELAY_1) { a -> streak(RAIN, 38f, 45f, 33f, 54f, 2.8f, a) }
+    falling(t, DELAY_3) { a -> streak(RAIN, 47f, 48f, 42f, 57f, 2.8f, a) }
+}
+
+/** Thunderstorm with hail: ic-storm's flashing bolt and dark cloud, three white pellets falling instead of drops. */
+private fun DrawScope.drawStormHail(t: Float?) {
+    drawPath(WxShapes.bolt, WxShapes.gBolt, alpha = flashAlpha(t))
+    use(0f, -8f) { drawPath(WxShapes.cloud, WxShapes.gCloudStorm) }
+    falling(t, 0f) { a -> use(17f, 48f) { drawPath(WxShapes.hail, WxShapes.gHail, alpha = a) } }
+    falling(t, DELAY_2) { a -> use(50f, 47f) { drawPath(WxShapes.hail, WxShapes.gHail, alpha = a) } }
+    falling(t, DELAY_3) { a -> use(45f, 57f) { drawPath(WxShapes.hail, WxShapes.gHail, alpha = a) } }
 }
 
 // ---- shared pieces ----
@@ -263,6 +317,9 @@ private object WxShapes {
     val star: Path = svg("M0 -4Q0 0 4 0Q0 0 0 4Q0 0 -4 0Q0 0 0 -4Z")
     val bolt: Path = svg("M34 34L24 49L31 49L27 61L42 43L35 43L39 34Z")
 
+    /** A hail pellet (not in the mockups): a disc about the drop's width, centred on the origin. */
+    val hail: Path = Path().apply { addOval(Rect(Offset.Zero, 2.8f)) }
+
     // userSpaceOnUse: fixed y 14 → 46 in the cloud's own coordinates.
     val gCloud = Brush.verticalGradient(listOf(Color(0xFFFFFFFF), Color(0xFFC2CDDE)), 14f, 46f)
     val gCloudDim = Brush.verticalGradient(listOf(Color(0xFFE1E7F0), Color(0xFF8E9AAE)), 14f, 46f)
@@ -275,6 +332,7 @@ private object WxShapes {
     val gDrop = vertical(drop, Color(0xFF8FD8FF), Color(0xFF2E78F2))
     val gBolt = vertical(bolt, Color(0xFFFFEE70), Color(0xFFFF9418))
     val gMoon = diagonal(moon, Color(0xFFFFF8E1), Color(0xFFEFC46A))
+    val gHail = vertical(hail, Color(0xFFFFFFFF), Color(0xFFC2CDDE)) // gCloud's stops: ice-white
 
     private fun svg(d: String): Path = PathParser().parsePathString(d).toPath()
 
@@ -304,6 +362,7 @@ private const val FALL_MS = 1_500f
 private const val FLASH_MS = 4_000f
 private const val DRIFT_MS = 3_200f
 private const val TWINKLE_MS = 3_000f
+private const val DELAY_1 = 250f
 private const val DELAY_2 = 500f
 private const val DELAY_3 = 1_000f
 
@@ -332,3 +391,6 @@ private val FOG = Color(0xFFAEB9CA)
 private val FLAKE = Color(0xFFEAF6FF)
 private val MOON_GLOW = Color(0xFFFFE7A3)
 private val STAR = Color(0xFFFFF1C2)
+
+/** The sleet flake is smaller than a snow flake so the two drops stay the lead. */
+private const val SLEET_FLAKE = 0.8f

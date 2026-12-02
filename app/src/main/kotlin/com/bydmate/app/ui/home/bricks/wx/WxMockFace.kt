@@ -536,6 +536,7 @@ internal fun wxNameRes(c: WeatherCond): Int = when (c) {
     WeatherCond.SLEET -> R.string.bricks_wx_sleet
     WeatherCond.SNOW -> R.string.bricks_wx_snow
     WeatherCond.THUNDER -> R.string.bricks_wx_thunder
+    WeatherCond.THUNDER_HAIL -> R.string.bricks_wx_thunder_hail
     WeatherCond.UNKNOWN -> R.string.bricks_wx_unknown
 }
 

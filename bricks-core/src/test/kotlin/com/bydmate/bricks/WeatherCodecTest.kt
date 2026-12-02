@@ -43,6 +43,17 @@ class WeatherCodecTest {
         assertEquals(WeatherNow(-3.4, WeatherCond.SNOW, false), r.now)
         assertEquals(listOf(WeatherHour(1L, 1.5, WeatherCond.RAIN)), r.hours)
     }
+    @Test fun oldThunderStaysThunderAndHailRoundTrips() {
+        // the cache stores condition names: an entry written before THUNDER_HAIL existed keeps THUNDER
+        val raw = """{"a":{"now":{"t":20.0,"c":"THUNDER","d":true},"hours":[{"e":1,"t":19.0,"c":"THUNDER"}],""" +
+            """"days":[{"d":"2026-12-01","lo":15.0,"hi":25.0,"c":"THUNDER"}],"off":0,"at":5}}"""
+        val r = WeatherCodec.decode(raw).getValue("a")
+        assertEquals(WeatherCond.THUNDER, r.now.cond)
+        assertEquals(WeatherCond.THUNDER, r.hours.single().cond)
+        assertEquals(WeatherCond.THUNDER, r.days.single().cond)
+        val hail = r.copy(now = r.now.copy(cond = WeatherCond.THUNDER_HAIL))
+        assertEquals(mapOf("a" to hail), WeatherCodec.decode(WeatherCodec.encode(mapOf("a" to hail))))
+    }
     @Test fun nonFiniteExtrasDropped() {
         val r = WeatherReport(WeatherNow(1.0, WeatherCond.CLEAR, true, windMs = Double.NaN, uv = 2.0), emptyList(), emptyList(), 0, 5L)
         val back = WeatherCodec.decode(WeatherCodec.encode(mapOf("a" to r))).getValue("a")

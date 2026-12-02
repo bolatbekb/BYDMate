@@ -182,6 +182,7 @@
     <string name="bricks_wx_sleet">雨夹雪</string>
     <string name="bricks_wx_snow">下雪</string>
     <string name="bricks_wx_thunder">雷暴</string>
+    <string name="bricks_wx_thunder_hail">雷暴伴冰雹</string>
     <string name="bricks_wx_unknown">无数据</string>
     <string name="bricks_wx_feels">体感 %1$s</string>
     <string name="bricks_wx_now">现在</string>

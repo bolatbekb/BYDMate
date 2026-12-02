@@ -182,6 +182,7 @@
     <string name="bricks_wx_sleet">Мокрый снег</string>
     <string name="bricks_wx_snow">Снег</string>
     <string name="bricks_wx_thunder">Гроза</string>
+    <string name="bricks_wx_thunder_hail">Гроза с градом</string>
     <string name="bricks_wx_unknown">Нет данных</string>
     <string name="bricks_wx_feels">Ощущается как %1$s</string>
     <string name="bricks_wx_now">Сейчас</string>

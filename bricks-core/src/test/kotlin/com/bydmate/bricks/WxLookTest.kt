@@ -24,8 +24,8 @@ class WxLookTest {
             WeatherCond.CLEAR to WxMood.SUN, WeatherCond.PARTLY to WxMood.PARTLY_DAY,
             WeatherCond.CLOUDY to WxMood.OVERCAST, WeatherCond.FOG to WxMood.OVERCAST,
             WeatherCond.DRIZZLE to WxMood.RAIN, WeatherCond.RAIN to WxMood.RAIN, WeatherCond.SHOWERS to WxMood.RAIN,
-            WeatherCond.THUNDER to WxMood.STORM, WeatherCond.SNOW to WxMood.SNOW, WeatherCond.SLEET to WxMood.SNOW,
-            WeatherCond.UNKNOWN to WxMood.NONE,
+            WeatherCond.THUNDER to WxMood.STORM, WeatherCond.THUNDER_HAIL to WxMood.STORM,
+            WeatherCond.SNOW to WxMood.SNOW, WeatherCond.SLEET to WxMood.SNOW, WeatherCond.UNKNOWN to WxMood.NONE,
         )
         assertEquals(WeatherCond.entries.toSet(), day.keys)
         day.forEach { (c, m) -> assertEquals(c.name, m, wxMood(c, true)) }
@@ -43,8 +43,8 @@ class WxLookTest {
         val day = mapOf(
             WeatherCond.CLEAR to WxArt.SUN, WeatherCond.PARTLY to WxArt.PARTLY, WeatherCond.CLOUDY to WxArt.CLOUD,
             WeatherCond.UNKNOWN to WxArt.CLOUD, WeatherCond.FOG to WxArt.FOG, WeatherCond.DRIZZLE to WxArt.DRIZZLE,
-            WeatherCond.RAIN to WxArt.RAIN, WeatherCond.SHOWERS to WxArt.RAIN, WeatherCond.THUNDER to WxArt.STORM,
-            WeatherCond.SNOW to WxArt.SNOW, WeatherCond.SLEET to WxArt.SNOW,
+            WeatherCond.RAIN to WxArt.RAIN, WeatherCond.SHOWERS to WxArt.SHOWERS, WeatherCond.THUNDER to WxArt.STORM,
+            WeatherCond.THUNDER_HAIL to WxArt.STORM_HAIL, WeatherCond.SNOW to WxArt.SNOW, WeatherCond.SLEET to WxArt.SLEET,
         )
         assertEquals(WeatherCond.entries.toSet(), day.keys)
         day.forEach { (c, a) -> assertEquals(c.name, a, wxArt(c, true)) }
@@ -56,6 +56,23 @@ class WxLookTest {
             }
             assertEquals(c.name, want, wxArt(c, false))
         }
+    }
+
+    @Test fun artByWmoCode() {
+        val want = mapOf(
+            56 to WxArt.SLEET, 57 to WxArt.SLEET, 66 to WxArt.SLEET, 67 to WxArt.SLEET,
+            80 to WxArt.SHOWERS, 81 to WxArt.SHOWERS, 82 to WxArt.SHOWERS,
+            95 to WxArt.STORM, 96 to WxArt.STORM_HAIL, 99 to WxArt.STORM_HAIL,
+        )
+        want.forEach { (code, a) ->
+            assertEquals("$code day", a, wxArt(wmoCond(code), true))
+            assertEquals("$code night", a, wxArt(wmoCond(code), false))
+        }
+    }
+
+    @Test fun everyArtIsDrawnBySomeCondition() {
+        val drawn = WeatherCond.entries.flatMap { listOf(wxArt(it, true), wxArt(it, false)) }.toSet()
+        assertEquals(WxArt.entries.toSet(), drawn)
     }
 
     @Test fun uvBands() {
@@ -89,6 +106,13 @@ class WxLookTest {
     @Test fun stormOutsideWindowIgnored() {
         val r = rep(now(), listOf(h(7, WeatherCond.THUNDER)))
         assertNull(wxAlert(r, nowMs))
+    }
+
+    @Test fun stormWithHail() {
+        assertEquals(WxAlert.Storm(nowSec + 3600), wxAlert(rep(now(WeatherCond.THUNDER_HAIL)), nowMs))
+        val r = rep(now(), listOf(h(0), h(1, WeatherCond.THUNDER_HAIL), h(2, WeatherCond.THUNDER), h(3)))
+        assertEquals(WxAlert.Storm(nowSec + 3 * 3600), wxAlert(r, nowMs))
+        assertNull(wxAlert(rep(now(), listOf(h(7, WeatherCond.THUNDER_HAIL))), nowMs))
     }
 
     @Test fun iceFromSleetHour() {

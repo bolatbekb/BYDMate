@@ -9,13 +9,16 @@ fun wxMood(cond: WeatherCond, isDay: Boolean): WxMood = when (cond) {
     WeatherCond.PARTLY -> if (isDay) WxMood.PARTLY_DAY else WxMood.CLOUDY_NIGHT
     WeatherCond.CLOUDY, WeatherCond.FOG -> WxMood.OVERCAST
     WeatherCond.DRIZZLE, WeatherCond.RAIN, WeatherCond.SHOWERS -> WxMood.RAIN
-    WeatherCond.THUNDER -> WxMood.STORM
+    WeatherCond.THUNDER, WeatherCond.THUNDER_HAIL -> WxMood.STORM
     WeatherCond.SNOW, WeatherCond.SLEET -> WxMood.SNOW
     WeatherCond.UNKNOWN -> WxMood.NONE
 }
 
-/** Which hero / hour-strip icon to draw. */
-enum class WxArt { SUN, PARTLY, CLOUD, DRIZZLE, RAIN, FOG, STORM, SNOW, MOON, MOON_CLOUD }
+/**
+ * Which hero / hour-strip icon to draw. SLEET (freezing drizzle / rain), SHOWERS and STORM_HAIL are not in
+ * the owner's mockups; they are drawn in the same style (owner, 2026-12-02).
+ */
+enum class WxArt { SUN, PARTLY, CLOUD, DRIZZLE, RAIN, FOG, STORM, SNOW, MOON, MOON_CLOUD, SLEET, SHOWERS, STORM_HAIL }
 
 /** Icon for a condition; night only changes CLEAR and PARTLY; UNKNOWN draws a plain cloud. */
 fun wxArt(cond: WeatherCond, isDay: Boolean): WxArt = when (cond) {
@@ -24,9 +27,12 @@ fun wxArt(cond: WeatherCond, isDay: Boolean): WxArt = when (cond) {
     WeatherCond.CLOUDY, WeatherCond.UNKNOWN -> WxArt.CLOUD
     WeatherCond.FOG -> WxArt.FOG
     WeatherCond.DRIZZLE -> WxArt.DRIZZLE
-    WeatherCond.RAIN, WeatherCond.SHOWERS -> WxArt.RAIN
+    WeatherCond.RAIN -> WxArt.RAIN
+    WeatherCond.SHOWERS -> WxArt.SHOWERS
     WeatherCond.THUNDER -> WxArt.STORM
-    WeatherCond.SNOW, WeatherCond.SLEET -> WxArt.SNOW
+    WeatherCond.THUNDER_HAIL -> WxArt.STORM_HAIL
+    WeatherCond.SNOW -> WxArt.SNOW
+    WeatherCond.SLEET -> WxArt.SLEET
 }
 
 enum class UvLevel { MODERATE, HIGH, VERY_HIGH, EXTREME }
@@ -61,15 +67,18 @@ private const val GUSTS_MIN = 10
 private fun windowHours(r: WeatherReport, nowSec: Long, windowH: Int): List<WeatherHour> =
     r.hours.filter { it.epochSec + HOUR_SEC > nowSec && it.epochSec <= nowSec + windowH * HOUR_SEC }
 
-/** End of the first unbroken THUNDER run of the window, following the run past the window through [WeatherReport.hours]. */
+/** A thunderstorm, with or without hail. */
+private val WeatherCond?.storm: Boolean get() = this == WeatherCond.THUNDER || this == WeatherCond.THUNDER_HAIL
+
+/** End of the first unbroken storm (THUNDER or THUNDER_HAIL) run of the window, following the run past the window through [WeatherReport.hours]. */
 private fun stormUntil(r: WeatherReport, nowSec: Long): Long? {
-    val first = windowHours(r, nowSec, STORM_WINDOW_H).firstOrNull { it.cond == WeatherCond.THUNDER }
+    val first = windowHours(r, nowSec, STORM_WINDOW_H).firstOrNull { it.cond.storm }
     if (first == null) {
-        return if (r.now.cond == WeatherCond.THUNDER) Math.floorDiv(nowSec, HOUR_SEC) * HOUR_SEC + HOUR_SEC else null
+        return if (r.now.cond.storm) Math.floorDiv(nowSec, HOUR_SEC) * HOUR_SEC + HOUR_SEC else null
     }
     var end = first.epochSec + HOUR_SEC
     val byStart = r.hours.associateBy { it.epochSec }
-    while (byStart[end]?.cond == WeatherCond.THUNDER) end += HOUR_SEC
+    while (byStart[end]?.cond.storm) end += HOUR_SEC
     return end
 }
 
@@ -79,7 +88,7 @@ private fun stormUntil(r: WeatherReport, nowSec: Long): Long? {
  *
  * | # | Alert  | Rule |
  * |---|--------|------|
- * | 1 | Storm  | now is THUNDER or a THUNDER hour in the 6 h window; until = end of the first unbroken THUNDER run (followed past the window), or the end of the current hour when only now is THUNDER |
+ * | 1 | Storm  | now is a storm (THUNDER or THUNDER_HAIL) or a storm hour in the 6 h window; until = end of the first unbroken storm run (followed past the window), or the end of the current hour when only now is a storm |
  * | 2 | Ice    | now is SLEET or a SLEET hour in the 6 h window |
  * | 3 | Frost  | now.tempC <= -15.0 |
  * | 4 | Precip | max of now.precipProb and the 3 h window hours' precipProb >= 50, that max |

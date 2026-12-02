@@ -182,6 +182,7 @@
     <string name="bricks_wx_sleet">Deszcz ze śniegiem</string>
     <string name="bricks_wx_snow">Śnieg</string>
     <string name="bricks_wx_thunder">Burza</string>
+    <string name="bricks_wx_thunder_hail">Burza z gradem</string>
     <string name="bricks_wx_unknown">Brak danych</string>
     <string name="bricks_wx_feels">Odczuwalna %1$s</string>
     <string name="bricks_wx_now">Teraz</string>
