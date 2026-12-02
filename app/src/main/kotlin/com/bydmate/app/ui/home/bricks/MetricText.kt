@@ -59,6 +59,8 @@ fun metricLabelRes(key: String): Int = when (key) {
     "trip.avgSpeed" -> R.string.bricks_label_trip_avgSpeed
     "drive.speed" -> R.string.bricks_label_drive_speed
     "phev.fuel" -> R.string.bricks_label_phev_fuel
+    "phev.fuelLitres" -> R.string.bricks_label_phev_fuelLitres
+    "phev.fuelToFull" -> R.string.bricks_label_phev_fuelToFull
     "phev.mode" -> R.string.bricks_label_phev_mode
     "phev.rpm" -> R.string.bricks_label_phev_rpm
     "phev.fuelRange" -> R.string.bricks_label_phev_fuelRange
@@ -271,6 +273,7 @@ private fun fmtOf(key: String): Fmt = when (key) {
     "trip.duration" -> Fmt("unit_min", 0)
     "trip.avgSpeed", "drive.speed" -> Fmt("unit_kmh", 0)
     "phev.fuelTotal" -> Fmt("unit_l", 1)
+    "phev.fuelLitres", "phev.fuelToFull" -> Fmt("unit_l", 0)
     "phev.rpm" -> Fmt("unit_rpm", 0)
     else -> fmtOf3b(key)
 }

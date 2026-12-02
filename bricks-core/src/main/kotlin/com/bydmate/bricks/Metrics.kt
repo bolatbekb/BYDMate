@@ -188,6 +188,8 @@ object Metrics {
         m("charge.duration", CH, N),
         m("charge.cost", CH, N),
         m("phev.fuel", P, N, true, 0.0, 100.0, Availability.PHEV),
+        m("phev.fuelLitres", P, N, availability = Availability.PHEV),
+        m("phev.fuelToFull", P, N, availability = Availability.PHEV),
         m("phev.mode", P, S, availability = Availability.PHEV),
         m("phev.rpm", P, N, true, 0.0, 6000.0, Availability.PHEV),
         m("phev.fuelRange", P, N, availability = Availability.PHEV),

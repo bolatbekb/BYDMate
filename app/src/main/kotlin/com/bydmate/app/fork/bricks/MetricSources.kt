@@ -14,6 +14,8 @@ import com.bydmate.app.ui.home.sampleBuild
 import com.bydmate.bricks.MetricValue
 import com.bydmate.bricks.beltSeats
 import com.bydmate.bricks.extraNeeds
+import com.bydmate.bricks.tankLitres
+import com.bydmate.bricks.tankToFull
 import com.bydmate.bricks.tripCost
 import kotlin.coroutines.CoroutineContext
 import kotlinx.coroutines.Dispatchers
@@ -306,6 +308,8 @@ object MetricSources {
         val l = i.live
         return when (key) {
             "phev.fuel" -> num(s.fuelPercent ?: l?.fuelPercent)
+            "phev.fuelLitres" -> num(tankLitres(s.fuelPercent ?: l?.fuelPercent, i.extras.range?.tankL))
+            "phev.fuelToFull" -> num(tankToFull(s.fuelPercent ?: l?.fuelPercent, i.extras.range?.tankL))
             "phev.mode" -> l?.workMode?.takeIf { it in 1..3 }?.let { MetricValue.Code(it) }
             "phev.rpm" -> num(s.engineRpm ?: l?.engineRpm)
             "phev.fuelRange" -> num(s.fuelRangeKm ?: l?.fuelRangeKm)

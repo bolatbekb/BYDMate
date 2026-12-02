@@ -301,6 +301,8 @@
     <string name="bricks_label_phev_coolant">АЖ</string>
     <string name="bricks_label_phev_fuelTrip">Расход за паездку</string>
     <string name="bricks_label_phev_fuelWeek">Расход за тыдзень</string>
+    <string name="bricks_label_phev_fuelLitres">У баку</string>
+    <string name="bricks_label_phev_fuelToFull">Да поўнага</string>
     <string name="bricks_unit_l100">л/100 км</string>
     <string name="bricks_view_tacho">Тахометр</string>
     <string name="bricks_title_speedo">Спідометр</string>

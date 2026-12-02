@@ -301,6 +301,8 @@
     <string name="bricks_label_phev_coolant">Płyn chłodniczy</string>
     <string name="bricks_label_phev_fuelTrip">Spalanie w podróży</string>
     <string name="bricks_label_phev_fuelWeek">Spalanie w tygodniu</string>
+    <string name="bricks_label_phev_fuelLitres">W baku</string>
+    <string name="bricks_label_phev_fuelToFull">Do pełna</string>
     <string name="bricks_unit_l100">l/100 km</string>
     <string name="bricks_view_tacho">Obrotomierz</string>
     <string name="bricks_title_speedo">Prędkościomierz</string>

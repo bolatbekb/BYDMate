@@ -8,7 +8,7 @@ enum class ExtraNeed { TARIFF, RANGE, CELLS, DTC, ALERTS, LAST_CHARGE, TODAY, CL
 fun extraNeeds(keys: Set<String>): Set<ExtraNeed> = keys.mapNotNullTo(HashSet()) {
     when (it) {
         "trip.cost" -> ExtraNeed.TARIFF
-        "range.real" -> ExtraNeed.RANGE
+        "range.real", "phev.fuelLitres", "phev.fuelToFull" -> ExtraNeed.RANGE
         "bat.diagSpread", "bat.diagProbes" -> ExtraNeed.CELLS
         "health.errors" -> ExtraNeed.DTC
         "health.alerts" -> ExtraNeed.ALERTS

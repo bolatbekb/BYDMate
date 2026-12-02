@@ -88,7 +88,7 @@ object BrickTypes {
         group(TRIP, "trip", CatalogGroup.TRIPS, listOf("km", "consumption", "cost", "kwh", "duration", "avgSpeed")),
         group(
             PHEV, "phev", CatalogGroup.PHEV,
-            listOf("fuel", "mode", "rpm", "fuelRange", "evShare", "fuelTotal", "kmEv", "kmHev"),
+            listOf("fuel", "fuelLitres", "fuelToFull", "mode", "rpm", "fuelRange", "evShare", "fuelTotal", "kmEv", "kmHev"),
             mapOf("fuel" to "bar", "rpm" to "graph5", "evShare" to "ring"),
             phevOnly = true,
         ),

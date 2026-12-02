@@ -301,6 +301,8 @@
     <string name="bricks_label_phev_coolant">冷却液</string>
     <string name="bricks_label_phev_fuelTrip">本次行程油耗</string>
     <string name="bricks_label_phev_fuelWeek">本周油耗</string>
+    <string name="bricks_label_phev_fuelLitres">油箱剩余</string>
+    <string name="bricks_label_phev_fuelToFull">加满还需</string>
     <string name="bricks_unit_l100">L/100 km</string>
     <string name="bricks_view_tacho">转速表</string>
     <string name="bricks_title_speedo">车速表</string>

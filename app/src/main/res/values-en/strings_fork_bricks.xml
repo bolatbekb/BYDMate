@@ -301,6 +301,8 @@
     <string name="bricks_label_phev_coolant">Coolant</string>
     <string name="bricks_label_phev_fuelTrip">Trip fuel use</string>
     <string name="bricks_label_phev_fuelWeek">Week fuel use</string>
+    <string name="bricks_label_phev_fuelLitres">In the tank</string>
+    <string name="bricks_label_phev_fuelToFull">To fill up</string>
     <string name="bricks_unit_l100">L/100 km</string>
     <string name="bricks_view_tacho">Tachometer</string>
     <string name="bricks_title_speedo">Speedometer</string>

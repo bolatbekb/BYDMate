@@ -301,6 +301,8 @@
     <string name="bricks_label_phev_coolant">Arrefecimento</string>
     <string name="bricks_label_phev_fuelTrip">Consumo na viagem</string>
     <string name="bricks_label_phev_fuelWeek">Consumo na semana</string>
+    <string name="bricks_label_phev_fuelLitres">No tanque</string>
+    <string name="bricks_label_phev_fuelToFull">Para encher</string>
     <string name="bricks_unit_l100">L/100 km</string>
     <string name="bricks_view_tacho">Conta-giros</string>
     <string name="bricks_title_speedo">Velocímetro</string>
