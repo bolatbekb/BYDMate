@@ -20,6 +20,7 @@ import kotlinx.coroutines.launch
  * collecting so the center can go cold. Started and stopped by the service. Never throws into it.
  * fork-local.
  */
+@Suppress("TooGenericExceptionCaught") // runs on its own scope, which has no exception handler
 object AlertWatcher {
     private const val TAG = "AlertWatcher"
     private val lock = Any()

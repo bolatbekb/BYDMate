@@ -56,6 +56,7 @@ import kotlinx.coroutines.withContext
  * after 15 s; a new batch replaces the card on screen. Window setup modelled on the author's
  * OverlayNotificationManager (whose tap only closes). All window work on the main thread. fork-local.
  */
+@Suppress("TooGenericExceptionCaught") // overlay failures must never reach the service
 object AlertPopup {
     private const val TAG = "AlertPopup"
     private const val AUTO_DISMISS_MS = 15_000L

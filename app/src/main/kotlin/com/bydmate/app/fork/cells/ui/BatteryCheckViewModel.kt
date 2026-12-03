@@ -81,6 +81,7 @@ private fun WindowState.toUi(c: CellsConfig, s: StreamStatus, framesSeen: Boolea
  * The battery-check window and the «Машина» row. The window listens to the cells stream while it
  * is open and on screen; every database read runs on [io] and degrades to an empty state. fork-local.
  */
+@Suppress("LongParameterList") // Hilt-injected collaborators
 @HiltViewModel
 class BatteryCheckViewModel @Inject constructor(
     private val settings: CellsSettings,

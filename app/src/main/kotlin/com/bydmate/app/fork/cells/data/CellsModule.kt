@@ -33,6 +33,7 @@ import kotlinx.coroutines.flow.stateIn
 import javax.inject.Named
 import javax.inject.Singleton
 
+@Suppress("TooManyFunctions") // one provider per fork-local cells dependency
 @Module
 @InstallIn(SingletonComponent::class)
 object CellsModule {

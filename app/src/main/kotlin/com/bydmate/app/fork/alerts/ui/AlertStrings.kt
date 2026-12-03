@@ -1,3 +1,4 @@
+@file:Suppress("TooManyFunctions") // one small label helper per alert enum
 package com.bydmate.app.fork.alerts.ui
 
 import androidx.compose.runtime.Composable

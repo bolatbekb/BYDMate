@@ -59,6 +59,7 @@ object AlertsModule {
         )
 
     @Provides @Singleton
+    @Suppress("LongParameterList") // one parameter per source dependency
     fun provideAlertSources(
         @ApplicationContext ctx: Context,
         settings: AlertSettings,
@@ -85,6 +86,7 @@ object AlertsModule {
         return combine(live, freshFlow(FRESH_TICK_MS)) { data, fresh -> if (fresh) data else null }.distinctUntilChanged()
     }
 
+    @Suppress("LongParameterList") // one parameter per source dependency
     private fun realSources(
         ctx: Context,
         settings: AlertSettings,
