@@ -7,8 +7,8 @@ import com.bydmate.app.fork.alerts.model.AlertSourceId
 import com.bydmate.app.fork.alerts.source.AlertSource
 import com.bydmate.app.fork.alerts.source.Readiness
 import com.bydmate.app.fork.retryBackoffMs
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.retryWhen
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.isActive
 
 /** What the center tells the tile: not known yet, nothing to judge by (no live data), or the list. */ // fork: center status
 sealed interface AlertsStatus {
@@ -58,7 +59,7 @@ class AlertCenter(
             combine(
                 sources.map { s ->
                     s.alerts().retryWhen { cause, attempt ->
-                        if (cause is CancellationException) return@retryWhen false
+                        if (!currentCoroutineContext().isActive) return@retryWhen false // real cancellation; an upstream timeout is retried
                         val wait = retryBackoffMs(attempt)
                         logFailure("alerts of ${s.id} (retry in ${wait / MS_PER_S} s)", cause)
                         emit(emptyList())
@@ -131,7 +132,7 @@ class AlertCenter(
         var last: Readiness = Readiness.Working
         emitAll(
             s.readiness.onEach { last = it }.retryWhen { cause, attempt ->
-                if (cause is CancellationException) return@retryWhen false
+                if (!currentCoroutineContext().isActive) return@retryWhen false // real cancellation; an upstream timeout is retried
                 val wait = retryBackoffMs(attempt)
                 logFailure("readiness of ${s.id} (retry in ${wait / MS_PER_S} s)", cause)
                 emit(last)

@@ -171,6 +171,25 @@ class AlertCenterTest {
         assertEquals(listOf(voltCrit), center.active.value)
     }
 
+    @Test fun `a source throwing TimeoutCancellationException is retried`() = runTest {
+        var subscriptions = 0
+        val slow = object : AlertSource {
+            override val id = AlertSourceId.VOLT_12V
+            override fun alerts(): Flow<List<Alert>> = flow {
+                subscriptions++
+                if (subscriptions == 1) kotlinx.coroutines.withTimeout(1_000L) { awaitCancellation() }
+                emit(listOf(voltCrit))
+                awaitCancellation()
+            }
+        }
+        val center = AlertCenter(setOf(slow), AlertSettings(fakePrefs()), backgroundScope, now = { 1L })
+        backgroundScope.launch { center.active.collect {} }
+        testScheduler.advanceTimeBy(7_000L)
+        testScheduler.runCurrent()
+        assertEquals(2, subscriptions)
+        assertEquals(listOf(voltCrit), center.active.value)
+    }
+
     @Test fun `liveFresh rule`() {
         assertEquals(false, liveFresh({ 0L }, { 5_000L }))
         assertEquals(true, liveFresh({ 1_000L }, { 5_000L }))
