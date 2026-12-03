@@ -177,7 +177,7 @@ internal fun brickIconRes(typeId: String, metric: MetricDef?): Int = when (typeI
     BrickTypes.BODY, BrickTypes.PHOTOS -> R.drawable.gr_ic_car
     BrickTypes.CABIN -> R.drawable.gr_ic_seat
     BrickTypes.HEALTH, BrickTypes.MESSAGES -> R.drawable.gr_ic_heart
-    BrickTypes.CLIMATE_KEYS -> R.drawable.fork_ic_seat_heat
+    BrickTypes.CLIMATE_KEYS -> R.drawable.gr_ic_seat
     BrickTypes.PERIOD -> R.drawable.gr_ic_clock
     BrickTypes.NAVIGATOR -> R.drawable.gr_ic_route
     else -> when (metric?.group) {

@@ -1,8 +1,6 @@
 package com.bydmate.app.ui.home.bricks
 
-import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -28,10 +26,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -147,12 +145,8 @@ private fun ClimateKeyButton(key: ClimateKey, st: ClimateKeyState, onTap: (() ->
         val iconDp = minOf(w.value * ICON_W_SHARE, h - lineDp - GAP_DP).coerceAtLeast(0f)
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
             Box(Modifier.size(iconDp.dp), contentAlignment = Alignment.Center) {
-                Image(
-                    painter = painterResource(iconRes(key)),
-                    contentDescription = stringResource(labelRes(key)),
-                    colorFilter = ColorFilter.tint(tint),
-                    modifier = Modifier.fillMaxSize(),
-                )
+                val label = stringResource(labelRes(key))
+                ClimateIcon(key, tint, Modifier.fillMaxSize().semantics { contentDescription = label })
                 if (st.busy) {
                     CircularProgressIndicator(
                         modifier = Modifier.size((iconDp * BUSY_SHARE).dp).align(Alignment.BottomEnd),
@@ -212,13 +206,6 @@ internal fun levelMarks(level: Int?, levels: Int?): List<Boolean>? {
 private fun onColor(key: ClimateKey): Color {
     val p = SkinState.palette
     return if (key == ClimateKey.SEAT_VENT_DRIVER) p.accentBlue else p.accentOrange
-}
-
-@DrawableRes
-private fun iconRes(key: ClimateKey): Int = when (key) {
-    ClimateKey.STEERING_HEAT -> R.drawable.fork_ic_steering_heat
-    ClimateKey.SEAT_HEAT_DRIVER -> R.drawable.fork_ic_seat_heat
-    ClimateKey.SEAT_VENT_DRIVER -> R.drawable.fork_ic_seat_vent
 }
 
 @StringRes
