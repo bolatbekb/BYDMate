@@ -18,6 +18,7 @@ class BrickKindTest {
         assertEquals(BrickKind.PERIOD, brickKind("period")); assertEquals(BrickKind.HEALTH, brickKind("health"))
         assertEquals(BrickKind.NAVIGATOR, brickKind("navigator")); assertEquals(BrickKind.PHOTOS, brickKind("photos"))
         assertEquals(BrickKind.MESSAGES, brickKind("messages"))
+        assertEquals(BrickKind.CLIMATE_KEYS, brickKind("climateKeys"))
         assertEquals(BrickKind.UNKNOWN, brickKind("nope"))
     }
 

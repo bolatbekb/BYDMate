@@ -40,10 +40,16 @@ object BrickTypes {
     const val NAVIGATOR = "navigator"
     const val PHOTOS = "photos"
     const val MESSAGES = "messages"
+    const val CLIMATE_KEYS = "climateKeys"
 
     /** The slider needs room: from 3x2 (owner). */
     val PHOTO_SIZES: List<BrickSize> = listOf(
         BrickSize.S, BrickSize.C4x2, BrickSize.C3x3, BrickSize.M, BrickSize.C3x4, BrickSize.C4x4, BrickSize.L,
+    )
+
+    /** Three keys in a row need at least three cells across: no 1x1 / 2x1. */
+    val CLIMATE_KEYS_SIZES: List<BrickSize> = listOf(
+        BrickSize.C3x1, BrickSize.S, BrickSize.C4x2, BrickSize.C3x3, BrickSize.M, BrickSize.C4x4, BrickSize.L,
     )
 
     private val standard = listOf(DesignSpec(STANDARD_DESIGN))
@@ -126,6 +132,7 @@ object BrickTypes {
         plain(NAVIGATOR, CatalogGroup.INFO),
         plain(PHOTOS, CatalogGroup.MEDIA, PHOTO_SIZES),
         plain(MESSAGES, CatalogGroup.CAR),
+        plain(CLIMATE_KEYS, CatalogGroup.CAR, CLIMATE_KEYS_SIZES),
     )
 
     private val index = ALL.associateBy { it.id }

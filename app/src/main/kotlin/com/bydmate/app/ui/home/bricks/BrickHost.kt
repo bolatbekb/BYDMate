@@ -47,9 +47,10 @@ internal fun pageKeys(page: BrickPage?, isPhev: Boolean, leopard5: Boolean): Set
         .toSet()
 
 /** How a brick type is drawn: the metric groups, the panels, the schemas and the bricks with their own design. */
-enum class BrickKind { GROUP, SCHEMA, PERIOD, HEALTH, SINGLE, PLAYER, BUTTONS, CLOCK, WEATHER, NAVIGATOR, PHOTOS, MESSAGES, UNKNOWN }
+enum class BrickKind { GROUP, SCHEMA, PERIOD, HEALTH, SINGLE, PLAYER, BUTTONS, CLOCK, WEATHER, NAVIGATOR, PHOTOS, MESSAGES, CLIMATE_KEYS, UNKNOWN }
 
 /** The kind of [typeId]; a type this build does not know is [BrickKind.UNKNOWN]. */
+@Suppress("CyclomaticComplexMethod") // a flat type to kind table
 internal fun brickKind(typeId: String): BrickKind = when (typeId) {
     BrickTypes.BATTERY, BrickTypes.CLIMATE, BrickTypes.TRIP, BrickTypes.PHEV,
     BrickTypes.RANGE, BrickTypes.CHARGING, BrickTypes.DRIVE,
@@ -66,6 +67,7 @@ internal fun brickKind(typeId: String): BrickKind = when (typeId) {
     BrickTypes.NAVIGATOR -> BrickKind.NAVIGATOR
     BrickTypes.PHOTOS -> BrickKind.PHOTOS
     BrickTypes.MESSAGES -> BrickKind.MESSAGES
+    BrickTypes.CLIMATE_KEYS -> BrickKind.CLIMATE_KEYS
     else -> BrickKind.UNKNOWN
 }
 
@@ -87,6 +89,7 @@ fun BrickHost(instance: BrickInstance, values: Map<String, MetricValue?>, cells:
         BrickKind.NAVIGATOR -> NavigatorBrick(instance)
         BrickKind.PHOTOS -> PhotoSliderBrick(instance)
         BrickKind.MESSAGES -> MessagesBrick(instance)
+        BrickKind.CLIMATE_KEYS -> ClimateKeysBrick(instance)
         BrickKind.UNKNOWN -> PlaceholderBrick(instance)
     }
 }
