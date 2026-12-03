@@ -4,6 +4,7 @@ import android.content.Context
 import com.bydmate.app.data.remote.DiParsData
 import com.bydmate.app.demo.DemoMode
 import com.bydmate.app.fork.alerts.center.AlertCenter
+import com.bydmate.app.fork.safeScope
 import com.bydmate.app.fork.alerts.center.AlertSettings
 import com.bydmate.app.fork.alerts.center.freshFlow
 import com.bydmate.app.fork.alerts.demo.DemoAlertSource
@@ -30,9 +31,6 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -76,7 +74,7 @@ object AlertsModule {
         settings: AlertSettings,
         @ApplicationContext ctx: Context,
     ): AlertCenter = AlertCenter(
-        sources, settings, CoroutineScope(SupervisorJob() + Dispatchers.Default),
+        sources, settings, safeScope("AlertCenter"), // fork: failures are logged, never crash the app
         fresh = if (DemoMode.isOn(ctx)) flowOf(true) else freshFlow(FRESH_TICK_MS), // fork: demo is always fresh
     )
 

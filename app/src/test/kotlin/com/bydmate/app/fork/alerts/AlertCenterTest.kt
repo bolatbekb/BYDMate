@@ -112,6 +112,19 @@ class AlertCenterTest {
         assertEquals(AlertsStatus.Ok(listOf(storageWarn)), center.status.first { it != AlertsStatus.Loading })
     }
 
+    // fork: one failing source must not kill the merged flow
+    @Test fun `a throwing source does not stop the others`() = runTest {
+        val broken = object : AlertSource {
+            override val id = AlertSourceId.COOLANT_TEMP
+            override fun alerts(): Flow<List<Alert>> = kotlinx.coroutines.flow.flow { error("boom") }
+        }
+        val center = AlertCenter(
+            setOf(broken, FakeSource(AlertSourceId.VOLT_12V, listOf(voltCrit))),
+            AlertSettings(fakePrefs()), backgroundScope, now = { 1L },
+        )
+        assertEquals(listOf(voltCrit), center.active.first { it.isNotEmpty() })
+    }
+
     @Test fun `liveFresh rule`() {
         assertEquals(false, liveFresh({ 0L }, { 5_000L }))
         assertEquals(true, liveFresh({ 1_000L }, { 5_000L }))

@@ -1,7 +1,9 @@
 package com.bydmate.app.fork.cells.coolant
 
+import android.util.Log
 import com.bydmate.app.fork.cells.data.CarProfile
 import com.bydmate.app.fork.cells.data.CellsSettings
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
@@ -15,6 +17,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
 private const val STOP_TIMEOUT_MS = 5_000L
+private const val TAG = "CoolantTemps"
 
 /**
  * The one coolant poll of the process, shared by the coolant tile and the alert source. Polls only
@@ -39,8 +42,18 @@ class CoolantTemps(
 
     private fun poll() = flow {
         while (true) {
-            emit(runCatching { reader.readC() }.getOrNull())
+            emit(readOrNull())
             delay(pollMs)
         }
+    }
+
+    /** A failed read is null; cancellation is never swallowed. */
+    private suspend fun readOrNull(): Int? = try {
+        reader.readC()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (@Suppress("TooGenericExceptionCaught") e: Exception) { // why: any reader failure reads as «—»
+        runCatching { Log.w(TAG, "coolant read failed: ${e.javaClass.simpleName}") }
+        null
     }
 }

@@ -66,7 +66,8 @@ object AlertPopup {
 
     /** Shows [batch]; returns whether a card was actually shown (false: no permission or no window). */
     suspend fun show(context: Context, batch: PopupBatch): Boolean {
-        if (!OverlayNotificationManager.canShow(context)) {
+        // fork: a throwing permission check reads as «cannot show», never an exception into the watcher
+        if (!runCatching { OverlayNotificationManager.canShow(context) }.getOrDefault(false)) {
             Log.w(TAG, "SYSTEM_ALERT_WINDOW not granted, popup skipped")
             return false
         }
@@ -80,7 +81,13 @@ object AlertPopup {
                 false
             }
         }
-        if (shown) OverlayNotificationManager.playNotificationSound(context)
+        if (shown) {
+            try {
+                OverlayNotificationManager.playNotificationSound(context)
+            } catch (e: Exception) { // the card is up; a failed sound only loses the chime
+                Log.w(TAG, "popup sound failed: ${e.message}")
+            }
+        }
         return shown
     }
 
@@ -143,7 +150,7 @@ object AlertPopup {
 
         wm.addView(view, params)
         dismissCurrent = dismiss
-        handler.postDelayed({ dismiss() }, AUTO_DISMISS_MS)
+        handler.postDelayed({ runCatching { dismiss() } }, AUTO_DISMISS_MS) // main-thread callback: never throws
     }
 
     @Composable

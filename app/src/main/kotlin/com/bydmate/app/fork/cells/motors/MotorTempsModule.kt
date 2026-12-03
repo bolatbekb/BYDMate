@@ -2,14 +2,12 @@ package com.bydmate.app.fork.cells.motors
 
 import com.bydmate.app.data.nativestack.MotorPresence
 import com.bydmate.app.fork.cells.data.CellsSettings
+import com.bydmate.app.fork.safeScope
 import com.bydmate.app.service.TrackingService
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.map
 import javax.inject.Singleton
 
@@ -26,6 +24,6 @@ object MotorTempsModule {
             reader = reader,
             frontAbsent = { presence.frontAbsent },
             rearAbsent = { presence.rearAbsent },
-            scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
+            scope = safeScope("MotorTempsSource"), // collected 24/7 by the alert watcher: failures logged, never crash
         )
 }

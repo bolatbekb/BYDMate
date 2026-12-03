@@ -1,16 +1,19 @@
 package com.bydmate.app.fork.alerts.center
 
+import android.util.Log
 import com.bydmate.app.fork.alerts.model.Alert
 import com.bydmate.app.fork.alerts.model.AlertEvent
 import com.bydmate.app.fork.alerts.model.AlertSourceId
 import com.bydmate.app.fork.alerts.source.AlertSource
 import com.bydmate.app.fork.alerts.source.Readiness
+import com.bydmate.app.fork.alerts.source.ReadinessHint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -47,7 +50,15 @@ class AlertCenter(
         if (sources.isEmpty()) {
             flowOf(emptyList())
         } else {
-            combine(sources.map { it.alerts() }) { lists -> lists.toList().flatten() }
+            // fork: one failing source reads as no alerts, never kills the merged flow
+            combine(
+                sources.map { s ->
+                    s.alerts().catch { t ->
+                        logFailure("alerts of ${s.id}", t)
+                        emit(emptyList())
+                    }
+                },
+            ) { lists -> lists.toList().flatten() }
         }
 
     /** Each source's readiness by id (every source present); settings shows a caption when not Working. */ // fork: source readiness
@@ -55,7 +66,16 @@ class AlertCenter(
         if (sources.isEmpty()) {
             flowOf(emptyMap())
         } else {
-            combine(sources.map { s -> s.readiness.map { s.id to it } }) { pairs -> pairs.toMap() }
+            combine(
+                sources.map { s ->
+                    s.readiness
+                        .catch { t -> // fork: a failing readiness reads as unavailable, never crashes settings
+                            logFailure("readiness of ${s.id}", t)
+                            emit(Readiness.Unavailable(ReadinessHint.SOON))
+                        }
+                        .map { s.id to it }
+                },
+            ) { pairs -> pairs.toMap() }
         }
 
     private val historyState = MutableStateFlow<List<AlertEvent>>(emptyList())
@@ -69,7 +89,8 @@ class AlertCenter(
     // fork: one shared filtered list feeds both active and status, so history is recorded once
     private val filtered: Flow<List<Alert>> = combine(merged, settings.config) { alerts, _ -> filterAndSort(alerts) }
         .onEach { recordHistory(it) }
-        .shareIn(scope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), replay = 1)
+        // fork: stops with its last subscriber; active/status hold their own 5 s grace
+        .shareIn(scope, SharingStarted.WhileSubscribed(0), replay = 1)
 
     val active: StateFlow<List<Alert>> = filtered
         .stateIn(scope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
@@ -77,7 +98,11 @@ class AlertCenter(
     /** Loading until the first filtered list; then Ok(list), or NoData when empty and the live data is stale. */ // fork: center status
     val status: StateFlow<AlertsStatus> = combine(filtered, fresh) { list, isFresh ->
         if (list.isEmpty() && !isFresh) AlertsStatus.NoData else AlertsStatus.Ok(list)
-    }.stateIn(scope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), AlertsStatus.Loading)
+    }.stateIn( // fork: no stale status after a resubscribe — back to Loading until the first fresh list
+        scope,
+        SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS, replayExpirationMillis = 0),
+        AlertsStatus.Loading,
+    )
 
     private fun filterAndSort(alerts: List<Alert>): List<Alert> = alerts
         .filter(settings::passes)
@@ -98,7 +123,12 @@ class AlertCenter(
         historyState.value = (events + historyState.value).take(historyLimit)
     }
 
+    private fun logFailure(what: String, t: Throwable) {
+        runCatching { Log.w(TAG, "$what failed, degraded: ${t.javaClass.simpleName}", t) }
+    }
+
     companion object {
+        private const val TAG = "AlertCenter"
         private const val HISTORY_LIMIT = 50
         private const val STOP_TIMEOUT_MS = 5_000L
     }
