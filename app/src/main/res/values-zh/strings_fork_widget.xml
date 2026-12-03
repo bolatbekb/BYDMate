@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fork_widget_santa_hat">新年帽</string>
+    <string name="fork_widget_santa_hat_hint">十二月显示</string>
+</resources>

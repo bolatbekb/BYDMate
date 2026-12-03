@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fork_widget_santa_hat">Новогодняя шапочка</string>
+    <string name="fork_widget_santa_hat_hint">Показывается в декабре</string>
+</resources>

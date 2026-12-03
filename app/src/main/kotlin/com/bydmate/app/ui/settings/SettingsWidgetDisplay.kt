@@ -190,6 +190,7 @@ internal fun WidgetSection() {
                 style = SettingButtonStyle.Secondary,
                 enabled = enabled,
             )
+            WidgetSantaHatSwitch(enabled) // fork: new-year hat
         }
     }
 

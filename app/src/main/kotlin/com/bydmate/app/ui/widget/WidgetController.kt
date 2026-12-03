@@ -222,6 +222,7 @@ object WidgetController {
             setViewTreeSavedStateRegistryOwner(lifecycleOwner)
             setContent {
                 val hybrid = hybridState.value
+                com.bydmate.app.fork.widget.WithSantaHat(scaleState.value) { // fork: new-year hat
                 FloatingWidgetView(
                     soc = socState.value,
                     rangeKm = hybrid.rangeKm(rangeState.value),
@@ -239,6 +240,7 @@ object WidgetController {
                     fuelPercent = hybrid.fuelPercent,
                     fuelRangeKm = hybrid.fuelRangeKm,
                 )
+                } // fork: new-year hat
             }
             setOnTouchListener(WidgetTouchListener(viewCtx, prefs, metrics))
         }
