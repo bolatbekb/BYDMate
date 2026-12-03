@@ -19,7 +19,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -127,7 +127,10 @@ private fun FollowWhileShown(controller: ClimateKeysController) {
     }
 }
 
-/** One key: the icon (a ring while busy), the level dots or «—» / «Нет у этой машины», the label. */
+/**
+ * One key: a large icon (a ring while busy) and under it the level squares, a short «—» when the level is
+ * unknown, or the small muted «Нет у этой машины». The key's name is only its content description.
+ */
 @Composable
 private fun ClimateKeyButton(key: ClimateKey, st: ClimateKeyState, onTap: (() -> Unit)?, modifier: Modifier) {
     val p = SkinState.palette
@@ -140,8 +143,8 @@ private fun ClimateKeyButton(key: ClimateKey, st: ClimateKeyState, onTap: (() ->
     ) {
         val h = maxHeight.value
         val w = maxWidth
-        val iconDp = minOf(w.value * ICON_W_SHARE, h * ICON_H_SHARE)
         val lineDp = (h * LINE_SHARE).coerceIn(LINE_MIN_DP, LINE_MAX_DP)
+        val iconDp = minOf(w.value * ICON_W_SHARE, h - lineDp - GAP_DP).coerceAtLeast(0f)
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
             Box(Modifier.size(iconDp.dp), contentAlignment = Alignment.Center) {
                 Image(
@@ -157,26 +160,18 @@ private fun ClimateKeyButton(key: ClimateKey, st: ClimateKeyState, onTap: (() ->
                     )
                 }
             }
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(GAP_DP.dp))
             LevelLine(key, st, notEquipped, lineDp, w.value)
-            Spacer(Modifier.height(2.dp))
-            FitText(
-                text = stringResource(labelRes(key)),
-                style = brickText(if (notEquipped) p.textMuted else p.textSecondary, FontWeight.Medium),
-                maxSize = lineDp / K, minSize = minOf(lineDp, MIN_TEXT_DP) / K,
-                modifier = Modifier.width(w).height(lineDp.dp),
-            )
         }
     }
 }
 
-/** The dots of the circle (filled up to the level), «—» when unknown, the muted «not on this car». */
+/** The squares, one per level, lit up to the level; «—» when unknown; the small muted «not on this car». */
 @Composable
 private fun LevelLine(key: ClimateKey, st: ClimateKeyState, notEquipped: Boolean, lineDp: Float, widthDp: Float) {
     val p = SkinState.palette
-    val levels = st.levels
-    val level = st.level
-    if (notEquipped || levels == null || level == null) {
+    val marks = if (notEquipped) null else levelMarks(st.level, st.levels)
+    if (marks == null) {
         FitText(
             text = if (notEquipped) stringResource(R.string.bricks_climate_key_not_equipped) else "—",
             style = brickText(p.textMuted, FontWeight.Medium),
@@ -186,17 +181,30 @@ private fun LevelLine(key: ClimateKey, st: ClimateKeyState, notEquipped: Boolean
         return
     }
     val color = onColor(key)
-    val dot = (lineDp * DOT_SHARE).coerceAtMost(DOT_MAX_DP)
-    Row(Modifier.height(lineDp.dp), horizontalArrangement = Arrangement.spacedBy((dot * 0.6f).dp), verticalAlignment = Alignment.CenterVertically) {
-        for (i in 1..maxOf(levels, level)) {
-            val filled = i <= level
+    val square = (lineDp * SQUARE_SHARE).coerceAtMost(SQUARE_MAX_DP)
+    val shape = RoundedCornerShape(SQUARE_CORNER)
+    Row(
+        Modifier.height(lineDp.dp),
+        horizontalArrangement = Arrangement.spacedBy((square * SQUARE_GAP_SHARE).dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        for (lit in marks) {
             Box(
-                Modifier.size(dot.dp)
-                    .background(if (filled) color else Color.Transparent, CircleShape)
-                    .border(1.dp, if (filled) color else p.textMuted, CircleShape),
+                Modifier.size(square.dp)
+                    .background(if (lit) color else Color.Transparent, shape)
+                    .border(1.dp, if (lit) color else p.textMuted, shape),
             )
         }
     }
+}
+
+/**
+ * The squares of a key: one per level (more if the car reports a level above [levels]), the first [level] lit;
+ * all unlit when off. Null when the level or the count is unknown, or the key is not on this car.
+ */
+internal fun levelMarks(level: Int?, levels: Int?): List<Boolean>? {
+    if (level == null || levels == null || levels <= 0) return null
+    return List(maxOf(levels, level)) { it < level }
 }
 
 /** Heat in the skin's orange, ventilation in its blue. */
@@ -225,12 +233,14 @@ private val PREVIEW: StateFlow<Map<ClimateKey, ClimateKeyState>> = MutableStateF
     ClimateKey.entries.associateWith { ClimateKeyState(level = 0, levels = levelsOf(it, PREVIEW_STEERING_LEVELS)) },
 )
 private const val PREVIEW_STEERING_LEVELS = 3
-private const val ICON_W_SHARE = 0.5f
-private const val ICON_H_SHARE = 0.42f
-private const val BUSY_SHARE = 0.45f
+private const val ICON_W_SHARE = 0.9f
+private const val BUSY_SHARE = 0.4f
 private const val LINE_SHARE = 0.16f
-private const val LINE_MIN_DP = 12f
-private const val LINE_MAX_DP = 26f
-private const val MIN_TEXT_DP = 10f
-private const val DOT_SHARE = 0.5f
-private const val DOT_MAX_DP = 10f
+private const val LINE_MIN_DP = 10f
+private const val LINE_MAX_DP = 20f
+private const val GAP_DP = 4f
+private const val MIN_TEXT_DP = 9f
+private const val SQUARE_SHARE = 0.7f
+private const val SQUARE_MAX_DP = 12f
+private const val SQUARE_GAP_SHARE = 0.5f
+private val SQUARE_CORNER = 2.dp
