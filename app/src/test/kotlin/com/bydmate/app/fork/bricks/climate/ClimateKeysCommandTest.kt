@@ -43,10 +43,38 @@ class ClimateKeysCommandTest {
     }
 
     @Test fun `unreadable config is unknown, not absent`() {
-        assertNull(steeringCountOf(null))
-        assertNull(steeringCountOf(65535))
-        assertEquals(0, steeringCountOf(1))
-        assertEquals(3, steeringCountOf(2))
-        assertEquals(5, steeringCountOf(6))
+        assertNull(steeringCountOf(null, 1))
+        assertNull(steeringCountOf(65535, 1))
+        assertEquals(3, steeringCountOf(2, null))
+        assertEquals(3, steeringCountOf(5, 0))
+        assertEquals(5, steeringCountOf(3, null))
+        assertEquals(5, steeringCountOf(6, 65535))
+    }
+
+    @Test fun `other readable config is decided by the state`() {
+        listOf(0, 1, 4, 7).forEach { config ->
+            assertEquals("$config off", 1, steeringCountOf(config, 1))
+            assertEquals("$config on", 1, steeringCountOf(config, 2))
+            assertEquals("$config absent", 0, steeringCountOf(config, 0))
+            assertNull("$config no link", steeringCountOf(config, 65535))
+            assertNull("$config unread", steeringCountOf(config, null))
+        }
+    }
+
+    @Test fun `one level wheel reads the state, never the gear`() {
+        assertEquals(0, steeringLevelOf(1, 4, levels = 1))
+        assertEquals(1, steeringLevelOf(2, null, levels = 1))
+        assertEquals(1, steeringLevelOf(2, 3, levels = 1))
+        assertNull(steeringLevelOf(0, null, levels = 1))
+        assertNull(steeringLevelOf(65535, null, levels = 1))
+    }
+
+    @Test fun `one level wheel uses the on and off commands`() {
+        val on = climateCommand(ClimateKey.STEERING_HEAT, 1, steeringLevels = 1)
+        assertEquals("方向盘加热", on)
+        assertEquals(listOf(CommandTranslator.Resolved("steering_heat_on", 2)), CommandTranslator.resolve(on))
+        val off = climateCommand(ClimateKey.STEERING_HEAT, 0, steeringLevels = 1)
+        assertEquals(listOf(CommandTranslator.Resolved("steering_heat_off", 1)), CommandTranslator.resolve(off))
+        assertEquals("方向盘加热1档", climateCommand(ClimateKey.STEERING_HEAT, 1, steeringLevels = 3))
     }
 }

@@ -132,7 +132,7 @@ class ClimateKeysController @Inject constructor(
             Log.i(TAG, "tap $key: level=$current levels=$levels -> nothing sent")
             return
         }
-        val action = climateAction(key, target, context)
+        val action = climateAction(key, target, context, steeringCount)
         val result = dispatcher.dispatch(action, TrackingService.lastData.value)
         Log.i(TAG, "tap $key: level=$current levels=$levels -> '${action.command}' success=${result.success}")
         if (!result.success) {
@@ -176,12 +176,14 @@ class ClimateKeysController @Inject constructor(
         ClimateKey.SEAT_VENT_DRIVER -> TrackingService.lastData.value?.seatVentDriver
         ClimateKey.STEERING_HEAT -> {
             val state = helper.read(WriteAllowlist.STEERING_HEAT_STATE_DEV, WriteAllowlist.STEERING_HEAT_STATE_FID)?.toInt()
-            val gear = if (state == STEERING_STATE_ON) {
+            val levels = steeringCount
+            // a one-level (on/off) wheel is read by its state only, never by the gear fid
+            val gear = if (state == STEERING_STATE_ON && levels != 1) {
                 helper.read(WriteAllowlist.STEERING_HEAT_STATE_DEV, WriteAllowlist.STEERING_HEAT_GEAR_FID)?.toInt()
             } else {
                 null
             }
-            steeringLevelOf(state, gear)
+            steeringLevelOf(state, gear, levels)
         }
     }
 
@@ -200,9 +202,18 @@ class ClimateKeysController @Inject constructor(
 
 private const val TAG = "ClimateKeys"
 
-/** The config read the author's steering channel does, but an unreadable config stays null, not 0. */
-private suspend fun readSteeringCount(helper: HelperClient): Int? =
-    steeringCountOf(helper.read(WriteAllowlist.STEERING_HEAT_STATE_DEV, WriteAllowlist.STEERING_HEAT_CONFIG_FID)?.toInt())
+/**
+ * The config read the author's steering channel does (an unreadable config stays null, not 0); a readable
+ * config without levels is decided by the state fid ([steeringCountOf]).
+ */
+private suspend fun readSteeringCount(helper: HelperClient): Int? {
+    val config = helper.read(WriteAllowlist.STEERING_HEAT_STATE_DEV, WriteAllowlist.STEERING_HEAT_CONFIG_FID)?.toInt()
+    val multi = config != null && SentinelDecoder.decodeInt(config) != null && steeringHeatLevels(config) > 0
+    val state = if (config == null || multi) null else {
+        helper.read(WriteAllowlist.STEERING_HEAT_STATE_DEV, WriteAllowlist.STEERING_HEAT_STATE_FID)?.toInt()
+    }
+    return steeringCountOf(config, state)
+}
 
 /** A short toast with [reason] (or the generic failure) on the main thread; a failed toast is only logged. */
 private suspend fun toast(context: Context, reason: String?) {
@@ -224,20 +235,31 @@ private suspend fun <T> guarded(what: String, block: suspend () -> T?): T? = try
 }
 
 /** The [ActionDef] an automation step holds for [level] of [key], named in the app language. */
-internal fun climateAction(key: ClimateKey, level: Int, context: Context): ActionDef {
+internal fun climateAction(key: ClimateKey, level: Int, context: Context, steeringLevels: Int?): ActionDef {
     val lc = context.appLocalizedContext()
     val name = when (key) {
-        ClimateKey.STEERING_HEAT ->
-            if (level == 0) lc.getString(R.string.auto_act_steering_heat_off) else LevelFamily.STEERING_HEAT.displayName(level, lc)
+        ClimateKey.STEERING_HEAT -> when {
+            level == 0 -> lc.getString(R.string.auto_act_steering_heat_off)
+            steeringLevels == 1 -> lc.getString(R.string.auto_act_steering_heat_on)
+            else -> LevelFamily.STEERING_HEAT.displayName(level, lc)
+        }
         ClimateKey.SEAT_HEAT_DRIVER -> LevelFamily.SEAT_HEAT_DRIVER.displayName(level, lc)
         ClimateKey.SEAT_VENT_DRIVER -> LevelFamily.SEAT_VENT_DRIVER.displayName(level, lc)
     }
-    return ActionDef(climateCommand(key, level), name)
+    return ActionDef(climateCommand(key, level, steeringLevels), name)
 }
 
-/** The automation's absolute command for [level] of [key]; 0 is the family's off command. fork-local. */
-internal fun climateCommand(key: ClimateKey, level: Int): String = when (key) {
-    ClimateKey.STEERING_HEAT -> if (level == 0) STEERING_HEAT_OFF else LevelFamily.STEERING_HEAT.command(level)
+/**
+ * The automation's absolute command for [level] of [key]; 0 is the family's off command. A one-level wheel
+ * ([steeringLevels] == 1) is switched by the catalog's on/off pair (the author's on/off path), never by a level.
+ * fork-local.
+ */
+internal fun climateCommand(key: ClimateKey, level: Int, steeringLevels: Int? = null): String = when (key) {
+    ClimateKey.STEERING_HEAT -> when {
+        level == 0 -> STEERING_HEAT_OFF
+        steeringLevels == 1 -> STEERING_HEAT_ON
+        else -> LevelFamily.STEERING_HEAT.command(level)
+    }
     ClimateKey.SEAT_HEAT_DRIVER -> LevelFamily.SEAT_HEAT_DRIVER.command(level)
     ClimateKey.SEAT_VENT_DRIVER -> LevelFamily.SEAT_VENT_DRIVER.command(level)
 }
@@ -245,19 +267,39 @@ internal fun climateCommand(key: ClimateKey, level: Int): String = when (key) {
 /** The automation catalog's «Подогрев руля выкл» command. */
 internal const val STEERING_HEAT_OFF = "关闭方向盘加热"
 
+/** The automation catalog's «Подогрев руля вкл» command (steering_heat_on). */
+internal const val STEERING_HEAT_ON = "方向盘加热"
+
 /**
  * The steering level from the state fid (2=on, 1=off, 0=absent, 65535=no CAN link) and, when on, the gear
- * fid (1..5). Anything else is unknown (null): the key then sends nothing.
+ * fid (1..5). A one-level wheel ([levels] == 1) is on = 1, never the gear. Anything else is unknown (null):
+ * the key then sends nothing.
  */
-internal fun steeringLevelOf(state: Int?, gear: Int?): Int? = when (state) {
-    1 -> 0
-    2 -> gear?.takeIf { it in 1..5 }
+internal fun steeringLevelOf(state: Int?, gear: Int?, levels: Int? = null): Int? = when (state) {
+    STEERING_OFF -> 0
+    STEERING_ON -> if (levels == 1) 1 else gear?.takeIf { it in 1..5 }
     else -> null
 }
 
-/** The level count from the config fid like the author's [steeringHeatLevels]; null when unreadable or a sentinel. */
-internal fun steeringCountOf(config: Int?): Int? =
-    if (config == null || SentinelDecoder.decodeInt(config) == null) null else steeringHeatLevels(config)
+/**
+ * The wheel's level count. Config 2/5 → 3 and 3/6 → 5, like the author's [steeringHeatLevels]. Any other
+ * readable config (Leopard 5: an on/off wheel) is decided by the state fid: on or off → 1 level, absent (0)
+ * → not equipped (0), no link or unread → unknown (null). An unreadable or sentinel config → null.
+ */
+internal fun steeringCountOf(config: Int?, state: Int?): Int? {
+    if (config == null || SentinelDecoder.decodeInt(config) == null) return null
+    val levels = steeringHeatLevels(config)
+    if (levels > 0) return levels
+    return when (state) {
+        STEERING_OFF, STEERING_ON -> 1
+        STEERING_ABSENT -> 0
+        else -> null
+    }
+}
+
+private const val STEERING_ABSENT = 0
+private const val STEERING_OFF = 1
+private const val STEERING_ON = 2
 
 /** Lets the brick reach the [ClimateKeysController] singleton. fork-local. */
 @EntryPoint

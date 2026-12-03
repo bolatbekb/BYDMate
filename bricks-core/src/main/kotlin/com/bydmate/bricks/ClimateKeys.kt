@@ -8,7 +8,8 @@ const val CLIMATE_SEAT_LEVELS = 2
 
 /**
  * How many levels [key] cycles through. The steering wheel takes the car's own count ([steeringLevelCount]:
- * 0 = no heated wheel, 3 or 5; null = the count could not be read, so nothing is ever sent); a seat has
+ * 0 = no heated wheel, 1 = on/off only (Leopard 5: off ↔ on), 3 or 5; null = the count could not be read,
+ * so nothing is ever sent); a seat has
  * [CLIMATE_SEAT_LEVELS].
  */
 fun levelsOf(key: ClimateKey, steeringLevelCount: Int?): Int? = when (key) {

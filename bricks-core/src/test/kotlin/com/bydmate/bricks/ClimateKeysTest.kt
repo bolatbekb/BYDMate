@@ -50,4 +50,11 @@ class ClimateKeysTest {
         assertEquals(0, nextLevel(3, levelsOf(ClimateKey.SEAT_HEAT_DRIVER, 5)))
         assertEquals(0, nextLevel(5, levelsOf(ClimateKey.SEAT_VENT_DRIVER, null)))
     }
+
+    @Test fun `steering one level toggles on and off`() {
+        val levels = levelsOf(ClimateKey.STEERING_HEAT, 1)
+        assertEquals(1, levels)
+        assertEquals(listOf(0, 1, 0, 1), cycle(0, levels!!, 3))
+        assertEquals(0, nextLevel(2, levels))
+    }
 }
