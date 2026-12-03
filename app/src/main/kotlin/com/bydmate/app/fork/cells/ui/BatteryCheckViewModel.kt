@@ -7,18 +7,17 @@ import com.bydmate.app.data.remote.DiParsData
 import com.bydmate.app.domain.battery.BatteryStateRepository
 import com.bydmate.app.fork.cells.collect.CellCollector
 import com.bydmate.app.fork.cells.collect.ManualResult
-import com.bydmate.app.fork.cells.data.CarProfile
 import com.bydmate.app.fork.cells.data.CellRepository
 import com.bydmate.app.fork.cells.data.CellsConfig
 import com.bydmate.app.fork.cells.data.CellsSettings
 import com.bydmate.app.fork.cells.data.CheckView
-import com.bydmate.app.fork.cells.data.MeasureKey
 import com.bydmate.app.fork.cells.data.StreamStatus
 import com.bydmate.app.fork.cells.data.cellsDb
 import com.bydmate.app.fork.cells.ui.views.EqualizationData
 import com.bydmate.app.fork.cells.ui.views.EqualizationLoader
 import com.bydmate.app.fork.cells.verdict.CellHistoryLoader
 import com.bydmate.app.fork.cells.verdict.Evaluation
+import com.bydmate.app.fork.cells.verdict.LatestCellVerdict
 import com.bydmate.app.fork.cells.verdict.Level
 import com.bydmate.app.fork.cells.verdict.SpreadPoint
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -26,22 +25,14 @@ import javax.inject.Inject
 import javax.inject.Named
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.distinctUntilChangedBy
-import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -98,6 +89,7 @@ class BatteryCheckViewModel @Inject constructor(
     loader: CellHistoryLoader,
     private val battery: BatteryStateRepository,
     @Named("cellsLive") live: StateFlow<DiParsData?>,
+    verdict: LatestCellVerdict, // fork: shared latest verdict
 ) : ViewModel() {
     /** Where the reads and the manual snapshot run; a test seam. */
     internal var io: CoroutineDispatcher = Dispatchers.IO
@@ -116,7 +108,8 @@ class BatteryCheckViewModel @Inject constructor(
         w.toUi(c, s, f > 0L, d)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_MS), WindowState().toUi(config.value, collector.stream.value, false, null))
 
-    val entry: StateFlow<EntryRow> = combine(config, collector.stream, collector.lastFrameMs, latestEvaluation(config, repo, data) { io }) { c, s, f, e ->
+    // fork: the row reads the shared latest verdict
+    val entry: StateFlow<EntryRow> = combine(config, collector.stream, collector.lastFrameMs, verdict.evaluation) { c, s, f, e ->
         entryRow(c, s, e, f > 0L)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_MS), EntryRow(EntryKind.HIDDEN))
 
@@ -220,30 +213,7 @@ class BatteryCheckViewModel @Inject constructor(
     }
 }
 
-/**
- * The «Машина» row's evaluation: nothing without a car; the latest rest measurement, else the newest of any kind,
- * re-read when that one or its relax state changes. A failing read gives no evaluation, never an exception.
- */
-@OptIn(ExperimentalCoroutinesApi::class)
-private fun latestEvaluation(
-    config: StateFlow<CellsConfig>,
-    repo: CellRepository,
-    data: BatteryCheckData,
-    io: () -> CoroutineDispatcher,
-): Flow<Evaluation?> =
-    config.map { it.profile != CarProfile.NONE }.distinctUntilChanged().flatMapLatest { car ->
-        if (!car) {
-            flowOf(null)
-        } else {
-            val newest = repo.measurements(1).map { list -> list.firstOrNull()?.let { MeasureKey(it.id, it.relax) } }
-            combine(repo.latestRestKey(), newest) { rest, any -> rest ?: any }.distinctUntilChanged()
-                .mapLatest { key -> key?.let { withContext(io()) { data.evaluate(it.id) } } }
-        }
-    }.catch { t ->
-        log("row", t)
-        emit(null)
-    }
-
+// fork: latestEvaluation moved to LatestCellVerdict (shared with the cell alert source)
 private fun log(op: String, t: Throwable) {
     runCatching { Log.w("BatteryCheck", "battery check $op failed: ${t.javaClass.simpleName}") }
 }

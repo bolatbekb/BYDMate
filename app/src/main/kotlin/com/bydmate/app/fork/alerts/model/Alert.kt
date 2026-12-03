@@ -1,5 +1,7 @@
 package com.bydmate.app.fork.alerts.model
 
+import com.bydmate.app.fork.cells.verdict.Level // fork: cell verdict
+
 /**
  * The problem-alerts model. Stage 1: sources emit problems, the center merges and filters them, a
  * screen lists them. No persistent store yet. Everything here is fork-local and free of Android so
@@ -38,6 +40,7 @@ sealed interface AlertValue {
     data class Storage(val label: String, val percent: Int, val freeGb: Int, val totalGb: Int) : AlertValue
     data class Scalar(val amount: Double, val unit: ScalarUnit, val label: String? = null) : AlertValue
     data class Plain(val text: String) : AlertValue
+    data class Verdict(val level: Level) : AlertValue // fork: cell verdict
 }
 
 /**

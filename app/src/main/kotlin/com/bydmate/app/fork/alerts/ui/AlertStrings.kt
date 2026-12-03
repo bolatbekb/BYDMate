@@ -11,6 +11,7 @@ import com.bydmate.app.fork.alerts.model.AlertValue
 import com.bydmate.app.fork.alerts.model.ScalarUnit
 import com.bydmate.app.fork.alerts.model.Severity
 import com.bydmate.app.fork.alerts.source.ReadinessHint
+import com.bydmate.app.fork.cells.verdict.Level // fork: cell verdict
 import com.bydmate.app.ui.theme.AccentBlue
 import com.bydmate.app.ui.theme.AccentOrange
 import com.bydmate.app.ui.theme.SocRed
@@ -80,6 +81,9 @@ fun alertValueText(alert: Alert): String = when (val v = alert.value) {
         if (v.label != null) stringResource(R.string.fork_alerts_value_wheel, itemLabel(v.label), unit) else unit
     }
     is AlertValue.Plain -> v.text
+    is AlertValue.Verdict -> stringResource( // fork: cell verdict
+        if (v.level == Level.SERVICE) R.string.fork_cells_level_service else R.string.fork_cells_level_watch,
+    )
 }
 
 /** Motor items carry their key as the label; wheel labels (FL..RR) pass through untranslated. */ // fork: motor item labels

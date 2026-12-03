@@ -17,6 +17,7 @@ import com.bydmate.app.fork.cells.motors.DemoMotorTempsReader
 import com.bydmate.app.fork.cells.motors.HelperMotorTempsReader
 import com.bydmate.app.fork.cells.motors.MotorTempsReader
 import com.bydmate.app.fork.cells.verdict.CellHistoryLoader
+import com.bydmate.app.fork.cells.verdict.LatestCellVerdict
 import com.bydmate.app.service.TrackingService
 import dagger.Module
 import dagger.Provides
@@ -105,6 +106,11 @@ object CellsModule {
     @Provides @Singleton
     fun provideCoolantTemps(settings: CellsSettings, reader: CoolantReader): CoolantTemps = // fork: shared coolant poll
         CoolantTemps(settings, reader, CoroutineScope(SupervisorJob() + Dispatchers.Default)) // fork: shared coolant poll
+
+    /** The latest battery-check verdict, shared by the «Машина» row and the cell alert source. */ // fork: shared latest verdict
+    @Provides @Singleton
+    fun provideLatestCellVerdict(settings: CellsSettings, repo: CellRepository, loader: CellHistoryLoader): LatestCellVerdict = // fork: shared latest verdict
+        LatestCellVerdict(settings.config, repo, loader, CoroutineScope(SupervisorJob() + Dispatchers.Default)) { Dispatchers.IO } // fork: shared latest verdict
 
     /** Motor and inverter °C of the Leopard 5; the demo keeps the demo car's own values. */
     @Provides @Singleton

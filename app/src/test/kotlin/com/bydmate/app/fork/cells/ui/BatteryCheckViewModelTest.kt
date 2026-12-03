@@ -23,6 +23,7 @@ import com.bydmate.app.fork.cells.data.StreamState
 import com.bydmate.app.fork.cells.data.StreamStatus
 import com.bydmate.app.fork.cells.ui.views.EqMode
 import com.bydmate.app.fork.cells.verdict.CellHistoryLoader
+import com.bydmate.app.fork.cells.verdict.LatestCellVerdict
 import com.bydmate.app.fork.cells.verdict.DAY
 import com.bydmate.app.fork.cells.verdict.NOON
 import com.bydmate.app.fork.cells.verdict.Level
@@ -33,6 +34,7 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.spyk
 import io.mockk.verify
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
@@ -95,7 +97,11 @@ class BatteryCheckViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private fun vm() = BatteryCheckViewModel(settings, repo, collector, CellHistoryLoader(repo), battery, live).also { it.io = dispatcher }
+    // fork: the row's verdict is its own shared object now
+    private fun verdict(r: CellRepository, l: CellHistoryLoader) =
+        LatestCellVerdict(settings.config, r, l, CoroutineScope(dispatcher)) { dispatcher }
+
+    private fun vm() = BatteryCheckViewModel(settings, repo, collector, CellHistoryLoader(repo), battery, live, verdict(repo, CellHistoryLoader(repo))).also { it.io = dispatcher }
 
     private fun TestScope.watch(vm: BatteryCheckViewModel) {
         backgroundScope.launch { vm.ui.collect {} }
@@ -261,7 +267,7 @@ class BatteryCheckViewModelTest {
         val ids = (1..4).map { repo.insert(row(NOON - (5 - it) * DAY, "AFTER_PARKING", it.toLong(), spread = 5 + it))!! }
         val load = repo.insert(row(NOON, "LOAD", null, spread = 40))!!
         val loader = spyk(CellHistoryLoader(repo))
-        val vm = BatteryCheckViewModel(settings, repo, collector, loader, battery, live).also { it.io = dispatcher }
+        val vm = BatteryCheckViewModel(settings, repo, collector, loader, battery, live, verdict(repo, loader)).also { it.io = dispatcher }
         backgroundScope.launch { vm.ui.collect {} }
         vm.openWindow()
         advanceUntilIdle()
@@ -295,7 +301,7 @@ class BatteryCheckViewModelTest {
             coEvery { entity(any()) } throws boom
             coEvery { entities(any()) } throws boom
         }
-        val vm = BatteryCheckViewModel(settings, broken, collector, CellHistoryLoader(broken), battery, live).also { it.io = dispatcher }
+        val vm = BatteryCheckViewModel(settings, broken, collector, CellHistoryLoader(broken), battery, live, verdict(broken, CellHistoryLoader(broken))).also { it.io = dispatcher }
         watch(vm)
         vm.openWindow()
         advanceUntilIdle()
