@@ -2,13 +2,13 @@ package com.bydmate.app.fork.alerts.watch
 
 import android.content.Context
 import android.util.Log
-import com.bydmate.app.fork.alerts.model.Severity
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.collectLatest
@@ -44,11 +44,13 @@ object AlertWatcher {
                     val picker = PopupPicker()
                     settings.config.map { it.background }.distinctUntilChanged().collectLatest { on ->
                         if (!on) return@collectLatest
-                        // A level change only matters on the next emission, so read it fresh each time.
-                        center.active.collect { active ->
+                        // The level is combined in, so changing it takes effect without a new alert.
+                        val levels = settings.config.map { it.popupLevel }.distinctUntilChanged()
+                        combine(center.active, levels) { active, level -> active to level }.collect { (active, level) ->
                             try {
-                                val level: Severity = settings.config.value.popupLevel
-                                picker.pick(active, level)?.let { AlertPopup.show(app, it) }
+                                val batch = picker.pick(active, level) ?: return@collect
+                                // Not shown (no permission, no window): give the alerts back so they can pop later.
+                                if (!AlertPopup.show(app, batch)) picker.unmark(batch)
                             } catch (e: CancellationException) {
                                 throw e
                             } catch (e: Exception) {

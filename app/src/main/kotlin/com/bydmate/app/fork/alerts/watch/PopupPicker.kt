@@ -3,8 +3,16 @@ package com.bydmate.app.fork.alerts.watch
 import com.bydmate.app.fork.alerts.model.Alert
 import com.bydmate.app.fork.alerts.model.Severity
 
-/** One popup card: the most important new alert and how many other new ones came with it. */
-data class PopupBatch(val top: Alert, val more: Int)
+/**
+ * One popup card: the most important new alert and how many other new ones came with it.
+ * [marked] is every (key, severity) the picker marked as shown for this card, so a card that could
+ * not be shown can be handed back with [PopupPicker.unmark].
+ */
+data class PopupBatch(
+    val top: Alert,
+    val more: Int,
+    val marked: List<Pair<String, Severity>> = listOf(top.key to top.severity),
+)
 
 /**
  * Decides which active alerts pop up over other windows. One popup per (alert key, severity) for the
@@ -20,7 +28,13 @@ class PopupPicker {
             it.severity != Severity.INFO && it.severity.ordinal >= level.ordinal && (it.key to it.severity) !in shown
         }
         if (fresh.isEmpty()) return null
-        fresh.forEach { shown.add(it.key to it.severity) }
-        return PopupBatch(fresh.first(), fresh.size - 1)
+        val marked = fresh.map { it.key to it.severity }
+        shown.addAll(marked)
+        return PopupBatch(fresh.first(), fresh.size - 1, marked)
+    }
+
+    /** Forgets [batch]'s marks (its card was not shown), so those alerts can pop again. */
+    fun unmark(batch: PopupBatch) {
+        shown.removeAll(batch.marked.toSet())
     }
 }

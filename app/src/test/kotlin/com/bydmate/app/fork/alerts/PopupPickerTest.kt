@@ -72,4 +72,28 @@ class PopupPickerTest {
         assertNull(picker.pick(listOf(w), Severity.CRITICAL))
         assertNotNull(picker.pick(listOf(w), Severity.WARNING))
     }
+
+    @Test fun `a batch that failed to show can pop again`() {
+        val picker = PopupPicker()
+        val list = listOf(
+            alert(AlertSourceId.BATTERY_TEMP, Severity.CRITICAL),
+            alert(AlertSourceId.VOLT_12V, Severity.CRITICAL),
+        )
+        val failed = picker.pick(list, Severity.CRITICAL)!!
+        picker.unmark(failed)
+        val again = picker.pick(list, Severity.CRITICAL)
+        assertEquals(list[0], again?.top)
+        assertEquals(1, again?.more)
+        assertNull(picker.pick(list, Severity.CRITICAL))
+    }
+
+    @Test fun `unmarking a failed escalation keeps the earlier level shown`() {
+        val picker = PopupPicker()
+        val w = alert(AlertSourceId.VOLT_12V, Severity.WARNING)
+        picker.pick(listOf(w), Severity.WARNING)
+        val c = w.copy(severity = Severity.CRITICAL)
+        picker.unmark(picker.pick(listOf(c), Severity.WARNING)!!)
+        assertNull(picker.pick(listOf(w), Severity.WARNING))
+        assertNotNull(picker.pick(listOf(c), Severity.WARNING))
+    }
 }

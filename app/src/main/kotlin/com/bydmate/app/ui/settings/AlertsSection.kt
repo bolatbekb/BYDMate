@@ -1,19 +1,30 @@
 package com.bydmate.app.ui.settings
 
+import android.provider.Settings
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.currentStateAsState
 import com.bydmate.app.R
 import com.bydmate.app.fork.alerts.center.SourcePref
 import com.bydmate.app.fork.alerts.center.AlertSettings
@@ -28,9 +39,11 @@ import com.bydmate.app.fork.alerts.ui.blockLabel
 import com.bydmate.app.fork.alerts.ui.readinessLabel
 import com.bydmate.app.fork.alerts.ui.severityLabel
 import com.bydmate.app.fork.alerts.ui.sourceTitle
+import com.bydmate.app.ui.openOverlayPermissionOrToast
 import com.bydmate.app.ui.skin.Card
 import com.bydmate.app.ui.skin.RoundedCornerShape
 import com.bydmate.app.ui.theme.CardSurfaceElevated
+import com.bydmate.app.ui.theme.SkinState
 
 /** Rail icon; lives here so SettingsScreen.kt needs no extra import. fork-local. */
 internal val AlertsSectionIcon: ImageVector get() = Icons.Outlined.NotificationsActive
@@ -55,6 +68,7 @@ internal fun AlertsSection(
         checked = config.background,
         onCheckedChange = { vm.setBackground(it) },
     )
+    if (config.background) NoOverlayHint()
     val popupLevels = listOf(Severity.CRITICAL, Severity.WARNING)
     SettingChipRow(
         title = stringResource(R.string.fork_alerts_popup_level),
@@ -82,6 +96,21 @@ internal fun AlertsSection(
                     SourceRows(vm, id, pref, config.storageWarnPercent, readiness[id] ?: Readiness.Working) // fork: source readiness
                 }
             }
+        }
+    }
+}
+
+/** «Нет разрешения показывать поверх окон» + the author's button to the system screen; rechecked on resume. */
+@Composable
+private fun NoOverlayHint() {
+    val context = LocalContext.current
+    val state by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
+    val granted = remember(state) { Settings.canDrawOverlays(context) }
+    if (granted) return
+    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Box(modifier = Modifier.weight(1f)) { SettingHint(text = stringResource(R.string.fork_alerts_no_overlay)) }
+        TextButton(onClick = { context.openOverlayPermissionOrToast() }) {
+            Text(stringResource(R.string.automation_overlay_open_settings), color = SkinState.palette.accentGreen, fontSize = 13.sp)
         }
     }
 }
