@@ -55,4 +55,24 @@ class AlertSettingsTest {
         assertEquals(Severity.CRITICAL, reloaded.sources.getValue(AlertSourceId.BATTERY_TEMP).minSeverity)
         assertEquals(AlertSettings.STORAGE_WARN_MAX, reloaded.storageWarnPercent)
     }
+
+    @Test fun `background defaults on and popup level critical`() {
+        val config = AlertSettings(fakePrefs()).config.value
+        assertTrue(config.background)
+        assertEquals(Severity.CRITICAL, config.popupLevel)
+    }
+
+    @Test fun `both persist and popup level is limited to warning or critical`() {
+        val backing = mutableMapOf<String, Any?>()
+        AlertSettings(fakePrefs(backing)).apply {
+            setBackground(false)
+            setPopupLevel(Severity.WARNING)
+        }
+        val reloaded = AlertSettings(fakePrefs(backing)).config.value
+        assertFalse(reloaded.background)
+        assertEquals(Severity.WARNING, reloaded.popupLevel)
+        val s = AlertSettings(fakePrefs(backing))
+        s.setPopupLevel(Severity.INFO) // not allowed: ignored
+        assertEquals(Severity.WARNING, s.config.value.popupLevel)
+    }
 }

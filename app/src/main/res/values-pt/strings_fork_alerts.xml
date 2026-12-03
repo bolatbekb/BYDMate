@@ -52,4 +52,11 @@
     <string name="fork_alerts_item_motor_rear">motor tras.</string>
     <string name="fork_alerts_item_inv_front">inversor diant.</string>
     <string name="fork_alerts_item_inv_rear">inversor tras.</string>
+
+    <string name="fork_alerts_background">Monitorar em segundo plano e mostrar sobre outras janelas</string>
+    <string name="fork_alerts_popup_level">Sobre outras janelas</string>
+    <string name="fork_alerts_popup_critical">só críticos</string>
+    <string name="fork_alerts_popup_warning">atenção e críticos</string>
+    <string name="fork_alerts_popup_more">e mais %1$d</string>
+    <string name="fork_alerts_no_overlay">Sem permissão para mostrar sobre outras janelas</string>
 </resources>

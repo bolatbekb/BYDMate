@@ -52,4 +52,11 @@
     <string name="fork_alerts_item_motor_rear">silnik tył</string>
     <string name="fork_alerts_item_inv_front">falownik przód</string>
     <string name="fork_alerts_item_inv_rear">falownik tył</string>
+
+    <string name="fork_alerts_background">Śledź w tle i pokazuj nad innymi oknami</string>
+    <string name="fork_alerts_popup_level">Nad innymi oknami</string>
+    <string name="fork_alerts_popup_critical">tylko krytyczne</string>
+    <string name="fork_alerts_popup_warning">ostrzeżenia i krytyczne</string>
+    <string name="fork_alerts_popup_more">i jeszcze %1$d</string>
+    <string name="fork_alerts_no_overlay">Brak uprawnienia do wyświetlania nad innymi oknami</string>
 </resources>

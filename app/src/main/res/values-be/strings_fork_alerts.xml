@@ -52,4 +52,11 @@
     <string name="fork_alerts_item_motor_rear">рухавік З</string>
     <string name="fork_alerts_item_inv_front">інвертар П</string>
     <string name="fork_alerts_item_inv_rear">інвертар З</string>
+
+    <string name="fork_alerts_background">Сачыць у фоне і паказваць паверх вокнаў</string>
+    <string name="fork_alerts_popup_level">Паверх вокнаў</string>
+    <string name="fork_alerts_popup_critical">толькі крытычныя</string>
+    <string name="fork_alerts_popup_warning">увага і крытычныя</string>
+    <string name="fork_alerts_popup_more">і яшчэ %1$d</string>
+    <string name="fork_alerts_no_overlay">Няма дазволу паказваць паверх вокнаў</string>
 </resources>

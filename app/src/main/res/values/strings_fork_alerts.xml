@@ -52,4 +52,11 @@
     <string name="fork_alerts_item_motor_rear">мотор З</string>
     <string name="fork_alerts_item_inv_front">инвертор П</string>
     <string name="fork_alerts_item_inv_rear">инвертор З</string>
+
+    <string name="fork_alerts_background">Следить в фоне и показывать поверх окон</string>
+    <string name="fork_alerts_popup_level">Поверх окон</string>
+    <string name="fork_alerts_popup_critical">только критичные</string>
+    <string name="fork_alerts_popup_warning">внимание и критичные</string>
+    <string name="fork_alerts_popup_more">и ещё %1$d</string>
+    <string name="fork_alerts_no_overlay">Нет разрешения показывать поверх окон</string>
 </resources>

@@ -29,4 +29,6 @@ class AlertsSettingsViewModel @Inject constructor(
     fun setEnabled(id: AlertSourceId, on: Boolean) = settings.setEnabled(id, on)
     fun setMinSeverity(id: AlertSourceId, severity: Severity) = settings.setMinSeverity(id, severity)
     fun setStorageWarnPercent(percent: Int) = settings.setStorageWarnPercent(percent)
+    fun setBackground(on: Boolean) = settings.setBackground(on)
+    fun setPopupLevel(level: Severity) = settings.setPopupLevel(level)
 }

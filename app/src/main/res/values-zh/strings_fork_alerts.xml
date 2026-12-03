@@ -52,4 +52,11 @@
     <string name="fork_alerts_item_motor_rear">后电机</string>
     <string name="fork_alerts_item_inv_front">前逆变器</string>
     <string name="fork_alerts_item_inv_rear">后逆变器</string>
+
+    <string name="fork_alerts_background">在后台监控并显示在其他窗口之上</string>
+    <string name="fork_alerts_popup_level">显示在其他窗口之上</string>
+    <string name="fork_alerts_popup_critical">仅严重</string>
+    <string name="fork_alerts_popup_warning">警告和严重</string>
+    <string name="fork_alerts_popup_more">另有 %1$d 条</string>
+    <string name="fork_alerts_no_overlay">没有在其他窗口之上显示的权限</string>
 </resources>

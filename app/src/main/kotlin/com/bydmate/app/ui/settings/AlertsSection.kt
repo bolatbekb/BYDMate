@@ -50,6 +50,22 @@ internal fun AlertsSection(
     SectionHeader(text = stringResource(R.string.fork_alerts_settings_title))
     ActiveAlerts(active, nowMs = System.currentTimeMillis(), modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp))
     SettingHint(text = stringResource(R.string.fork_alerts_settings_hint))
+    SettingToggleRow(
+        title = stringResource(R.string.fork_alerts_background),
+        checked = config.background,
+        onCheckedChange = { vm.setBackground(it) },
+    )
+    val popupLevels = listOf(Severity.CRITICAL, Severity.WARNING)
+    SettingChipRow(
+        title = stringResource(R.string.fork_alerts_popup_level),
+        options = listOf(
+            stringResource(R.string.fork_alerts_popup_critical),
+            stringResource(R.string.fork_alerts_popup_warning),
+        ),
+        selectedIndex = popupLevels.indexOf(config.popupLevel).coerceAtLeast(0),
+        onSelect = { vm.setPopupLevel(popupLevels[it]) },
+        enabled = config.background,
+    )
     AlertBlock.entries.forEach { block ->
         val ids = AlertSourceId.entries.filter { it.block == block }
         if (ids.isEmpty()) return@forEach

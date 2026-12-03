@@ -52,4 +52,11 @@
     <string name="fork_alerts_item_motor_rear">rear motor</string>
     <string name="fork_alerts_item_inv_front">front inverter</string>
     <string name="fork_alerts_item_inv_rear">rear inverter</string>
+
+    <string name="fork_alerts_background">Monitor in the background and show over other windows</string>
+    <string name="fork_alerts_popup_level">Over other windows</string>
+    <string name="fork_alerts_popup_critical">critical only</string>
+    <string name="fork_alerts_popup_warning">warning and critical</string>
+    <string name="fork_alerts_popup_more">and %1$d more</string>
+    <string name="fork_alerts_no_overlay">No permission to show over other windows</string>
 </resources>

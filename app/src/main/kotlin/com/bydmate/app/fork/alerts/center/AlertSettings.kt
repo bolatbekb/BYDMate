@@ -15,6 +15,10 @@ data class SourcePref(val enabled: Boolean, val minSeverity: Severity)
 data class AlertsConfig(
     val sources: Map<AlertSourceId, SourcePref>,
     val storageWarnPercent: Int,
+    /** Keep the center running in the service and pop alerts over other windows. */
+    val background: Boolean = true,
+    /** Lowest level that pops over other windows: CRITICAL or WARNING only. */
+    val popupLevel: Severity = Severity.CRITICAL,
 )
 
 /**
@@ -32,6 +36,14 @@ class AlertSettings(private val prefs: SharedPreferences) {
 
     fun setStorageWarnPercent(percent: Int) =
         write { putInt(KEY_STORAGE_WARN, percent.coerceIn(STORAGE_WARN_MIN, STORAGE_WARN_MAX)) }
+
+    fun setBackground(on: Boolean) = write { putBoolean(KEY_BACKGROUND, on) }
+
+    /** Only CRITICAL or WARNING are allowed; anything else is ignored. */
+    fun setPopupLevel(level: Severity) {
+        if (level == Severity.INFO) return
+        write { putString(KEY_POPUP_LEVEL, level.name) }
+    }
 
     /** The settings gate the center applies: the source is on and the level is at least its minimum. */
     fun passes(alert: Alert): Boolean {
@@ -55,6 +67,11 @@ class AlertSettings(private val prefs: SharedPreferences) {
         },
         storageWarnPercent = prefs.getInt(KEY_STORAGE_WARN, STORAGE_WARN_DEFAULT)
             .coerceIn(STORAGE_WARN_MIN, STORAGE_WARN_MAX),
+        background = prefs.getBoolean(KEY_BACKGROUND, true),
+        popupLevel = prefs.getString(KEY_POPUP_LEVEL, null)
+            ?.let { name -> Severity.entries.firstOrNull { it.name == name } }
+            ?.takeIf { it != Severity.INFO }
+            ?: Severity.CRITICAL,
     )
 
     companion object {
@@ -62,6 +79,8 @@ class AlertSettings(private val prefs: SharedPreferences) {
         const val STORAGE_WARN_MIN = 5
         const val STORAGE_WARN_MAX = 30
         private const val KEY_STORAGE_WARN = "storage_warn_percent"
+        private const val KEY_BACKGROUND = "background"
+        private const val KEY_POPUP_LEVEL = "popup_level"
 
         private fun enabledKey(id: AlertSourceId) = "src_${id.name}_enabled"
         private fun minKey(id: AlertSourceId) = "src_${id.name}_min"
