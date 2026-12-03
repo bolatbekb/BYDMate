@@ -87,13 +87,17 @@ fun RangeCard(
                 )
             }
         }
+        // Our forecast is the big number; the car's own figure sits beside it, smaller and dimmer.
+        // No forecast yet → the car's number is the big one and there is no second line.
+        val main = real.totalKm ?: total
+        val carSide = total.takeIf { real.totalKm != null }
         Row(Modifier.padding(top = px(g.number)).height(px(148))) {
             Text(
-                total?.let { grInt(it, lang) } ?: "—", maxLines = 1, softWrap = false,
+                main?.let { grInt(it, lang) } ?: "—", maxLines = 1, softWrap = false,
                 style = grStyle(148f, 250, -6f, p.textPrimary).copy(lineHeight = fs(148f)),
                 modifier = Modifier.alignByBaseline(),
             )
-            if (total != null) {
+            if (main != null) {
                 Spacer(Modifier.width(px(12)))
                 Text(
                     w.km, maxLines = 1, softWrap = false,
@@ -101,12 +105,10 @@ fun RangeCard(
                     modifier = Modifier.alignByBaseline(),
                 )
             }
-            // Honest forecast next to the car's number, smaller and dimmer (never above the car's);
-            // only when the car shows a real total, so "реально" never sits beside a "—".
-            if (total != null) real.totalKm?.let {
+            carSide?.let {
                 Spacer(Modifier.width(px(22)))
                 Text(
-                    stringResource(R.string.home_gr_range_real_total, grInt(it, lang)), maxLines = 1, softWrap = false,
+                    stringResource(R.string.home_gr_range_car, grInt(it, lang)), maxLines = 1, softWrap = false,
                     style = grStyle(26f, 400, color = p.textTertiary, tnum = false),
                     modifier = Modifier.alignByBaseline(),
                 )
@@ -120,10 +122,10 @@ fun RangeCard(
                 Modifier.weight(1f), R.drawable.gr_ic_battery, R.drawable.gr_ic_bolt, stringResource(R.string.home_gr_battery),
                 data.socPercent,
                 p.electric,
-                kmLine(data.evRangeKm, kwhFromPercent(data.socPercent, capacityKwh)?.let { "($it ${w.kwh})" }, lang),
+                kmLine(real.evKm ?: data.evRangeKm, kwhFromPercent(data.socPercent, capacityKwh)?.let { "($it ${w.kwh})" }, lang),
                 shimmer = data.chargingStatus == 2,
                 rpmSlot = rpmSlot,
-                realLine = real.evKm?.let { stringResource(R.string.home_gr_range_real, grInt(it, lang)) },
+                carLine = carLine(data.evRangeKm, real.evKm, lang),
             )
             Box(Modifier.width(px(26)))
             Box(Modifier.width(px(1)).fillMaxHeight().background(p.divider))
@@ -133,7 +135,7 @@ fun RangeCard(
                 data.fuelPercent,
                 p.fuel,
                 kmLine(
-                    data.fuelRangeKm,
+                    real.fuelKm ?: data.fuelRangeKm,
                     data.fuelPercent?.let { pct ->
                         // «≈» while the tank curve is not confident at this level (or there is none yet)
                         litresFromPercent(pct, tankL, tankCurve)?.let { "(${tankApproxMark(pct, tankL, tankCurve)}$it ${w.litre})" }
@@ -142,7 +144,7 @@ fun RangeCard(
                 ),
                 rpm = data.engineRpm,
                 rpmSlot = rpmSlot,
-                realLine = real.fuelKm?.let { stringResource(R.string.home_gr_range_real, grInt(it, lang)) },
+                carLine = carLine(data.fuelRangeKm, real.fuelKm, lang),
             )
         }
         RangeFooter(data, sohPercent, capacityKwh, g.footerPad, Modifier.padding(top = px(g.footer)))
@@ -173,6 +175,11 @@ internal fun RangeGaps.stretched(extra: Float): RangeGaps {
 private fun kmLine(km: Int?, tail: String?, lang: GrLang): Pair<String, String?> =
     (if (km == null) "—" else "${grInt(km, lang)} ${lang.words.km}") to tail
 
+/** «машина N км» under a gauge: only when our forecast took the main line and the car has its own number. */
+@Composable
+private fun carLine(carKm: Int?, forecastKm: Int?, lang: GrLang): String? =
+    if (forecastKm == null || carKm == null) null else stringResource(R.string.home_gr_range_car, grInt(carKm, lang))
+
 @Composable
 private fun RangeGauge(
     modifier: Modifier,
@@ -185,7 +192,7 @@ private fun RangeGauge(
     shimmer: Boolean = false,
     rpm: Int? = null,
     rpmSlot: Boolean = false,
-    realLine: String? = null,
+    carLine: String? = null,
 ) {
     val p = LocalGr.current
     val lang = LocalGrLang.current
@@ -215,7 +222,7 @@ private fun RangeGauge(
                 grStyle(22f, 400, color = p.textSecondary, tnum = false), 22f, 18f,
                 Modifier.padding(top = px(10)), lineBox = true,
             )
-            realLine?.let {
+            carLine?.let {
                 FitText(
                     it, grStyle(19f, 400, color = p.textTertiary, tnum = false), 19f, 15f,
                     Modifier.padding(top = px(6)), lineBox = true,

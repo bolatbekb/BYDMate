@@ -4,8 +4,7 @@
 <resources>
     <string name="home_gr_offline">Няма сувязі</string>
     <string name="home_gr_range_title">Агульны запас ходу</string>
-    <string name="home_gr_range_real_total">рэальна ≈ %1$s км</string>
-    <string name="home_gr_range_real">рэальна %1$s км</string>
+    <string name="home_gr_range_car">машына %1$s км</string>
     <string name="home_gr_odometer">Адометр %1$s</string>
     <string name="home_gr_battery">Батарэя</string>
     <string name="home_gr_fuel">Бензін</string>

@@ -4,8 +4,7 @@
 <resources>
     <string name="home_gr_offline">No connection</string>
     <string name="home_gr_range_title">Total range</string>
-    <string name="home_gr_range_real_total">actual ≈ %1$s km</string>
-    <string name="home_gr_range_real">actual %1$s km</string>
+    <string name="home_gr_range_car">car %1$s km</string>
     <string name="home_gr_odometer">Odometer %1$s</string>
     <string name="home_gr_battery">Battery</string>
     <string name="home_gr_fuel">Fuel</string>
