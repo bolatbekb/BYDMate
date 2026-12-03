@@ -7,7 +7,9 @@ import com.bydmate.app.fork.alerts.model.AlertValue
 import com.bydmate.app.fork.alerts.model.ScalarUnit
 import com.bydmate.app.fork.alerts.model.Severity
 import com.bydmate.app.fork.alerts.watch.PopupBatch
+import com.bydmate.app.fork.alerts.watch.superviseWatch
 import com.bydmate.app.fork.alerts.watch.watchAlerts
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
@@ -52,5 +54,39 @@ class AlertWatcherTest {
         config.value = config.value.copy(popupLevel = Severity.WARNING)
         assertTrue(job.isActive)
         assertEquals(2, calls)
+    }
+
+    @Test fun `watcher restarts after a failure`() = runTest {
+        val startedAt = mutableListOf<Long>()
+        val job = backgroundScope.launch {
+            superviseWatch(now = { testScheduler.currentTime }) {
+                startedAt += testScheduler.currentTime
+                if (startedAt.size <= 3) error("boom")
+                awaitCancellation()
+            }
+        }
+        testScheduler.advanceTimeBy(400_000L)
+        testScheduler.runCurrent()
+        // 5 s, then 30 s, then 5 min backoff; the fourth run stays up
+        assertEquals(listOf(0L, 5_000L, 35_000L, 335_000L), startedAt)
+        assertTrue(job.isActive)
+        job.cancel()
+    }
+
+    @Test fun `a run that was healthy for ten minutes resets the backoff`() = runTest {
+        val startedAt = mutableListOf<Long>()
+        backgroundScope.launch {
+            superviseWatch(now = { testScheduler.currentTime }) {
+                startedAt += testScheduler.currentTime
+                when (startedAt.size) {
+                    1 -> error("boom")
+                    2 -> { kotlinx.coroutines.delay(600_000L); error("late boom") }
+                    else -> awaitCancellation()
+                }
+            }
+        }
+        testScheduler.advanceTimeBy(700_000L)
+        testScheduler.runCurrent()
+        assertEquals(listOf(0L, 5_000L, 610_000L), startedAt)
     }
 }

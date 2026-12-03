@@ -25,9 +25,7 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
@@ -87,7 +85,7 @@ object CellsModule {
         helper: HelperClient,
         capacity: PackCapacity,
     ): CellCollector {
-        val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        val scope = safeScope("CellCollector", Dispatchers.IO) // failures logged, never crash the app
         val kwh = capacity.observe().stateIn(scope, SharingStarted.Eagerly, null)
         return CellCollector(
             settings, source, repo, live,

@@ -9,6 +9,7 @@ import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collectLatest
@@ -21,8 +22,8 @@ import kotlinx.coroutines.launch
  * Keeps the alert center hot while the always-on TrackingService runs: while «следить в фоне» is on
  * it collects `AlertCenter.active` and hands newly poppable alerts to [AlertPopup]; off, it stops
  * collecting so the center can go cold. Started and stopped by the service. Never throws into it:
- * its scope only logs failures, and a loop that ends with an error clears itself so the next
- * [start] runs it again. fork-local.
+ * its scope only logs failures, and a loop that ends with an error is restarted in-process with a
+ * backoff ([superviseWatch]). fork-local.
  */
 @Suppress("TooGenericExceptionCaught") // why: any failure here must be logged, never reach the service
 object AlertWatcher {
@@ -43,14 +44,9 @@ object AlertWatcher {
             val s = safeScope(TAG)
             scope = s
             s.launch {
-                try {
+                // A failed loop restarts here with a backoff; stop() cancels the scope and with it the retries.
+                superviseWatch(now = System::currentTimeMillis) {
                     watchAlerts(entry.alertCenter().active, entry.alertSettings().config) { AlertPopup.show(app, it) }
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    Log.w(TAG, "watch stopped, the next start() runs it again", e)
-                    synchronized(lock) { if (scope === s) scope = null }
-                    s.cancel()
                 }
             }
         }
@@ -95,4 +91,36 @@ internal suspend fun watchAlerts(
     }
 }
 
+/**
+ * Runs [watch] and, when it fails (not cancellation), runs it again after a backoff: 5 s, 30 s, then
+ * every 5 min. A run that lasted [healthyMs] (10 min) before failing counts as clean and resets the
+ * backoff. Returns only when [watch] returns normally; cancellation passes through. fork-local.
+ */
+@Suppress("TooGenericExceptionCaught") // why: any failure of the loop is retried, never reaches the service
+internal suspend fun superviseWatch(
+    now: () -> Long,
+    healthyMs: Long = HEALTHY_MS,
+    watch: suspend () -> Unit,
+) {
+    var attempt = 0
+    while (true) {
+        val startedAt = now()
+        try {
+            watch()
+            return
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            if (now() - startedAt >= healthyMs) attempt = 0
+            val wait = RETRY_BACKOFF_MS[attempt.coerceAtMost(RETRY_BACKOFF_MS.lastIndex)]
+            attempt++
+            runCatching { Log.w(WATCH_TAG, "watch failed, retry #$attempt in ${wait / MS_PER_S} s", e) }
+            delay(wait)
+        }
+    }
+}
+
 private const val WATCH_TAG = "AlertWatcher"
+private const val HEALTHY_MS = 10 * 60_000L
+private const val MS_PER_S = 1_000L
+private val RETRY_BACKOFF_MS = longArrayOf(5_000L, 30_000L, 5 * 60_000L)

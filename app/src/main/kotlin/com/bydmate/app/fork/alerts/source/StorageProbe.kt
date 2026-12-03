@@ -88,8 +88,15 @@ class AndroidStorageProbe(private val context: Context) : StorageProbe {
         return VolumeInfo(id = id, label = label, isRemovable = removable, totalBytes = total, freeBytes = stat.availableBytes)
     }
 
-    private fun idOf(volume: StorageVolume?, path: String): String =
-        volume?.uuid ?: if (volume?.isPrimary == true) "primary" else path
+    /** The same id for the same physical volume from either path: its root, not the measured path. */
+    private fun idOf(volume: StorageVolume?, path: String): String {
+        val root = if (volume != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            runCatching { volume.directory?.path }.getOrNull()
+        } else {
+            null
+        }
+        return volumeId(volume?.uuid, volume?.isPrimary == true, root, path)
+    }
 
     private fun labelOf(volume: StorageVolume?): String =
         runCatching { volume?.getDescription(context) }.getOrNull()?.takeIf { it.isNotBlank() }
@@ -117,3 +124,11 @@ class AndroidStorageProbe(private val context: Context) : StorageProbe {
  */
 fun mergeVolumes(primary: List<VolumeInfo>, fallback: List<VolumeInfo>): List<VolumeInfo> =
     (primary + fallback).distinctBy { it.id }
+
+/**
+ * A volume's stable id: its [uuid], else "primary" for the primary volume, else its [root] directory
+ * (API 30+), else the [path] it was measured at. Both enumeration paths go through here, so a volume
+ * without a uuid gets one id whether it came from the system list or from the files-dir fallback.
+ */
+fun volumeId(uuid: String?, isPrimary: Boolean, root: String?, path: String): String =
+    uuid ?: if (isPrimary) "primary" else root ?: path
