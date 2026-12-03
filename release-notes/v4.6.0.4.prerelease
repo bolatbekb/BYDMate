@@ -1,4 +1,0 @@
-Marker: this tag is a nightly prerelease. The CI (fork-release.yml) sees this file and passes
---prerelease to `gh release create`, so GitHub keeps it off /releases/latest. Only users who
-enabled nightly updates (UpdateChecker → /releases, ReleasePicker) are offered it; everyone else
-stays on the latest stable. Delete this marker to cut a normal stable release from the same tag.
