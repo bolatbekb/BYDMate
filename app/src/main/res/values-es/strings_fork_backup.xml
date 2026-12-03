@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fork-local strings: backup file names. Kept out of strings.xml so upstream merges do not conflict. -->
+<resources>
+    <string name="fork_backup_original_label">versión original</string>
+</resources>

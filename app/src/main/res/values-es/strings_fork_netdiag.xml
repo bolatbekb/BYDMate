@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fork_netdiag_title">Diagnóstico de red</string>
+    <string name="fork_netdiag_desc">Wi-Fi, red, ping y velocidad real de descarga. La prueba de velocidad usa ~5 MB de datos.</string>
+    <string name="fork_netdiag_run">Iniciar</string>
+    <string name="fork_netdiag_running">Recopilando…</string>
+    <string name="fork_netdiag_share">Compartir</string>
+    <string name="fork_netdiag_close">Cerrar</string>
+</resources>

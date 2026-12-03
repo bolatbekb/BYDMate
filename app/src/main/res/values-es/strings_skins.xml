@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fork-local strings: kept out of strings.xml so upstream merges do not conflict. -->
+<resources>
+    <string name="settings_skin_title">Colores de la app</string>
+    <string name="fork_settings_section_appearance">Apariencia</string>
+    <string name="settings_skin_desc">Esquema de color de la app. Cambia al instante, sin reiniciar.</string>
+    <string name="settings_home_title">Pantalla principal</string>
+    <string name="settings_home_desc">Aspecto de la primera pestaña: la pantalla principal estándar o un panel retro con pletina de casete.</string>
+</resources>

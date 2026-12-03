@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fork: tank curve — tank % in trip details, the curve in «Mi coche» -->
+<resources>
+    <string name="tank_trip_row">Depósito %1$d%% → %2$d%%</string>
+    <string name="tank_curve_title">Curva del depósito</string>
+    <plurals name="tank_curve_stats">
+        <item quantity="one">%1$d punto, precisión ±%2$s l</item>
+        <item quantity="other">%1$d puntos, precisión ±%2$s l</item>
+    </plurals>
+    <string name="tank_curve_collecting">Recopilando datos: hacen falta viajes con gasolina y repostajes</string>
+    <string name="tank_curve_reset">Restablecer</string>
+    <string name="tank_curve_reset_confirm">¿Empezar la recopilación de nuevo?</string>
+    <string name="tank_curve_cancel">Cancelar</string>
+    <string name="tank_curve_axis_litres">%1$s l</string>
+    <string name="tank_curve_legend_curve">curva real</string>
+    <string name="tank_curve_legend_linear" formatted="false">cálculo lineal (capacidad × %)</string>
+    <string name="tank_curve_legend_sparse">pocos datos (≈)</string>
+</resources>

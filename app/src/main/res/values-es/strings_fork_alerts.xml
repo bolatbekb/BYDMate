@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fork: problem-alerts strings, stage 1 -->
+<resources>
+    <string name="fork_alerts_settings_title">Avisos</string>
+    <string name="fork_alerts_settings_hint">Elige de qué avisar. Para cada fuente: activación e importancia mínima (se avisa desde ese nivel y superiores).</string>
+
+    <string name="fork_alerts_block_storage">Almacenamiento</string>
+    <string name="fork_alerts_block_battery">Batería</string>
+    <string name="fork_alerts_block_drive">Tracción y refrigeración</string>
+    <string name="fork_alerts_block_tyres">Neumáticos</string>
+    <string name="fork_alerts_block_electrical">Sistema eléctrico</string>
+    <string name="fork_alerts_block_diagnostics">Diagnóstico</string>
+
+    <string name="fork_alerts_src_storage">Espacio en los soportes</string>
+    <string name="fork_alerts_src_battery_temp">Temperatura de la batería</string>
+    <string name="fork_alerts_src_cell_imbalance">Desequilibrio de celdas</string>
+    <string name="fork_alerts_src_insulation">Resistencia de aislamiento</string>
+    <string name="fork_alerts_src_coolant">Temperatura del refrigerante</string>
+    <string name="fork_alerts_src_motor">Temperatura de motores e inversores</string>
+    <string name="fork_alerts_src_tyre_pressure">Presión de neumáticos</string>
+    <string name="fork_alerts_src_tyre_temp">Temperatura de neumáticos</string>
+    <string name="fork_alerts_src_volt12">Red de a bordo de 12 V</string>
+
+    <string name="fork_alerts_sev_critical">Crítico</string>
+    <string name="fork_alerts_sev_warning">Advertencia</string>
+    <string name="fork_alerts_sev_info">Informativo</string>
+
+    <string name="fork_alerts_min_severity">Importancia mínima</string>
+    <string name="fork_alerts_storage_threshold">Umbral de espacio libre</string>
+    <string name="fork_alerts_percent">%1$d %%</string>
+
+    <string name="fork_alerts_list_empty">Ahora no hay avisos</string>
+
+    <string name="fork_alerts_value_storage">libre %1$d %% (%2$d GB de %3$d GB)</string>
+    <string name="fork_alerts_value_volt">%1$s V</string>
+    <string name="fork_alerts_value_celsius">%1$d °C</string>
+    <string name="fork_alerts_value_kpa">%1$d kPa</string>
+    <string name="fork_alerts_value_kohm">%1$d kΩ</string>
+    <string name="fork_alerts_value_wheel">%1$s: %2$s</string>
+
+    <string name="fork_alerts_when_now">ahora mismo</string>
+    <string name="fork_alerts_when_min">hace %1$d min</string>
+    <string name="fork_alerts_when_hour">hace %1$d h</string>
+    <string name="fork_alerts_when_day">hace %1$d d</string>
+
+    <!-- fork: source readiness captions -->
+    <string name="fork_alerts_ready_soon">Próximamente</string>
+    <string name="fork_alerts_ready_not_this_car">No disponible en este coche</string>
+    <string name="fork_alerts_ready_enable_cells">Activa la recogida de datos de celdas: Servicio y datos › Diagnóstico de la batería</string>
+    <!-- fork: motor item labels -->
+    <string name="fork_alerts_item_motor_front">motor del.</string>
+    <string name="fork_alerts_item_motor_rear">motor tras.</string>
+    <string name="fork_alerts_item_inv_front">inversor del.</string>
+    <string name="fork_alerts_item_inv_rear">inversor tras.</string>
+
+    <string name="fork_alerts_background">Vigilar en segundo plano y mostrar sobre otras ventanas</string>
+    <string name="fork_alerts_popup_level">Sobre otras ventanas</string>
+    <string name="fork_alerts_popup_critical">solo críticos</string>
+    <string name="fork_alerts_popup_warning">advertencias y críticos</string>
+    <string name="fork_alerts_popup_more">y %1$d más</string>
+    <string name="fork_alerts_no_overlay">Sin permiso para mostrar sobre otras ventanas</string>
+</resources>

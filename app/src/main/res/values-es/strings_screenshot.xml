@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fork-local strings: kept out of strings.xml so upstream merges do not conflict. -->
+<resources>
+    <string name="settings_screenshot_title">Captura de toda la pantalla</string>
+    <string name="settings_screenshot_desc">Toda la pantalla, con el estado del coche y el panel de clima. La captura se hace en %1$d s: da tiempo a abrir la pantalla que necesitas. El archivo se guarda en “Descargas”. Requiere acceso por ADB.</string>
+    <string name="settings_screenshot_button">Capturar</string>
+    <string name="settings_screenshot_wait">Captura en %1$d s: abre la pantalla que necesitas</string>
+    <string name="settings_screenshot_saved">Captura guardada: %1$s</string>
+    <string name="settings_screenshot_failed">No se pudo capturar la pantalla: sin acceso por ADB</string>
+</resources>

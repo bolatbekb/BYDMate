@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fork_layers_range_forecast">Autonomía · previsión</string>
+    <string name="fork_layers_range_car">km · según el coche</string>
+    <string name="fork_layers_battery">Batería AT</string>
+    <string name="fork_layers_fuel">Gasolina</string>
+    <string name="fork_layers_car_km">coche %1$s km</string>
+    <string name="fork_layers_charge">carga %1$s</string>
+    <string name="fork_layers_kwh_line">%1$s kWh · caben %2$s kWh</string>
+    <string name="fork_layers_litres_line">%1$s l · caben %2$s l</string>
+    <string name="fork_layers_tank_pct">depósito %1$s</string>
+    <string name="fork_layers_outside">exterior</string>
+    <string name="fork_layers_inside">habitáculo</string>
+    <string name="fork_layers_soh_12v">SOH %1$s · 12 V %2$s</string>
+    <string name="fork_layers_engines">Motores</string>
+    <string name="fork_layers_ice">Térmico</string>
+    <string name="fork_layers_front">Del.</string>
+    <string name="fork_layers_rear">Tras.</string>
+    <string name="fork_layers_rpm">rpm</string>
+    <string name="fork_layers_coolant">refrig. %1$s</string>
+    <string name="fork_layers_motor">motor %1$s</string>
+    <string name="fork_layers_inverter">inv. %1$s</string>
+    <string name="fork_layers_km">km</string>
+    <string name="fork_layers_litre">l</string>
+    <string name="fork_layers_board_charge">carga</string>
+    <string name="fork_layers_board_tank">depósito</string>
+    <string name="fork_layers_scheme_desc">Colores de la pantalla principal “Dos energías”; el resto de la app usa “Colores de la app”</string>
+</resources>

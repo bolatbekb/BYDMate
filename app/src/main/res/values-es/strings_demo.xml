@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fork-local strings: kept out of strings.xml so upstream merges do not conflict. -->
+<resources>
+    <string name="settings_demo_header">Demo</string>
+    <string name="settings_demo_title">Modo demo</string>
+    <string name="settings_demo_desc">Simula un coche en viaje y tres meses de historial para valorar el diseño. Tus datos no se tocan. La app se reiniciará.</string>
+    <string name="settings_demo_parked_title">Coche aparcado</string>
+    <string name="settings_demo_parked_desc">El coche de demo está en P y no se mueve, por ejemplo, para abrir el editor de “Mi panel”.</string>
+</resources>

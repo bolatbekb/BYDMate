@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fork_my_car_title">Mi coche</string>
+    <string name="fork_my_car_name_label">Nombre del coche</string>
+    <string name="fork_my_car_drive_title">Tipo de tracción</string>
+    <string name="fork_my_car_drive_hybrid">Híbrido (detectado automáticamente)</string>
+    <string name="fork_my_car_drive_ev">Eléctrico (detectado automáticamente)</string>
+    <string name="fork_my_car_drive_unknown">Detectando…</string>
+    <string name="fork_my_car_tank_label">Capacidad del depósito, l</string>
+    <string name="fork_my_car_battery_reserve_label">Reserva de batería, %</string>
+</resources>

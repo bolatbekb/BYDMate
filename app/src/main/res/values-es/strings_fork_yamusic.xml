@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fork-local strings: kept out of strings.xml so upstream merges do not conflict. -->
+<resources>
+    <string name="yamusic_car_name">Yandex Music Car</string>
+    <string name="yamusic_car_cmd_wave">Mi ola</string>
+    <string name="yamusic_car_cmd_wave_artist">Ola por artista</string>
+    <string name="yamusic_car_cmd_wave_track">Ola por canción</string>
+    <string name="yamusic_car_cmd_wave_album">Ola por álbum</string>
+    <string name="yamusic_car_cmd_wave_playlist">Ola por lista de reproducción</string>
+    <string name="yamusic_car_cmd_likes">“Me gusta”</string>
+    <string name="yamusic_car_cmd_likes_shuffle">“Me gusta” en aleatorio</string>
+    <string name="yamusic_car_cmd_resume">Continuar</string>
+    <string name="yamusic_car_cmd_disk">Mi música (carpeta de Disk)</string>
+    <string name="yamusic_car_cmd_play">Reproducir</string>
+    <string name="yamusic_car_cmd_pause">Pausa</string>
+    <string name="yamusic_car_cmd_toggle">Reproducir/pausa</string>
+    <string name="yamusic_car_cmd_stop">Detener</string>
+    <string name="yamusic_car_cmd_next">Siguiente</string>
+    <string name="yamusic_car_cmd_prev">Anterior</string>
+    <string name="yamusic_car_cmd_like">Dar “Me gusta” a la canción actual</string>
+    <string name="yamusic_car_cmd_shuffle_on">Aleatorio activado</string>
+    <string name="yamusic_car_cmd_shuffle_off">Aleatorio desactivado</string>
+    <string name="yamusic_car_cmd_repeat_off">Repetir: desactivado</string>
+    <string name="yamusic_car_cmd_repeat_all">Repetir: lista</string>
+    <string name="yamusic_car_cmd_repeat_one">Repetir: canción</string>
+    <string name="yamusic_car_cmd_open">Abrir el reproductor</string>
+    <string name="yamusic_car_field_command">Comando</string>
+    <string name="yamusic_car_field_artist_id">ID del artista</string>
+    <string name="yamusic_car_field_track_id">ID de la canción</string>
+    <string name="yamusic_car_field_album_id">ID del álbum</string>
+    <string name="yamusic_car_field_uid">UID del propietario</string>
+    <string name="yamusic_car_field_kind">Número de la lista</string>
+    <string name="yamusic_car_field_show">Mostrar el reproductor</string>
+    <string name="yamusic_car_not_installed">Yandex Music Car no está instalada</string>
+    <string name="yamusic_car_invalid">Comando desconocido o ID incorrecto para Yandex Music Car</string>
+    <string name="auto_msg_yamusic_car_invalid">Acción #%1$d: Yandex Music Car — comando o ID sin definir o incorrectos</string>
+    <string name="yamusic_car_line">Yandex Music Car: %1$s</string>
+    <string name="yamusic_car_detail_id">ID: %1$s</string>
+    <string name="yamusic_car_detail_show">mostrar el reproductor</string>
+    <string name="yamusic_car_hint_id">Letras latinas, dígitos, _ y -, hasta 64 caracteres</string>
+    <string name="yamusic_car_hint_uid">Solo dígitos</string>
+    <string name="yamusic_car_hint_kind">Hasta 12 dígitos</string>
+</resources>

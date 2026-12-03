@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fork-local strings: kept out of strings.xml so upstream merges do not conflict. -->
+<resources>
+    <string name="settings_hud_custom_icons_title">Usar iconos propios para el navegador</string>
+    <string name="settings_hud_custom_icons_desc">Nuevos iconos de maniobra, dibujados para la proyección en el parabrisas. Si no hay icono nuevo, se usa el icono anterior de BYDMate y después la imagen del navegador</string>
+</resources>

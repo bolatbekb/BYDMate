@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fork-local strings: background update, install offered only on P. Kept out of strings.xml so upstream merges do not conflict. -->
+<resources>
+    <string name="fork_update_prompt_title">Actualización lista</string>
+    <string name="fork_update_prompt_ready">La versión %1$s está descargada y lista para instalar.</string>
+    <string name="fork_update_install_button">Instalar la actualización %1$s</string>
+    <string name="fork_update_later_button">Más tarde</string>
+    <string name="fork_update_notify_title">Actualización %1$s descargada</string>
+    <string name="fork_update_notify_text">Se puede instalar con el coche aparcado</string>
+    <string name="fork_update_nightly_toggle_label">Instalar versiones de prueba (nightly)</string>
+    <string name="fork_update_nightly_toggle_description">Son versiones de prueba (prerelease) y pueden ser inestables. Desactivado por defecto.</string>
+    <string name="fork_update_ready_title">Actualización descargada</string>
+    <string name="fork_update_ready_desc">BYDMate %1$s · lista para instalar</string>
+    <string name="fork_update_ready_install">Instalar</string>
+    <string name="fork_update_none">No hay actualizaciones descargadas</string>
+</resources>
