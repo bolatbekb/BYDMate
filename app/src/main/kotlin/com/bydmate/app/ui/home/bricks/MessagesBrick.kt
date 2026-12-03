@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -38,7 +37,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bydmate.app.R
@@ -49,6 +51,7 @@ import com.bydmate.app.fork.alerts.ui.alertValueText
 import com.bydmate.app.fork.alerts.ui.sourceTitle
 import com.bydmate.app.fork.nav.ForkNavRequest
 import com.bydmate.app.ui.home.common.K
+import com.bydmate.app.ui.home.common.fs
 import com.bydmate.app.ui.home.graphite.FitText
 import com.bydmate.app.ui.theme.SkinState
 import com.bydmate.bricks.BrickInstance
@@ -157,6 +160,8 @@ private fun TinyMessages(tone: MessagesTone, count: Int) {
 private fun MessagesBody(instance: BrickInstance, size: BrickSize, tone: MessagesTone, alerts: List<Alert>, rotate: Boolean) {
     val lines = messagesLines(size)
     val window = rememberWindow(alerts, lines, rotate)
+    // The row text: «source · value», as on the «Предупреждения» screen.
+    val texts = alerts.associate { it.key to sourceTitle(it.sourceId) + " · " + alertValueText(it) }
     val row = size.shape == SizeShape.ROW
     Column(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = if (row) 10.dp else 14.dp)) {
         if (!row) {
@@ -171,6 +176,8 @@ private fun MessagesBody(instance: BrickInstance, size: BrickSize, tone: Message
                 else -> (total * STATUS_SHARE).coerceIn(STATUS_MIN_DP, STATUS_MAX_DP)
             }
             val lineDp = if (lines > 0) ((total - statusDp - GAP_DP) / lines).coerceIn(0f, LINE_MAX_DP) else 0f
+            val lineStyle = brickText(SkinState.palette.textPrimary, FontWeight.Medium)
+            val fitTo = rememberWidest(texts.values.toList(), lineStyle, lineDp / LINE_TEXT_FACTOR / K)
             Column(Modifier.fillMaxSize()) {
                 MessagesStatus(tone, alerts.size, statusDp)
                 if (alerts.isNotEmpty() && lineDp > 0f) {
@@ -186,7 +193,7 @@ private fun MessagesBody(instance: BrickInstance, size: BrickSize, tone: Message
                         label = "messagesWindow",
                     ) { w ->
                         Column(Modifier.fillMaxWidth().height((lineDp * lines).dp)) {
-                            for (a in w) AlertRow(a, lineDp)
+                            for (a in w) AlertRow(a, texts[a.key].orEmpty(), fitTo, lineStyle, lineDp)
                         }
                     }
                 }
@@ -225,6 +232,24 @@ private fun rememberWindow(alerts: List<Alert>, lines: Int, rotate: Boolean): Li
     return alerts.drop(start).take(lines)
 }
 
+/**
+ * The widest of [texts] in [style] at [size] (FitText units): every row of a tile is fitted to it, so all rows
+ * share one font size, and as it is taken over all the alerts, not the window shown, the size holds while the
+ * rows rotate.
+ */
+@Composable
+private fun rememberWidest(texts: List<String>, style: TextStyle, size: Float): AnnotatedString? {
+    val measurer = rememberTextMeasurer()
+    return remember(texts, style, size, measurer) {
+        val sized = style.copy(fontSize = fs(size))
+        widestText(texts) { t -> measurer.measure(t, sized, maxLines = 1, softWrap = false).size.width }
+            ?.let { AnnotatedString(it) }
+    }
+}
+
+/** The text of [texts] with the largest [width]; null for none. */
+internal fun widestText(texts: List<String>, width: (String) -> Int): String? = texts.maxByOrNull(width)
+
 /** A dot in the tone's colour and «Машина здорова» / «Сообщений: N» / «Нет данных». */
 @Composable
 private fun MessagesStatus(tone: MessagesTone, count: Int, heightDp: Float) {
@@ -235,30 +260,32 @@ private fun MessagesStatus(tone: MessagesTone, count: Int, heightDp: Float) {
         else -> stringResource(R.string.bricks_messages_count, count)
     }
     val sp = heightDp / STATUS_TEXT_FACTOR
+    // The text box is one line tall (lineBox), so centring the row puts the dot on the line's centre.
     Row(Modifier.fillMaxWidth().height(heightDp.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(DOT_DP.dp).background(toneColor(tone), CircleShape))
         Spacer(Modifier.width(8.dp))
         FitText(
             text = text,
             style = brickText(if (tone == MessagesTone.NO_DATA) p.textMuted else p.textPrimary, FontWeight.SemiBold),
-            maxSize = sp / K, minSize = minOf(sp, MIN_STATUS_SP) / K, modifier = Modifier.weight(1f),
+            maxSize = sp / K, minSize = minOf(sp, MIN_STATUS_SP) / K, modifier = Modifier.weight(1f), lineBox = true,
         )
     }
 }
 
-/** One alert: the severity dot and «source · value», as on the «Предупреждения» screen. */
+/**
+ * One alert: the severity dot and [text], fitted to [fitTo] (the tile's widest row) so every row has one size.
+ * The text box is one line tall, so centring the row puts the dot on the line's centre.
+ */
 @Composable
-private fun AlertRow(alert: Alert, heightDp: Float) {
-    val p = SkinState.palette
+private fun AlertRow(alert: Alert, text: String, fitTo: AnnotatedString?, style: TextStyle, heightDp: Float) {
     val sp = heightDp / LINE_TEXT_FACTOR
     Row(Modifier.fillMaxWidth().height(heightDp.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(ROW_DOT_DP.dp).background(severityColor(alert.severity), CircleShape))
         Spacer(Modifier.width(8.dp))
         FitText(
-            text = sourceTitle(alert.sourceId) + " · " + alertValueText(alert),
-            style = brickText(p.textPrimary, FontWeight.Medium),
+            text = AnnotatedString(text), style = style,
             maxSize = sp / K, minSize = minOf(sp, MIN_LINE_SP) / K,
-            modifier = Modifier.weight(1f).fillMaxHeight(),
+            modifier = Modifier.weight(1f), lineBox = true, fitTo = fitTo,
         )
     }
 }
