@@ -10,6 +10,7 @@ import com.bydmate.app.fork.cells.collect.CellCollector
 import com.bydmate.app.fork.cells.collect.bmsFlagsOf
 import com.bydmate.app.fork.cells.coolant.CoolantReader
 import com.bydmate.app.fork.cells.coolant.DemoCoolant
+import com.bydmate.app.fork.cells.coolant.CoolantTemps
 import com.bydmate.app.fork.cells.coolant.HelperCoolantReader
 import com.bydmate.app.fork.cells.demo.DemoCellSource
 import com.bydmate.app.fork.cells.motors.DemoMotorTempsReader
@@ -99,6 +100,11 @@ object CellsModule {
     @Provides @Singleton
     fun provideCoolantReader(@ApplicationContext ctx: Context, helper: HelperClient): CoolantReader =
         if (DemoMode.isOn(ctx)) DemoCoolant(TrackingService.lastData) else HelperCoolantReader(helper)
+
+    /** The one coolant poll of the process, shared by the tile and the alert source. */ // fork: shared coolant poll
+    @Provides @Singleton
+    fun provideCoolantTemps(settings: CellsSettings, reader: CoolantReader): CoolantTemps = // fork: shared coolant poll
+        CoolantTemps(settings, reader, CoroutineScope(SupervisorJob() + Dispatchers.Default)) // fork: shared coolant poll
 
     /** Motor and inverter °C of the Leopard 5; the demo keeps the demo car's own values. */
     @Provides @Singleton

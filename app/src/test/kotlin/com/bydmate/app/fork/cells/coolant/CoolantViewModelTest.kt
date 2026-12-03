@@ -37,7 +37,7 @@ class CoolantViewModelTest {
 
     @Test fun `no polling without Leopard 5`() = runTest {
         val reader = FakeReader()
-        val vm = CoolantViewModel(settings(CarProfile.NONE), reader)
+        val vm = CoolantViewModel(CoolantTemps(settings(CarProfile.NONE), reader, backgroundScope)) // fork: shared poll
         val job = backgroundScope.launch { vm.tempC.collect {} }
         runCurrent(); advanceTimeBy(20_000)
         assertEquals(0, reader.calls)
@@ -46,7 +46,7 @@ class CoolantViewModelTest {
 
     @Test fun `polls every 5 s while shown`() = runTest {
         val reader = FakeReader()
-        val vm = CoolantViewModel(settings(CarProfile.LEOPARD5_318), reader)
+        val vm = CoolantViewModel(CoolantTemps(settings(CarProfile.LEOPARD5_318), reader, backgroundScope)) // fork: shared poll
         backgroundScope.launch { vm.tempC.collect {} }
         runCurrent(); advanceTimeBy(9_999)
         assertEquals(2, reader.calls)

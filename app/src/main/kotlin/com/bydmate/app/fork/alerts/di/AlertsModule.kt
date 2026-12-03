@@ -10,6 +10,7 @@ import com.bydmate.app.fork.alerts.model.AlertSourceId
 import com.bydmate.app.fork.alerts.model.ScalarUnit
 import com.bydmate.app.fork.alerts.source.AlertSource
 import com.bydmate.app.fork.alerts.source.AndroidStorageProbe
+import com.bydmate.app.fork.alerts.source.CoolantAlertSource
 import com.bydmate.app.fork.alerts.source.Direction
 import com.bydmate.app.fork.alerts.source.MotorAlertSource
 import com.bydmate.app.fork.alerts.source.ScalarAlertSource
@@ -18,6 +19,7 @@ import com.bydmate.app.fork.alerts.source.StubAlertSource
 import com.bydmate.app.fork.alerts.source.ThresholdSpec
 import com.bydmate.app.fork.alerts.source.VolumeInfo
 import com.bydmate.app.fork.alerts.source.WheelAlertSource
+import com.bydmate.app.fork.cells.coolant.CoolantTemps
 import com.bydmate.app.fork.cells.data.CellsSettings
 import com.bydmate.app.fork.cells.motors.MotorTempsSource
 import com.bydmate.app.service.TrackingService
@@ -59,8 +61,9 @@ object AlertsModule {
         settings: AlertSettings,
         motorTemps: MotorTempsSource,
         cellsSettings: CellsSettings,
+        coolant: CoolantTemps, // fork: coolant alert source
     ): Set<@JvmSuppressWildcards AlertSource> =
-        if (DemoMode.isOn(ctx)) setOf(DemoAlertSource()) else realSources(ctx, settings, motorTemps, cellsSettings)
+        if (DemoMode.isOn(ctx)) setOf(DemoAlertSource()) else realSources(ctx, settings, motorTemps, cellsSettings, coolant)
 
     @Provides @Singleton
     fun provideAlertCenter(
@@ -87,10 +90,12 @@ object AlertsModule {
         settings: AlertSettings,
         motorTemps: MotorTempsSource,
         cellsSettings: CellsSettings,
+        coolant: CoolantTemps, // fork: coolant alert source
     ): Set<AlertSource> {
         val now = System::currentTimeMillis
         return storageSources(ctx, settings, now) + liveSignalSources(liveFresh(), now) +
-            MotorAlertSource(motorTemps.temps, cellsSettings.config.map { it.profile }, now) + stubSources()
+            MotorAlertSource(motorTemps.temps, cellsSettings.config.map { it.profile }, now) +
+            CoolantAlertSource(coolant.tempC, coolant.visible, now) + stubSources() // fork: coolant alert source
     }
 
     private fun storageSources(ctx: Context, settings: AlertSettings, now: () -> Long): Set<AlertSource> {
@@ -153,7 +158,6 @@ object AlertsModule {
     // Registered so their block and settings row show; silent until wired (see StubAlertSource).
     private fun stubSources(): Set<AlertSource> = setOf(
         StubAlertSource(AlertSourceId.CELL_IMBALANCE),
-        StubAlertSource(AlertSourceId.COOLANT_TEMP),
     )
 
     private fun ticker(periodMs: Long): Flow<Unit> = flow {
