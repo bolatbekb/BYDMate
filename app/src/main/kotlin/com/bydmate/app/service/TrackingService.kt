@@ -800,16 +800,23 @@ class TrackingService : Service(), LocationListener {
                     val journal = getSharedPreferences(
                         com.bydmate.app.voice.AsrGuardRecovery.PREFS_NAME, Context.MODE_PRIVATE,
                     )
-                    val recovery = if (selectedManager != null) {
-                        com.bydmate.app.voice.AsrGuardRecovery(asrLoadGuard, selectedManager, journal)
+                    val recoverySpec = if (asrLoadGuard.isRecognizerTripped()) {
+                        asrLoadGuard.lastRecognizerSpecId()
+                            ?.let(com.bydmate.app.voice.AsrModelSpec::byId) ?: spec
+                    } else {
+                        null
+                    }
+                    val recoveryManager = recoverySpec?.let { asrModels.manager(it) }
+                    val recovery = if (recoveryManager != null) {
+                        com.bydmate.app.voice.AsrGuardRecovery(asrLoadGuard, recoveryManager, journal)
                     } else {
                         com.bydmate.app.voice.AsrGuardRecovery.vadOnly(asrLoadGuard, vadManager, journal)
                     }
                     outcome = recovery.run()
-                    Log.w(TAG, "ASR load guard tripped: $outcome (spec=${spec?.id ?: "cloud"})")
+                    Log.w(TAG, "ASR load guard tripped: $outcome (spec=${recoverySpec?.id ?: "vad"})")
                     Trace.event(TraceArea.VOICE, "asr-guard", "outcome" to outcome.name.lowercase())
                 }
-                val keptMark = selectedManager?.unverifiedKeptBefore() ?: vadManager.vadUnverifiedKeptBefore()
+                val keptMark = (selectedManager?.unverifiedKeptBefore() == true) || vadManager.vadUnverifiedKeptBefore()
                 if (!com.bydmate.app.voice.AsrGuardRecovery.warmUpAtStart(outcome, keptMark)) {
                     Log.i(TAG, "ASR pre-warm skipped: outcome=$outcome kept_mark=$keptMark, loads on the first voice press")
                     return@runCatching

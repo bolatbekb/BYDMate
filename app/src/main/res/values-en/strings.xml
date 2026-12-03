@@ -283,7 +283,7 @@
     <string name="settings_autostart_not_recorded">Autostart: not recorded</string>
     <string name="settings_autostart_open_button">Autostart setting</string>
     <string name="settings_update_check_toggle_label">Check for updates</string>
-    <string name="settings_update_check_toggle_description">Check GitHub 30 seconds after startup and suggest updating</string>
+    <string name="settings_update_check_toggle_description">Check GitHub on startup and suggest updating</string>
     <string name="settings_update_check_button">Check for updates now</string>
     <string name="settings_update_dialog_title">Updates</string>
     <string name="settings_update_current_version">Current version: v%1$s</string>
@@ -1656,7 +1656,7 @@
     <string name="post_restore_tts">Voice for replies: %1$s</string>
     <string name="post_restore_reboot">Restart the head unit so that disabling the built-in assistant takes effect</string>
     <string name="post_restore_allow">Allow</string>
-    <string name="post_restore_download_asr">Download 153 MB</string>
+    <string name="post_restore_download_asr">Download %1$d MB</string>
     <string name="post_restore_download">Download</string>
     <string name="post_restore_close">Close</string>
     <string name="notif_channel_tracking_name">BYDMate Tracking</string>
@@ -1804,6 +1804,7 @@
     <string name="tg_report_field_openings">What is open</string>
     <string name="tg_report_field_tires">Tire pressure</string>
     <string name="tg_report_field_battery_counter">Battery energy counter</string>
+    <string name="tg_report_field_sentry">Sentry mode</string>
     <string name="tg_report_header_off">BYDMate: car turned off on %1$s at %2$s</string>
     <string name="tg_report_map_link">Open on the map</string>
     <string name="tg_report_soc">charge %1$s</string>
@@ -1818,6 +1819,7 @@
     <string name="tg_report_trip_km_whole">%1$d km</string>
     <string name="tg_report_odometer">Odometer %1$,d km</string>
     <string name="tg_report_trip_consumption">Consumption %1$.1f kWh/100 km</string>
+    <string name="tg_report_trip_avg_temp">Average temperature %1$+d°</string>
     <string name="tg_report_trip_time">Time %1$s to %2$s</string>
     <string name="tg_report_trip_energy">Energy %1$.1f kWh</string>
     <string name="tg_report_trip_cost">Cost %1$.2f %2$s</string>
@@ -1837,6 +1839,8 @@
     <string name="tg_report_open_hood">hood</string>
     <string name="tg_report_tires">Tires: %1$s bar</string>
     <string name="tg_report_battery_counter">Battery energy counter %1$.1f kWh</string>
+    <string name="tg_report_sentry_on">Sentry mode: on</string>
+    <string name="tg_report_sentry_off">Sentry mode: off</string>
     <string name="tg_report_tire_fl">FL %1$s</string>
     <string name="tg_report_tire_fr">FR %1$s</string>
     <string name="tg_report_tire_rl">RL %1$s</string>
@@ -1863,6 +1867,7 @@
     <string name="tg_report_field_openings_desc">Doors, windows, sunroof, trunk, hood</string>
     <string name="tg_report_field_tires_desc">All four wheels</string>
     <string name="tg_report_field_battery_counter_desc">Lifetime kWh through the battery</string>
+    <string name="tg_report_field_sentry_desc">Whether sentry mode is on or off</string>
     <string name="settings_tg_report_off_title">Report when the car is turned off</string>
     <string name="settings_tg_report_off_hint">The report goes out in the first seconds after the car is turned off, over the car\'s mobile internet. If there is no connection, it arrives the next time the car is turned on.</string>
     <string name="settings_tg_report_off_no_bot">Connect the Telegram bot above first.</string>
@@ -2400,6 +2405,7 @@
     <string name="tts_seed_voice_cs902">CS902</string>
     <string name="tts_seed_voice_natasha">Natasha</string>
     <string name="setup_asr_desc">Russian and English speech recognition model, 153 MB. Downloaded once.</string>
+    <string name="setup_asr_desc_es">Spanish speech recognition model Canary 180M, 147 MB. Downloaded once.</string>
     <string name="setup_asr_background_hint">You can continue: the download finishes in the background.</string>
     <string name="setup_asr_done">Ready</string>
     <string name="setup_asr_retry">Retry</string>
@@ -2473,4 +2479,41 @@
     <string name="settings_lang_action_download">Download</string>
     <string name="settings_lang_ready">Everything is ready for this language</string>
     <string name="settings_agent_locked_desc">For this language the assistant works online only</string>
+
+    <!-- Setup presets (bydmate_setup_*.json) -->
+    <string name="settings_preset_header">Settings preset</string>
+    <string name="settings_preset_save_title">Save preset</string>
+    <string name="settings_preset_save_desc">bydmate_setup_*.json file in Downloads: settings only, no keys, places, or trips</string>
+    <string name="settings_preset_apply_title">Apply preset</string>
+    <string name="settings_preset_apply_desc">Pick a bydmate_setup_*.json file from Downloads and review changes before applying</string>
+    <string name="settings_preset_apply_button">Choose file</string>
+    <string name="settings_preset_applied">Preset applied: %1$d settings updated</string>
+    <string name="settings_preset_name_title">Save preset</string>
+    <string name="settings_preset_name_label">Preset name</string>
+    <string name="settings_preset_save_note">Only app settings are included. API keys, tokens, places, tariffs, and trip history are never exported.</string>
+    <string name="settings_preset_saved_title">Preset saved</string>
+    <string name="settings_preset_saved_file">Saved to Downloads: %1$s</string>
+    <string name="settings_preset_pick_title">Choose preset</string>
+    <string name="settings_preset_pick_empty">No bydmate_setup_*.json files found in Downloads</string>
+    <string name="settings_preset_error_too_large">File is too large: a settings preset cannot exceed 64 KB</string>
+    <string name="settings_preset_error_invalid">Could not read preset: file is corrupted or has an invalid format</string>
+    <string name="settings_preset_error_newer_version">This preset was created in a newer version of BYDMate. Please update the app</string>
+    <string name="settings_preset_preview_title_fallback">Apply preset</string>
+    <string name="settings_preset_preview_summary">Settings to change: %1$d (unchanged: %2$d)</string>
+    <string name="settings_preset_preview_nothing">All settings in this preset already match your current configuration or were skipped.</string>
+    <string name="settings_preset_preview_warnings_title">Please note</string>
+    <string name="settings_preset_preview_apply_button">Apply</string>
+    <string name="settings_preset_field_split_narrow_side">Narrow pane side (1/3)</string>
+    <string name="settings_preset_field_agent_gender">Voice gender</string>
+    <string name="settings_preset_warn_missing_package">\"%1$s\": app %2$s is not installed — skipped</string>
+    <string name="settings_preset_warn_incompatible">\"%1$s\": value is incompatible with current settings — skipped</string>
+    <string name="settings_preset_warn_overlay_permission">Enabling the floating widget was skipped: overlay permission is not granted</string>
+    <string name="settings_preset_warn_blind_spot_permission">Blind-spot camera skipped: camera and overlay permissions are required</string>
+    <string name="settings_preset_warn_adb_restore_unsupported">ADB restore after reboot is not supported on this Android version — skipped</string>
+    <string name="settings_preset_warn_direct_projection_forced">Cluster projection mode is fixed on this car — skipped</string>
+    <string name="settings_preset_warn_reboot_required">A head-unit reboot may be required for some projection or split-screen changes</string>
+    <string name="settings_preset_warn_voice_lang_agent_and_voice">Assistant language \"%1$s\" will toggle the voice agent mode and select a matching voice</string>
+    <string name="settings_preset_warn_voice_lang_agent">Assistant language \"%1$s\" will change the voice agent mode</string>
+    <string name="settings_preset_warn_voice_lang_voice">Assistant language \"%1$s\" will select a matching TTS voice</string>
+    <string name="settings_preset_warn_unknown_keys">Skipped unknown parameters: %1$d (possibly from another app version)</string>
 </resources>

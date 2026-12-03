@@ -57,11 +57,21 @@ class PostRestoreViewModel @Inject constructor(
 
     fun dismiss() = check.dismiss()
 
+    private fun activeVoiceLanguage(): VoiceLanguage {
+        val voice = appContext.getSharedPreferences("voice", Context.MODE_PRIVATE)
+        return VoiceLanguage.fromCode(voice.getString(VoiceLanguage.PREF_KEY, null))
+    }
+
+    /** Approximate download size in MB for the active voice language's missing ASR model (or VAD-only). */
+    fun asrDownloadMb(): Int {
+        val spec = asrModels.runnableSpec(activeVoiceLanguage()) ?: return VAD_APPROX_MB
+        return if (asrModels.manager(spec).isModelReady()) VAD_APPROX_MB else spec.sizeMb
+    }
+
     /** Downloads the recognition model (or VAD for online-only languages) matching the active voice language. */
     fun downloadAsr() {
         if (_asr.value.percent != null) return
-        val voice = appContext.getSharedPreferences("voice", Context.MODE_PRIVATE)
-        val language = VoiceLanguage.fromCode(voice.getString(VoiceLanguage.PREF_KEY, null))
+        val language = activeVoiceLanguage()
         _asr.value = PostRestoreDownload(percent = 0)
         viewModelScope.launch {
             val result = downloadRecognitionFor(language, asrModels) { phase, pct ->
@@ -89,5 +99,9 @@ class PostRestoreViewModel @Inject constructor(
             _tts.value = PostRestoreDownload(failed = result.isFailure)
             check.recheck()
         }
+    }
+
+    companion object {
+        private const val VAD_APPROX_MB = 2
     }
 }

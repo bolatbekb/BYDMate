@@ -16,6 +16,7 @@ import com.bydmate.app.agent.AgentResult
 import com.bydmate.app.agent.CheckStatus
 import com.bydmate.app.agent.LlmConnectionCheck
 import com.bydmate.app.agent.LlmConnectionResolver
+import com.bydmate.app.cluster.ClusterEntryPoint
 import com.bydmate.app.data.backup.AutoBackupPeriod
 import com.bydmate.app.data.backup.AutoBackupRunner
 import com.bydmate.app.data.backup.AutoBackupScheduler
@@ -26,6 +27,12 @@ import com.bydmate.app.data.backup.TelegramBackupSink
 import com.bydmate.app.data.backup.TelegramChat
 import com.bydmate.app.data.backup.TelegramError
 import com.bydmate.app.data.backup.TelegramSinkException
+import com.bydmate.app.data.setup.AndroidSetupPresetRuntime
+import com.bydmate.app.data.setup.SetupPresetApplier
+import com.bydmate.app.data.setup.SetupPresetCodec
+import com.bydmate.app.data.setup.SetupPresetFiles
+import com.bydmate.app.data.setup.SetupPresetParseResult
+import com.bydmate.app.data.setup.SetupPreview
 import com.bydmate.app.data.telegram.ReportField
 import com.bydmate.app.data.local.HistoryImporter
 import com.bydmate.app.data.local.LocalePreferences
@@ -51,6 +58,7 @@ import com.bydmate.app.util.AppStrings
 import com.bydmate.app.util.appLocalizedContext
 import com.bydmate.app.R
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -64,6 +72,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
@@ -90,7 +99,6 @@ import com.bydmate.app.voice.VoiceModelDownloads
 import com.bydmate.app.voice.VoiceSamples
 import com.bydmate.app.voice.online.OnlineVoiceCatalog
 import com.bydmate.app.voice.online.TtsRouter
-import com.bydmate.app.voice.online.effectiveTtsSource
 import java.io.File
 import java.security.SecureRandom
 import java.text.SimpleDateFormat
@@ -204,6 +212,14 @@ data class SettingsUiState(
     val savedBackup: SavedBackup? = null,
     /** Parts the manual save offers checked: the last choice (#238). */
     val manualBackupParts: Set<BackupPart> = BackupPart.DEFAULT,
+    // Setup presets (bydmate_setup_*.json)
+    val presetStatus: String? = null,
+    val presetInProgress: Boolean = false,
+    val savedPresetFile: File? = null,
+    val presetCandidates: List<File>? = null,
+    val presetPickError: String? = null,
+    val presetPreview: SetupPreview? = null,
+    val presetApplyEpoch: Int = 0,
     // Automatic backup (#237)
     val autoBackupPeriod: AutoBackupPeriod = AutoBackupPeriod.OFF,
     val autoBackupParts: Set<BackupPart> = BackupPart.DEFAULT,
@@ -501,10 +517,13 @@ class SettingsViewModel @Inject @Suppress("LongParameterList") constructor( // H
         }
     }
 
+    private var loadSettingsJob: Job? = null
+
     /** Load all settings from the repository on init. */
     private fun loadSettings() {
-        viewModelScope.launch {
-            val capacity = settingsRepository.getString(
+        loadSettingsJob = viewModelScope.launch {
+            try {
+                val capacity = settingsRepository.getString(
                 SettingsRepository.KEY_BATTERY_CAPACITY,
                 SettingsRepository.DEFAULT_BATTERY_CAPACITY
             )
@@ -671,6 +690,11 @@ class SettingsViewModel @Inject @Suppress("LongParameterList") constructor( // H
                     agentMemoryFacts = driverMemory.facts(),
                     loaded = true,
                 ).withConnections(connections)
+            }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                android.util.Log.w("SettingsViewModel", "loadSettings failed: ${e.message}")
             }
         }
     }
@@ -1722,6 +1746,20 @@ class SettingsViewModel @Inject @Suppress("LongParameterList") constructor( // H
      * reconciles the offline voice and TTS source so the active voice can speak the new language.
      */
     override fun setVoiceLanguage(code: String) {
+        val agentToPersist = applyVoiceLanguageCore(code)
+        if (agentToPersist != null) {
+            viewModelScope.launch { settingsRepository.setAgentEnabled(agentToPersist) }
+        }
+    }
+
+    private suspend fun applyVoiceLanguageFromPreset(code: String) {
+        val agentToPersist = applyVoiceLanguageCore(code)
+        if (agentToPersist != null) {
+            settingsRepository.setAgentEnabled(agentToPersist)
+        }
+    }
+
+    private fun applyVoiceLanguageCore(code: String): Boolean? {
         val target = VoiceLanguage.fromCode(code)
         val previous = VoiceLanguage.fromCode(_uiState.value.voiceLanguage)
         val prefs = appContext.getSharedPreferences("voice", Context.MODE_PRIVATE)
@@ -1729,59 +1767,48 @@ class SettingsViewModel @Inject @Suppress("LongParameterList") constructor( // H
         val turningOnForLanguage = !target.offline && !_uiState.value.agentEnabled
         val turningOffAfterLanguage = target.offline && prefs.getBoolean(PREF_AGENT_ON_FOR_LANGUAGE, false)
         if (target == previous) {
-            if (turningOnForLanguage) {
-                setAgentEnabled(true)
-                prefs.edit().putBoolean(PREF_AGENT_ON_FOR_LANGUAGE, true).apply()
-            }
-            return
+            if (!turningOnForLanguage) return null
+            _uiState.update { it.copy(agentEnabled = true) }
+            prefs.edit().putBoolean(PREF_AGENT_ON_FOR_LANGUAGE, true).apply()
+            return true
         }
         _uiState.update { it.copy(voiceLanguage = target.code) }
-        if (turningOnForLanguage) {
-            setAgentEnabled(true)
-            prefs.edit().putBoolean(PREF_AGENT_ON_FOR_LANGUAGE, true).apply()
-        } else if (turningOffAfterLanguage) {
-            // Update voiceLanguage before setAgentEnabled(false) so agentLocked reflects the new offline language.
-            setAgentEnabled(false)
+        val agentToPersist = when {
+            turningOnForLanguage -> {
+                _uiState.update { it.copy(agentEnabled = true) }
+                prefs.edit().putBoolean(PREF_AGENT_ON_FOR_LANGUAGE, true).apply()
+                true
+            }
+            turningOffAfterLanguage && !_uiState.value.agentLocked -> {
+                prefs.edit().remove(PREF_AGENT_ON_FOR_LANGUAGE).apply()
+                _uiState.update { it.copy(agentEnabled = false) }
+                false
+            }
+            else -> null
         }
         reconcileVoiceForLanguage(target)
         viewModelScope.launch(ioDispatcher) { runCatching { continuousAsr.warmUp() } }
+        return agentToPersist
     }
 
     private fun reconcileVoiceForLanguage(language: VoiceLanguage) {
         val state = _uiState.value
         val gender = if (state.agentGender == "f") TtsGender.FEMALE else TtsGender.MALE
         val currentVoice = TtsVoiceCatalog.byId(state.ttsVoice)
-        val effectiveVoice = pickOfflineVoiceForLanguage(currentVoice, gender, language, state.ttsReadyVoices)
-        if (effectiveVoice.id != currentVoice.id) {
-            setTtsVoice(effectiveVoice.id)
+        val (nextVoice, nextSource) = AndroidSetupPresetRuntime.resolveVoiceForLanguage(
+            target = language,
+            gender = gender,
+            currentVoice = currentVoice,
+            currentSource = state.ttsSource,
+            readyVoices = state.ttsReadyVoices,
+            hasOpenRouterKey = state.openRouterApiKey.isNotBlank(),
+        )
+        if (nextVoice.id != currentVoice.id) {
+            setTtsVoice(nextVoice.id)
         }
-        val nextSource = pickSourceForLanguage(state, gender, language, effectiveVoice)
         if (nextSource != state.ttsSource) {
             setTtsSource(nextSource)
         }
-    }
-
-    private fun pickOfflineVoiceForLanguage(
-        current: com.bydmate.app.voice.TtsVoice,
-        gender: TtsGender,
-        language: VoiceLanguage,
-        readyVoices: Set<String>,
-    ): com.bydmate.app.voice.TtsVoice {
-        if (current.speaks(language)) return current
-        val speaking = TtsVoiceCatalog.byGender(gender, language)
-        return speaking.firstOrNull { it.id in readyVoices } ?: speaking.firstOrNull() ?: current
-    }
-
-    private fun pickSourceForLanguage(
-        state: SettingsUiState,
-        gender: TtsGender,
-        language: VoiceLanguage,
-        effectiveVoice: com.bydmate.app.voice.TtsVoice,
-    ): String {
-        val effective = effectiveTtsSource(state.ttsSource, gender, language)
-        if (effective != TtsRouter.OFFLINE) return effective
-        val offlineUsable = effectiveVoice.speaks(language) && effectiveVoice.id in state.ttsReadyVoices
-        return if (!offlineUsable && state.openRouterApiKey.isNotBlank()) OnlineVoiceCatalog.GEMINI else effective
     }
 
     /**
@@ -2043,8 +2070,8 @@ class SettingsViewModel @Inject @Suppress("LongParameterList") constructor( // H
      * it is connected. The choice is remembered for the next save. Errors go to configStatus.
      */
     fun saveConfiguration(parts: Set<BackupPart>) {
-        if (parts.isEmpty()) return
-        _uiState.update { it.copy(manualBackupParts = parts) }
+        if (parts.isEmpty() || _uiState.value.restoreInProgress || _uiState.value.presetInProgress) return
+        _uiState.update { it.copy(manualBackupParts = parts, restoreInProgress = true) }
         viewModelScope.launch(Dispatchers.IO) {
             _uiState.update { it.copy(configStatus = appStrings.get(R.string.settings_export_in_progress)) }
             try {
@@ -2064,6 +2091,8 @@ class SettingsViewModel @Inject @Suppress("LongParameterList") constructor( // H
                 _uiState.update {
                     it.copy(configStatus = appStrings.get(R.string.settings_error_with_message, e.message ?: "?"))
                 }
+            } finally {
+                _uiState.update { it.copy(restoreInProgress = false) }
             }
         }
     }
@@ -2078,7 +2107,9 @@ class SettingsViewModel @Inject @Suppress("LongParameterList") constructor( // H
     internal var ioDispatcher: CoroutineDispatcher = Dispatchers.IO
 
     fun openRestorePicker() {
-        if (restoreScanJob?.isActive == true) return
+        if (_uiState.value.restoreInProgress || _uiState.value.presetInProgress || restoreScanJob?.isActive == true) {
+            return
+        }
         restoreScanJob = viewModelScope.launch(ioDispatcher) {
             val files = backupManager.listBackups()
             ensureActive()
@@ -2117,7 +2148,7 @@ class SettingsViewModel @Inject @Suppress("LongParameterList") constructor( // H
      */
     fun restoreConfig(file: File, parts: Set<BackupPart>) {
         // One restore at a time: a second one would run over the first one's temp files.
-        if (_uiState.value.restoreInProgress) return
+        if (_uiState.value.restoreInProgress || _uiState.value.presetInProgress) return
         restoreScanJob?.cancel()
         _uiState.update { it.copy(restoreChoice = null, restoreInProgress = true) }
         viewModelScope.launch(ioDispatcher) {
@@ -2150,6 +2181,198 @@ class SettingsViewModel @Inject @Suppress("LongParameterList") constructor( // H
 
     fun dismissExportedBackup() {
         _uiState.update { it.copy(savedBackup = null) }
+    }
+
+    // -------------------------------------------------------------------------
+    // Setup presets (bydmate_setup_*.json)
+    // -------------------------------------------------------------------------
+
+    private var presetScanJob: Job? = null
+    private var presetPickJob: Job? = null
+
+    // Test seams: tests swap applier/directory so export, scan, preview, and apply stay hermetic.
+    internal var presetApplierFactory: (() -> SetupPresetApplier)? = null
+    internal var presetDownloadDir: File =
+        Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
+
+    private fun createPresetApplier(): SetupPresetApplier {
+        presetApplierFactory?.let { return it() }
+        val entryPoint = EntryPointAccessors.fromApplication(appContext, ClusterEntryPoint::class.java)
+        return SetupPresetApplier(
+            AndroidSetupPresetRuntime(
+                context = appContext,
+                settingsRepository = settingsRepository,
+                localePreferences = localePreferences,
+                hudController = entryPoint.hudController(),
+                splitPreferences = splitPreferences,
+                adbRestoreManager = entryPoint.adbRestoreManager(),
+                helperClient = helperClient,
+                helperBootstrap = helperBootstrap,
+                ttsEngine = ttsEngine,
+                readyTtsVoicesProvider = { _uiState.value.ttsReadyVoices },
+                onAppLanguageChanged = { lang -> _appLanguage.value = lang },
+                onFontScaleChanged = { scale -> _fontScale.value = scale },
+                onVoiceLanguageChanged = { code -> applyVoiceLanguageFromPreset(code) },
+                onAgentGenderChanged = { gender -> setAgentGender(gender) },
+            ),
+        )
+    }
+
+    fun saveSetupPreset(name: String) {
+        if (_uiState.value.presetInProgress || _uiState.value.restoreInProgress) return
+        _uiState.update { it.copy(presetInProgress = true, presetStatus = null) }
+        viewModelScope.launch(ioDispatcher) {
+            try {
+                val preset = createPresetApplier().exportCurrent(name.trim())
+                val file = SetupPresetFiles.writeTo(presetDownloadDir, preset, getVersion())
+                _uiState.update { it.copy(savedPresetFile = file, presetInProgress = false) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(
+                        presetStatus = appStrings.get(R.string.settings_error_with_message, e.message ?: "?"),
+                        presetInProgress = false,
+                    )
+                }
+            }
+        }
+    }
+
+    fun shareExportedPreset() {
+        val file = _uiState.value.savedPresetFile ?: return
+        _uiState.update { it.copy(savedPresetFile = null) }
+        try {
+            shareFile(file, "application/json")
+        } catch (e: Exception) {
+            _uiState.update {
+                it.copy(presetStatus = appStrings.get(R.string.settings_error_with_message, e.message ?: "?"))
+            }
+        }
+    }
+
+    fun dismissExportedPreset() {
+        _uiState.update { it.copy(savedPresetFile = null) }
+    }
+
+    fun openPresetPicker() {
+        if (_uiState.value.presetInProgress || _uiState.value.restoreInProgress || presetScanJob?.isActive == true) {
+            return
+        }
+        presetScanJob = viewModelScope.launch(ioDispatcher) {
+            val files = SetupPresetFiles.listPresetFiles(presetDownloadDir)
+            ensureActive()
+            _uiState.update { it.copy(presetCandidates = files, presetPickError = null) }
+        }
+    }
+
+    fun closePresetPicker() {
+        presetScanJob?.cancel()
+        presetPickJob?.cancel()
+        _uiState.update { it.copy(presetCandidates = null, presetPickError = null) }
+    }
+
+    fun pickPresetFile(file: File) {
+        if (_uiState.value.presetInProgress || _uiState.value.restoreInProgress) return
+        presetPickJob?.cancel()
+        presetPickJob = viewModelScope.launch(ioDispatcher) {
+            val text = try {
+                SetupPresetFiles.readLimited(file)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                ensureActive()
+                _uiState.update {
+                    it.copy(presetPickError = appStrings.get(R.string.settings_error_with_message, e.message ?: "?"))
+                }
+                return@launch
+            }
+            ensureActive()
+            if (text == null) {
+                _uiState.update {
+                    it.copy(presetPickError = appStrings.get(R.string.settings_preset_error_too_large))
+                }
+                return@launch
+            }
+            handlePresetText(text)
+        }
+    }
+
+    private suspend fun handlePresetText(text: String) {
+        when (val parsed = SetupPresetCodec.parse(text)) {
+            SetupPresetParseResult.Invalid -> {
+                currentCoroutineContext().ensureActive()
+                _uiState.update {
+                    it.copy(presetPickError = appStrings.get(R.string.settings_preset_error_invalid))
+                }
+            }
+            SetupPresetParseResult.NewerVersion -> {
+                currentCoroutineContext().ensureActive()
+                _uiState.update {
+                    it.copy(presetPickError = appStrings.get(R.string.settings_preset_error_newer_version))
+                }
+            }
+            is SetupPresetParseResult.Ok -> {
+                val preview = try {
+                    createPresetApplier().preview(parsed.preset)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    currentCoroutineContext().ensureActive()
+                    _uiState.update {
+                        it.copy(
+                            presetPickError = appStrings.get(
+                                R.string.settings_error_with_message,
+                                e.message ?: "?",
+                            ),
+                        )
+                    }
+                    return
+                }
+                currentCoroutineContext().ensureActive()
+                _uiState.update {
+                    it.copy(presetCandidates = null, presetPickError = null, presetPreview = preview)
+                }
+            }
+        }
+    }
+
+    fun dismissPresetPreview() {
+        _uiState.update { it.copy(presetPreview = null) }
+    }
+
+    fun applySetupPreset() {
+        if (_uiState.value.presetInProgress || _uiState.value.restoreInProgress) return
+        val preview = _uiState.value.presetPreview ?: return
+        _uiState.update { it.copy(presetPreview = null, presetInProgress = true, presetStatus = null) }
+        viewModelScope.launch(ioDispatcher) {
+            try {
+                val applied = createPresetApplier().apply(preview)
+                loadSettings()
+                loadSettingsJob?.join()
+                _uiState.update {
+                    it.copy(
+                        autoCheckUpdates = UpdateChecker.isAutoCheckEnabled(appContext),
+                        presetInProgress = false,
+                        presetApplyEpoch = it.presetApplyEpoch + 1,
+                        presetStatus = appStrings.get(R.string.settings_preset_applied, applied),
+                    )
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                loadSettings()
+                loadSettingsJob?.join()
+                _uiState.update {
+                    it.copy(
+                        autoCheckUpdates = UpdateChecker.isAutoCheckEnabled(appContext),
+                        presetInProgress = false,
+                        presetApplyEpoch = it.presetApplyEpoch + 1,
+                        presetStatus = appStrings.get(R.string.settings_error_with_message, e.message ?: "?"),
+                    )
+                }
+            }
+        }
     }
 
     /** Standard ACTION_SEND share sheet for a file in Download (or the app's external files). */

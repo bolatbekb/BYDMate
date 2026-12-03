@@ -299,7 +299,7 @@
     <string name="settings_autostart_not_recorded">Автозапуск: не зафиксирован</string>
     <string name="settings_autostart_open_button">Настройка автозапуска</string>
     <string name="settings_update_check_toggle_label">Проверять обновления</string>
-    <string name="settings_update_check_toggle_description">Через 30 секунд после запуска проверять GitHub и предлагать обновиться</string>
+    <string name="settings_update_check_toggle_description">При запуске проверять GitHub и предлагать обновиться</string>
     <string name="settings_update_check_button">Проверить обновления сейчас</string>
 
     <!-- Settings: Update dialog -->
@@ -1813,7 +1813,7 @@
     <string name="post_restore_tts">Голос озвучки: %1$s</string>
     <string name="post_restore_reboot">Перезагрузите магнитолу, чтобы отключение штатного ассистента вступило в силу</string>
     <string name="post_restore_allow">Разрешить</string>
-    <string name="post_restore_download_asr">Скачать 153 МБ</string>
+    <string name="post_restore_download_asr">Скачать %1$d МБ</string>
     <string name="post_restore_download">Скачать</string>
     <string name="post_restore_close">Закрыть</string>
     <string name="notif_channel_tracking_name">BYDMate: учёт поездок</string>
@@ -1961,6 +1961,7 @@
     <string name="tg_report_field_openings">Что открыто</string>
     <string name="tg_report_field_tires">Давление в шинах</string>
     <string name="tg_report_field_battery_counter">Счётчик энергии батареи</string>
+    <string name="tg_report_field_sentry">Режим охраны</string>
     <string name="tg_report_header_off">BYDMate: машина выключена %1$s в %2$s</string>
     <string name="tg_report_map_link">Открыть на карте</string>
     <string name="tg_report_soc">заряд %1$s</string>
@@ -1975,6 +1976,7 @@
     <string name="tg_report_trip_km_whole">%1$d км</string>
     <string name="tg_report_odometer">Пробег %1$,d км</string>
     <string name="tg_report_trip_consumption">Расход %1$.1f кВт·ч/100 км</string>
+    <string name="tg_report_trip_avg_temp">Средняя температура %1$+d°</string>
     <string name="tg_report_trip_time">Время с %1$s до %2$s</string>
     <string name="tg_report_trip_energy">Энергия %1$.1f кВт·ч</string>
     <string name="tg_report_trip_cost">Стоимость %1$.2f %2$s</string>
@@ -1994,6 +1996,8 @@
     <string name="tg_report_open_hood">капот</string>
     <string name="tg_report_tires">Шины: %1$s бар</string>
     <string name="tg_report_battery_counter">Счётчик энергии батареи %1$.1f кВт·ч</string>
+    <string name="tg_report_sentry_on">Режим охраны: включён</string>
+    <string name="tg_report_sentry_off">Режим охраны: выключен</string>
     <string name="tg_report_tire_fl">ПЛ %1$s</string>
     <string name="tg_report_tire_fr">ПП %1$s</string>
     <string name="tg_report_tire_rl">ЗЛ %1$s</string>
@@ -2020,6 +2024,7 @@
     <string name="tg_report_field_openings_desc">Двери, окна, люк, багажник, капот</string>
     <string name="tg_report_field_tires_desc">Все четыре колеса</string>
     <string name="tg_report_field_battery_counter_desc">Сколько кВт·ч прошло через батарею за всё время</string>
+    <string name="tg_report_field_sentry_desc">Включён ли охранный режим</string>
     <string name="settings_tg_report_off_title">Отчёт при выключении машины</string>
     <string name="settings_tg_report_off_hint">Отчёт уходит в первые секунды после выключения через мобильный интернет машины. Если связи нет, он придёт при следующем включении.</string>
     <string name="settings_tg_report_off_no_bot">Сначала подключите Telegram-бот выше.</string>
@@ -2568,6 +2573,7 @@
     <string name="tts_seed_voice_cs902">CS902</string>
     <string name="tts_seed_voice_natasha">Наташа</string>
     <string name="setup_asr_desc">Модель распознавания русской и английской речи, 153 МБ. Скачивается один раз.</string>
+    <string name="setup_asr_desc_es">Модель распознавания испанской речи Canary 180M, 147 МБ. Скачивается один раз.</string>
     <string name="setup_asr_background_hint">Можно идти дальше: загрузка продолжится сама.</string>
     <string name="setup_asr_done">Готово</string>
     <string name="setup_asr_retry">Повторить</string>
@@ -2641,4 +2647,41 @@
     <string name="settings_lang_action_download">Скачать</string>
     <string name="settings_lang_ready">Всё готово для этого языка</string>
     <string name="settings_agent_locked_desc">Для этого языка помощник работает только с интернетом</string>
+
+    <!-- Setup presets (bydmate_setup_*.json) -->
+    <string name="settings_preset_header">Пресет настроек</string>
+    <string name="settings_preset_save_title">Сохранить пресет</string>
+    <string name="settings_preset_save_desc">Файл bydmate_setup_*.json в Загрузках: только настройки, без ключей, мест и поездок</string>
+    <string name="settings_preset_apply_title">Применить пресет</string>
+    <string name="settings_preset_apply_desc">Выберите файл bydmate_setup_*.json из Загрузок и проверьте изменения перед применением</string>
+    <string name="settings_preset_apply_button">Выбрать файл</string>
+    <string name="settings_preset_applied">Пресет применён: обновлено настроек — %1$d</string>
+    <string name="settings_preset_name_title">Сохранить пресет</string>
+    <string name="settings_preset_name_label">Название пресета</string>
+    <string name="settings_preset_save_note">В файл попадут только настройки приложения. API-ключи, токены, места, тарифы и история поездок не включаются.</string>
+    <string name="settings_preset_saved_title">Пресет сохранён</string>
+    <string name="settings_preset_saved_file">Файл сохранён в Загрузках: %1$s</string>
+    <string name="settings_preset_pick_title">Выберите пресет</string>
+    <string name="settings_preset_pick_empty">В папке Загрузки нет файлов bydmate_setup_*.json</string>
+    <string name="settings_preset_error_too_large">Файл слишком большой: пресет настроек не может превышать 64 КБ</string>
+    <string name="settings_preset_error_invalid">Не удалось прочитать пресет: файл повреждён или имеет неверный формат</string>
+    <string name="settings_preset_error_newer_version">Этот пресет создан в более новой версии BYDMate. Обновите приложение</string>
+    <string name="settings_preset_preview_title_fallback">Применить пресет</string>
+    <string name="settings_preset_preview_summary">Изменится настроек: %1$d (без изменений: %2$d)</string>
+    <string name="settings_preset_preview_nothing">Все настройки из этого пресета уже совпадают с текущими или пропущены.</string>
+    <string name="settings_preset_preview_warnings_title">Обратите внимание</string>
+    <string name="settings_preset_preview_apply_button">Применить</string>
+    <string name="settings_preset_field_split_narrow_side">Сторона узкой части (1/3)</string>
+    <string name="settings_preset_field_agent_gender">Пол голоса</string>
+    <string name="settings_preset_warn_missing_package">«%1$s»: приложение %2$s не установлено — пропущено</string>
+    <string name="settings_preset_warn_incompatible">«%1$s»: значение несовместимо с текущими настройками — пропущено</string>
+    <string name="settings_preset_warn_overlay_permission">Включение виджета пропущено: нет разрешения на отображение поверх других окон</string>
+    <string name="settings_preset_warn_blind_spot_permission">Камера слепых зон пропущена: нужны разрешения на камеру и показ поверх окон</string>
+    <string name="settings_preset_warn_adb_restore_unsupported">Восстановление ADB после перезагрузки недоступно на этой версии Android — пропущено</string>
+    <string name="settings_preset_warn_direct_projection_forced">Режим вывода на приборку зафиксирован на этой машине — пропущено</string>
+    <string name="settings_preset_warn_reboot_required">Для части настроек проекции или разделения экрана может потребоваться перезагрузка мультимедиа</string>
+    <string name="settings_preset_warn_voice_lang_agent_and_voice">Язык помощника «%1$s» переключит режим агента и подберёт подходящий голос</string>
+    <string name="settings_preset_warn_voice_lang_agent">Язык помощника «%1$s» изменит режим работы голосового агента</string>
+    <string name="settings_preset_warn_voice_lang_voice">Язык помощника «%1$s» подберёт подходящий голос озвучки</string>
+    <string name="settings_preset_warn_unknown_keys">Пропущено незнакомых параметров: %1$d (возможно, из другой версии приложения)</string>
 </resources>
