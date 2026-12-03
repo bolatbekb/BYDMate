@@ -23,7 +23,9 @@ import com.bydmate.app.fork.alerts.model.Severity
 import com.bydmate.app.fork.alerts.ui.ActiveAlerts
 import com.bydmate.app.fork.alerts.ui.AlertsSettingsViewModel
 import com.bydmate.app.fork.alerts.ui.AlertsViewModel
+import com.bydmate.app.fork.alerts.source.Readiness
 import com.bydmate.app.fork.alerts.ui.blockLabel
+import com.bydmate.app.fork.alerts.ui.readinessLabel
 import com.bydmate.app.fork.alerts.ui.severityLabel
 import com.bydmate.app.fork.alerts.ui.sourceTitle
 import com.bydmate.app.ui.skin.Card
@@ -43,6 +45,7 @@ internal fun AlertsSection(
     alertsVm: AlertsViewModel = hiltViewModel(),
 ) {
     val config by vm.config.collectAsStateWithLifecycle()
+    val readiness by vm.readiness.collectAsStateWithLifecycle() // fork: source readiness
     val active by alertsVm.active.collectAsStateWithLifecycle()
     SectionHeader(text = stringResource(R.string.fork_alerts_settings_title))
     ActiveAlerts(active, nowMs = System.currentTimeMillis(), modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp))
@@ -60,7 +63,7 @@ internal fun AlertsSection(
                 ids.forEachIndexed { index, id ->
                     if (index > 0) SettingDivider()
                     val pref = config.sources[id] ?: SourcePref(true, Severity.INFO)
-                    SourceRows(vm, id, pref, config.storageWarnPercent)
+                    SourceRows(vm, id, pref, config.storageWarnPercent, readiness[id] ?: Readiness.Working) // fork: source readiness
                 }
             }
         }
@@ -68,12 +71,18 @@ internal fun AlertsSection(
 }
 
 @Composable
-private fun SourceRows(vm: AlertsSettingsViewModel, id: AlertSourceId, pref: SourcePref, storageWarn: Int) {
+private fun SourceRows(vm: AlertsSettingsViewModel, id: AlertSourceId, pref: SourcePref, storageWarn: Int, readiness: Readiness) {
     SettingToggleRow(
         title = sourceTitle(id),
         checked = pref.enabled,
         onCheckedChange = { vm.setEnabled(id, it) },
     )
+    // fork: muted caption when the source is not fully working
+    when (readiness) {
+        Readiness.Working -> Unit
+        is Readiness.NeedsSetup -> SettingHint(text = readinessLabel(readiness.hint))
+        is Readiness.Unavailable -> SettingHint(text = readinessLabel(readiness.hint))
+    }
     val levels = Severity.entries
     SettingChipRow(
         title = stringResource(R.string.fork_alerts_min_severity),

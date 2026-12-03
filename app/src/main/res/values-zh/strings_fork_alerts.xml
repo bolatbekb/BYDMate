@@ -42,4 +42,9 @@
     <string name="fork_alerts_when_min">%1$d 分钟前</string>
     <string name="fork_alerts_when_hour">%1$d 小时前</string>
     <string name="fork_alerts_when_day">%1$d 天前</string>
+
+    <!-- fork: source readiness captions -->
+    <string name="fork_alerts_ready_soon">即将推出</string>
+    <string name="fork_alerts_ready_not_this_car">本车不支持</string>
+    <string name="fork_alerts_ready_enable_cells">请开启电芯数据采集：服务与数据 › 电池诊断</string>
 </resources>

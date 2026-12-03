@@ -10,12 +10,23 @@ import com.bydmate.app.fork.alerts.model.AlertSourceId
 import com.bydmate.app.fork.alerts.model.AlertValue
 import com.bydmate.app.fork.alerts.model.ScalarUnit
 import com.bydmate.app.fork.alerts.model.Severity
+import com.bydmate.app.fork.alerts.source.ReadinessHint
 import com.bydmate.app.ui.theme.AccentBlue
 import com.bydmate.app.ui.theme.AccentOrange
 import com.bydmate.app.ui.theme.SocRed
 import java.util.Locale
 
 /** The UI side of the model: every user-visible string is resolved here, in the active locale. */
+
+/** Caption under a source's toggle explaining why it is not (fully) working. */ // fork: source readiness
+@Composable
+fun readinessLabel(hint: ReadinessHint): String = stringResource(
+    when (hint) {
+        ReadinessHint.SOON -> R.string.fork_alerts_ready_soon
+        ReadinessHint.NOT_THIS_CAR -> R.string.fork_alerts_ready_not_this_car
+        ReadinessHint.ENABLE_CELL_COLLECTION -> R.string.fork_alerts_ready_enable_cells
+    },
+)
 
 @Composable
 fun blockLabel(block: AlertBlock): String = stringResource(

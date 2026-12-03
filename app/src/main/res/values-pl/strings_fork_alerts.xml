@@ -42,4 +42,9 @@
     <string name="fork_alerts_when_min">%1$d min temu</string>
     <string name="fork_alerts_when_hour">%1$d godz. temu</string>
     <string name="fork_alerts_when_day">%1$d dni temu</string>
+
+    <!-- fork: source readiness captions -->
+    <string name="fork_alerts_ready_soon">Wkrótce</string>
+    <string name="fork_alerts_ready_not_this_car">Niedostępne w tym samochodzie</string>
+    <string name="fork_alerts_ready_enable_cells">Włącz zbieranie danych ogniw: Serwis i dane › Diagnostyka baterii</string>
 </resources>

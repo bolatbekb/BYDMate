@@ -2,7 +2,9 @@ package com.bydmate.app.fork.alerts.center
 
 import com.bydmate.app.fork.alerts.model.Alert
 import com.bydmate.app.fork.alerts.model.AlertEvent
+import com.bydmate.app.fork.alerts.model.AlertSourceId
 import com.bydmate.app.fork.alerts.source.AlertSource
+import com.bydmate.app.fork.alerts.source.Readiness
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -11,6 +13,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 
@@ -36,6 +39,14 @@ class AlertCenter(
             flowOf(emptyList())
         } else {
             combine(sources.map { it.alerts() }) { lists -> lists.toList().flatten() }
+        }
+
+    /** Each source's readiness by id (every source present); settings shows a caption when not Working. */ // fork: source readiness
+    val readiness: Flow<Map<AlertSourceId, Readiness>> =
+        if (sources.isEmpty()) {
+            flowOf(emptyMap())
+        } else {
+            combine(sources.map { s -> s.readiness.map { s.id to it } }) { pairs -> pairs.toMap() }
         }
 
     private val historyState = MutableStateFlow<List<AlertEvent>>(emptyList())

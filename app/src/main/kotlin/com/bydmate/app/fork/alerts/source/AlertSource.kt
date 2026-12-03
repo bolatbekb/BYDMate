@@ -12,6 +12,19 @@ import com.bydmate.app.fork.alerts.model.Severity
 interface AlertSource {
     val id: AlertSourceId
     fun alerts(): kotlinx.coroutines.flow.Flow<List<Alert>>
+
+    /** Whether this source can work on this car right now; drives the caption in settings. */ // fork: source readiness
+    val readiness: kotlinx.coroutines.flow.Flow<Readiness> get() = kotlinx.coroutines.flow.flowOf(Readiness.Working) // fork: source readiness
+}
+
+/** Why a source is not (fully) working; the UI maps each hint to a string. */ // fork: source readiness
+enum class ReadinessHint { SOON, NOT_THIS_CAR, ENABLE_CELL_COLLECTION }
+
+/** The working state of a source as shown in settings. */ // fork: source readiness
+sealed interface Readiness {
+    object Working : Readiness
+    data class NeedsSetup(val hint: ReadinessHint) : Readiness
+    data class Unavailable(val hint: ReadinessHint) : Readiness
 }
 
 /** A fired item: its severity now and the wall time it first fired, held across recomputations. */

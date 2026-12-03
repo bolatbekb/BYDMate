@@ -42,4 +42,9 @@
     <string name="fork_alerts_when_min">%1$d хв таму</string>
     <string name="fork_alerts_when_hour">%1$d гадз таму</string>
     <string name="fork_alerts_when_day">%1$d дзён таму</string>
+
+    <!-- fork: source readiness captions -->
+    <string name="fork_alerts_ready_soon">Хутка</string>
+    <string name="fork_alerts_ready_not_this_car">Няма ў гэтай машыны</string>
+    <string name="fork_alerts_ready_enable_cells">Уключыце збор даных ячэек: Сервіс і даныя › Дыягностыка батарэі</string>
 </resources>

@@ -42,4 +42,9 @@
     <string name="fork_alerts_when_min">%1$d min ago</string>
     <string name="fork_alerts_when_hour">%1$d h ago</string>
     <string name="fork_alerts_when_day">%1$d d ago</string>
+
+    <!-- fork: source readiness captions -->
+    <string name="fork_alerts_ready_soon">Coming soon</string>
+    <string name="fork_alerts_ready_not_this_car">Not available on this car</string>
+    <string name="fork_alerts_ready_enable_cells">Turn on cell data collection: Service &amp; data › Battery diagnostics</string>
 </resources>

@@ -22,4 +22,5 @@ import kotlinx.coroutines.flow.flowOf
  */
 class StubAlertSource(override val id: AlertSourceId) : AlertSource {
     override fun alerts(): Flow<List<Alert>> = flowOf(emptyList())
+    override val readiness: Flow<Readiness> = flowOf(Readiness.Unavailable(ReadinessHint.SOON)) // fork: source readiness
 }

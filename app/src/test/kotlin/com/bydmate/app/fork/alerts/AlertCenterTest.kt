@@ -8,6 +8,9 @@ import com.bydmate.app.fork.alerts.model.AlertValue
 import com.bydmate.app.fork.alerts.model.ScalarUnit
 import com.bydmate.app.fork.alerts.model.Severity
 import com.bydmate.app.fork.alerts.source.AlertSource
+import com.bydmate.app.fork.alerts.source.Readiness
+import com.bydmate.app.fork.alerts.source.ReadinessHint
+import com.bydmate.app.fork.alerts.source.StubAlertSource
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
@@ -53,5 +56,19 @@ class AlertCenterTest {
         center.active.first { it.size == 3 }
         assertEquals(3, center.history.value.size)
         center.history.value.forEach { assertEquals(777L, it.atMs) }
+    }
+
+    @Test fun `readiness map carries each source's state`() = runTest {
+        val center = AlertCenter(
+            setOf(FakeSource(AlertSourceId.STORAGE_FREE, emptyList()), StubAlertSource(AlertSourceId.COOLANT_TEMP)),
+            AlertSettings(fakePrefs()), backgroundScope, now = { 100L },
+        )
+        assertEquals(
+            mapOf(
+                AlertSourceId.STORAGE_FREE to Readiness.Working,
+                AlertSourceId.COOLANT_TEMP to Readiness.Unavailable(ReadinessHint.SOON),
+            ),
+            center.readiness.first(),
+        )
     }
 }
