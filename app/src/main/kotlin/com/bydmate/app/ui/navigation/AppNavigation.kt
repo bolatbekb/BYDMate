@@ -225,6 +225,7 @@ fun AppNavigation(
             restoreState = true
         }
     }
+    com.bydmate.app.fork.nav.ConsumeForkTab(switchTab) // fork: open a tab on request (alerts tile / popup)
     // Grows past NavBarHeight only once a large text size makes the label too tall for it.
     // The bar pads itself by its bottom window inset inside this height, so the inset is added on top.
     val density = LocalDensity.current

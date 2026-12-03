@@ -157,6 +157,7 @@ fun SettingsScreen(
         Spacer(modifier = Modifier.height(12.dp))
 
         var selected by rememberSaveable { mutableStateOf(SettingsSection.VOICE) }
+        com.bydmate.app.fork.nav.ConsumeSettingsSection { n -> SettingsSection.entries.firstOrNull { it.name == n }?.let { selected = it } } // fork: open a section on request
         val hiddenSelected = selected == SettingsSection.SMART_HOME
         val safeSelected = if (hiddenSelected && !state.devModeUnlocked) {
             SettingsSection.VOICE
