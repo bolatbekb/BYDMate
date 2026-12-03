@@ -188,8 +188,9 @@ object WidgetController {
 
         val initialScale = prefs.getScale()
         scaleState.value = initialScale
-        val widgetWpx = (dp(viewCtx, WIDGET_WIDTH_DP) * initialScale).toInt()
-        val widgetHpx = (dp(viewCtx, WIDGET_HEIGHT_DP) * initialScale).toInt()
+        val hat = com.bydmate.app.fork.widget.SantaHatWindow.decide(viewCtx, initialScale, metrics.density) // fork: new-year hat
+        val widgetWpx = (dp(viewCtx, WIDGET_WIDTH_DP) * initialScale).toInt() + hat.dx // fork: new-year hat: window = card + hat margin
+        val widgetHpx = (dp(viewCtx, WIDGET_HEIGHT_DP) * initialScale).toInt() + hat.dy // fork: new-year hat
         currentWidgetWpx = widgetWpx
         currentWidgetHpx = widgetHpx
         val (startX, startY) = resolveStartPosition(prefs, metrics, widgetWpx, widgetHpx)
@@ -222,7 +223,7 @@ object WidgetController {
             setViewTreeSavedStateRegistryOwner(lifecycleOwner)
             setContent {
                 val hybrid = hybridState.value
-                com.bydmate.app.fork.widget.WithSantaHat(scaleState.value) { // fork: new-year hat
+                com.bydmate.app.fork.widget.WithSantaHat(alphaState.value) { // fork: new-year hat
                 FloatingWidgetView(
                     soc = socState.value,
                     rangeKm = hybrid.rangeKm(rangeState.value),
@@ -272,6 +273,7 @@ object WidgetController {
                 android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
             ),
         )
+        com.bydmate.app.fork.widget.SantaHatWindow.attachButtonLayer(buttonCompose) // fork: new-year hat: buttons stay under the card
         root.addView(
             panelCompose,
             android.widget.FrameLayout.LayoutParams(
@@ -492,14 +494,18 @@ object WidgetController {
         val windowManager = wm ?: return
         val ctx = view.context ?: return
         val metrics = ctx.resources.displayMetrics
-        val widgetWpx = (dp(ctx, WIDGET_WIDTH_DP) * scale).toInt()
-        val widgetHpx = (dp(ctx, WIDGET_HEIGHT_DP) * scale).toInt()
+        val hatBefore = com.bydmate.app.fork.widget.SantaHatWindow.geometry.value // fork: new-year hat
+        val hat = com.bydmate.app.fork.widget.SantaHatWindow.rescale(scale, metrics.density) // fork: new-year hat
+        val widgetWpx = (dp(ctx, WIDGET_WIDTH_DP) * scale).toInt() + hat.dx // fork: new-year hat
+        val widgetHpx = (dp(ctx, WIDGET_HEIGHT_DP) * scale).toInt() + hat.dy // fork: new-year hat
         currentWidgetWpx = widgetWpx
         currentWidgetHpx = widgetHpx
         // Force-fit the explicit pixel size so WindowManager respects the new
         // bounds (WRAP_CONTENT alone doesn't re-measure on density override).
         params.width = widgetWpx
         params.height = widgetHpx
+        params.x += hatBefore.dx - hat.dx; params.y += hatBefore.dy - hat.dy // fork: new-year hat: card stays put
+        collapsedX += hatBefore.dx - hat.dx; collapsedY += hatBefore.dy - hat.dy // fork: new-year hat
         // Re-clamp current position so an enlarged widget doesn't end up off-screen.
         val (clampedX, clampedY) = DragGestureLogic.clampToScreen(
             x = params.x,
@@ -701,8 +707,8 @@ object WidgetController {
             )
         } else {
             DragGestureLogic.clampToScreen(
-                x = savedX,
-                y = savedY,
+                x = savedX - com.bydmate.app.fork.widget.SantaHatWindow.dx, // fork: new-year hat: saved = card position
+                y = savedY - com.bydmate.app.fork.widget.SantaHatWindow.dy, // fork: new-year hat
                 widgetWidth = widgetWpx,
                 widgetHeight = widgetHpx,
                 screenWidth = metrics.widthPixels,
@@ -972,8 +978,8 @@ object WidgetController {
                         } catch (_: Exception) {}
 
                         // Trash zone hit-test (center-to-center)
-                        val widgetCx = clampedX + widgetWpx / 2
-                        val widgetCy = clampedY + widgetHpx / 2
+                        val widgetCx = clampedX + (widgetWpx + com.bydmate.app.fork.widget.SantaHatWindow.dx) / 2 // fork: new-year hat: card centre
+                        val widgetCy = clampedY + (widgetHpx + com.bydmate.app.fork.widget.SantaHatWindow.dy) / 2 // fork: new-year hat
                         val trashCx = metrics.widthPixels / 2
                         val trashRadiusPx = dpFromMetrics(metrics, TRASH_RADIUS_DP)
                         val trashBottomMarginPx = dpFromMetrics(metrics, 24 + 36)  // 24dp from bottom + half of 72dp halo
@@ -998,7 +1004,9 @@ object WidgetController {
                         val width = v.width
                         val buttonsEnabled = prefs.isButtonsEnabled()
                         val leftTap = WidgetGestureLogic.isLeftZone(
-                            eventX = event.x, viewWidth = width, fraction = LEFT_TAP_FRACTION,
+                            eventX = event.x - com.bydmate.app.fork.widget.SantaHatWindow.dx, // fork: new-year hat: zones of the card
+                            viewWidth = width - com.bydmate.app.fork.widget.SantaHatWindow.dx, // fork: new-year hat
+                            fraction = LEFT_TAP_FRACTION, // fork: new-year hat
                         ) && prefs.isLeftTapZoningEnabled()
 
                         if (leftTap) {
@@ -1038,7 +1046,10 @@ object WidgetController {
                         } else {
                             collapsedX = params.x
                             collapsedY = params.y
-                            prefs.savePosition(params.x, params.y)
+                            prefs.savePosition( // fork: new-year hat: save the card's position, not the window's
+                                params.x + com.bydmate.app.fork.widget.SantaHatWindow.dx,
+                                params.y + com.bydmate.app.fork.widget.SantaHatWindow.dy,
+                            )
                         }
                         hideTrashZone()
                     }

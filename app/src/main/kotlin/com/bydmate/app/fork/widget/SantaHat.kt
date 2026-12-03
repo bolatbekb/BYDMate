@@ -5,6 +5,8 @@ import android.content.SharedPreferences
 import android.util.Log
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -13,8 +15,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -25,19 +27,18 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.IntOffset
 import com.bydmate.app.ui.theme.SkinState
 import kotlinx.coroutines.delay
 import java.util.Calendar
+import kotlin.math.roundToInt
 
 /** The December hat is shown only when the setting is on and the device's month is December (1-based [month]). */
 fun santaHatVisible(enabled: Boolean, month: Int): Boolean = enabled && month == DECEMBER
 
 private const val DECEMBER = 12
 private const val TAG = "SantaHat"
-
-/** Hat side at widget scale 1.0; it sits inside the panel's top-left corner (the window is panel-sized). */
-private const val HAT_SIZE_DP = 18f
 
 /** How often the month is re-checked, so the hat leaves on 1 January without a restart. */
 private const val MONTH_CHECK_MS = 30 * 60 * 1000L
@@ -75,17 +76,26 @@ object SantaHatPrefs {
     }
 }
 
-private fun currentMonth(): Int =
+internal fun currentMonth(): Int =
     runCatching { Calendar.getInstance().get(Calendar.MONTH) + 1 }.getOrDefault(0)
 
 /**
- * Draws [content] (the floating widget) and, in December with the setting on, a small tilted hat over
- * its top-left corner. The hat is drawn inside the content's own bounds, so the widget's size and
- * layout never change and nothing is clipped by the panel-sized window. The hat has no pointer input:
- * touches go to the widget exactly as before. [scaleFactor] is the widget's size setting.
+ * Draws [content] (the floating widget card) and, when the window was built with the hat
+ * ([SantaHatWindow.geometry] non-zero), a big tilted hat whose fur band sits on the card's top-left
+ * corner, cap and pompom sticking out above and left of the card. The card is padded by the hat
+ * margin, which the controller added to the window, so on screen the card stays where it was.
+ * Turning the setting off or the month leaving December hides the hat at once (the transparent margin
+ * stays until the widget is shown again). The hat has no pointer input and follows the widget's
+ * opacity ([alpha], same 0.3..1.0 clamp as the card). With zero geometry this is a bare Box.
  */
 @Composable
-fun WithSantaHat(scaleFactor: Float, content: @Composable () -> Unit) {
+fun WithSantaHat(alpha: Float, content: @Composable () -> Unit) {
+    val geometry = SantaHatWindow.geometry.value
+    if (geometry.visible) HatOverCard(geometry, alpha, content) else Box { content() }
+}
+
+@Composable
+private fun HatOverCard(geometry: HatGeometry, alpha: Float, content: @Composable () -> Unit) {
     val context = LocalContext.current
     var enabled by remember { mutableStateOf(SantaHatPrefs.isEnabled(context)) }
     DisposableEffect(context) {
@@ -98,26 +108,42 @@ fun WithSantaHat(scaleFactor: Float, content: @Composable () -> Unit) {
             value = currentMonth()
         }
     }
+    val density = LocalDensity.current
     Box {
-        content()
+        Box(
+            modifier = Modifier.padding(
+                start = with(density) { geometry.dx.toDp() },
+                top = with(density) { geometry.dy.toDp() },
+            ),
+        ) { content() }
         if (santaHatVisible(enabled, month)) {
             val palette = SkinState.palette
             val red = palette.socRed
             val fur = palette.textPrimary
             val shade = palette.navyDark
+            val unit = geometry.boxPx / 100f
+            // The box's pivot point (band centre) lands on the card corner (dx, dy).
+            val left = (geometry.dx - SantaHatInsets.PIVOT_X * unit).roundToInt()
+            val top = (geometry.dy - SantaHatInsets.PIVOT_Y * unit).roundToInt()
             Canvas(
                 modifier = Modifier
-                    .align(Alignment.TopStart)
-                    .size((HAT_SIZE_DP * scaleFactor.coerceIn(0.1f, 10f)).dp),
-            ) { drawSantaHat(red = red, fur = fur, shade = shade) }
+                    .offset { IntOffset(left, top) }
+                    .size(with(density) { geometry.boxPx.toDp() })
+                    .alpha(alpha.coerceIn(0.3f, 1.0f)),
+            ) {
+                runCatching { drawSantaHat(red = red, fur = fur, shade = shade) }
+                    .onFailure { Log.w(TAG, "draw failed: ${it.message}") }
+            }
         }
     }
 }
 
 /**
  * The hat in a 100×100 unit box scaled to the canvas: a red cap whose tip folds over to the left,
- * a white fur band, a white pompom on the tip, the whole hat tilted 12° to the left. Every point
- * stays inside the box after the tilt (checked by hand: x 5…95, y 9…90).
+ * a white fur band, a white pompom on the tip, the whole hat tilted 20° to the left around the band
+ * centre ([SantaHatInsets.PIVOT_X], [SantaHatInsets.PIVOT_Y]). After the tilt the hat spans
+ * x −54…+36, y −58…+20 units around that centre (sampled numerically); parts outside the box are
+ * still drawn (the Canvas does not clip), the window margin covers the left/top overhang.
  */
 private fun DrawScope.drawSantaHat(red: Color, fur: Color, shade: Color) {
     val u = size.minDimension / 100f
@@ -127,7 +153,7 @@ private fun DrawScope.drawSantaHat(red: Color, fur: Color, shade: Color) {
     val redLight = lerp(red, fur, 0.18f)
     val furShade = lerp(fur, shade, 0.22f)
 
-    rotate(degrees = -12f, pivot = p(56f, 72f)) {
+    rotate(degrees = -20f, pivot = p(SantaHatInsets.PIVOT_X, SantaHatInsets.PIVOT_Y)) {
         // Cap: left edge up to the fold, under the drooping tip, back over the crest, down the right shoulder.
         val cap = Path().apply {
             moveTo(24f * u, 66f * u)
