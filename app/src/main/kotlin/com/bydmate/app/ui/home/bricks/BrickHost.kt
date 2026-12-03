@@ -47,7 +47,7 @@ internal fun pageKeys(page: BrickPage?, isPhev: Boolean, leopard5: Boolean): Set
         .toSet()
 
 /** How a brick type is drawn: the metric groups, the panels, the schemas and the bricks with their own design. */
-enum class BrickKind { GROUP, SCHEMA, PERIOD, HEALTH, SINGLE, PLAYER, BUTTONS, CLOCK, WEATHER, NAVIGATOR, PHOTOS, UNKNOWN }
+enum class BrickKind { GROUP, SCHEMA, PERIOD, HEALTH, SINGLE, PLAYER, BUTTONS, CLOCK, WEATHER, NAVIGATOR, PHOTOS, MESSAGES, UNKNOWN }
 
 /** The kind of [typeId]; a type this build does not know is [BrickKind.UNKNOWN]. */
 internal fun brickKind(typeId: String): BrickKind = when (typeId) {
@@ -65,6 +65,7 @@ internal fun brickKind(typeId: String): BrickKind = when (typeId) {
     BrickTypes.WEATHER -> BrickKind.WEATHER
     BrickTypes.NAVIGATOR -> BrickKind.NAVIGATOR
     BrickTypes.PHOTOS -> BrickKind.PHOTOS
+    BrickTypes.MESSAGES -> BrickKind.MESSAGES
     else -> BrickKind.UNKNOWN
 }
 
@@ -85,6 +86,7 @@ fun BrickHost(instance: BrickInstance, values: Map<String, MetricValue?>, cells:
         BrickKind.WEATHER -> WeatherBrick(instance)
         BrickKind.NAVIGATOR -> NavigatorBrick(instance)
         BrickKind.PHOTOS -> PhotoSliderBrick(instance)
+        BrickKind.MESSAGES -> MessagesBrick(instance)
         BrickKind.UNKNOWN -> PlaceholderBrick(instance)
     }
 }

@@ -323,4 +323,8 @@
     <string name="bricks_title_speedo">车速表</string>
     <string name="bricks_title_engine">发动机</string>
     <string name="bricks_title_motors">电机</string>
+    <string name="bricks_title_messages">消息中心</string>
+    <string name="bricks_messages_ok">车辆状况良好</string>
+    <string name="bricks_messages_count">消息：%1$d</string>
+    <string name="bricks_messages_no_data">无数据</string>
 </resources>

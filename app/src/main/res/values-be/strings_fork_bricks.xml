@@ -323,4 +323,8 @@
     <string name="bricks_title_speedo">Спідометр</string>
     <string name="bricks_title_engine">ДУЗ</string>
     <string name="bricks_title_motors">Электраматоры</string>
+    <string name="bricks_title_messages">Цэнтр паведамленняў</string>
+    <string name="bricks_messages_ok">Машына спраўная</string>
+    <string name="bricks_messages_count">Паведамленняў: %1$d</string>
+    <string name="bricks_messages_no_data">Няма даных</string>
 </resources>

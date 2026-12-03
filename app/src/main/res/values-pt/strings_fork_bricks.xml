@@ -323,4 +323,8 @@
     <string name="bricks_title_speedo">Velocímetro</string>
     <string name="bricks_title_engine">Motor a combustão</string>
     <string name="bricks_title_motors">Motores elétricos</string>
+    <string name="bricks_title_messages">Central de mensagens</string>
+    <string name="bricks_messages_ok">Carro em ordem</string>
+    <string name="bricks_messages_count">Mensagens: %1$d</string>
+    <string name="bricks_messages_no_data">Sem dados</string>
 </resources>

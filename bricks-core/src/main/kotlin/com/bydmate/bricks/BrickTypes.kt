@@ -39,6 +39,7 @@ object BrickTypes {
     const val PERIOD = "period"
     const val NAVIGATOR = "navigator"
     const val PHOTOS = "photos"
+    const val MESSAGES = "messages"
 
     /** The slider needs room: from 3x2 (owner). */
     val PHOTO_SIZES: List<BrickSize> = listOf(
@@ -124,6 +125,7 @@ object BrickTypes {
         group(PERIOD, "period", CatalogGroup.TRIPS, listOf("todayKm", "cost", "km", "kwh100")),
         plain(NAVIGATOR, CatalogGroup.INFO),
         plain(PHOTOS, CatalogGroup.MEDIA, PHOTO_SIZES),
+        plain(MESSAGES, CatalogGroup.CAR),
     )
 
     private val index = ALL.associateBy { it.id }

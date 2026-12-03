@@ -323,4 +323,8 @@
     <string name="bricks_title_speedo">Speedometer</string>
     <string name="bricks_title_engine">Engine</string>
     <string name="bricks_title_motors">Electric motors</string>
+    <string name="bricks_title_messages">Message center</string>
+    <string name="bricks_messages_ok">Car is healthy</string>
+    <string name="bricks_messages_count">Messages: %1$d</string>
+    <string name="bricks_messages_no_data">No data</string>
 </resources>

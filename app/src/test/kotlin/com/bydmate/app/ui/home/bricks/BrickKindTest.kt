@@ -17,6 +17,7 @@ class BrickKindTest {
         listOf("tyres", "body", "cabin").forEach { assertEquals(it, BrickKind.SCHEMA, brickKind(it)) }
         assertEquals(BrickKind.PERIOD, brickKind("period")); assertEquals(BrickKind.HEALTH, brickKind("health"))
         assertEquals(BrickKind.NAVIGATOR, brickKind("navigator")); assertEquals(BrickKind.PHOTOS, brickKind("photos"))
+        assertEquals(BrickKind.MESSAGES, brickKind("messages"))
         assertEquals(BrickKind.UNKNOWN, brickKind("nope"))
     }
 

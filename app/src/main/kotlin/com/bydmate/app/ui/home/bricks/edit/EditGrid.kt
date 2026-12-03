@@ -21,6 +21,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -52,6 +53,7 @@ import com.bydmate.app.ui.home.bricks.BrickBox
 import com.bydmate.app.ui.home.bricks.BrickDeps
 import com.bydmate.app.ui.home.bricks.BrickHost
 import com.bydmate.app.ui.home.bricks.CellSize
+import com.bydmate.app.ui.home.bricks.LocalBrickEditing
 import com.bydmate.app.ui.home.bricks.LocalBrickSkin
 import com.bydmate.app.ui.home.bricks.LocalBricksPhev
 import com.bydmate.app.ui.home.bricks.brickBounds
@@ -166,7 +168,7 @@ internal fun EditGrid(
                     onResize = { s, anchor ->
                         change(now.apply(EditOps.resizeAnchored(now.current, now.page, b.id, s, anchor)))
                     },
-                    content = { BrickHost(b, values, b.rect, deps) },
+                    content = { CompositionLocalProvider(LocalBrickEditing provides true) { BrickHost(b, values, b.rect, deps) } },
                     chrome = {
                         BrickChrome(
                             brick = b,

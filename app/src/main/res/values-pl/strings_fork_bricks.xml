@@ -323,4 +323,8 @@
     <string name="bricks_title_speedo">Prędkościomierz</string>
     <string name="bricks_title_engine">Silnik spalinowy</string>
     <string name="bricks_title_motors">Silniki elektryczne</string>
+    <string name="bricks_title_messages">Centrum wiadomości</string>
+    <string name="bricks_messages_ok">Auto sprawne</string>
+    <string name="bricks_messages_count">Wiadomości: %1$d</string>
+    <string name="bricks_messages_no_data">Brak danych</string>
 </resources>

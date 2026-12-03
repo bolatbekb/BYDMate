@@ -70,7 +70,7 @@ class CatalogTest {
 
     @Test fun typeTablePinned() {
         assertEquals(listOf("battery", "climate", "trip", "phev", "single", "player", "buttons", "clock", "weather",
-            "range", "charging", "drive", "speedo", "engine", "motors", "tyres", "body", "cabin", "health", "period", "navigator", "photos"),
+            "range", "charging", "drive", "speedo", "engine", "motors", "tyres", "body", "cabin", "health", "period", "navigator", "photos", "messages"),
             BrickTypes.ALL.map { it.id })
         sizesPerType()
         assertEquals(listOf("phev", "engine"), BrickTypes.ALL.filter { it.phevOnly }.map { it.id })
@@ -87,9 +87,9 @@ class CatalogTest {
 
     @Test fun catalogOrderAndPhev() {
         assertEquals(listOf("battery", "range", "charging", "climate", "drive", "speedo", "motors", "tyres", "body", "cabin",
-            "health", "trip", "period", "clock", "weather", "navigator", "player", "photos", "buttons", "single"), Catalog.types(false).map { it.id })
+            "health", "messages", "trip", "period", "clock", "weather", "navigator", "player", "photos", "buttons", "single"), Catalog.types(false).map { it.id })
         assertEquals(listOf("battery", "range", "charging", "phev", "engine", "climate", "drive", "speedo", "motors", "tyres", "body",
-            "cabin", "health", "trip", "period", "clock", "weather", "navigator", "player", "photos", "buttons", "single"), Catalog.types(true).map { it.id })
+            "cabin", "health", "messages", "trip", "period", "clock", "weather", "navigator", "player", "photos", "buttons", "single"), Catalog.types(true).map { it.id })
     }
 
     @Test fun evOnlyAndLeopard5() {
@@ -117,7 +117,7 @@ class CatalogTest {
             enabledKeys(BrickSettings(), BrickTypes.byId("range")!!, isPhev = false))
     }
 
-    @Test fun carGroupHoldsCarBricks() = assertEquals(listOf("drive", "speedo", "motors", "tyres", "body", "cabin", "health"),
+    @Test fun carGroupHoldsCarBricks() = assertEquals(listOf("drive", "speedo", "motors", "tyres", "body", "cabin", "health", "messages"),
         BrickTypes.ALL.filter { it.group == CatalogGroup.CAR }.map { it.id })
 
     @Test fun areaFitFirst() {

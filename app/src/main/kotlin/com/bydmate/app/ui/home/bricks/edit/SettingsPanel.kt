@@ -22,6 +22,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -42,6 +43,7 @@ import com.bydmate.app.R
 import com.bydmate.app.ui.home.bricks.BrickDeps
 import com.bydmate.app.ui.home.bricks.BrickHost
 import com.bydmate.app.ui.home.bricks.CellSize
+import com.bydmate.app.ui.home.bricks.LocalBrickEditing
 import com.bydmate.app.ui.home.bricks.LocalBrickSkin
 import com.bydmate.app.ui.home.bricks.brickBounds
 import com.bydmate.app.ui.home.bricks.brickText
@@ -146,7 +148,7 @@ private fun SettingsPreview(
                     scaleY = scale
                 },
             ) {
-                BrickHost(instance, values(), instance.rect, deps)
+                CompositionLocalProvider(LocalBrickEditing provides true) { BrickHost(instance, values(), instance.rect, deps) }
             }
             Box(Modifier.matchParentSize().clickable(remember { MutableInteractionSource() }, indication = null) {})
         }
