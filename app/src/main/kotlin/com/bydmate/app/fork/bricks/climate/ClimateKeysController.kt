@@ -76,11 +76,12 @@ class ClimateKeysController @Inject constructor(
                 ClimateKey.entries.forEach { k -> set(k) { it.copy(level = demoLevels[k] ?: 0, levels = levelsOf(k, DEMO_STEERING_LEVELS)) } }
                 return@launch
             }
-            steeringCount = guarded("count") { readSteeringCount(helper) }
+            val count = guarded("count") { readSteeringCount(helper) }
+            steeringCount = count
             ClimateKey.entries.forEach { k ->
                 if (k !in inFlight) {
-                    val level = guarded("read $k") { readLevel(k) }
-                    set(k) { it.copy(level = level, levels = levelsOf(k, steeringCount)) }
+                    val level = guarded("read $k") { readLevel(k, count) }
+                    set(k) { it.copy(level = level, levels = levelsOf(k, count)) }
                 }
             }
         }
@@ -123,25 +124,30 @@ class ClimateKeysController @Inject constructor(
     }
 
     private suspend fun carTap(key: ClimateKey) {
-        if (key == ClimateKey.STEERING_HEAT && steeringCount == null) steeringCount = readSteeringCount(helper)
-        val levels = levelsOf(key, steeringCount)
-        val current = readLevel(key)
+        // one snapshot per tap: a concurrent refresh() must not switch a one-level wheel to level commands mid-tap
+        val count = if (key == ClimateKey.STEERING_HEAT) {
+            (steeringCount ?: readSteeringCount(helper)).also { steeringCount = it }
+        } else {
+            steeringCount
+        }
+        val levels = levelsOf(key, count)
+        val current = readLevel(key, count)
         set(key) { it.copy(level = current, levels = levels) }
         val target = nextLevel(current, levels)
         if (target == null) {
             Log.i(TAG, "tap $key: level=$current levels=$levels -> nothing sent")
             return
         }
-        val action = climateAction(key, target, context, steeringCount)
+        val action = climateAction(key, target, context, count)
         val result = dispatcher.dispatch(action, TrackingService.lastData.value)
         Log.i(TAG, "tap $key: level=$current levels=$levels -> '${action.command}' success=${result.success}")
         if (!result.success) {
             toast(context, result.reason)
-            val reread = guarded("reread $key") { readLevel(key) }
+            val reread = guarded("reread $key") { readLevel(key, count) }
             set(key) { it.copy(level = reread) }
             return
         }
-        val seen = pollFor(key, target)
+        val seen = pollFor(key, target, count)
         Log.i(TAG, "tap $key: wanted=$target car reports=$seen")
         set(key) { it.copy(level = seen) }
     }
@@ -150,14 +156,14 @@ class ClimateKeysController @Inject constructor(
      * Re-reads [key] until it reports [target] or its budget runs out; the last reading. A seat waits longer
      * ([SEAT_POLL_BUDGET_MS]): its level comes from the snapshot, which ticks about every 3 s.
      */
-    private suspend fun pollFor(key: ClimateKey, target: Int): Int? {
+    private suspend fun pollFor(key: ClimateKey, target: Int, count: Int?): Int? {
         val budget = if (key == ClimateKey.STEERING_HEAT) POLL_BUDGET_MS else SEAT_POLL_BUDGET_MS
-        var seen = guarded("poll $key") { readLevel(key) }
+        var seen = guarded("poll $key") { readLevel(key, count) }
         var waited = 0L
         while (seen != target && waited < budget) {
             delay(POLL_STEP_MS)
             waited += POLL_STEP_MS
-            seen = guarded("poll $key") { readLevel(key) }
+            seen = guarded("poll $key") { readLevel(key, count) }
         }
         return seen
     }
@@ -170,13 +176,13 @@ class ClimateKeysController @Inject constructor(
         set(key) { it.copy(level = next, levels = levels) }
     }
 
-    /** The key's level as the author's toggle reads it; null = unknown. */
-    private suspend fun readLevel(key: ClimateKey): Int? = when (key) {
+    /** The key's level as the author's toggle reads it, for the wheel's level [count]; null = unknown. */
+    private suspend fun readLevel(key: ClimateKey, count: Int?): Int? = when (key) {
         ClimateKey.SEAT_HEAT_DRIVER -> dispatcher.seatHeatDriverState(TrackingService.lastData.value)
         ClimateKey.SEAT_VENT_DRIVER -> TrackingService.lastData.value?.seatVentDriver
         ClimateKey.STEERING_HEAT -> {
             val state = helper.read(WriteAllowlist.STEERING_HEAT_STATE_DEV, WriteAllowlist.STEERING_HEAT_STATE_FID)?.toInt()
-            val levels = steeringCount
+            val levels = count
             // a one-level (on/off) wheel is read by its state only, never by the gear fid
             val gear = if (state == STEERING_STATE_ON && levels != 1) {
                 helper.read(WriteAllowlist.STEERING_HEAT_STATE_DEV, WriteAllowlist.STEERING_HEAT_GEAR_FID)?.toInt()
