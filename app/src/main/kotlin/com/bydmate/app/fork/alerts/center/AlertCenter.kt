@@ -15,7 +15,15 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
+
+/** What the center tells the tile: not known yet, nothing to judge by (no live data), or the list. */ // fork: center status
+sealed interface AlertsStatus {
+    object Loading : AlertsStatus
+    object NoData : AlertsStatus
+    data class Ok(val alerts: List<Alert>) : AlertsStatus
+}
 
 /**
  * The one place alerts come together. It merges every source, applies the settings filter
@@ -33,6 +41,7 @@ class AlertCenter(
     scope: CoroutineScope,
     private val now: () -> Long = System::currentTimeMillis,
     private val historyLimit: Int = HISTORY_LIMIT,
+    fresh: Flow<Boolean> = flowOf(true), // fork: live-data freshness for the status
 ) {
     private val merged: Flow<List<Alert>> =
         if (sources.isEmpty()) {
@@ -57,9 +66,18 @@ class AlertCenter(
     private var lastActiveKeys: Set<String> = emptySet()
 
     /** The active alerts the list shows: filtered by settings, sorted most-important first. */
-    val active: StateFlow<List<Alert>> = combine(merged, settings.config) { alerts, _ -> filterAndSort(alerts) }
+    // fork: one shared filtered list feeds both active and status, so history is recorded once
+    private val filtered: Flow<List<Alert>> = combine(merged, settings.config) { alerts, _ -> filterAndSort(alerts) }
         .onEach { recordHistory(it) }
+        .shareIn(scope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), replay = 1)
+
+    val active: StateFlow<List<Alert>> = filtered
         .stateIn(scope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
+
+    /** Loading until the first filtered list; then Ok(list), or NoData when empty and the live data is stale. */ // fork: center status
+    val status: StateFlow<AlertsStatus> = combine(filtered, fresh) { list, isFresh ->
+        if (list.isEmpty() && !isFresh) AlertsStatus.NoData else AlertsStatus.Ok(list)
+    }.stateIn(scope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), AlertsStatus.Loading)
 
     private fun filterAndSort(alerts: List<Alert>): List<Alert> = alerts
         .filter(settings::passes)

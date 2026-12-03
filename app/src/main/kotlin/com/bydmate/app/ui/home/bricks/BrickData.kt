@@ -2,6 +2,7 @@ package com.bydmate.app.ui.home.bricks
 
 import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.staticCompositionLocalOf
+import com.bydmate.app.fork.alerts.center.AlertsStatus
 import com.bydmate.app.fork.alerts.model.Alert
 import com.bydmate.bricks.NavInfo
 import com.bydmate.bricks.TripLite
@@ -16,6 +17,7 @@ import kotlinx.coroutines.flow.flowOf
 class BrickData(
     val nav: Flow<NavInfo?> = flowOf(null),
     val alerts: Flow<List<Alert>> = flowOf(emptyList()),
+    val alertsStatus: Flow<AlertsStatus> = flowOf(AlertsStatus.Loading), // fork: center status
     val weekTrips: Flow<List<TripLite>> = flowOf(emptyList()),
     val currency: Flow<String> = flowOf(""),
 )

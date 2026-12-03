@@ -50,6 +50,7 @@ fun bricksData(context: Context, state: Flow<DashboardUiState>): BrickData {
     return BrickData(
         nav = NavSource.flow(context),
         alerts = alerts.active,
+        alertsStatus = alerts.status, // fork: center status
         weekTrips = weekStarts().distinctUntilChanged()
             .flatMapLatest { from -> trips.getTripsByDateRange(from, Long.MAX_VALUE).map { it.map(::tripLite) } }
             .retrying("week trips", emptyList())

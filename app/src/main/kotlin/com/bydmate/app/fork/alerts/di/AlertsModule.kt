@@ -5,6 +5,7 @@ import com.bydmate.app.data.remote.DiParsData
 import com.bydmate.app.demo.DemoMode
 import com.bydmate.app.fork.alerts.center.AlertCenter
 import com.bydmate.app.fork.alerts.center.AlertSettings
+import com.bydmate.app.fork.alerts.center.freshFlow
 import com.bydmate.app.fork.alerts.demo.DemoAlertSource
 import com.bydmate.app.fork.alerts.model.AlertSourceId
 import com.bydmate.app.fork.alerts.model.ScalarUnit
@@ -37,6 +38,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.delay
 import javax.inject.Singleton
@@ -71,20 +73,16 @@ object AlertsModule {
     fun provideAlertCenter(
         sources: Set<@JvmSuppressWildcards AlertSource>,
         settings: AlertSettings,
-    ): AlertCenter = AlertCenter(sources, settings, CoroutineScope(SupervisorJob() + Dispatchers.Default))
+        @ApplicationContext ctx: Context,
+    ): AlertCenter = AlertCenter(
+        sources, settings, CoroutineScope(SupervisorJob() + Dispatchers.Default),
+        fresh = if (DemoMode.isOn(ctx)) flowOf(true) else freshFlow(FRESH_TICK_MS), // fork: demo is always fresh
+    )
 
-    /** The live stream, gated on freshness: a reading older than [MAX_AGE_MS] (car gone) reads null. */
+    /** The live stream, gated on freshness: a reading older than 10 s (car gone) reads null. */ // fork: rule lives in LiveFreshness
     private fun liveFresh(): Flow<DiParsData?> {
         val live: StateFlow<DiParsData?> = TrackingService.lastData
-        return combine(live, ticker(FRESH_TICK_MS)) { data, _ ->
-            if (TrackingService.lastDataAtMs != 0L &&
-                System.currentTimeMillis() - TrackingService.lastDataAtMs < MAX_AGE_MS
-            ) {
-                data
-            } else {
-                null
-            }
-        }.distinctUntilChanged()
+        return combine(live, freshFlow(FRESH_TICK_MS)) { data, fresh -> if (fresh) data else null }.distinctUntilChanged()
     }
 
     private fun realSources(
@@ -167,7 +165,6 @@ object AlertsModule {
     }
 
     private const val FRESH_TICK_MS = 3_000L
-    private const val MAX_AGE_MS = 10_000L
     private const val STORAGE_POLL_MS = 120_000L
     private const val STORAGE_CRIT_PERCENT = 3.0
     private const val STORAGE_CLEAR_MARGIN = 2.0

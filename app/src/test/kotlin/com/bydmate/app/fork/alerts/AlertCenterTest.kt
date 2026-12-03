@@ -2,6 +2,8 @@ package com.bydmate.app.fork.alerts
 
 import com.bydmate.app.fork.alerts.center.AlertCenter
 import com.bydmate.app.fork.alerts.center.AlertSettings
+import com.bydmate.app.fork.alerts.center.AlertsStatus
+import com.bydmate.app.fork.alerts.center.liveFresh
 import com.bydmate.app.fork.alerts.model.Alert
 import com.bydmate.app.fork.alerts.model.AlertSourceId
 import com.bydmate.app.fork.alerts.model.AlertValue
@@ -14,6 +16,8 @@ import com.bydmate.app.fork.alerts.source.StubAlertSource
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -70,5 +74,47 @@ class AlertCenterTest {
             ),
             center.readiness.first(),
         )
+    }
+
+    // fork: center status
+    @Test fun `status is Loading before the first value`() = runTest {
+        val never = object : AlertSource {
+            override val id = AlertSourceId.STORAGE_FREE
+            override fun alerts(): Flow<List<Alert>> = kotlinx.coroutines.flow.emptyFlow()
+        }
+        val center = AlertCenter(setOf(never), AlertSettings(fakePrefs()), backgroundScope, now = { 1L })
+        val seen = mutableListOf<AlertsStatus>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { center.status.collect { seen += it } }
+        assertEquals(listOf<AlertsStatus>(AlertsStatus.Loading), seen)
+    }
+
+    @Test fun `empty list with stale data is NoData`() = runTest {
+        val center = AlertCenter(
+            setOf(FakeSource(AlertSourceId.STORAGE_FREE, emptyList())), AlertSettings(fakePrefs()),
+            backgroundScope, now = { 1L }, fresh = flowOf(false),
+        )
+        assertEquals(AlertsStatus.NoData, center.status.first { it != AlertsStatus.Loading })
+    }
+
+    @Test fun `empty list with fresh data is Ok empty`() = runTest {
+        val center = AlertCenter(
+            setOf(FakeSource(AlertSourceId.STORAGE_FREE, emptyList())), AlertSettings(fakePrefs()),
+            backgroundScope, now = { 1L }, fresh = flowOf(true),
+        )
+        assertEquals(AlertsStatus.Ok(emptyList()), center.status.first { it != AlertsStatus.Loading })
+    }
+
+    @Test fun `non empty list with stale data is still Ok`() = runTest {
+        val center = AlertCenter(
+            setOf(FakeSource(AlertSourceId.STORAGE_FREE, listOf(storageWarn))), AlertSettings(fakePrefs()),
+            backgroundScope, now = { 1L }, fresh = flowOf(false),
+        )
+        assertEquals(AlertsStatus.Ok(listOf(storageWarn)), center.status.first { it != AlertsStatus.Loading })
+    }
+
+    @Test fun `liveFresh rule`() {
+        assertEquals(false, liveFresh({ 0L }, { 5_000L }))
+        assertEquals(true, liveFresh({ 1_000L }, { 5_000L }))
+        assertEquals(false, liveFresh({ 1_000L }, { 11_000L }))
     }
 }
