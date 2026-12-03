@@ -5,5 +5,5 @@
     <string name="settings_demo_title">Modo demo</string>
     <string name="settings_demo_desc">Um carro simulado em viagem e três meses de histórico para avaliar o visual. Seus dados não são alterados. O app reinicia.</string>
     <string name="settings_demo_parked_title">Carro estacionado</string>
-    <string name="settings_demo_parked_desc">O carro de demonstração fica em P e não anda — por exemplo, para abrir o editor do «Construtor».</string>
+    <string name="settings_demo_parked_desc">O carro de demonstração fica em P e não anda — por exemplo, para abrir o editor do «Meu painel».</string>
 </resources>

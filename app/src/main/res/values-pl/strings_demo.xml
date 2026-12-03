@@ -5,5 +5,5 @@
     <string name="settings_demo_title">Tryb demo</string>
     <string name="settings_demo_desc">Symulowany samochód w trasie i trzy miesiące historii do oceny wyglądu. Twoje dane pozostają nietknięte. Aplikacja uruchomi się ponownie.</string>
     <string name="settings_demo_parked_title">Auto zaparkowane</string>
-    <string name="settings_demo_parked_desc">Auto demo stoi na P i nie jedzie — np. aby otworzyć edytor «Konstruktora».</string>
+    <string name="settings_demo_parked_desc">Auto demo stoi na P i nie jedzie — np. aby otworzyć edytor «Mojego panelu».</string>
 </resources>
