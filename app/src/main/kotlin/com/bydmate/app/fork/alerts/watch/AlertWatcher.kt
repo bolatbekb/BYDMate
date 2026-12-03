@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.Log
 import com.bydmate.app.fork.alerts.center.AlertsConfig
 import com.bydmate.app.fork.alerts.model.Alert
+import com.bydmate.app.fork.retryBackoffMs
 import com.bydmate.app.fork.safeScope
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.CancellationException
@@ -11,7 +12,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -62,8 +62,8 @@ object AlertWatcher {
 
 /**
  * The watcher's loop: while [config] says background, pops every new alert of [active] at the chosen
- * level through [show]. A failing [active] or [show] is logged and degrades (no popup); [active] is
- * subscribed again the next time background turns on. fork-local.
+ * level through [show]. A failing [show] is logged and degrades (no popup); a failing [active] ends
+ * the watch with its error, which [superviseWatch] retries. fork-local.
  */
 @Suppress("TooGenericExceptionCaught") // why: a failed popup must not end the watch
 internal suspend fun watchAlerts(
@@ -76,8 +76,8 @@ internal suspend fun watchAlerts(
         if (!on) return@collectLatest
         // The level is combined in, so changing it takes effect without a new alert.
         val levels = config.map { it.popupLevel }.distinctUntilChanged()
-        val safeActive = active.catch { t -> runCatching { Log.w(WATCH_TAG, "active alerts failed, no popups", t) } }
-        combine(safeActive, levels) { list, level -> list to level }.collect { (list, level) ->
+        // A failing [active] fails the watch; [superviseWatch] logs it and runs the watch again.
+        combine(active, levels) { list, level -> list to level }.collect { (list, level) ->
             try {
                 val batch = picker.pick(list, level) ?: return@collect
                 // Not shown (no permission, no window): give the alerts back so they can pop later.
@@ -110,9 +110,9 @@ internal suspend fun superviseWatch(
             return
         } catch (e: CancellationException) {
             throw e
-        } catch (e: Exception) {
+        } catch (e: Throwable) { // an Error too: the watch must come back, not die for the process lifetime
             if (now() - startedAt >= healthyMs) attempt = 0
-            val wait = RETRY_BACKOFF_MS[attempt.coerceAtMost(RETRY_BACKOFF_MS.lastIndex)]
+            val wait = retryBackoffMs(attempt.toLong())
             attempt++
             runCatching { Log.w(WATCH_TAG, "watch failed, retry #$attempt in ${wait / MS_PER_S} s", e) }
             delay(wait)
@@ -123,4 +123,3 @@ internal suspend fun superviseWatch(
 private const val WATCH_TAG = "AlertWatcher"
 private const val HEALTHY_MS = 10 * 60_000L
 private const val MS_PER_S = 1_000L
-private val RETRY_BACKOFF_MS = longArrayOf(5_000L, 30_000L, 5 * 60_000L)

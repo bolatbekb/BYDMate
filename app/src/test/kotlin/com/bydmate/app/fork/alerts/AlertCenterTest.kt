@@ -13,7 +13,9 @@ import com.bydmate.app.fork.alerts.source.AlertSource
 import com.bydmate.app.fork.alerts.source.Readiness
 import com.bydmate.app.fork.alerts.source.ReadinessHint
 import com.bydmate.app.fork.alerts.source.StubAlertSource
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
@@ -123,6 +125,50 @@ class AlertCenterTest {
             AlertSettings(fakePrefs()), backgroundScope, now = { 1L },
         )
         assertEquals(listOf(voltCrit), center.active.first { it.isNotEmpty() })
+    }
+
+    @Test fun `status after resubscribe is Loading until a new value`() = runTest {
+        var subscriptions = 0
+        val source = object : AlertSource {
+            override val id = AlertSourceId.STORAGE_FREE
+            override fun alerts(): Flow<List<Alert>> = flow {
+                subscriptions++
+                if (subscriptions == 1) emit(listOf(storageWarn))
+                awaitCancellation()
+            }
+        }
+        val center = AlertCenter(setOf(source), AlertSettings(fakePrefs()), backgroundScope, now = { 1L })
+        val first = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { center.status.collect {} }
+        assertEquals(AlertsStatus.Ok(listOf(storageWarn)), center.status.first { it != AlertsStatus.Loading })
+        first.cancel()
+        testScheduler.advanceTimeBy(6_000L)
+        testScheduler.runCurrent()
+        val seen = mutableListOf<AlertsStatus>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { center.status.collect { seen += it } }
+        testScheduler.runCurrent()
+        assertEquals(2, subscriptions)
+        assertEquals(listOf<AlertsStatus>(AlertsStatus.Loading), seen)
+    }
+
+    @Test fun `a failing source is retried and its alerts come back`() = runTest {
+        var subscriptions = 0
+        val flaky = object : AlertSource {
+            override val id = AlertSourceId.VOLT_12V
+            override fun alerts(): Flow<List<Alert>> = flow {
+                subscriptions++
+                if (subscriptions == 1) error("boom")
+                emit(listOf(voltCrit))
+                awaitCancellation()
+            }
+        }
+        val center = AlertCenter(setOf(flaky), AlertSettings(fakePrefs()), backgroundScope, now = { 1L })
+        backgroundScope.launch { center.active.collect {} }
+        testScheduler.advanceTimeBy(4_000L)
+        testScheduler.runCurrent()
+        assertEquals(emptyList<Alert>(), center.active.value)
+        testScheduler.advanceTimeBy(2_000L)
+        testScheduler.runCurrent()
+        assertEquals(listOf(voltCrit), center.active.value)
     }
 
     @Test fun `liveFresh rule`() {

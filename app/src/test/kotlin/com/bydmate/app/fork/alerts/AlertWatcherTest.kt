@@ -23,24 +23,41 @@ class AlertWatcherTest {
 
     private val crit = Alert(AlertSourceId.VOLT_12V, "", Severity.CRITICAL, 0L, AlertValue.Scalar(1.0, ScalarUnit.VOLT))
 
-    @Test fun `the watch survives a throwing active flow and pops after it is resubscribed`() = runTest {
+    @Test fun `a throwing active flow fails the watch and the supervisor's retry pops`() = runTest {
         var subscriptions = 0
         val active = flow<List<Alert>> {
             subscriptions++
             if (subscriptions == 1) error("boom")
             emit(listOf(crit))
+            awaitCancellation()
         }
         val config = MutableStateFlow(AlertsConfig(emptyMap(), storageWarnPercent = 10, background = true))
         val shown = mutableListOf<PopupBatch>()
-        val job = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
-            watchAlerts(active, config) { shown += it; true }
+        val job = backgroundScope.launch {
+            superviseWatch(now = { testScheduler.currentTime }) { watchAlerts(active, config) { shown += it; true } }
         }
-        assertTrue(job.isActive)
+        testScheduler.advanceTimeBy(4_000L)
+        testScheduler.runCurrent()
         assertTrue(shown.isEmpty())
-        config.value = config.value.copy(background = false)
-        config.value = config.value.copy(background = true)
+        testScheduler.advanceTimeBy(2_000L)
+        testScheduler.runCurrent()
         assertTrue(job.isActive)
+        assertEquals(2, subscriptions)
         assertEquals(listOf(crit), shown.map { it.top })
+    }
+
+    @Test fun `an Error in the watch also goes through the backoff`() = runTest {
+        var runs = 0
+        backgroundScope.launch {
+            superviseWatch(now = { testScheduler.currentTime }) {
+                runs++
+                if (runs == 1) throw AssertionError("an Error, not an Exception")
+                awaitCancellation()
+            }
+        }
+        testScheduler.advanceTimeBy(6_000L)
+        testScheduler.runCurrent()
+        assertEquals(2, runs)
     }
 
     @Test fun `a throwing popup does not end the watch`() = runTest {

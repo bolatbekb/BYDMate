@@ -6,18 +6,22 @@ import com.bydmate.app.fork.alerts.model.AlertEvent
 import com.bydmate.app.fork.alerts.model.AlertSourceId
 import com.bydmate.app.fork.alerts.source.AlertSource
 import com.bydmate.app.fork.alerts.source.Readiness
-import com.bydmate.app.fork.alerts.source.ReadinessHint
+import com.bydmate.app.fork.retryBackoffMs
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.retryWhen
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
 
@@ -50,12 +54,16 @@ class AlertCenter(
         if (sources.isEmpty()) {
             flowOf(emptyList())
         } else {
-            // fork: one failing source reads as no alerts, never kills the merged flow
+            // fork: a failing source reads as no alerts and is retried with a backoff, never kills the merged flow
             combine(
                 sources.map { s ->
-                    s.alerts().catch { t ->
-                        logFailure("alerts of ${s.id}", t)
+                    s.alerts().retryWhen { cause, attempt ->
+                        if (cause is CancellationException) return@retryWhen false
+                        val wait = retryBackoffMs(attempt)
+                        logFailure("alerts of ${s.id} (retry in ${wait / MS_PER_S} s)", cause)
                         emit(emptyList())
+                        delay(wait)
+                        true
                     }
                 },
             ) { lists -> lists.toList().flatten() }
@@ -66,16 +74,7 @@ class AlertCenter(
         if (sources.isEmpty()) {
             flowOf(emptyMap())
         } else {
-            combine(
-                sources.map { s ->
-                    s.readiness
-                        .catch { t -> // fork: a failing readiness reads as unavailable, never crashes settings
-                            logFailure("readiness of ${s.id}", t)
-                            emit(Readiness.Unavailable(ReadinessHint.SOON))
-                        }
-                        .map { s.id to it }
-                },
-            ) { pairs -> pairs.toMap() }
+            combine(sources.map { s -> retriedReadiness(s).map { s.id to it } }) { pairs -> pairs.toMap() }
         }
 
     private val historyState = MutableStateFlow<List<AlertEvent>>(emptyList())
@@ -89,8 +88,9 @@ class AlertCenter(
     // fork: one shared filtered list feeds both active and status, so history is recorded once
     private val filtered: Flow<List<Alert>> = combine(merged, settings.config) { alerts, _ -> filterAndSort(alerts) }
         .onEach { recordHistory(it) }
-        // fork: stops with its last subscriber; active/status hold their own 5 s grace
-        .shareIn(scope, SharingStarted.WhileSubscribed(0), replay = 1)
+        // fork: stops with its last subscriber and forgets its list, so a resubscribe never replays an old one;
+        // active/status hold their own 5 s grace
+        .shareIn(scope, SharingStarted.WhileSubscribed(0, replayExpirationMillis = 0), replay = 1)
 
     val active: StateFlow<List<Alert>> = filtered
         .stateIn(scope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
@@ -123,12 +123,31 @@ class AlertCenter(
         historyState.value = (events + historyState.value).take(historyLimit)
     }
 
+    /**
+     * A source's readiness that survives its failures: on an error it keeps the last state it had
+     * (Working before the first) and subscribes again after the backoff. fork: source readiness
+     */
+    private fun retriedReadiness(s: AlertSource): Flow<Readiness> = flow {
+        var last: Readiness = Readiness.Working
+        emitAll(
+            s.readiness.onEach { last = it }.retryWhen { cause, attempt ->
+                if (cause is CancellationException) return@retryWhen false
+                val wait = retryBackoffMs(attempt)
+                logFailure("readiness of ${s.id} (retry in ${wait / MS_PER_S} s)", cause)
+                emit(last)
+                delay(wait)
+                true
+            },
+        )
+    }
+
     private fun logFailure(what: String, t: Throwable) {
         runCatching { Log.w(TAG, "$what failed, degraded: ${t.javaClass.simpleName}", t) }
     }
 
     companion object {
         private const val TAG = "AlertCenter"
+        private const val MS_PER_S = 1_000L
         private const val HISTORY_LIMIT = 50
         private const val STOP_TIMEOUT_MS = 5_000L
     }
