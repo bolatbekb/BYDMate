@@ -81,7 +81,7 @@ internal fun currentMonth(): Int =
 
 /**
  * Draws [content] (the floating widget card) and, when the window was built with the hat
- * ([SantaHatWindow.geometry] non-zero), a big tilted hat whose fur band sits on the card's top-left
+ * ([SantaHatWindow.geometry] non-zero), a big tilted hat whose fur band covers the card's top-left
  * corner, cap and pompom sticking out above and left of the card. The card is padded by the hat
  * margin, which the controller added to the window, so on screen the card stays where it was.
  * Turning the setting off or the month leaving December hides the hat at once (the transparent margin
@@ -122,9 +122,11 @@ private fun HatOverCard(geometry: HatGeometry, alpha: Float, content: @Composabl
             val fur = palette.textPrimary
             val shade = palette.navyDark
             val unit = geometry.boxPx / 100f
-            // The box's pivot point (band centre) lands on the card corner (dx, dy).
-            val left = (geometry.dx - SantaHatInsets.PIVOT_X * unit).roundToInt()
-            val top = (geometry.dy - SantaHatInsets.PIVOT_Y * unit).roundToInt()
+            // The box's pivot point (band centre) lands just inside the card corner (dx, dy), so the
+            // fur covers the corner's arc and border.
+            val inset = SantaHatInsets.CORNER_INSET_UNITS
+            val left = (geometry.dx - (SantaHatInsets.PIVOT_X - inset) * unit).roundToInt()
+            val top = (geometry.dy - (SantaHatInsets.PIVOT_Y - inset) * unit).roundToInt()
             Canvas(
                 modifier = Modifier
                     .offset { IntOffset(left, top) }
@@ -140,9 +142,9 @@ private fun HatOverCard(geometry: HatGeometry, alpha: Float, content: @Composabl
 
 /**
  * The hat in a 100×100 unit box scaled to the canvas: a red cap whose tip folds over to the left,
- * a white fur band, a white pompom on the tip, the whole hat tilted 20° to the left around the band
- * centre ([SantaHatInsets.PIVOT_X], [SantaHatInsets.PIVOT_Y]). After the tilt the hat spans
- * x −54…+36, y −58…+20 units around that centre (sampled numerically); parts outside the box are
+ * a white fur band, a white pompom on the tip, the whole hat tilted 33° to the left (slipping off the
+ * left side) around the band centre ([SantaHatInsets.PIVOT_X], [SantaHatInsets.PIVOT_Y]). After the
+ * tilt the hat spans x −57…+34, y −54…+25 units around that centre (sampled numerically); parts outside the box are
  * still drawn (the Canvas does not clip), the window margin covers the left/top overhang.
  */
 private fun DrawScope.drawSantaHat(red: Color, fur: Color, shade: Color) {
@@ -153,7 +155,7 @@ private fun DrawScope.drawSantaHat(red: Color, fur: Color, shade: Color) {
     val redLight = lerp(red, fur, 0.18f)
     val furShade = lerp(fur, shade, 0.22f)
 
-    rotate(degrees = -20f, pivot = p(SantaHatInsets.PIVOT_X, SantaHatInsets.PIVOT_Y)) {
+    rotate(degrees = SantaHatInsets.TILT_DEG, pivot = p(SantaHatInsets.PIVOT_X, SantaHatInsets.PIVOT_Y)) {
         // Cap: left edge up to the fold, under the drooping tip, back over the crest, down the right shoulder.
         val cap = Path().apply {
             moveTo(24f * u, 66f * u)

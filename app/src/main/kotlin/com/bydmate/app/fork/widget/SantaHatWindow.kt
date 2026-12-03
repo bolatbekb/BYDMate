@@ -14,17 +14,22 @@ private const val TAG = "SantaHatWindow"
  * The hat's size and how far it sticks out of the widget card, as pure arithmetic (unit-tested).
  *
  * The hat is drawn in a square box of [HAT_BOX_DP] (scaled by the widget size) split into 100×100
- * units. Its fur band centre — unit point ([PIVOT_X], [PIVOT_Y]) — sits on the card's top-left
- * corner; after the tilt the hat reaches up to [OVERFLOW_LEFT_UNITS] units left of that corner and
- * [OVERFLOW_TOP_UNITS] units above it (measured: 54.2 / 58.4, rounded up for antialiasing).
+ * units. Its fur band centre — unit point ([PIVOT_X], [PIVOT_Y]) — sits [CORNER_INSET_UNITS] inside
+ * the card's top-left corner along both axes, so the band (tilted [TILT_DEG]) covers the card's rounded
+ * corner and its border: it runs a little over the top edge and a little down the left edge. Around
+ * the band centre the tilted hat reaches 57.3 units left and 54.1 units up (sampled numerically), so
+ * it sticks out of the card by those minus the inset; [OVERFLOW_LEFT_UNITS] / [OVERFLOW_TOP_UNITS]
+ * round that up for antialiasing.
  */
 object SantaHatInsets {
     /** Hat box side at widget scale 1.0; the tilted hat itself is ≈ 0.78 of it tall (≈ 45 dp). */
     const val HAT_BOX_DP = 58f
     const val PIVOT_X = 56f
     const val PIVOT_Y = 72f
-    const val OVERFLOW_LEFT_UNITS = 56f
-    const val OVERFLOW_TOP_UNITS = 60f
+    const val TILT_DEG = -33f
+    const val CORNER_INSET_UNITS = 10f
+    const val OVERFLOW_LEFT_UNITS = 49f
+    const val OVERFLOW_TOP_UNITS = 46f
 
     private fun usable(v: Float): Boolean = v > 0f && !v.isInfinite()
 

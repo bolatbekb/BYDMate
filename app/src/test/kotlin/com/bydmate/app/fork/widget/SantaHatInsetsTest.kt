@@ -15,8 +15,8 @@ class SantaHatInsetsTest {
 
     @Test
     fun `overflow at scale 1 and density 1`() {
-        // 58 dp box: 56 units left = 32.48 -> 33 px, 60 units up = 34.8 -> 35 px.
-        assertEquals(33 to 35, SantaHatInsets.overflowPx(scale = 1f, density = 1f, visible = true))
+        // 58 dp box: 49 units left = 28.42 -> 29 px, 46 units up = 26.68 -> 27 px.
+        assertEquals(29 to 27, SantaHatInsets.overflowPx(scale = 1f, density = 1f, visible = true))
     }
 
     @Test
@@ -43,9 +43,30 @@ class SantaHatInsetsTest {
 
     @Test
     fun `margin covers the tilted hat's overhang`() {
-        // Sampled extents of the -20 degree hat around the band centre: 54.2 units left, 58.4 up.
-        assertTrue(SantaHatInsets.OVERFLOW_LEFT_UNITS >= 54.2f)
-        assertTrue(SantaHatInsets.OVERFLOW_TOP_UNITS >= 58.4f)
+        // Sampled extents of the -33 degree hat around the band centre: 57.3 units left, 54.1 up;
+        // the band centre sits CORNER_INSET_UNITS inside the card corner.
+        assertTrue(SantaHatInsets.OVERFLOW_LEFT_UNITS + SantaHatInsets.CORNER_INSET_UNITS >= 57.3f)
+        assertTrue(SantaHatInsets.OVERFLOW_TOP_UNITS + SantaHatInsets.CORNER_INSET_UNITS >= 54.1f)
+    }
+
+    @Test
+    fun `fur band covers the card's rounded corner`() {
+        // Card corner: radius 14 dp, border 1.5 dp. Every arc point, seen in the band's own (untilted)
+        // frame, must lie inside the band's straight part (half thickness 10 units, half length 28).
+        val unitDp = SantaHatInsets.HAT_BOX_DP / 100f
+        val inset = SantaHatInsets.CORNER_INSET_UNITS * unitDp
+        val back = Math.toRadians(-SantaHatInsets.TILT_DEG.toDouble())
+        for (radius in listOf(14.0, 12.5)) {
+            for (deg in 180..270) {
+                val a = Math.toRadians(deg.toDouble())
+                val x = (14 + radius * kotlin.math.cos(a) - inset) / unitDp
+                val y = (14 + radius * kotlin.math.sin(a) - inset) / unitDp
+                val lx = x * kotlin.math.cos(back) - y * kotlin.math.sin(back)
+                val ly = x * kotlin.math.sin(back) + y * kotlin.math.cos(back)
+                assertTrue("r=$radius deg=$deg ly=$ly", abs(ly) <= 9.0)
+                assertTrue("r=$radius deg=$deg lx=$lx", abs(lx) <= 28.0)
+            }
+        }
     }
 
     @Test
