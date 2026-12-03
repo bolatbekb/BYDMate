@@ -11,12 +11,15 @@ import com.bydmate.app.fork.alerts.model.ScalarUnit
 import com.bydmate.app.fork.alerts.source.AlertSource
 import com.bydmate.app.fork.alerts.source.AndroidStorageProbe
 import com.bydmate.app.fork.alerts.source.Direction
+import com.bydmate.app.fork.alerts.source.MotorAlertSource
 import com.bydmate.app.fork.alerts.source.ScalarAlertSource
 import com.bydmate.app.fork.alerts.source.StorageAlertSource
 import com.bydmate.app.fork.alerts.source.StubAlertSource
 import com.bydmate.app.fork.alerts.source.ThresholdSpec
 import com.bydmate.app.fork.alerts.source.VolumeInfo
 import com.bydmate.app.fork.alerts.source.WheelAlertSource
+import com.bydmate.app.fork.cells.data.CellsSettings
+import com.bydmate.app.fork.cells.motors.MotorTempsSource
 import com.bydmate.app.service.TrackingService
 import dagger.Module
 import dagger.Provides
@@ -54,8 +57,10 @@ object AlertsModule {
     fun provideAlertSources(
         @ApplicationContext ctx: Context,
         settings: AlertSettings,
+        motorTemps: MotorTempsSource,
+        cellsSettings: CellsSettings,
     ): Set<@JvmSuppressWildcards AlertSource> =
-        if (DemoMode.isOn(ctx)) setOf(DemoAlertSource()) else realSources(ctx, settings)
+        if (DemoMode.isOn(ctx)) setOf(DemoAlertSource()) else realSources(ctx, settings, motorTemps, cellsSettings)
 
     @Provides @Singleton
     fun provideAlertCenter(
@@ -77,9 +82,15 @@ object AlertsModule {
         }.distinctUntilChanged()
     }
 
-    private fun realSources(ctx: Context, settings: AlertSettings): Set<AlertSource> {
+    private fun realSources(
+        ctx: Context,
+        settings: AlertSettings,
+        motorTemps: MotorTempsSource,
+        cellsSettings: CellsSettings,
+    ): Set<AlertSource> {
         val now = System::currentTimeMillis
-        return storageSources(ctx, settings, now) + liveSignalSources(liveFresh(), now) + stubSources()
+        return storageSources(ctx, settings, now) + liveSignalSources(liveFresh(), now) +
+            MotorAlertSource(motorTemps.temps, cellsSettings.config.map { it.profile }, now) + stubSources()
     }
 
     private fun storageSources(ctx: Context, settings: AlertSettings, now: () -> Long): Set<AlertSource> {
@@ -143,7 +154,6 @@ object AlertsModule {
     private fun stubSources(): Set<AlertSource> = setOf(
         StubAlertSource(AlertSourceId.CELL_IMBALANCE),
         StubAlertSource(AlertSourceId.COOLANT_TEMP),
-        StubAlertSource(AlertSourceId.MOTOR_TEMP),
     )
 
     private fun ticker(periodMs: Long): Flow<Unit> = flow {

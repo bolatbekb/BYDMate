@@ -77,9 +77,19 @@ fun alertValueText(alert: Alert): String = when (val v = alert.value) {
     is AlertValue.Storage -> stringResource(R.string.fork_alerts_value_storage, v.percent, v.freeGb, v.totalGb)
     is AlertValue.Scalar -> {
         val unit = scalarText(v.unit, v.amount)
-        if (v.label != null) stringResource(R.string.fork_alerts_value_wheel, v.label, unit) else unit
+        if (v.label != null) stringResource(R.string.fork_alerts_value_wheel, itemLabel(v.label), unit) else unit
     }
     is AlertValue.Plain -> v.text
+}
+
+/** Motor items carry their key as the label; wheel labels (FL..RR) pass through untranslated. */ // fork: motor item labels
+@Composable
+private fun itemLabel(label: String): String = when (label) {
+    "motorF" -> stringResource(R.string.fork_alerts_item_motor_front)
+    "motorR" -> stringResource(R.string.fork_alerts_item_motor_rear)
+    "invF" -> stringResource(R.string.fork_alerts_item_inv_front)
+    "invR" -> stringResource(R.string.fork_alerts_item_inv_rear)
+    else -> label
 }
 
 /** The volume label is shown on its own line for a storage alert; null for the rest. */

@@ -47,4 +47,9 @@
     <string name="fork_alerts_ready_soon">Скоро</string>
     <string name="fork_alerts_ready_not_this_car">Нет у этой машины</string>
     <string name="fork_alerts_ready_enable_cells">Включите сбор данных ячеек: Сервис и данные › Диагностика батареи</string>
+    <!-- fork: motor item labels -->
+    <string name="fork_alerts_item_motor_front">мотор П</string>
+    <string name="fork_alerts_item_motor_rear">мотор З</string>
+    <string name="fork_alerts_item_inv_front">инвертор П</string>
+    <string name="fork_alerts_item_inv_rear">инвертор З</string>
 </resources>

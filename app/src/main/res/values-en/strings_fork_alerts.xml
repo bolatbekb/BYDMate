@@ -47,4 +47,9 @@
     <string name="fork_alerts_ready_soon">Coming soon</string>
     <string name="fork_alerts_ready_not_this_car">Not available on this car</string>
     <string name="fork_alerts_ready_enable_cells">Turn on cell data collection: Service &amp; data › Battery diagnostics</string>
+    <!-- fork: motor item labels -->
+    <string name="fork_alerts_item_motor_front">front motor</string>
+    <string name="fork_alerts_item_motor_rear">rear motor</string>
+    <string name="fork_alerts_item_inv_front">front inverter</string>
+    <string name="fork_alerts_item_inv_rear">rear inverter</string>
 </resources>

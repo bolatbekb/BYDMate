@@ -47,4 +47,9 @@
     <string name="fork_alerts_ready_soon">Em breve</string>
     <string name="fork_alerts_ready_not_this_car">Indisponível neste carro</string>
     <string name="fork_alerts_ready_enable_cells">Ative a coleta de dados das células: Serviço e dados › Diagnóstico da bateria</string>
+    <!-- fork: motor item labels -->
+    <string name="fork_alerts_item_motor_front">motor diant.</string>
+    <string name="fork_alerts_item_motor_rear">motor tras.</string>
+    <string name="fork_alerts_item_inv_front">inversor diant.</string>
+    <string name="fork_alerts_item_inv_rear">inversor tras.</string>
 </resources>
