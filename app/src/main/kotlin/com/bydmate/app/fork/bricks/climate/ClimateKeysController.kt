@@ -7,6 +7,7 @@ import com.bydmate.app.R
 import com.bydmate.app.data.autoservice.SentinelDecoder
 import com.bydmate.app.data.automation.ActionDispatcher
 import com.bydmate.app.data.local.entity.ActionDef
+import com.bydmate.app.data.remote.DiParsData
 import com.bydmate.app.data.vehicle.HelperClient
 import com.bydmate.app.data.vehicle.WriteAllowlist
 import com.bydmate.app.data.vehicle.steeringHeatLevels
@@ -24,9 +25,12 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -44,7 +48,9 @@ data class ClimateKeyState(val level: Int? = null, val levels: Int? = null, val 
  * The one thin adapter of «Климат: кнопки» over the author's car APIs. A tap reads the key's state the way
  * the author's automation «toggle» reads it, picks the next level ([nextLevel]) and sends the same absolute
  * level command an automation step sends, through [ActionDispatcher.dispatch]: no write path of its own.
- * Then it re-reads the car for up to [POLL_BUDGET_MS] and shows what the car reports, never the guess.
+ * Then it re-reads the car (the wheel for up to [POLL_BUDGET_MS], a seat for up to [SEAT_POLL_BUDGET_MS]) and
+ * shows what the car reports, never the guess. While a tile is on screen ([startFollowing]) the seat keys
+ * follow [TrackingService.lastData] on their own.
  * One command per key at a time; a tap on a busy key is dropped. Every failure is logged and degrades
  * the key to «—»; nothing is rethrown. In demo mode nothing is sent: the circle is simulated. fork-local.
  */
@@ -66,11 +72,11 @@ class ClimateKeysController @Inject constructor(
     /** Re-reads the steering level count and every key's level (tile shown, app resumed). */
     fun refresh() {
         scope.launch {
-            if (demo()) {
+            if (isDemo(context)) {
                 ClimateKey.entries.forEach { k -> set(k) { it.copy(level = demoLevels[k] ?: 0, levels = levelsOf(k, DEMO_STEERING_LEVELS)) } }
                 return@launch
             }
-            steeringCount = guarded("count") { readSteeringCount() }
+            steeringCount = guarded("count") { readSteeringCount(helper) }
             ClimateKey.entries.forEach { k ->
                 if (k !in inFlight) {
                     val level = guarded("read $k") { readLevel(k) }
@@ -80,13 +86,30 @@ class ClimateKeysController @Inject constructor(
         }
     }
 
+    /**
+     * Follows [TrackingService.lastData] for the two seat keys while a tile is on screen: each new snapshot is
+     * mapped to the seat levels the way the toggle reads them, and a changed level is shown unless that key
+     * has a command in flight. Cancel the returned job when the tile leaves the screen. No-op in demo mode.
+     */
+    fun startFollowing(): Job = scope.launch {
+        if (isDemo(context)) return@launch
+        suspend fun follow(key: ClimateKey, read: suspend (DiParsData?) -> Int?) {
+            TrackingService.lastData
+                .map { snap -> guarded("follow $key") { read(snap) } }
+                .distinctUntilChanged()
+                .collect { level -> if (key !in inFlight) set(key) { it.copy(level = level, levels = levelsOf(key, null)) } }
+        }
+        launch { follow(ClimateKey.SEAT_HEAT_DRIVER) { dispatcher.seatHeatDriverState(it) } }
+        launch { follow(ClimateKey.SEAT_VENT_DRIVER) { it?.seatVentDriver } }
+    }
+
     /** One tap on [key]: ignored while its previous command is in flight. */
     fun tap(key: ClimateKey) {
         if (!inFlight.add(key)) return
         set(key) { it.copy(busy = true) }
         scope.launch {
             try {
-                if (demo()) demoTap(key) else carTap(key)
+                if (isDemo(context)) demoTap(key) else carTap(key)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -100,7 +123,7 @@ class ClimateKeysController @Inject constructor(
     }
 
     private suspend fun carTap(key: ClimateKey) {
-        if (key == ClimateKey.STEERING_HEAT && steeringCount == null) steeringCount = readSteeringCount()
+        if (key == ClimateKey.STEERING_HEAT && steeringCount == null) steeringCount = readSteeringCount(helper)
         val levels = levelsOf(key, steeringCount)
         val current = readLevel(key)
         set(key) { it.copy(level = current, levels = levels) }
@@ -113,7 +136,7 @@ class ClimateKeysController @Inject constructor(
         val result = dispatcher.dispatch(action, TrackingService.lastData.value)
         Log.i(TAG, "tap $key: level=$current levels=$levels -> '${action.command}' success=${result.success}")
         if (!result.success) {
-            toast(result.reason)
+            toast(context, result.reason)
             val reread = guarded("reread $key") { readLevel(key) }
             set(key) { it.copy(level = reread) }
             return
@@ -123,11 +146,15 @@ class ClimateKeysController @Inject constructor(
         set(key) { it.copy(level = seen) }
     }
 
-    /** Re-reads [key] until it reports [target] or [POLL_BUDGET_MS] runs out; the last reading. */
+    /**
+     * Re-reads [key] until it reports [target] or its budget runs out; the last reading. A seat waits longer
+     * ([SEAT_POLL_BUDGET_MS]): its level comes from the snapshot, which ticks about every 3 s.
+     */
     private suspend fun pollFor(key: ClimateKey, target: Int): Int? {
+        val budget = if (key == ClimateKey.STEERING_HEAT) POLL_BUDGET_MS else SEAT_POLL_BUDGET_MS
         var seen = guarded("poll $key") { readLevel(key) }
         var waited = 0L
-        while (seen != target && waited < POLL_BUDGET_MS) {
+        while (seen != target && waited < budget) {
             delay(POLL_STEP_MS)
             waited += POLL_STEP_MS
             seen = guarded("poll $key") { readLevel(key) }
@@ -158,23 +185,13 @@ class ClimateKeysController @Inject constructor(
         }
     }
 
-    /** The config read the author's steering channel does, but an unreadable config stays null, not 0. */
-    private suspend fun readSteeringCount(): Int? =
-        steeringCountOf(helper.read(WriteAllowlist.STEERING_HEAT_STATE_DEV, WriteAllowlist.STEERING_HEAT_CONFIG_FID)?.toInt())
-
-    private suspend fun toast(reason: String?) {
-        val text = reason ?: context.appLocalizedContext().getString(R.string.auto_err_failed)
-        guarded("toast") { withContext(Dispatchers.Main) { Toast.makeText(context, text, Toast.LENGTH_SHORT).show() } }
-    }
-
-    private fun demo(): Boolean = runCatching { DemoMode.isOn(context) }.getOrDefault(false)
-
     private fun set(key: ClimateKey, f: (ClimateKeyState) -> ClimateKeyState) =
         _state.update { m -> m + (key to f(m[key] ?: ClimateKeyState())) }
 
     private companion object {
         const val STEERING_STATE_ON = 2
         const val POLL_BUDGET_MS = 3_000L
+        const val SEAT_POLL_BUDGET_MS = 7_000L
         const val POLL_STEP_MS = 300L
         const val DEMO_DELAY_MS = 400L
         const val DEMO_STEERING_LEVELS = 3
@@ -182,6 +199,18 @@ class ClimateKeysController @Inject constructor(
 }
 
 private const val TAG = "ClimateKeys"
+
+/** The config read the author's steering channel does, but an unreadable config stays null, not 0. */
+private suspend fun readSteeringCount(helper: HelperClient): Int? =
+    steeringCountOf(helper.read(WriteAllowlist.STEERING_HEAT_STATE_DEV, WriteAllowlist.STEERING_HEAT_CONFIG_FID)?.toInt())
+
+/** A short toast with [reason] (or the generic failure) on the main thread; a failed toast is only logged. */
+private suspend fun toast(context: Context, reason: String?) {
+    val text = reason ?: context.appLocalizedContext().getString(R.string.auto_err_failed)
+    guarded("toast") { withContext(Dispatchers.Main) { Toast.makeText(context, text, Toast.LENGTH_SHORT).show() } }
+}
+
+private fun isDemo(context: Context): Boolean = runCatching { DemoMode.isOn(context) }.getOrDefault(false)
 
 /** [block], or null after logging any failure but cancellation. */
 @Suppress("TooGenericExceptionCaught") // why: a failed read must degrade the key, never crash the app

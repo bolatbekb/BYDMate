@@ -23,7 +23,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -54,6 +53,7 @@ import com.bydmate.bricks.levelsOf
 import com.bydmate.bricks.shape
 import com.bydmate.bricks.sizeOf
 import dagger.hilt.android.EntryPointAccessors
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -80,7 +80,7 @@ fun ClimateKeysBrick(instance: BrickInstance) {
     }
     val flow: StateFlow<Map<ClimateKey, ClimateKeyState>> = remember(controller) { controller?.state ?: PREVIEW }
     val states by flow.collectAsStateWithLifecycle()
-    if (controller != null) RefreshOnShowAndResume(controller)
+    if (controller != null) FollowWhileShown(controller)
     val tappable = controller != null && !editing
     val row = size.shape == SizeShape.ROW
     BrickCard {
@@ -102,17 +102,28 @@ fun ClimateKeysBrick(instance: BrickInstance) {
     }
 }
 
-/** Reads the car once when the tile is shown and again on every resume of the app. */
+/**
+ * While the tile is on screen: the seat keys follow the car from ON_START to ON_STOP ([ClimateKeysController.startFollowing]),
+ * and every ON_RESUME (the first show included: a new observer is caught up to the current state) re-reads all keys.
+ */
 @Composable
-private fun RefreshOnShowAndResume(controller: ClimateKeysController) {
-    LaunchedEffect(controller) { controller.refresh() }
+private fun FollowWhileShown(controller: ClimateKeysController) {
     val owner = LocalLifecycleOwner.current
     DisposableEffect(owner, controller) {
+        var following: Job? = null
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) controller.refresh()
+            when (event) {
+                Lifecycle.Event.ON_START -> if (following == null) following = controller.startFollowing()
+                Lifecycle.Event.ON_STOP -> { following?.cancel(); following = null }
+                Lifecycle.Event.ON_RESUME -> controller.refresh()
+                else -> Unit
+            }
         }
         owner.lifecycle.addObserver(observer)
-        onDispose { owner.lifecycle.removeObserver(observer) }
+        onDispose {
+            owner.lifecycle.removeObserver(observer)
+            following?.cancel()
+        }
     }
 }
 
