@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.scan
+import kotlin.math.floor
 import kotlin.math.roundToInt
 
 /**
@@ -43,7 +44,7 @@ class StorageAlertSource(
                     id, itemKey = vol.id, state.severity, state.firstSeenMs,
                     AlertValue.Storage(
                         label = vol.label,
-                        percent = vol.freePercent.roundToInt(),
+                        percent = floor(vol.freePercent).toInt(), // never shows more free space than there is
                         freeGb = gb(vol.freeBytes),
                         totalGb = gb(vol.totalBytes),
                     ),

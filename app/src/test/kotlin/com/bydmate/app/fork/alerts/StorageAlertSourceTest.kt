@@ -29,18 +29,27 @@ class StorageAlertSourceTest {
     @Test fun `each low volume fires with its own percent and GB line`() = runTest {
         val out = source(
             listOf(
-                vol("primary", "Внутренняя", totalGb = 64, freeGb = 5),       // 7.8 % -> WARNING
-                vol("card", "Карта", totalGb = 128, freeGb = 2, removable = true), // 1.6 % -> CRITICAL
+                vol("primary", "Внутренняя", totalGb = 64, freeGb = 5),       // 7.8 % -> WARNING, shown 7 (floor)
+                vol("card", "Карта", totalGb = 128, freeGb = 2, removable = true), // 1.6 % -> CRITICAL, shown 1 (floor)
                 vol("data", "Данные", totalGb = 64, freeGb = 50),             // 78 % -> none
             ),
         ).alerts().toList()
         val byItem = out[0].associateBy { it.itemKey }
         assertEquals(2, out[0].size)
         assertEquals(Severity.WARNING, byItem.getValue("primary").severity)
-        assertEquals(AlertValue.Storage("Внутренняя", 8, 5, 64), byItem.getValue("primary").value)
+        assertEquals(AlertValue.Storage("Внутренняя", 7, 5, 64), byItem.getValue("primary").value)
         assertEquals(Severity.CRITICAL, byItem.getValue("card").severity)
-        assertEquals(AlertValue.Storage("Карта", 2, 2, 128), byItem.getValue("card").value)
+        assertEquals(AlertValue.Storage("Карта", 1, 2, 128), byItem.getValue("card").value)
         assertNull(byItem["data"])
+    }
+
+    @Test fun `the shown percent is floored so a critical volume never reads above the threshold`() = runTest {
+        val out = StorageAlertSource(
+            flowOf(listOf(VolumeInfo("card", "Карта", true, totalBytes = 1000, freeBytes = 26))), // 2.6 %
+            specOf = { spec }, now = { 42L },
+        ).alerts().toList()
+        assertEquals(Severity.CRITICAL, out[0][0].severity)
+        assertEquals(2, (out[0][0].value as AlertValue.Storage).percent)
     }
 
     @Test fun `a volume clears once it has the margin of free space`() = runTest {
