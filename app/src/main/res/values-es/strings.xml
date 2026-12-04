@@ -770,6 +770,9 @@
     <string name="local_insight_consumption_stable_title">Consumo estable</string>
     <string name="local_insight_consumption_stable_summary">Media semanal %1$.1f kWh/100</string>
     <string name="local_insight_consumption_stable_summary_month">Media mensual %1$.1f kWh/100</string>
+    <string name="local_insight_no_consumption_title">Sin datos de consumo</string>
+    <string name="local_insight_no_consumption_summary">Sin viajes con consumo de batería esta semana</string>
+    <string name="local_insight_no_consumption_summary_month">Sin viajes con consumo de batería este mes</string>
     <string name="local_insight_short_trips">%1$d de %2$d viajes de menos de 5 km (%3$d%%) — agrupa recados cortos</string>
     <string name="local_insight_idle">Ralentí encendido: %1$.1f kWh en %2$s — %3$d%% del uso semanal</string>
     <string name="local_insight_idle_month">Ralentí encendido: %1$.1f kWh en %2$s, %3$d%% del uso mensual</string>
@@ -1093,6 +1096,10 @@
     <string name="spoiler_anti_pinch">El alerón se detuvo: saltó la protección antipinzamiento</string>
     <string name="spoiler_blocked">El coche no permite mover el alerón ahora mismo</string>
     <string name="spoiler_standing">El alerón está subido y el coche detenido. Comprueba que no haya nadie cerca y hazlo en la pantalla del coche</string>
+    <string name="auto_act_wiper_service_up">Limpiaparabrisas: posición de servicio</string>
+    <string name="auto_act_wiper_service_park">Limpiaparabrisas: volver a su sitio</string>
+    <string name="wiper_service_not_equipped">Este coche no tiene posición de servicio de los limpiaparabrisas</string>
+    <string name="wiper_service_only_park">Los limpiaparabrisas solo suben en P con el coche parado</string>
     <string name="rear_seat_heat_not_equipped">Este coche no tiene calefacción de asientos traseros</string>
     <string name="auto_act_battery_preheat_on">Precalentamiento batería: on</string>
     <string name="auto_act_battery_preheat_off">Precalentamiento batería: off</string>
@@ -1969,6 +1976,10 @@
     <string name="auto_ui_err_one_shot_invalid">Elige fecha y hora de la condición única</string>
     <string name="auto_ui_err_one_shot_or">Una condición única solo funciona con «Todas las condiciones»</string>
     <string name="auto_ui_err_one_shot_event">Una condición única solo se combina con parámetros del coche</string>
+    <string name="auto_ui_err_power_off_or">«El coche se apaga» solo funciona con «Todas las condiciones»</string>
+    <string name="auto_ui_err_power_off_event">«El coche se apaga» solo se combina con parámetros del coche</string>
+    <string name="auto_ui_err_power_off_action">Al apagar el coche solo se pueden levantar los limpiaparabrisas: otras acciones no funcionan sin la app</string>
+    <string name="automation_trigger_type_power_off">El coche se apaga</string>
     <string name="auto_ui_err_one_shot_twice">Una regla solo puede tener una condición única</string>
     <string name="auto_ui_event_warn">%1$s inicia la regla al instante. Las demás condiciones no se comprueban.</string>
     <string name="auto_ui_event_warn_hint">Para usarlas, crea una regla aparte para ellas.</string>
@@ -2256,6 +2267,12 @@
     <string name="tyre_why_only_p">Solo se puede grabar en P.</string>
     <string name="tyre_not_l3_title">La grabación de IDs no está disponible en este coche.</string>
     <string name="tyre_not_l3_text">La unidad de neumáticos no respondió como en Leopard 3, así que no arriesgamos a grabar. Los IDs se muestran y los juegos se guardan.</string>
+    <string name="tyre_probe_button">Comprobar acceso</string>
+    <string name="tyre_probe_running">Preguntando a la unidad…</string>
+    <string name="tyre_probe_hint">El botón pregunta a la unidad si permite grabar los IDs. No graba nada. Solo en P.</string>
+    <string name="tyre_probe_accepted">La unidad abrió el acceso. La grabación en sí no se probó, no se grabó nada.</string>
+    <string name="tyre_probe_rejected">La unidad no permitió grabar. No se grabó nada.</string>
+    <string name="tyre_probe_no_session">La unidad no dejó empezar la comprobación. No se grabó nada.</string>
 
     <!-- Overlay permission fallback -->
     <string name="overlay_permission_screen_unavailable">Este firmware no tiene pantalla de permiso “Mostrar sobre otras apps”</string>
@@ -2370,7 +2387,7 @@
     <string name="setup_voice_minimax_meta">clave propia MiniMax</string>
     <string name="setup_voice_listen_cd">Escuchar</string>
     <string name="setup_voice_delete_cd">Eliminar voz</string>
-    <string name="setup_voice_offline_fallback">Sin red: las respuestas usan la voz sin conexión.</string>
+    <string name="setup_voice_offline_fallback">Si no hay internet, las respuestas usan la voz sin conexión.</string>
     <string name="setup_voice_download_failed">Error de descarga</string>
     <string name="tts_seed_voice_pavel">Pavel</string>
     <string name="tts_seed_voice_vlad">Vlad</string>

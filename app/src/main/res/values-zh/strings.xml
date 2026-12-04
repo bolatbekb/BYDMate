@@ -740,6 +740,9 @@
     <string name="local_insight_consumption_stable_title">能耗稳定</string>
     <string name="local_insight_consumption_stable_summary">本周平均 %1$.1f kWh/100</string>
     <string name="local_insight_consumption_stable_summary_month">本月平均 %1$.1f kWh/100</string>
+    <string name="local_insight_no_consumption_title">暂无能耗数据</string>
+    <string name="local_insight_no_consumption_summary">本周没有耗电行程</string>
+    <string name="local_insight_no_consumption_summary_month">本月没有耗电行程</string>
     <string name="local_insight_short_trips">%1$d/%2$d 次行程不足 5 公里（%3$d%%），建议合并短途</string>
     <string name="local_insight_idle">怠速耗电 %1$.1f kWh / %2$s，占本周 %3$d%%</string>
     <string name="local_insight_idle_month">怠速耗电 %1$.1f kWh / %2$s，占本月 %3$d%%</string>
@@ -1164,6 +1167,10 @@
     <string name="spoiler_anti_pinch">尾翼已停止：防夹保护已触发</string>
     <string name="spoiler_blocked">车辆当前不允许调整尾翼</string>
     <string name="spoiler_standing">尾翼已升起且车辆静止。请确认尾翼周围无人后在车机屏幕上操作</string>
+    <string name="auto_act_wiper_service_up">雨刮：维修位置</string>
+    <string name="auto_act_wiper_service_park">雨刮：复位</string>
+    <string name="wiper_service_not_equipped">此车没有雨刮维修位置</string>
+    <string name="wiper_service_only_park">仅在 P 挡且车辆静止时才能抬起雨刮</string>
     <string name="rear_seat_heat_not_equipped">这辆车没有后排座椅加热</string>
     <string name="auto_act_battery_preheat_on">打开电池预热</string>
     <string name="auto_act_battery_preheat_off">关闭电池预热</string>
@@ -2090,6 +2097,10 @@
     <string name="auto_ui_err_one_shot_invalid">请选择一次性条件的日期和时间</string>
     <string name="auto_ui_err_one_shot_or">一次性条件只能与「全部条件」一起使用</string>
     <string name="auto_ui_err_one_shot_event">一次性条件只能与车辆参数组合</string>
+    <string name="auto_ui_err_power_off_or">「车辆熄火」只能与「全部条件」一起使用</string>
+    <string name="auto_ui_err_power_off_event">「车辆熄火」只能与车辆参数组合</string>
+    <string name="auto_ui_err_power_off_action">熄火时只能抬起雨刮：其他动作在应用关闭后无法执行</string>
+    <string name="automation_trigger_type_power_off">车辆熄火</string>
     <string name="auto_ui_err_one_shot_twice">规则只能有一个一次性条件</string>
     <string name="auto_ui_event_warn">%1$s会立即启动规则，其他条件不会被检查。</string>
     <string name="auto_ui_event_warn_hint">如需检查这些条件，请为它们单独创建规则。</string>
@@ -2372,6 +2383,12 @@
     <string name="tyre_why_only_p">只能在 P 挡写入。</string>
     <string name="tyre_not_l3_title">此车辆不支持写入编号。</string>
     <string name="tyre_not_l3_text">车轮模块的应答与 Leopard 3 不一致，因此不冒险写入。编号可以查看，套装可以保存。</string>
+    <string name="tyre_probe_button">检查权限</string>
+    <string name="tyre_probe_running">正在询问模块…</string>
+    <string name="tyre_probe_hint">此按钮只询问模块是否允许写入编号，本身不写入任何内容。仅限 P 挡。</string>
+    <string name="tyre_probe_accepted">模块已开放访问。未尝试写入本身，未写入任何内容。</string>
+    <string name="tyre_probe_rejected">模块拒绝写入。未写入任何内容。</string>
+    <string name="tyre_probe_no_session">模块没有让检查开始。未写入任何内容。</string>
 
     <!-- Overlay permission screen fallback (#454) -->
     <string name="overlay_permission_screen_unavailable">此固件没有「悬浮窗」权限设置页面</string>

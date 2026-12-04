@@ -764,6 +764,9 @@
     <string name="local_insight_consumption_stable_title">Consumo estável</string>
     <string name="local_insight_consumption_stable_summary">Média semanal %1$.1f kWh/100</string>
     <string name="local_insight_consumption_stable_summary_month">Média mensal %1$.1f kWh/100</string>
+    <string name="local_insight_no_consumption_title">Sem dados de consumo</string>
+    <string name="local_insight_no_consumption_summary">Sem viagens com consumo de bateria nesta semana</string>
+    <string name="local_insight_no_consumption_summary_month">Sem viagens com consumo de bateria neste mês</string>
     <string name="local_insight_short_trips">%1$d de %2$d viagens com menos de 5 km (%3$d%%) — combine tarefas curtas</string>
     <string name="local_insight_idle">Inativo com o motor ligado: %1$.1f kWh durante %2$s — %3$d%% do uso semanal</string>
     <string name="local_insight_idle_month">Inativo com o motor ligado: %1$.1f kWh durante %2$s, %3$d%% do uso mensal</string>
@@ -1090,6 +1093,10 @@
     <string name="spoiler_anti_pinch">O spoiler parou: a proteção antiesmagamento foi acionada</string>
     <string name="spoiler_blocked">O carro não permite mover o spoiler agora</string>
     <string name="spoiler_standing">O spoiler está levantado e o carro está parado. Verifique que não há ninguém por perto e faça isto no ecrã do carro</string>
+    <string name="auto_act_wiper_service_up">Limpa-para-brisas: posição de serviço</string>
+    <string name="auto_act_wiper_service_park">Limpa-para-brisas: voltar ao lugar</string>
+    <string name="wiper_service_not_equipped">Este carro não tem posição de serviço dos limpa-para-brisas</string>
+    <string name="wiper_service_only_park">Os limpa-para-brisas só sobem em P com o carro parado</string>
     <string name="rear_seat_heat_not_equipped">Este carro não tem aquecimento dos bancos traseiros</string>
     <string name="auto_act_battery_preheat_on">Aquecimento da bateria: ligar</string>
     <string name="auto_act_battery_preheat_off">Aquecimento da bateria: desligar</string>
@@ -1982,6 +1989,10 @@
     <string name="auto_ui_err_one_shot_invalid">Escolha a data e a hora da condição única</string>
     <string name="auto_ui_err_one_shot_or">A condição única funciona só com «Todas as condições»</string>
     <string name="auto_ui_err_one_shot_event">A condição única combina só com parâmetros do carro</string>
+    <string name="auto_ui_err_power_off_or">«O carro desliga» funciona só com «Todas as condições»</string>
+    <string name="auto_ui_err_power_off_event">«O carro desliga» combina só com parâmetros do carro</string>
+    <string name="auto_ui_err_power_off_action">Ao desligar o carro só é possível levantar os limpa-para-brisas: outras ações não funcionam sem o app</string>
+    <string name="automation_trigger_type_power_off">O carro desliga</string>
     <string name="auto_ui_err_one_shot_twice">A regra pode ter só uma condição única</string>
     <string name="auto_ui_event_warn">%1$s inicia a regra na hora. As outras condições não são verificadas.</string>
     <string name="auto_ui_event_warn_hint">Para usá-las, crie uma regra separada para elas.</string>
@@ -2274,6 +2285,12 @@
     <string name="tyre_why_only_p">Só é possível gravar em P.</string>
     <string name="tyre_not_l3_title">A gravação dos números não está disponível neste carro.</string>
     <string name="tyre_not_l3_text">O módulo das rodas não respondeu como no Leopard 3, por isso não arriscamos gravar. Os números são mostrados e os conjuntos podem ser guardados.</string>
+    <string name="tyre_probe_button">Verificar acesso</string>
+    <string name="tyre_probe_running">A perguntar ao módulo…</string>
+    <string name="tyre_probe_hint">O botão pergunta ao módulo se permite gravar os números. Não grava nada. Só em P.</string>
+    <string name="tyre_probe_accepted">O módulo abriu o acesso. A gravação em si não foi testada, nada foi gravado.</string>
+    <string name="tyre_probe_rejected">O módulo recusou gravar. Nada foi gravado.</string>
+    <string name="tyre_probe_no_session">O módulo não deixou a verificação começar. Nada foi gravado.</string>
 
     <!-- Overlay permission screen fallback (#454) -->
     <string name="overlay_permission_screen_unavailable">Este firmware não tem ecrã de permissão «Sobrepor a outras aplicações»</string>
@@ -2388,7 +2405,7 @@
     <string name="setup_voice_minimax_meta">chave própria MiniMax</string>
     <string name="setup_voice_listen_cd">Ouvir</string>
     <string name="setup_voice_delete_cd">Excluir voz</string>
-    <string name="setup_voice_offline_fallback">Sem rede: a resposta usa a voz sem internet.</string>
+    <string name="setup_voice_offline_fallback">Se não houver internet, a resposta usa a voz sem internet.</string>
     <string name="setup_voice_download_failed">Falha no download</string>
     <string name="tts_seed_voice_pavel">Pavel</string>
     <string name="tts_seed_voice_vlad">Vlad</string>

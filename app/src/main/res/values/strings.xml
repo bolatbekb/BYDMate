@@ -915,6 +915,9 @@
     <string name="local_insight_consumption_stable_title">Расход стабилен</string>
     <string name="local_insight_consumption_stable_summary">Средний %1$.1f кВт·ч/100 за неделю</string>
     <string name="local_insight_consumption_stable_summary_month">Средний %1$.1f кВт·ч/100 за месяц</string>
+    <string name="local_insight_no_consumption_title">Расход не посчитан</string>
+    <string name="local_insight_no_consumption_summary">За неделю нет поездок с расходом батареи</string>
+    <string name="local_insight_no_consumption_summary_month">За месяц нет поездок с расходом батареи</string>
     <string name="local_insight_short_trips">%1$d из %2$d поездок короче 5 км (%3$d%%) — объединяйте короткие заезды</string>
     <string name="local_insight_idle">На стоянке с мотором: %1$.1f кВт·ч за %2$s — %3$d%% недельного расхода</string>
     <string name="local_insight_idle_month">На стоянке с мотором: %1$.1f кВт·ч за %2$s, %3$d%% месячного расхода</string>
@@ -1242,6 +1245,10 @@
     <string name="spoiler_anti_pinch">Спойлер остановился: сработала защита от защемления</string>
     <string name="spoiler_blocked">Машина сейчас не разрешает двигать спойлер</string>
     <string name="spoiler_standing">Спойлер поднят, а машина стоит. Убедитесь, что рядом никого нет, и сделайте это с экрана машины</string>
+    <string name="auto_act_wiper_service_up">Дворники: сервисное положение</string>
+    <string name="auto_act_wiper_service_park">Дворники: вернуть на место</string>
+    <string name="wiper_service_not_equipped">На этой машине нет сервисного положения дворников</string>
+    <string name="wiper_service_only_park">Дворники поднимаются только на P, когда машина стоит</string>
     <string name="rear_seat_heat_not_equipped">На этой машине нет подогрева задних сидений</string>
     <string name="auto_act_battery_preheat_on">Подогрев батареи: включить</string>
     <string name="auto_act_battery_preheat_off">Подогрев батареи: выключить</string>
@@ -2141,6 +2148,10 @@
     <string name="auto_ui_err_one_shot_invalid">Выберите дату и время разового условия</string>
     <string name="auto_ui_err_one_shot_or">Разовое условие работает только с «Все условия»</string>
     <string name="auto_ui_err_one_shot_event">Разовое условие сочетается только с параметрами машины</string>
+    <string name="auto_ui_err_power_off_or">«Машина выключается» работает только с «Все условия»</string>
+    <string name="auto_ui_err_power_off_event">«Машина выключается» сочетается только с параметрами машины</string>
+    <string name="auto_ui_err_power_off_action">При выключении машины можно только поднять дворники: другие действия без приложения не выполняются</string>
+    <string name="automation_trigger_type_power_off">Машина выключается</string>
     <string name="auto_ui_err_one_shot_twice">В правиле может быть только одно разовое условие</string>
     <string name="auto_ui_event_warn">%1$s запускает правило сразу. Другие условия при этом не проверяются.</string>
     <string name="auto_ui_event_warn_hint">Чтобы их учитывать, сделайте для них отдельное правило.</string>
@@ -2439,6 +2450,12 @@
     <string name="tyre_why_only_p">Прописать можно только на P.</string>
     <string name="tyre_not_l3_title">Запись номеров недоступна на этой машине.</string>
     <string name="tyre_not_l3_text">Блок колёс ответил не так, как на Leopard 3, поэтому писать в него не рискуем. Номера видно, комплекты можно хранить.</string>
+    <string name="tyre_probe_button">Проверить доступ</string>
+    <string name="tyre_probe_running">Проверяю, пустит ли блок…</string>
+    <string name="tyre_probe_hint">Кнопка спрашивает блок, пустит ли он к записи номеров. Сама ничего не пишет. Только на P.</string>
+    <string name="tyre_probe_accepted">Блок открыл доступ. Сама запись не проверялась, ничего не записано.</string>
+    <string name="tyre_probe_rejected">Блок не пустил к записи. Ничего не записано.</string>
+    <string name="tyre_probe_no_session">Блок не дал начать проверку. Ничего не записано.</string>
 
     <!-- Overlay permission screen fallback (#454) -->
     <string name="overlay_permission_screen_unavailable">На этой прошивке нет экрана разрешения «Поверх других окон»</string>
@@ -2553,7 +2570,7 @@
     <string name="setup_voice_minimax_meta">свой ключ MiniMax</string>
     <string name="setup_voice_listen_cd">Прослушать</string>
     <string name="setup_voice_delete_cd">Удалить голос</string>
-    <string name="setup_voice_offline_fallback">Нет сети: ответ прозвучит голосом без интернета.</string>
+    <string name="setup_voice_offline_fallback">Если интернета нет, ответ прозвучит голосом без интернета.</string>
     <string name="setup_voice_download_failed">Не удалось скачать</string>
     <string name="tts_seed_voice_pavel">Павел</string>
     <string name="tts_seed_voice_vlad">Влад</string>

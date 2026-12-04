@@ -52,6 +52,10 @@ sealed class TriggerValidationError {
     object OneShotWithEvent : TriggerValidationError()
     /** More than one one-shot moment in a rule. */
     object OneShotTwice : TriggerValidationError()
+    /** A power-off rule may add conditions only with AND, never OR. */
+    object PowerOffWithOr : TriggerValidationError()
+    /** A power-off rule may add only param conditions: no events, places or schedules. */
+    object PowerOffWithEvent : TriggerValidationError()
     object VoicePhraseEmpty : TriggerValidationError()
     /** The phrase already triggers the automation [rule]. */
     data class VoicePhraseTaken(val rule: String) : TriggerValidationError()
@@ -181,6 +185,7 @@ object RuleDraftValidator {
         triggers.firstOrNull { it.kind == "param" && TriggerNumber.parse(it.value) == null }
             ?.let { return TriggerValidationError.ValueNotNumber(it.param) }
         validateOneShot(triggers, triggerLogic)?.let { return it }
+        validatePowerOff(triggers, triggerLogic)?.let { return it }
         validateVoice(triggers, editingId, existingRules)?.let { return it }
         val btMissing = triggers.any {
             (it.kind == AutomationEngine.TRIGGER_KIND_BT_CONNECTED ||
@@ -192,6 +197,11 @@ object RuleDraftValidator {
         }
         return if (unassignedKey) TriggerValidationError.SteeringKeyUnassigned else null
     }
+
+    /** True when a power-off rule has no actions or carries anything other than the wiper raise. */
+    fun powerOffActionsInvalid(triggers: List<TriggerDef>, actions: List<ActionDef>): Boolean =
+        triggers.any { it.kind == PowerOffWiperRule.KIND } &&
+            (actions.isEmpty() || actions.any { it.kind != "param" || it.command != PowerOffWiperRule.ACTION })
 
     private fun validateVoice(
         triggers: List<TriggerDef>,
@@ -226,6 +236,15 @@ object RuleDraftValidator {
             OneShotTrigger.momentMs(oneShots[0].value) == null -> TriggerValidationError.OneShotInvalid
             triggers.any { it.kind != OneShotTrigger.KIND && it.kind != "param" } -> TriggerValidationError.OneShotWithEvent
             logic == "OR" && triggers.size > 1 -> TriggerValidationError.OneShotWithOr
+            else -> null
+        }
+    }
+
+    private fun validatePowerOff(triggers: List<TriggerDef>, logic: String): TriggerValidationError? {
+        if (triggers.none { it.kind == PowerOffWiperRule.KIND }) return null
+        return when {
+            triggers.any { it.kind != PowerOffWiperRule.KIND && it.kind != "param" } -> TriggerValidationError.PowerOffWithEvent
+            logic == "OR" && triggers.size > 1 -> TriggerValidationError.PowerOffWithOr
             else -> null
         }
     }

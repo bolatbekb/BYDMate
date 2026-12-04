@@ -911,6 +911,9 @@
     <string name="local_insight_consumption_stable_title">Zużycie stabilne</string>
     <string name="local_insight_consumption_stable_summary">Średnio %1$.1f kWh/100 w tygodniu</string>
     <string name="local_insight_consumption_stable_summary_month">Średnio %1$.1f kWh/100 w miesiącu</string>
+    <string name="local_insight_no_consumption_title">Brak danych o zużyciu</string>
+    <string name="local_insight_no_consumption_summary">W tym tygodniu brak jazd ze zużyciem baterii</string>
+    <string name="local_insight_no_consumption_summary_month">W tym miesiącu brak jazd ze zużyciem baterii</string>
     <string name="local_insight_short_trips">%1$d z %2$d przejazdów krótszych niż 5 km (%3$d%%) — łącz krótkie wypady</string>
     <string name="local_insight_idle">Na postoju z włączonym zapłonem: %1$.1f kWh przez %2$s — %3$d%% tygodniowego zużycia</string>
     <string name="local_insight_idle_month">Na postoju z włączonym zapłonem: %1$.1f kWh przez %2$s, %3$d%% miesięcznego zużycia</string>
@@ -1238,6 +1241,10 @@
     <string name="spoiler_anti_pinch">Spojler się zatrzymał: zadziałała ochrona przed przytrzaśnięciem</string>
     <string name="spoiler_blocked">Samochód nie pozwala teraz poruszyć spojlerem</string>
     <string name="spoiler_standing">Spojler jest podniesiony, a samochód stoi. Upewnij się, że nikogo nie ma w pobliżu, i zrób to z ekranu samochodu</string>
+    <string name="auto_act_wiper_service_up">Wycieraczki: pozycja serwisowa</string>
+    <string name="auto_act_wiper_service_park">Wycieraczki: powrót na miejsce</string>
+    <string name="wiper_service_not_equipped">Ten samochód nie ma pozycji serwisowej wycieraczek</string>
+    <string name="wiper_service_only_park">Wycieraczki podnoszą się tylko na P, gdy auto stoi</string>
     <string name="rear_seat_heat_not_equipped">Ten samochód nie ma podgrzewania tylnych foteli</string>
     <string name="auto_act_battery_preheat_on">Podgrzewanie baterii: włącz</string>
     <string name="auto_act_battery_preheat_off">Podgrzewanie baterii: wyłącz</string>
@@ -2126,6 +2133,10 @@
     <string name="auto_ui_err_one_shot_invalid">Wybierz datę i godzinę warunku jednorazowego</string>
     <string name="auto_ui_err_one_shot_or">Warunek jednorazowy działa tylko z „Wszystkie warunki”</string>
     <string name="auto_ui_err_one_shot_event">Warunek jednorazowy łączy się tylko z parametrami auta</string>
+    <string name="auto_ui_err_power_off_or">„Auto się wyłącza” działa tylko z „Wszystkie warunki”</string>
+    <string name="auto_ui_err_power_off_event">„Auto się wyłącza” łączy się tylko z parametrami auta</string>
+    <string name="auto_ui_err_power_off_action">Przy wyłączeniu auta można tylko podnieść wycieraczki: inne akcje nie działają bez aplikacji</string>
+    <string name="automation_trigger_type_power_off">Auto się wyłącza</string>
     <string name="auto_ui_err_one_shot_twice">Reguła może mieć tylko jeden warunek jednorazowy</string>
     <string name="auto_ui_event_warn">%1$s uruchamia regułę od razu. Pozostałe warunki nie są wtedy sprawdzane.</string>
     <string name="auto_ui_event_warn_hint">Aby je uwzględnić, utwórz dla nich osobną regułę.</string>
@@ -2423,6 +2434,12 @@
     <string name="tyre_why_only_p">Wpisać można tylko na P.</string>
     <string name="tyre_not_l3_title">Zapis numerów niedostępny w tym aucie.</string>
     <string name="tyre_not_l3_text">Moduł kół odpowiedział inaczej niż w Leopard 3, więc nie ryzykujemy zapisu. Numery widać, komplety można przechowywać.</string>
+    <string name="tyre_probe_button">Sprawdź dostęp</string>
+    <string name="tyre_probe_running">Pytam moduł…</string>
+    <string name="tyre_probe_hint">Przycisk pyta moduł, czy pozwoli zapisać numery. Sam niczego nie zapisuje. Tylko na P.</string>
+    <string name="tyre_probe_accepted">Moduł otworzył dostęp. Samego zapisu nie sprawdzano, nic nie zapisano.</string>
+    <string name="tyre_probe_rejected">Moduł nie pozwolił na zapis. Nic nie zapisano.</string>
+    <string name="tyre_probe_no_session">Moduł nie pozwolił rozpocząć sprawdzenia. Nic nie zapisano.</string>
 
     <!-- Overlay permission screen fallback (#454) -->
     <string name="overlay_permission_screen_unavailable">To oprogramowanie nie ma ekranu uprawnienia „Wyświetlanie nad innymi aplikacjami”</string>
@@ -2537,7 +2554,7 @@
     <string name="setup_voice_minimax_meta">własny klucz MiniMax</string>
     <string name="setup_voice_listen_cd">Odsłuchaj</string>
     <string name="setup_voice_delete_cd">Usuń głos</string>
-    <string name="setup_voice_offline_fallback">Brak sieci: odpowiedź zabrzmi głosem bez internetu.</string>
+    <string name="setup_voice_offline_fallback">Gdy nie ma internetu, odpowiedź zabrzmi głosem bez internetu.</string>
     <string name="setup_voice_download_failed">Nie udało się pobrać</string>
     <string name="tts_seed_voice_pavel">Pawieł</string>
     <string name="tts_seed_voice_vlad">Wład</string>

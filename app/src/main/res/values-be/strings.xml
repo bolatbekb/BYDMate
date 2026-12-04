@@ -911,6 +911,9 @@
     <string name="local_insight_consumption_stable_title">Расход стабільны</string>
     <string name="local_insight_consumption_stable_summary">Сярэдні %1$.1f кВт·гадз/100 за тыдзень</string>
     <string name="local_insight_consumption_stable_summary_month">Сярэдні %1$.1f кВт·гадз/100 за месяц</string>
+    <string name="local_insight_no_consumption_title">Расход не палічаны</string>
+    <string name="local_insight_no_consumption_summary">За тыдзень няма паездак з расходам батарэі</string>
+    <string name="local_insight_no_consumption_summary_month">За месяц няма паездак з расходам батарэі</string>
     <string name="local_insight_short_trips">%1$d з %2$d паездак карацей за 5 км (%3$d%%) — аб\'ядноўвайце кароткія заезды</string>
     <string name="local_insight_idle">На стаянцы з маторам: %1$.1f кВт·гадз за %2$s — %3$d%% тыднёвага расходу</string>
     <string name="local_insight_idle_month">На стаянцы з маторам: %1$.1f кВт·гадз за %2$s, %3$d%% месячнага расходу</string>
@@ -1238,6 +1241,10 @@
     <string name="spoiler_anti_pinch">Спойлер спыніўся: спрацавала абарона ад заціскання</string>
     <string name="spoiler_blocked">Машына зараз не дазваляе рухаць спойлер</string>
     <string name="spoiler_standing">Спойлер падняты, а машына стаіць. Пераканайцеся, што побач нікога няма, і зрабіце гэта з экрана машыны</string>
+    <string name="auto_act_wiper_service_up">Шклоачышчальнікі: сэрвіснае становішча</string>
+    <string name="auto_act_wiper_service_park">Шклоачышчальнікі: вярнуць на месца</string>
+    <string name="wiper_service_not_equipped">На гэтай машыне няма сэрвіснага становішча шклоачышчальнікаў</string>
+    <string name="wiper_service_only_park">Шклоачышчальнікі падымаюцца толькі на P, калі машына стаіць</string>
     <string name="rear_seat_heat_not_equipped">На гэтай машыне няма падагрэву задніх сядзенняў</string>
     <string name="auto_act_battery_preheat_on">Падагрэў батарэі: уключыць</string>
     <string name="auto_act_battery_preheat_off">Падагрэў батарэі: выключыць</string>
@@ -2126,6 +2133,10 @@
     <string name="auto_ui_err_one_shot_invalid">Выберыце дату і час аднаразовай умовы</string>
     <string name="auto_ui_err_one_shot_or">Аднаразовая ўмова працуе толькі з «Усе ўмовы»</string>
     <string name="auto_ui_err_one_shot_event">Аднаразовая ўмова спалучаецца толькі з параметрамі машыны</string>
+    <string name="auto_ui_err_power_off_or">«Машына выключаецца» працуе толькі з «Усе ўмовы»</string>
+    <string name="auto_ui_err_power_off_event">«Машына выключаецца» спалучаецца толькі з параметрамі машыны</string>
+    <string name="auto_ui_err_power_off_action">Пры выключэнні машыны можна толькі падняць шклоачышчальнікі: іншыя дзеянні без праграмы не выконваюцца</string>
+    <string name="automation_trigger_type_power_off">Машына выключаецца</string>
     <string name="auto_ui_err_one_shot_twice">У правіле можа быць толькі адна аднаразовая ўмова</string>
     <string name="auto_ui_event_warn">%1$s запускае правіла адразу. Іншыя ўмовы пры гэтым не правяраюцца.</string>
     <string name="auto_ui_event_warn_hint">Каб іх улічваць, зрабіце для іх асобнае правіла.</string>
@@ -2423,6 +2434,12 @@
     <string name="tyre_why_only_p">Прапісаць можна толькі на P.</string>
     <string name="tyre_not_l3_title">Запіс нумароў недаступны на гэтай машыне.</string>
     <string name="tyre_not_l3_text">Блок колаў адказаў не так, як на Leopard 3, таму пісаць у яго не рызыкуем. Нумары відаць, камплекты можна захоўваць.</string>
+    <string name="tyre_probe_button">Праверыць доступ</string>
+    <string name="tyre_probe_running">Пытаюся ў блока…</string>
+    <string name="tyre_probe_hint">Кнопка пытаецца ў блока, ці пусціць ён да запісу нумароў. Сама нічога не піша. Толькі на P.</string>
+    <string name="tyre_probe_accepted">Блок адкрыў доступ. Сам запіс не правяраўся, нічога не запісана.</string>
+    <string name="tyre_probe_rejected">Блок не пусціў да запісу. Нічога не запісана.</string>
+    <string name="tyre_probe_no_session">Блок не даў пачаць праверку. Нічога не запісана.</string>
 
     <!-- Overlay permission screen fallback (#454) -->
     <string name="overlay_permission_screen_unavailable">На гэтай прашыўцы няма экрана дазволу «Паверх іншых вокнаў»</string>
@@ -2537,7 +2554,7 @@
     <string name="setup_voice_minimax_meta">свой ключ MiniMax</string>
     <string name="setup_voice_listen_cd">Праслухаць</string>
     <string name="setup_voice_delete_cd">Выдаліць голас</string>
-    <string name="setup_voice_offline_fallback">Няма сеткі: адказ прагучыць голасам без інтэрнэту.</string>
+    <string name="setup_voice_offline_fallback">Калі інтэрнэту няма, адказ прагучыць голасам без інтэрнэту.</string>
     <string name="setup_voice_download_failed">Не ўдалося спампаваць</string>
     <string name="tts_seed_voice_pavel">Павел</string>
     <string name="tts_seed_voice_vlad">Влад</string>

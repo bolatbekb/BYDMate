@@ -9,6 +9,7 @@ import android.util.Log
 import android.view.Surface
 import java.io.ByteArrayOutputStream
 import com.bydmate.app.data.autoservice.SentinelDecoder
+import com.bydmate.app.data.nativestack.FidAddresses
 import com.bydmate.app.diagnostics.Trace
 import com.bydmate.app.diagnostics.TraceArea
 import com.bydmate.app.helper.HelperBinderHolder
@@ -469,6 +470,9 @@ interface HelperClient {
      *  binder: 0 started, 1 busy, -1 refused, -2 daemon too old; null when unreachable. */
     suspend fun tpmsWriteStart(gearDev: Int, gearFid: Int, speedDev: Int, speedFid: Int, plan: List<TpmsPlanEntry>): Int? = null
 
+    /** Starts the daemon's tyre access probe (TX_TPMS_PROBE_START), sent once: replies as [tpmsWriteStart]. */
+    suspend fun tpmsProbeStart(gearDev: Int, gearFid: Int, speedDev: Int, speedFid: Int): Int? = null
+
     /** State and raw answers of the last tyre job (TX_DIAG_JOB_STATUS); null when unreachable. */
     suspend fun tpmsStatus(): TpmsStatus? = null
 
@@ -713,6 +717,13 @@ interface HelperClient {
 
     /** Where report [id] stands in the daemon (TX_OFFREPORT_STATUS); null when there is no answer. */
     suspend fun offReportStatus(id: String): OffReportStatus?
+
+    /**
+     * Arms or disarms the power-off wiper raise in the daemon (TX_OFF_WIPER_ARM), passing the
+     * resolved gear and speed read addresses. False when the daemon is unreachable or too old to
+     * know the verb.
+     */
+    suspend fun offWiperArm(armed: Boolean): Boolean = false
 
     /**
      * BYDAutoInstrumentDevice.sendAutoNaviStatus([status]) inside the daemon (TX_HUD_NAVI_STATUS);
@@ -1461,6 +1472,22 @@ open class HelperClientImpl @Inject constructor() : HelperClient {
             }
         }
 
+    // As tpmsWriteStart: one attempt, a probe costs a security attempt on the block.
+    override suspend fun tpmsProbeStart(gearDev: Int, gearFid: Int, speedDev: Int, speedFid: Int): Int? =
+        withContext(Dispatchers.IO) {
+            withTimeoutOrNull(REQ_TIMEOUT_MS) {
+                onBeforeLock?.invoke()
+                mutex.withLock {
+                    transactBodyUnlocked(
+                        HelperBinderProtocol.TX_TPMS_PROBE_START,
+                        { p -> p.writeInt(gearDev); p.writeInt(gearFid); p.writeInt(speedDev); p.writeInt(speedFid) },
+                        notHandled = DTC_SCAN_NOT_HANDLED,
+                        attempts = 1,
+                    ) { if (it.dataAvail() < 4) null else it.readInt() }
+                }
+            }
+        }
+
     override suspend fun tpmsStatus(): TpmsStatus? =
         transactParsed(HelperBinderProtocol.TX_DIAG_JOB_STATUS, { }, parse = ::readTpmsStatus)
 
@@ -1499,6 +1526,21 @@ open class HelperClientImpl @Inject constructor() : HelperClient {
             if (reply.dataAvail() < 4 || reply.readInt() != 0) return@transactParsed null
             readOffReportStatus(reply)
         }
+
+    override suspend fun offWiperArm(armed: Boolean): Boolean {
+        val gear = FidAddresses.of("gear")
+        val speed = FidAddresses.of("speed")
+        return transactParsed(
+            HelperBinderProtocol.TX_OFF_WIPER_ARM,
+            { p ->
+                p.writeInt(if (armed) 1 else 0)
+                p.writeInt(gear.device)
+                p.writeInt(gear.fid)
+                p.writeInt(speed.device)
+                p.writeInt(speed.fid)
+            },
+        ) { reply -> reply.dataAvail() >= 4 && reply.readInt() == 0 } ?: false
+    }
 
     override suspend fun hudNaviStatus(status: Int): HudNaviReply? {
         val reply = transact(HelperBinderProtocol.TX_HUD_NAVI_STATUS) { it.writeInt(status) }

@@ -720,6 +720,30 @@ object HelperBinderProtocol {
      */
     val TX_SET_CLUSTER_COVER: Int = IBinder.FIRST_CALL_TRANSACTION + 72  // 73
 
+    /**
+     * Tyre-sensor access probe (#461, #465, #474, #481): `22 F1 94`, `10 03`, `27 01`, `27 02`,
+     * `10 01` to 0x720, never a `2E`, on any block (no identity gate). Gates, the security count
+     * and its wait as for [TX_TPMS_WRITE_START]. Result through [TX_DIAG_JOB_STATUS] (mode 5):
+     * DONE with an empty reason = the key was taken.
+     *
+     * Request: [int gearDev, int gearFid, int speedDev, int speedFid]
+     * Reply:   [int status: 0 = started, 1 = busy, -1 = refused (the security wait runs)]
+     * An old daemon without this handler makes transact return false → the client returns -2.
+     */
+    val TX_TPMS_PROBE_START: Int = IBinder.FIRST_CALL_TRANSACTION + 73  // 74
+
+    /**
+     * Arms or disarms the power-off wiper raise in the daemon (see helper/offreport/OffWiper):
+     * when armed, the daemon raises the front wipers to the service position 300 ms after the
+     * power-off, gated on the support flag, gear == P and speed == 0. The daemon writes only that
+     * one hardcoded fid/value; the request carries only the resolved gear and speed read addresses.
+     *
+     * Request: [int armed (1/0), int gearDev, int gearFid, int speedDev, int speedFid]
+     * Reply:   [int status (0 = ok, -1 = failed)]
+     * An old daemon without this handler makes transact return false → the client returns false.
+     */
+    val TX_OFF_WIPER_ARM: Int = IBinder.FIRST_CALL_TRANSACTION + 74  // 75
+
     const val COVER_OP_CLEAR = 0
     const val COVER_OP_SET = 1
     const val COVER_OP_REASSERT = 2
