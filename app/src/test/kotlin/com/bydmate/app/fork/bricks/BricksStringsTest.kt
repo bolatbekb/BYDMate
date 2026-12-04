@@ -14,6 +14,7 @@ class BricksStringsTest {
         "bricks_label_unknown", "bricks_state_on", "bricks_state_off",
         "bricks_gear_p", "bricks_gear_r", "bricks_gear_n", "bricks_gear_d", "bricks_unit_m",
         "bricks_wx_uv_high",
+        "bricks_climate_side_driver", "bricks_climate_side_passenger", // one-letter driver/passenger seat marks
     )
 
     private fun load(dir: String): Map<String, String> {
