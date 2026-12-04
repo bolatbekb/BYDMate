@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fork-local strings: kept out of strings.xml so upstream merges do not conflict. -->
+<resources>
+    <string name="fork_fidscan_title">Grabar parámetros desde una lista</string>
+    <string name="fork_fidscan_desc">Para análisis: cada 5 minutos lee los parámetros de la lista elegida y escribe los cambios en la carpeta Download. Hasta 400 MB.</string>
+    <string name="fork_fidscan_status">Archivo: %1$s · %2$d MB de %3$d · barridos: %4$d · suscripción: %5$s</string>
+    <string name="fork_fidscan_push_on">en marcha</string>
+    <string name="fork_fidscan_push_off">detenida</string>
+    <string name="fork_fidscan_error_no_access">sin acceso a la carpeta Download</string>
+    <string name="fork_fidscan_help">La lista es un archivo de texto en la carpeta Download con líneas del tipo Grupo.NOMBRE=número (como en el volcado del catálogo); las líneas que empiezan con # son comentarios. Elige el archivo con el botón «Elegir»: la app lo lee donde está y nunca lo copia. La lista solo se puede cambiar con la grabación apagada. Cada 5 minutos (y al cambiar de modo: estacionado, en marcha, cargando) la app lee los parámetros de la lista y escribe en el archivo solo lo que cambió. Los comandos de escritura y los parámetros parecidos a comandos nunca se leen, aunque estén en la lista: se muestran como cancelados. El registro de eventos funciona en paralelo. Solo lectura: no se cambia nada en el coche. Los archivos fidscan-….txt y los del registro de eventos están en la carpeta Download. En total se escriben como máximo 400 MB; después la grabación se detiene sola. Si apagas y vuelves a encender el coche, la grabación continúa en un archivo nuevo. La grabación solo empieza si hay al menos 5 GB libres y se detiene si queda menos espacio. Para enviar: toca «Comprimir en zip y enviar»: la app reúne todos los archivos de grabación en un solo archivo y abre la ventana de compartir.</string>
+    <string name="fork_fidscan_error_write">Grabación detenida: no se puede escribir en el archivo (%1$s)</string>
+    <string name="fork_fidscan_error_space_start">Menos de 5 GB libres: grabación no iniciada (%1$s GB libres)</string>
+    <string name="fork_fidscan_error_space_run">Grabación detenida: menos de 5 GB libres</string>
+    <string name="fork_fidscan_error_space_pack">Menos de 5 GB libres: archivo zip no creado (%1$s GB libres)</string>
+    <string name="fork_fidscan_error_no_files">No hay archivos de grabación</string>
+    <string name="fork_fidscan_error_pack">No se pudo comprimir: %1$s</string>
+    <string name="fork_fidscan_error_share">No se pudo abrir el envío: %1$s</string>
+    <string name="fork_fidscan_zip_button">Comprimir en zip y enviar</string>
+    <string name="fork_fidscan_zip_packing">Comprimiendo…</string>
+    <string name="fork_fidscan_zip_done">Archivo: %1$s, %2$s MB</string>
+    <string name="fork_fidscan_zip_label">Comprimir y enviar</string>
+    <string name="fork_fidscan_clear_title">Borrar registros</string>
+    <string name="fork_fidscan_clear_button">Borrar</string>
+    <string name="fork_fidscan_clear_confirm_title">¿Borrar registros?</string>
+    <string name="fork_fidscan_clear_confirm_text">Eliminar todos los archivos de grabación (fidscan-… y el registro de eventos) de la carpeta Download. La lista de parámetros elegida se conserva. Esto no se puede deshacer.</string>
+    <string name="fork_fidscan_clear_confirm_ok">Borrar</string>
+    <string name="fork_fidscan_clear_confirm_cancel">Cancelar</string>
+    <string name="fork_fidscan_clear_done">Archivos eliminados: %1$d</string>
+    <string name="fork_fidscan_clear_error">No se pudo borrar: %1$s</string>
+    <string name="fork_fidscan_error_no_list">Elige primero una lista de parámetros</string>
+    <string name="fork_fidscan_error_list_missing">Archivo de lista no encontrado: %1$s</string>
+    <string name="fork_fidscan_list_title">Lista de parámetros</string>
+    <string name="fork_fidscan_list_button">Elegir</string>
+    <string name="fork_fidscan_list_pick_title">Elige una lista de parámetros</string>
+    <string name="fork_fidscan_list_empty">No hay archivos .txt en la carpeta Download</string>
+    <string name="fork_fidscan_list_close">Cerrar</string>
+    <string name="fork_fidscan_list_summary">Lista: %1$s · líneas %2$d · se leerán %3$d · cancelados %4$d</string>
+    <string name="fork_fidscan_list_checked">verificada con el catálogo del coche</string>
+    <string name="fork_fidscan_list_check_at_start">verificación completa al iniciar la grabación</string>
+    <string name="fork_fidscan_list_skipped_counts">Cancelados: comandos de escritura %1$d, parecidos a comandos %2$d, diagnóstico (1033) %3$d, grupo desconocido %4$d, no están en el coche %5$d, errores de línea %6$d</string>
+    <string name="fork_fidscan_list_show_skipped">Mostrar cancelados</string>
+    <string name="fork_fidscan_list_skipped_title">Parámetros cancelados</string>
+    <string name="fork_fidscan_list_skipped_line">línea %1$d: %2$s — %3$s</string>
+    <string name="fork_fidscan_skip_setter">comando de escritura</string>
+    <string name="fork_fidscan_skip_command">parámetro parecido a un comando</string>
+    <string name="fork_fidscan_skip_diag">diagnóstico (1033)</string>
+    <string name="fork_fidscan_skip_unknown_group">grupo desconocido</string>
+    <string name="fork_fidscan_skip_not_in_car">no está en el coche</string>
+    <string name="fork_fidscan_skip_bad_line">error de línea</string>
+</resources>
