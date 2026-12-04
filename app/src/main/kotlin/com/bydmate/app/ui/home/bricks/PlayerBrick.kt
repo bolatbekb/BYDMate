@@ -111,7 +111,7 @@ fun PlayerBrick(instance: BrickInstance, deps: BrickDeps) {
     BrickCard {
         when (playerLayout(size)) {
             PlayerLayout.MINI -> MiniPlayer(np, deps, connected, open, wide = size == BrickSize.C3x1)
-            PlayerLayout.COMPACT -> CompactPlayer(np, deps, connected, open)
+            PlayerLayout.COMPACT -> CompactPlayer(np, deps, connected, open, coverRight = size == BrickSize.S)
             PlayerLayout.FULL -> FullPlayer(np, deps, playerParts(size), connected, open)
         }
     }
@@ -133,18 +133,20 @@ private fun MiniPlayer(np: NowPlaying, deps: BrickDeps, connected: Boolean, open
 }
 
 /**
- * 3×2 / 4×2: a full-square cover on the left; the right column holds «Сейчас играет» + equalizer (led by the
- * status dot), the band over the song (marquee), then play/pause + next, all scaled to the tile.
+ * 3×2 / 4×2: a full-square cover with a glow and, beside it, «Сейчас играет» + equalizer (led by the status
+ * dot), the band over the song (marquee) and ⏮⏯⏭, all scaled to the tile. The cover sits on the right and the
+ * text on the left when [coverRight] (3×2), else the cover is on the left (4×2).
  */
 @Composable
-private fun CompactPlayer(np: NowPlaying, deps: BrickDeps, connected: Boolean, open: Modifier) {
+private fun CompactPlayer(np: NowPlaying, deps: BrickDeps, connected: Boolean, open: Modifier, coverRight: Boolean) {
     val p = SkinState.palette
+    val cover: @Composable () -> Unit = { Art(np, np.isPlaying, open) }
     Row(
         Modifier.fillMaxSize().padding(12.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Art(np, np.isPlaying, open)
+        if (!coverRight) cover()
         Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.SpaceBetween) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 ConnDot(connected)
@@ -158,11 +160,13 @@ private fun CompactPlayer(np: NowPlaying, deps: BrickDeps, connected: Boolean, o
                 Equalizer(np.isPlaying, p.accentGreen)
             }
             TwoLines(np, bandSp = 15f, songSp = 19f, modifier = Modifier.fillMaxWidth().then(open))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                PlayPause(np, deps, 42.dp)
-                PlayerButton(Icons.Rounded.SkipNext, stringResource(R.string.bricks_next), 28.dp, deps.controls::next)
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                PlayerButton(Icons.Rounded.SkipPrevious, stringResource(R.string.bricks_prev), 26.dp, deps.controls::previous)
+                PlayPause(np, deps, 40.dp)
+                PlayerButton(Icons.Rounded.SkipNext, stringResource(R.string.bricks_next), 26.dp, deps.controls::next)
             }
         }
+        if (coverRight) cover()
     }
 }
 
