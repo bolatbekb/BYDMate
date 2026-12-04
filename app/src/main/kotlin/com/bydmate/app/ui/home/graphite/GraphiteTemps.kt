@@ -27,7 +27,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import com.bydmate.app.R
 import com.bydmate.app.ui.home.HomeData
+import com.bydmate.app.ui.home.common.TempGrade
+import com.bydmate.app.ui.home.common.TempKind
 import com.bydmate.app.ui.home.common.px
+import com.bydmate.app.ui.home.common.tempFraction
+import com.bydmate.app.ui.home.common.tempGrade
 
 /* ---------------------------------------------------------------- «Температуры» */
 

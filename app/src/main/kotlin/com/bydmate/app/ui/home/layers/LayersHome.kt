@@ -63,6 +63,8 @@ import com.bydmate.app.ui.home.common.LocalMockupExtra
 import com.bydmate.app.ui.home.common.MockupFrame
 import com.bydmate.app.ui.home.common.fs
 import com.bydmate.app.ui.home.common.px
+import com.bydmate.app.ui.home.common.TempKind
+import com.bydmate.app.ui.home.common.tempGradeColor
 import com.bydmate.app.ui.home.graphite.GraphiteLookState
 import com.bydmate.app.ui.home.graphite.GraphiteViewModel
 import com.bydmate.app.ui.home.graphite.GrPalette
@@ -322,11 +324,11 @@ private fun EnergyBlock(caption: String, color: Color, km: Int?, carKm: Int?, li
 private fun ClimateBlock(data: HomeData, soh: Float?, modifier: Modifier) {
     Column(modifier, horizontalAlignment = Alignment.End) {
         Row(horizontalArrangement = Arrangement.spacedBy(px(40))) {
-            Temp(data.outsideTemp, stringResource(R.string.fork_layers_outside))
+            Temp(data.outsideTemp, TempKind.OUTSIDE, stringResource(R.string.fork_layers_outside))
             TempDivider()
-            Temp(data.insideTemp, stringResource(R.string.fork_layers_inside))
+            Temp(data.insideTemp, TempKind.CABIN, stringResource(R.string.fork_layers_inside))
             TempDivider()
-            Temp(data.batteryTemp, stringResource(R.string.fork_layers_battery))
+            Temp(data.batteryTemp, TempKind.BATTERY, stringResource(R.string.fork_layers_battery))
         }
         Text(
             stringResource(
@@ -346,10 +348,10 @@ private fun TempDivider() {
 }
 
 @Composable
-private fun Temp(c: Int?, caption: String) {
-    // the caption starts where the number does (owner, 2026-11-30)
+private fun Temp(c: Int?, kind: TempKind, caption: String) {
+    // the caption starts where the number does (owner, 2026-11-30); the number is coloured by its health grade
     Column(horizontalAlignment = Alignment.Start) {
-        Text(c?.let { "${it.toString().replace('-', '−')}°" } ?: "—", maxLines = 1, style = st(84f, 300, Ink))
+        Text(c?.let { "${it.toString().replace('-', '−')}°" } ?: "—", maxLines = 1, style = st(84f, 300, tempGradeColor(kind, c) ?: Ink))
         Text(caption.uppercase(), style = st(21f, 600, Label, spacing = 4f), modifier = Modifier.padding(top = px(6)))
     }
 }

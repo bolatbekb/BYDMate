@@ -47,45 +47,6 @@ internal fun visibleTicks(lefts: List<Float>, widths: List<Float>, minGap: Float
     return kept
 }
 
-internal enum class TempKind(val min: Int, val max: Int) {
-    OUTSIDE(-30, 50), CABIN(0, 35), BATTERY(-10, 44)
-}
-
-internal fun tempFraction(kind: TempKind, c: Int): Float =
-    ((c - kind.min).toFloat() / (kind.max - kind.min)).coerceIn(0f, 1f)
-
-/** Health/comfort grade of a reading — drives the bar colour (OK = green, WARN = amber, ALARM = red). */
-internal enum class TempGrade { OK, WARN, ALARM }
-
-/**
- * Grade a temperature by comfort (cabin/outside) or battery health. BYD Blade (LFP): charge −10…50 °C,
- * optimum 15–35 °C, charging below 0 °C risks lithium plating (BMS limits/heats) and >45 °C nears the limit —
- * so cool/warm = amber, sub-zero/hot = red; a normal ~14 °C pack stays green.
- */
-internal fun tempGrade(kind: TempKind, c: Int): TempGrade = when (kind) {
-    TempKind.BATTERY -> when {
-        c < 0 -> TempGrade.ALARM
-        c < 10 -> TempGrade.WARN
-        c <= 35 -> TempGrade.OK
-        c <= 45 -> TempGrade.WARN
-        else -> TempGrade.ALARM
-    }
-    TempKind.CABIN -> when {
-        c < 10 -> TempGrade.ALARM
-        c < 18 -> TempGrade.WARN
-        c <= 26 -> TempGrade.OK
-        c <= 30 -> TempGrade.WARN
-        else -> TempGrade.ALARM
-    }
-    TempKind.OUTSIDE -> when {
-        c < -10 -> TempGrade.ALARM
-        c < 5 -> TempGrade.WARN
-        c <= 30 -> TempGrade.OK
-        c <= 38 -> TempGrade.WARN
-        else -> TempGrade.ALARM
-    }
-}
-
 internal fun outsideNote(c: Int?, lang: GrLang = GrLang.RU): String? = if (c != null && c <= 3) lang.words.ice else null
 
 internal fun cabinNote(acAuto: Boolean?, acOn: Boolean?, acTemp: Int?, lang: GrLang = GrLang.RU): String? {

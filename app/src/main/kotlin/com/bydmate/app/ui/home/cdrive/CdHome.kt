@@ -53,6 +53,8 @@ import com.bydmate.app.ui.home.common.ValueUnit
 import com.bydmate.app.ui.home.common.at
 import com.bydmate.app.ui.home.common.fs
 import com.bydmate.app.ui.home.common.px
+import com.bydmate.app.ui.home.common.TempKind
+import com.bydmate.app.ui.home.common.tempGradeColor
 import com.bydmate.app.ui.home.common.celsius
 import com.bydmate.app.ui.home.common.groupThousands
 import com.bydmate.app.ui.home.common.rememberMusicVolume
@@ -136,12 +138,12 @@ private fun CdCarData(d: HomeData) {
     SmallKm(d.evRangeKm, 1963, 218, width = 66)
     SmallKm(d.fuelRangeKm, 1963, 260, width = 82)
 
-    Txt(d.insideTemp.celsius(), 1243, 352, 42f, TempCyan, glow = true, width = 118)
+    Txt(d.insideTemp.celsius(), 1243, 352, 42f, tempGradeColor(TempKind.CABIN, d.insideTemp) ?: TempCyan, glow = true, width = 118)
     if (d.acOn == true && d.acAuto == true) {
         AutoBadge(1364, 354, w = 70, h = 31, textSize = 20f, rim = Color(0xFF7FD2CF), textColor = Color(0xFFBFEDEB))
     }
-    Txt(d.outsideTemp.celsius(), 1610, 353, 42f, TempCyan, glow = true, width = 150)
-    Txt(d.batteryTemp.celsius(), 1924, 353, 42f, TempCyan, glow = true, width = 140)
+    Txt(d.outsideTemp.celsius(), 1610, 353, 42f, tempGradeColor(TempKind.OUTSIDE, d.outsideTemp) ?: TempCyan, glow = true, width = 150)
+    Txt(d.batteryTemp.celsius(), 1924, 353, 42f, tempGradeColor(TempKind.BATTERY, d.batteryTemp) ?: TempCyan, glow = true, width = 140)
 
     ValueUnit(d.odometerKm?.let { groupThousands(it) } ?: "—", " км", 1268, 460, 49f, 37f, MileageCyan)
     ValueUnit(d.todayKm?.let { String.format(Locale.US, "%.1f", it) } ?: "—", " км", 1751, 460, 49f, 37f, MileageCyan)

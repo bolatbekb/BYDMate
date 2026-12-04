@@ -48,6 +48,8 @@ import com.bydmate.app.ui.home.CassetteDoor
 import com.bydmate.app.ui.home.CassetteGlyph
 import com.bydmate.app.ui.home.EngravedIcon
 import com.bydmate.app.ui.home.HomeData
+import com.bydmate.app.ui.home.common.TempKind
+import com.bydmate.app.ui.home.common.tempGradeColor
 import com.bydmate.app.ui.home.counterText
 import com.bydmate.app.ui.home.labelLine
 import com.bydmate.app.ui.home.MusicControls
@@ -256,9 +258,9 @@ private fun RangeColumn(data: HomeData, modifier: Modifier) {
         KText("${data.totalRangeKm.orDash()} км", 22f, color = Kw.vfd, family = VfdFont, italic = true)
         Spacer(Modifier.weight(1f))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            RoundButton("САЛОН", data.insideTemp.deg(), Modifier.weight(1f))
-            RoundButton("УЛИЦА", data.outsideTemp.deg(), Modifier.weight(1f))
-            RoundButton("БАТАР.", data.batteryTemp.deg(), Modifier.weight(1f))
+            RoundButton("САЛОН", data.insideTemp.deg(), Modifier.weight(1f), valueColor = tempGradeColor(TempKind.CABIN, data.insideTemp) ?: Kw.white)
+            RoundButton("УЛИЦА", data.outsideTemp.deg(), Modifier.weight(1f), valueColor = tempGradeColor(TempKind.OUTSIDE, data.outsideTemp) ?: Kw.white)
+            RoundButton("БАТАР.", data.batteryTemp.deg(), Modifier.weight(1f), valueColor = tempGradeColor(TempKind.BATTERY, data.batteryTemp) ?: Kw.white)
             RoundButton("КМ/Ч", data.speedKmh.orDash(), Modifier.weight(1f))
         }
     }

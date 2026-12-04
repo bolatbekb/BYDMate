@@ -43,6 +43,8 @@ import androidx.compose.ui.unit.sp
 import com.bydmate.app.ui.home.CassetteGlyph
 import com.bydmate.app.ui.home.EngravedIcon
 import com.bydmate.app.ui.home.HomeData
+import com.bydmate.app.ui.home.common.TempKind
+import com.bydmate.app.ui.home.common.tempGradeColor
 import com.bydmate.app.ui.home.spunCap
 import com.bydmate.app.ui.home.MusicControls
 import com.bydmate.app.ui.home.NowPlaying
@@ -138,9 +140,9 @@ internal fun DeckRight(
         Label("ПРИВОД ПЕРЕД · ЗАД", Modifier.fillMaxWidth(), size = 10.sp, spacing = 0.5.sp, align = TextAlign.Center)
         BalanceLeds(data.frontShare)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            TempKnob("САЛОН", data.insideTemp.deg(), Modifier.weight(1f))
-            TempKnob("УЛИЦА", data.outsideTemp.deg(), Modifier.weight(1f))
-            TempKnob("БАТАР.", data.batteryTemp.deg(), Modifier.weight(1f))
+            TempKnob("САЛОН", data.insideTemp.deg(), Modifier.weight(1f), tempGradeColor(TempKind.CABIN, data.insideTemp) ?: Ok.White)
+            TempKnob("УЛИЦА", data.outsideTemp.deg(), Modifier.weight(1f), tempGradeColor(TempKind.OUTSIDE, data.outsideTemp) ?: Ok.White)
+            TempKnob("БАТАР.", data.batteryTemp.deg(), Modifier.weight(1f), tempGradeColor(TempKind.BATTERY, data.batteryTemp) ?: Ok.White)
         }
         Box(Modifier.weight(1f))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -173,10 +175,10 @@ private fun BalanceLeds(frontShare: Float?) {
 }
 
 @Composable
-private fun TempKnob(label: String, value: String, modifier: Modifier) {
+private fun TempKnob(label: String, value: String, modifier: Modifier, valueColor: Color = Ok.White) {
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
         SmallKnob()
-        Label(value, size = 13.sp, color = Ok.White, weight = FontWeight.Bold, spacing = 0.sp)
+        Label(value, size = 13.sp, color = valueColor, weight = FontWeight.Bold, spacing = 0.sp)
         Label(label, size = 10.sp, spacing = 0.5.sp)
     }
 }

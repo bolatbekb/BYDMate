@@ -22,33 +22,6 @@ class GraphiteRulesTest {
         assertEquals(listOf(0, 200, 400, 600, 700), rangeScale(700).ticks)
         assertEquals(listOf(0, 500, 1000, 1500, 2100), rangeScale(2100).ticks)
     }
-    @Test fun temps() {
-        assertEquals(0.2875f, tempFraction(TempKind.OUTSIDE, -7), 0.0001f)
-        assertEquals(1f, tempFraction(TempKind.CABIN, 99), 0f)
-        assertEquals(0f, tempFraction(TempKind.BATTERY, -50), 0f)
-    }
-    @Test fun tempGrades() {
-        // BYD Blade (LFP): sub-zero / hot = red, cool / warm = amber, optimum = green. A ~14 °C pack is fine.
-        assertEquals(TempGrade.OK, tempGrade(TempKind.BATTERY, 14))
-        assertEquals(TempGrade.OK, tempGrade(TempKind.BATTERY, 10))
-        assertEquals(TempGrade.OK, tempGrade(TempKind.BATTERY, 35))
-        assertEquals(TempGrade.WARN, tempGrade(TempKind.BATTERY, 9))
-        assertEquals(TempGrade.WARN, tempGrade(TempKind.BATTERY, 45))
-        assertEquals(TempGrade.ALARM, tempGrade(TempKind.BATTERY, -1))
-        assertEquals(TempGrade.ALARM, tempGrade(TempKind.BATTERY, 46))
-        // Cabin comfort band 18–26.
-        assertEquals(TempGrade.OK, tempGrade(TempKind.CABIN, 22))
-        assertEquals(TempGrade.WARN, tempGrade(TempKind.CABIN, 17))
-        assertEquals(TempGrade.WARN, tempGrade(TempKind.CABIN, 30))
-        assertEquals(TempGrade.ALARM, tempGrade(TempKind.CABIN, 9))
-        assertEquals(TempGrade.ALARM, tempGrade(TempKind.CABIN, 31))
-        // Outside mild band 5–30.
-        assertEquals(TempGrade.OK, tempGrade(TempKind.OUTSIDE, 20))
-        assertEquals(TempGrade.WARN, tempGrade(TempKind.OUTSIDE, 4))
-        assertEquals(TempGrade.WARN, tempGrade(TempKind.OUTSIDE, 38))
-        assertEquals(TempGrade.ALARM, tempGrade(TempKind.OUTSIDE, -11))
-        assertEquals(TempGrade.ALARM, tempGrade(TempKind.OUTSIDE, 39))
-    }
     @Test fun notes() {
         assertEquals("Гололёд", outsideNote(3))
         assertNull(outsideNote(4))

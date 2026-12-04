@@ -232,7 +232,7 @@ internal fun PowerPlate(caption: Float, w: Dp, h: Dp, legend: String?, modifier:
 
 /** Small round knob with a caption above and a reading below (САЛОН, УЛИЦА...). */
 @Composable
-internal fun RoundButton(label: String, value: String, modifier: Modifier = Modifier) {
+internal fun RoundButton(label: String, value: String, modifier: Modifier = Modifier, valueColor: Color = Kw.white) {
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         KText(label, 10f, spacing = 1f)
         Spacer(Modifier.height(3.dp))
@@ -247,7 +247,7 @@ internal fun RoundButton(label: String, value: String, modifier: Modifier = Modi
                 .border(1.dp, Kw.edge, CircleShape),
         )
         Spacer(Modifier.height(3.dp))
-        KText(value, 14f, color = Kw.white)
+        KText(value, 14f, color = valueColor)
     }
 }
 
