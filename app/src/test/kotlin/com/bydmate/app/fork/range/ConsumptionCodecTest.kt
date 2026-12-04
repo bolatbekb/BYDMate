@@ -21,4 +21,14 @@ class ConsumptionCodecTest {
     @Test fun decodeGarbage() {
         assertEquals(ConsumptionModel(), ConsumptionCodec.decode("не;число;x"))
     }
+
+    @Test fun roundTripWithVariantB() {
+        val m = ConsumptionModel(0.4, 0.12, 800.0, 150.0, lPerKmB = 0.09, iceKmSeenB = 420.0)
+        assertEquals(m, ConsumptionCodec.decode(ConsumptionCodec.encode(m)))
+    }
+
+    /** A model stored by the previous version (four fields) still reads, with Variant B unknown. */
+    @Test fun oldFourFieldStringDecodes() {
+        assertEquals(ConsumptionModel(0.4, 0.12, 800.0, 150.0), ConsumptionCodec.decode("0.4;0.12;800.0;150.0"))
+    }
 }

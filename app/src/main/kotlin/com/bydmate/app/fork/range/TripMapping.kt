@@ -9,4 +9,6 @@ fun TripEntity.toConsumption(): TripConsumption =
         kwhConsumed = kwhConsumed,
         fuelLiters = fuelLiters,
         hevKm = hevKm,
+        socStart = socStart,
+        socEnd = socEnd,
     )

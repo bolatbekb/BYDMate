@@ -6,7 +6,17 @@ import android.content.SharedPreferences
 import android.os.Build
 import android.os.SystemClock
 import android.provider.Settings
+import com.bydmate.app.data.remote.DiParsData
 import com.bydmate.app.demo.DemoMode
+import com.bydmate.app.fork.range.ConsumptionModel
+import com.bydmate.app.fork.range.ConsumptionStore
+import com.bydmate.app.fork.range.RangeCompare
+import com.bydmate.app.fork.range.RangeComparison
+import com.bydmate.app.fork.range.RangeLive
+import com.bydmate.app.fork.range.RangeTripRecord
+import com.bydmate.app.fork.range.RangeTripRecorder
+import com.bydmate.app.fork.range.RangeTripStart
+import com.bydmate.app.fork.range.TripFact
 import com.bydmate.app.service.TrackingService
 import com.bydmate.app.ui.home.common.throttleLatest
 import kotlinx.coroutines.CoroutineScope
@@ -21,6 +31,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
+import java.io.File
 import java.time.ZoneId
 
 /**
@@ -77,6 +88,7 @@ object LiveTrip {
         _state.value = tracker.state
         TripBackfill.start(context)
         if (tracker.state != restored.state || restored.migrated) store.save(tracker.state)
+        val homePrefs = initRange(context, demo)
         var lastPublishMs = System.currentTimeMillis()
         var lastSaveMs = lastPublishMs
         CoroutineScope(SupervisorJob() + Dispatchers.Default).launch {
@@ -92,7 +104,8 @@ object LiveTrip {
                     // Logging must never cost the trip.
                     runCatching {
                         TripLog.tick(now, TripTick.of(anchor, data, tracker.state.open, tracker.lastTickFresh), tracker.state.open != null)
-                        (cycleEvents + TripLogEvents.diff(before, tracker.state)).forEach { TripLog.event(now, it.name, it.fields) }
+                        (cycleEvents + TripLogEvents.diff(before, tracker.state))
+                            .also { ev -> ev.forEach { TripLog.event(now, it.name, it.fields) }; logRange(now, ev, data, before.open, homePrefs) }
                     }
                     if (shouldPublish(transition, now, lastPublishMs)) {
                         lastPublishMs = now
@@ -104,6 +117,54 @@ object LiveTrip {
                     }
             }
         }
+    }
+
+    /** The prefs the home keeps the range model in (null if unreadable); starts the range comparison recorder. */
+    private fun initRange(context: Context, demo: Boolean): SharedPreferences? {
+        val prefs = runCatching { context.applicationContext.getSharedPreferences(ConsumptionStore.PREFS, Context.MODE_PRIVATE) }.getOrNull()
+        runCatching {
+            val file = File(context.applicationContext.filesDir, if (demo) RangeTripRecorder.FILE_DEMO else RangeTripRecorder.FILE)
+            RangeTripRecorder.current = RangeTripRecorder(prefs, file)
+        }
+        return prefs
+    }
+
+    /**
+     * Both range forecasts (Variant A, Variant B, the car) as one line at a trip's start and end; the end line also
+     * carries the trip's fact and adds a row to the comparison CSV. Best-effort: the model is the home's last one (or
+     * the stored one), and any failure is dropped.
+     */
+    private fun logRange(nowMs: Long, events: List<TripEvent>, data: DiParsData?, was: LiveSession?, homePrefs: SharedPreferences?) {
+        if (events.none { it.name == "open" || it.name == "finish" }) return
+        runCatching {
+            val raw = RangeLive.raw ?: homePrefs?.let { ConsumptionStore(it).model } ?: ConsumptionModel()
+            val capacity = GraphiteWarm.capacityKwh ?: data?.batteryCapacityKwh
+            val c = RangeCompare.compute(
+                raw, data?.soc, data?.fuelPercent, capacity, GraphiteWarm.tankL, data?.evRangeKm, data?.fuelRangeKm, RangeLive.reservePct,
+            )
+            for (e in events) {
+                val startMs = e.fields.firstOrNull { it.first == "start" }?.second as? Long
+                if (e.name == "open") rangeStart(nowMs, startMs, data?.soc, c)
+                if (e.name == "finish") rangeEnd(nowMs, startMs, data?.soc, c, raw, capacity, was?.takeIf { it.startMs == startMs })
+            }
+        }
+    }
+
+    private fun rangeStart(nowMs: Long, startMs: Long?, soc: Int?, c: RangeComparison) {
+        TripLog.event(nowMs, "range", RangeCompare.logFields("start", c))
+        if (startMs != null) RangeTripRecorder.current?.onStart(RangeTripStart(startMs, soc, c))
+    }
+
+    @Suppress("LongParameterList") // the end line's independent inputs
+    private fun rangeEnd(
+        nowMs: Long, startMs: Long?, socEnd: Int?, c: RangeComparison, raw: ConsumptionModel, capacity: Double?, was: LiveSession?,
+    ) {
+        val rec = RangeTripRecorder.current
+        val start = rec?.startOf(startMs)
+        val est = was?.estimate()
+        val fact = TripFact.of(est?.km, est?.litres, est?.hevKm, start?.soc, socEnd, capacity)
+        TripLog.event(nowMs, "range", RangeCompare.logFields("end", c) + RangeTripRecord.factFields(fact))
+        rec?.onEnd(est?.endMs ?: nowMs, start, raw, fact)
     }
 
     /**

@@ -18,6 +18,7 @@ import com.bydmate.app.data.nativestack.VehicleKind
 import com.bydmate.app.fork.cells.data.CarProfile
 import com.bydmate.app.fork.cells.ui.profileLabelRes
 import com.bydmate.app.fork.mycar.MyCarViewModel
+import com.bydmate.app.fork.range.ui.RangeForecastBlock
 import com.bydmate.app.fork.tank.ui.TankCurveBlock
 import com.bydmate.app.fork.tank.ui.tankBlockShows
 import com.bydmate.app.ui.skin.Card
@@ -26,7 +27,8 @@ import com.bydmate.app.ui.theme.CardSurfaceElevated
 
 /**
  * Settings › «Мой автомобиль»: name, auto-detected drive type (read-only), car model (for the
- * Leopard-5 temperatures), battery size and — for a hybrid — tank size and, with a tank size, the tank curve.
+ * Leopard-5 temperatures), battery size and — for a hybrid — tank size and, with a tank size, the tank curve;
+ * below it the range forecast comparison (Variant A / Variant B / the car).
  * Writes the same keys the other screens use; the drive type is never set here. fork-local.
  */
 @Composable
@@ -90,6 +92,13 @@ internal fun MyCarSection(vm: MyCarViewModel = hiltViewModel()) {
                 SettingDivider()
                 TankCurveBlock()
             }
+            SettingDivider()
+            RangeForecastBlock(
+                capacityText = battery,
+                reserveText = reserve,
+                tankText = tank,
+                hasFuelCar = driveKind == VehicleKind.HYBRID,
+            )
         }
     }
 }

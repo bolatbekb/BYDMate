@@ -12,9 +12,12 @@ import com.bydmate.app.data.repository.SettingsRepository
 import com.bydmate.app.demo.DemoMode
 import com.bydmate.app.domain.battery.BatteryStateRepository
 import com.bydmate.app.fork.ledger.data.LedgerRepository
+import com.bydmate.app.fork.mycar.MyCarSettings
 import com.bydmate.app.fork.range.ConsumptionModel
 import com.bydmate.app.fork.range.ConsumptionStore
 import com.bydmate.app.fork.range.RangeEstimator
+import com.bydmate.app.fork.range.RangeLive
+import com.bydmate.app.fork.range.forVariant
 import com.bydmate.app.fork.range.toConsumption
 import com.bydmate.app.fork.tank.TankCurveSource
 import com.bydmate.app.ui.home.cdrive.ChartBuckets
@@ -56,6 +59,7 @@ class GraphiteViewModel @Inject constructor(
     private val adb: AdbOnDeviceClient,
     @ApplicationContext ctx: Context,
     tankCurveSource: TankCurveSource,
+    myCar: MyCarSettings,
 ) : ViewModel() {
     private val prefs = ctx.getSharedPreferences("bydmate_home", Context.MODE_PRIVATE)
     private val demo = DemoMode.isOn(ctx)
@@ -192,21 +196,34 @@ class GraphiteViewModel @Inject constructor(
 
     /** EV reserve floor (%), set in «Мой автомобиль»; used by the honest range estimate. */
     val batteryReservePct: StateFlow<Int> = flow { emit(runCatching { settings.getBatteryReservePct() }.getOrDefault(18)) }
+        .onEach { RangeLive.reservePct = it }
         .flowOn(Dispatchers.IO)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 18)
 
     private val consumptionStore = ConsumptionStore(prefs)
 
-    /** The driver's learned consumption from ~90 days of trips; persisted so it's ready on the first frame. */
-    val consumption: StateFlow<ConsumptionModel> = tripDao.getByDateRange(
-        ZonedDateTime.now(ZoneId.systemDefault()).minusDays(CONSUMPTION_WINDOW_DAYS).toInstant().toEpochMilli(),
-        Long.MAX_VALUE,
-    )
+    /**
+     * The driver's learned consumption from ~90 days of trips; persisted (both variants) so it's ready on the first
+     * frame. The one place the «Мой автомобиль» variant applies: every consumer gets the chosen variant's L/km.
+     */
+    val consumption: StateFlow<ConsumptionModel> = combine(
+        tripDao.getByDateRange(
+            ZonedDateTime.now(ZoneId.systemDefault()).minusDays(CONSUMPTION_WINDOW_DAYS).toInstant().toEpochMilli(),
+            Long.MAX_VALUE,
+        ),
+        batteryCapacityKwh,
+    ) { trips, capacity ->
         // getByDateRange is newest-first (ORDER BY start_ts DESC); fold oldest→newest so the EWMA
         // weights recent trips most.
-        .map { trips -> RangeEstimator.fromTrips(trips.asReversed().map { it.toConsumption() }).also { consumptionStore.model = it } }
+        RangeEstimator.fromTrips(trips.asReversed().map { it.toConsumption() }, capacity)
+            .also { consumptionStore.model = it; RangeLive.raw = it }
+    }
+        .combine(myCar.rangeVariant) { raw, variant -> raw.forVariant(variant) }
         .flowOn(Dispatchers.Default)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), consumptionStore.model)
+        .stateIn(
+            viewModelScope, SharingStarted.WhileSubscribed(5_000),
+            consumptionStore.model.forVariant(myCar.rangeVariant.value),
+        )
 
     private companion object {
         const val KEY = "graphite_chart_period"

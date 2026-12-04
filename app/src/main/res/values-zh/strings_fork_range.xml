@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="range_forecast_title">续航预测</string>
+    <string name="range_forecast_hint">A — 燃油按发动机运行的公里数分摊。B — 能量平衡：计入行程中电池充入或放出的电量。</string>
+    <string name="range_forecast_hint_ev">根据行程历史中的实际能耗计算的续航，与车辆显示的数值并列。</string>
+    <string name="range_forecast_col_ev">纯电</string>
+    <string name="range_forecast_col_fuel">燃油</string>
+    <string name="range_forecast_col_total">合计</string>
+    <string name="range_forecast_col_rate">能耗</string>
+    <string name="range_forecast_row_a">方案 A</string>
+    <string name="range_forecast_row_b">方案 B</string>
+    <string name="range_forecast_row_car">车辆</string>
+    <string name="range_forecast_divergence">与车辆的差异</string>
+    <string name="range_forecast_row_between">A 与 B 之差</string>
+    <string name="range_forecast_history">历史：纯电 %1$s 公里 · 发动机运行 %2$s 公里 (A) · 按平衡计燃油 %3$s 公里 (B) · 近 90 天</string>
+    <string name="range_forecast_history_ev">历史：纯电 %1$s 公里 · 近 90 天</string>
+    <string name="range_forecast_show_on_home">在主页显示</string>
+    <string name="range_forecast_km">%1$s 公里</string>
+    <string name="range_forecast_kwh100">%1$s 千瓦时/100</string>
+    <string name="range_forecast_l100">%1$s 升/100</string>
+    <string name="range_forecast_percent">(%1$s %%)</string>
+</resources>

@@ -7,8 +7,16 @@ object LiveTripDiagnostics {
     private const val LAST_FINISHED = 10
 
     fun lines(): List<String> = runCatching {
-        lines(LiveTrip.state.value, TripLog.readLines(), ZoneId.systemDefault()) + com.bydmate.app.fork.hud.HudCustomIcons.lines()
+        lines(LiveTrip.state.value, TripLog.readLines(), ZoneId.systemDefault()) + rangeCompareLines() +
+            com.bydmate.app.fork.hud.HudCustomIcons.lines()
     }.getOrElse { listOf("--- live trip (fork) ---", "(unavailable: ${it.javaClass.simpleName})") }
+
+    /** The range forecast comparison CSV (one row per finished trip), next to the trip log. */
+    private fun rangeCompareLines(): List<String> = runCatching {
+        val csv = com.bydmate.app.fork.range.RangeTripRecorder.current?.lines().orEmpty()
+        listOf("--- range forecast compare (fork, ${com.bydmate.app.fork.range.RangeTripRecorder.FILE}) ---") +
+            csv.ifEmpty { listOf("(no data)") }
+    }.getOrElse { listOf("--- range forecast compare (fork) ---", "(unavailable: ${it.javaClass.simpleName})") }
 
     fun lines(state: LiveTripState, log: List<String>, zone: ZoneId): List<String> = runCatching {
         buildList {

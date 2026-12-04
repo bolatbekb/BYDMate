@@ -10,6 +10,10 @@ data class ConsumptionModel(
     val lPerKm: Double? = null,
     val evKmSeen: Double = 0.0,
     val iceKmSeen: Double = 0.0,
+    /** Variant B (energy balance, [EnergyBalance]): litres per km on fuel; null while unknown. */
+    val lPerKmB: Double? = null,
+    /** Variant B's km on fuel behind [lPerKmB] (its confidence). */
+    val iceKmSeenB: Double = 0.0,
 )
 
 /** One trip's consumption inputs — a subset of the persisted trip row (TripEntity). */
@@ -18,6 +22,9 @@ data class TripConsumption(
     val kwhConsumed: Double?,
     val fuelLiters: Double?,
     val hevKm: Double?,
+    /** Battery % at the start and the end (Variant B's energy balance). */
+    val socStart: Int? = null,
+    val socEnd: Int? = null,
 )
 
 /**
@@ -58,6 +65,13 @@ object RangeEstimator {
         return m.copy(lPerKm = m.lPerKm?.let { it + (sample - it) * alpha } ?: sample, iceKmSeen = m.iceKmSeen + hev)
     }
 
-    fun fromTrips(trips: List<TripConsumption>): ConsumptionModel =
-        trips.fold(ConsumptionModel()) { m, t -> foldTrip(m, t) }
+    /**
+     * Both variants from [trips] (oldest→newest): A by the EWMA above, B by [EnergyBalance] with A's kWh/km and the
+     * battery [capacityKwh] (unknown capacity → B unknown).
+     */
+    fun fromTrips(trips: List<TripConsumption>, capacityKwh: Double? = null): ConsumptionModel {
+        val a = trips.fold(ConsumptionModel()) { m, t -> foldTrip(m, t) }
+        val b = EnergyBalance.estimate(trips, capacityKwh, a.kwhPerKm)
+        return a.copy(lPerKmB = b.lPerKm, iceKmSeenB = b.kmFuel)
+    }
 }

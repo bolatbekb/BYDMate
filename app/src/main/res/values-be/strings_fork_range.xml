@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="range_forecast_title">Прагноз запасу ходу</string>
+    <string name="range_forecast_hint">А — бензін дзеліцца на км працы рухавіка. Б — баланс энергіі: улічваецца, колькі батарэя набрала або аддала за паездку.</string>
+    <string name="range_forecast_hint_ev">Запас ходу па вашым расходзе з гісторыі паездак побач з лічбай машыны.</string>
+    <string name="range_forecast_col_ev">Электра</string>
+    <string name="range_forecast_col_fuel">Бензін</string>
+    <string name="range_forecast_col_total">Усяго</string>
+    <string name="range_forecast_col_rate">Расход</string>
+    <string name="range_forecast_row_a">Варыянт А</string>
+    <string name="range_forecast_row_b">Варыянт Б</string>
+    <string name="range_forecast_row_car">Машына</string>
+    <string name="range_forecast_divergence">Разыходжанне з машынай</string>
+    <string name="range_forecast_row_between">Паміж А і Б</string>
+    <string name="range_forecast_history">Гісторыя: %1$s км электра · %2$s км з рухавіком (А) · %3$s км бензіну па балансе (Б) · за 90 дзён</string>
+    <string name="range_forecast_history_ev">Гісторыя: %1$s км электра · за 90 дзён</string>
+    <string name="range_forecast_show_on_home">Паказваць на галоўнай</string>
+    <string name="range_forecast_km">%1$s км</string>
+    <string name="range_forecast_kwh100">%1$s кВт·г/100</string>
+    <string name="range_forecast_l100">%1$s л/100</string>
+    <string name="range_forecast_percent">(%1$s %%)</string>
+</resources>
