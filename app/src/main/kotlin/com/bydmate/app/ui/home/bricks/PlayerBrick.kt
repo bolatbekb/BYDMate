@@ -79,7 +79,9 @@ internal data class PlayerParts(
 
 /** Ruling 10: the player's parts by size; 1×1 (not allowed for the player) draws as 2×1. */
 internal fun playerParts(size: BrickSize): PlayerParts = when (size) {
-    BrickSize.C1x1, BrickSize.C2x1, BrickSize.S, BrickSize.C4x2 -> PlayerParts(false, false, false, false, false)
+    BrickSize.C1x1, BrickSize.C2x1, BrickSize.S -> PlayerParts(false, false, false, false, false)
+    // 4×2 is wide enough for the cover, the track title and ⏮⏯⏭ (owner).
+    BrickSize.C4x2 -> PlayerParts(art = true, skip = true, artist = false, progress = false, source = false)
     BrickSize.C3x1 -> PlayerParts(false, skip = true, artist = false, progress = false, source = false)
     BrickSize.C3x3 -> PlayerParts(true, skip = true, artist = true, progress = false, source = false, stacked = true)
     BrickSize.M -> PlayerParts(true, skip = true, artist = true, progress = false, source = true)
