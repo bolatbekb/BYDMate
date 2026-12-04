@@ -18,6 +18,7 @@ app/src/main/kotlin/com/bydmate/app/ui/settings/SettingsBatteryIntegrations.kt #
 app/src/main/kotlin/com/bydmate/app/ui/settings/SettingsScreen.kt              # Card, HorizontalDivider, OutlinedTextField, RoundedCornerShape
 app/src/main/kotlin/com/bydmate/app/ui/settings/SettingsService.kt             # Button, Card, Checkbox, OutlinedButton, TextButton, RoundedCornerShape
 app/src/main/kotlin/com/bydmate/app/ui/settings/SettingsSplit.kt               # Card, TextButton, RoundedCornerShape
+app/src/main/kotlin/com/bydmate/app/ui/settings/SetupPresetDialogs.kt          # OutlinedTextField, Text, TextButton, RoundedCornerShape
 app/src/main/kotlin/com/bydmate/app/ui/settings/SettingsWidgetDisplay.kt       # Card, TextButton, RoundedCornerShape
 app/src/main/kotlin/com/bydmate/app/ui/settings/TariffPeriodsScreen.kt         # Button, OutlinedTextField, TextButton, RoundedCornerShape
 app/src/main/kotlin/com/bydmate/app/ui/settings/UpdateDialog.kt                # Button, Card, OutlinedButton, RoundedCornerShape
