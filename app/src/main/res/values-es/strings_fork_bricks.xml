@@ -171,10 +171,10 @@
     <string name="bricks_weather_city_not_found">Ciudad no encontrada</string>
     <string name="bricks_weather_place_gps">Ahora: por GPS del coche</string>
     <string name="bricks_weather_place_city">Ahora: %1$s</string>
-    <string name="bricks_weather_no_place">Sin ubicación: indique una ciudad</string>
+    <string name="bricks_weather_no_place">Sin ubicación: indica una ciudad</string>
     <string name="bricks_weather_offline">Sin conexión</string>
     <string name="bricks_weather_updated">Actualizado %1$s</string>
-    <string name="bricks_weather_net_note">Las coordenadas, redondeadas a ~1 km, se envían a Open-Meteo cada 30 minutos mientras el bloque está en la pantalla principal; el nombre de la ciudad, solo cuando pulsa «Buscar»</string>
+    <string name="bricks_weather_net_note">Las coordenadas, redondeadas a ~1 km, se envían a Open-Meteo cada 30 minutos mientras el bloque está en la pantalla principal; el nombre de la ciudad, solo cuando pulsas «Buscar»</string>
     <string name="bricks_wx_clear">Despejado</string>
     <string name="bricks_wx_partly">Parcialmente nublado</string>
     <string name="bricks_wx_cloudy">Nublado</string>

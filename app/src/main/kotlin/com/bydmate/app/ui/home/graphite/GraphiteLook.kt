@@ -31,13 +31,18 @@ enum class GrScheme(val id: String, val title: String, val palette: GrPalette) {
     }
 }
 
-/** The surface of every card: a texture over the fill (glass: a glare over the content). [id] is stored. */
+/** The surface of every card: a texture over the fill (glass, frosted glass, piano black: a glare over the content). [id] is stored. */
 enum class GrMaterial(val id: String) {
     NONE("none"),
     GLASS("glass"),
+    FROSTED_GLASS("frosted_glass"),
+    PIANO_BLACK("piano_black"),
     METAL("metal"),
+    TITANIUM("titanium"),
     SAND_FINE("sand_fine"),
     CONCRETE("concrete"),
+    HONEYCOMB("honeycomb"),
+    DARK_WOOD("dark_wood"),
     ;
 
     /** The name shown in Settings, in [lang]. */

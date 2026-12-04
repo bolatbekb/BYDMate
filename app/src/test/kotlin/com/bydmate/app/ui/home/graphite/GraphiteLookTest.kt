@@ -34,16 +34,22 @@ class GraphiteLookTest {
 
     @Test fun materialIdsRoundTrip() {
         assertEquals(
-            listOf("none", "glass", "metal", "sand_fine", "concrete"),
+            listOf(
+                "none", "glass", "frosted_glass", "piano_black", "metal", "titanium",
+                "sand_fine", "concrete", "honeycomb", "dark_wood",
+            ),
             GrMaterial.entries.map { it.id },
         )
         assertEquals(
-            listOf("Без материала", "Стекло", "Металл", "Песок мелкий", "Бетон"),
+            listOf(
+                "Без материала", "Стекло", "Матовое стекло", "Рояльный лак", "Металл", "Титан",
+                "Песок мелкий", "Бетон", "Сота", "Тёмное дерево",
+            ),
             GrMaterial.entries.map { it.title },
         )
         for (m in GrMaterial.entries) assertSame(m, GrMaterial.fromId(m.id))
         assertSame(GrMaterial.NONE, GrMaterial.fromId(null))
-        assertSame(GrMaterial.NONE, GrMaterial.fromId("wood"))
+        assertSame(GrMaterial.NONE, GrMaterial.fromId("marble"))
         assertSame(GrMaterial.SAND_FINE, GrMaterial.fromId("sand_coarse"))
     }
 
