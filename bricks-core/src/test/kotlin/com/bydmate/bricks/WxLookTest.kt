@@ -177,7 +177,7 @@ class WxLookTest {
             BrickSize.L to WxArrangement.FULL, BrickSize.C4x4 to WxArrangement.FULL, BrickSize.M to WxArrangement.FULL,
             BrickSize.C3x4 to WxArrangement.TALL_HOURS, BrickSize.C3x3 to WxArrangement.TALL,
             BrickSize.C4x2 to WxArrangement.MAIN_PANEL, BrickSize.S to WxArrangement.COMPACT,
-            BrickSize.C3x1 to WxArrangement.ROW, BrickSize.C2x1 to WxArrangement.ROW,
+            BrickSize.C3x1 to WxArrangement.ROW, BrickSize.C5x1 to WxArrangement.ROW, BrickSize.C2x1 to WxArrangement.ROW,
             BrickSize.C1x1 to WxArrangement.TINY,
         )
         assertEquals(BrickSize.entries.toSet(), want.keys)

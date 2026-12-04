@@ -967,6 +967,8 @@ class ActionDispatcher @Inject @Suppress("LongParameterList") constructor( // Hi
 
     internal suspend fun seatHeatDriverState(live: DiParsData?): Int? = seatHeatToggleState(SeatGroup.DRIVER_HEAT, live?.seatHeatDriver) // fork: climate keys brick reads the toggle's state
 
+    internal suspend fun seatHeatPassengerState(live: DiParsData?): Int? = seatHeatToggleState(SeatGroup.PASSENGER_HEAT, live?.seatHeatPassenger) // fork: climate keys brick reads the toggle's state
+
     /**
      * Cluster target: the projection state is its own live reading (the manager's current mode),
      * so the snapshot only rides along for the gates of the resolved action.

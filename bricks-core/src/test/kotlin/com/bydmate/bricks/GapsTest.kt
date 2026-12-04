@@ -10,8 +10,8 @@ class GapsTest {
     @Test fun emptyPageIsOneArea() = assertEquals(listOf(CellRect(0, 0, 12, 6)), Gaps.emptyAreas(BrickPage("p", emptyList())))
     @Test fun fullPageHasNoAreas() = assertEquals(emptyList<CellRect>(), Gaps.emptyAreas(Templates.default(false).pages[0]))
     @Test fun fitting() {
-        assertEquals(listOf(BrickSize.L, BrickSize.C4x4, BrickSize.M, BrickSize.C3x4, BrickSize.C3x3, BrickSize.C4x2, BrickSize.S, BrickSize.C3x1, BrickSize.C2x1, BrickSize.C1x1), Gaps.fittingSizes(CellRect(6, 0, 6, 6)))
-        assertEquals(listOf(BrickSize.C4x2, BrickSize.S, BrickSize.C3x1, BrickSize.C2x1, BrickSize.C1x1), Gaps.fittingSizes(CellRect(0, 4, 6, 2)))
+        assertEquals(listOf(BrickSize.L, BrickSize.C4x4, BrickSize.M, BrickSize.C3x4, BrickSize.C3x3, BrickSize.C4x2, BrickSize.S, BrickSize.C5x1, BrickSize.C3x1, BrickSize.C2x1, BrickSize.C1x1), Gaps.fittingSizes(CellRect(6, 0, 6, 6)))
+        assertEquals(listOf(BrickSize.C4x2, BrickSize.S, BrickSize.C5x1, BrickSize.C3x1, BrickSize.C2x1, BrickSize.C1x1), Gaps.fittingSizes(CellRect(0, 4, 6, 2)))
         assertEquals(listOf(BrickSize.C2x1, BrickSize.C1x1), Gaps.fittingSizes(CellRect(0, 0, 2, 2)))
     }
     @Test fun share() { assertEquals(48.0 / 72, Gaps.emptyShare(lOnly), 1e-9); assertEquals(0.0, Gaps.emptyShare(Templates.default(true).pages[1]), 1e-9) }

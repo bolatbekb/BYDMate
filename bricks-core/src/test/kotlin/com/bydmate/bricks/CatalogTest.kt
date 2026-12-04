@@ -62,7 +62,7 @@ class CatalogTest {
         assertEquals(all - BrickSize.C1x1, BrickTypes.byId("player")!!.sizes)
         assertEquals(listOf(BrickSize.S, BrickSize.C4x2, BrickSize.C3x3, BrickSize.M, BrickSize.C3x4, BrickSize.C4x4, BrickSize.L),
             BrickTypes.byId("photos")!!.sizes)
-        assertEquals(listOf(BrickSize.C3x1, BrickSize.S, BrickSize.C4x2, BrickSize.C3x3, BrickSize.M, BrickSize.C4x4, BrickSize.L),
+        assertEquals(listOf(BrickSize.C3x1, BrickSize.C5x1, BrickSize.S, BrickSize.C4x2, BrickSize.C3x3, BrickSize.M, BrickSize.C4x4, BrickSize.L),
             BrickTypes.byId("climateKeys")!!.sizes)
     }
     @Test fun weatherIsInfo() = assertEquals(CatalogGroup.INFO, BrickTypes.byId("weather")!!.group)
@@ -141,8 +141,8 @@ class CatalogTest {
         // Everything but the last row is taken: only one-row sizes fit, in the type's order.
         val wall = BrickInstance("w", "battery", STANDARD_DESIGN, CellRect(0, 0, 12, 5), BrickSettings())
         val page = BrickPage("p", listOf(wall))
-        assertEquals(listOf(BrickSize.C1x1, BrickSize.C2x1, BrickSize.C3x1), Catalog.roomSizes(bat, null, page))
-        assertEquals(listOf(BrickSize.C2x1, BrickSize.C3x1), Catalog.roomSizes(BrickTypes.byId("player")!!, null, page))
+        assertEquals(listOf(BrickSize.C1x1, BrickSize.C2x1, BrickSize.C3x1, BrickSize.C5x1), Catalog.roomSizes(bat, null, page))
+        assertEquals(listOf(BrickSize.C2x1, BrickSize.C3x1, BrickSize.C5x1), Catalog.roomSizes(BrickTypes.byId("player")!!, null, page))
     }
 
     @Test fun playerSkipsOneByOneGap() {

@@ -157,6 +157,15 @@ private fun ClimateKeyButton(key: ClimateKey, st: ClimateKeyState, onTap: (() ->
             Spacer(Modifier.height(GAP_DP.dp))
             LevelLine(key, st, notEquipped, lineDp, w.value)
         }
+        sideLabelRes(key)?.let { res ->
+            val badge = (h * SIDE_SHARE).coerceIn(SIDE_MIN_DP, SIDE_MAX_DP)
+            FitText(
+                text = stringResource(res),
+                style = brickText(p.textMuted, FontWeight.Bold),
+                maxSize = badge / K, minSize = SIDE_MIN_DP / K,
+                modifier = Modifier.align(Alignment.TopStart).size(badge.dp),
+            )
+        }
     }
 }
 
@@ -205,7 +214,8 @@ internal fun levelMarks(level: Int?, levels: Int?): List<Boolean>? {
 @Composable
 private fun onColor(key: ClimateKey): Color {
     val p = SkinState.palette
-    return if (key == ClimateKey.SEAT_VENT_DRIVER) p.accentBlue else p.accentOrange
+    val vent = key == ClimateKey.SEAT_VENT_DRIVER || key == ClimateKey.SEAT_VENT_PASSENGER
+    return if (vent) p.accentBlue else p.accentOrange
 }
 
 @StringRes
@@ -213,6 +223,16 @@ private fun labelRes(key: ClimateKey): Int = when (key) {
     ClimateKey.STEERING_HEAT -> R.string.bricks_climate_key_steering
     ClimateKey.SEAT_HEAT_DRIVER -> R.string.bricks_climate_key_seat_heat
     ClimateKey.SEAT_VENT_DRIVER -> R.string.bricks_climate_key_seat_vent
+    ClimateKey.SEAT_HEAT_PASSENGER -> R.string.bricks_climate_key_seat_heat_passenger
+    ClimateKey.SEAT_VENT_PASSENGER -> R.string.bricks_climate_key_seat_vent_passenger
+}
+
+/** The small driver/passenger mark on the four seat keys; null for the wheel (it has no pair). */
+@StringRes
+private fun sideLabelRes(key: ClimateKey): Int? = when (key) {
+    ClimateKey.SEAT_HEAT_DRIVER, ClimateKey.SEAT_VENT_DRIVER -> R.string.bricks_climate_side_driver
+    ClimateKey.SEAT_HEAT_PASSENGER, ClimateKey.SEAT_VENT_PASSENGER -> R.string.bricks_climate_side_passenger
+    ClimateKey.STEERING_HEAT -> null
 }
 
 /** The catalog / template look: every key off, a three-level wheel. */
@@ -231,3 +251,6 @@ private const val SQUARE_SHARE = 0.7f
 private const val SQUARE_MAX_DP = 12f
 private const val SQUARE_GAP_SHARE = 0.5f
 private val SQUARE_CORNER = 2.dp
+private const val SIDE_SHARE = 0.22f
+private const val SIDE_MIN_DP = 8f
+private const val SIDE_MAX_DP = 15f

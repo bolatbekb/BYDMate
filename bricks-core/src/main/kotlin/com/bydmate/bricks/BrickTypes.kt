@@ -47,9 +47,9 @@ object BrickTypes {
         BrickSize.S, BrickSize.C4x2, BrickSize.C3x3, BrickSize.M, BrickSize.C3x4, BrickSize.C4x4, BrickSize.L,
     )
 
-    /** Three keys in a row need at least three cells across: no 1x1 / 2x1. */
+    /** Five keys in a row need at least three cells across (no 1x1 / 2x1); 5x1 gives one cell per key. */
     val CLIMATE_KEYS_SIZES: List<BrickSize> = listOf(
-        BrickSize.C3x1, BrickSize.S, BrickSize.C4x2, BrickSize.C3x3, BrickSize.M, BrickSize.C4x4, BrickSize.L,
+        BrickSize.C3x1, BrickSize.C5x1, BrickSize.S, BrickSize.C4x2, BrickSize.C3x3, BrickSize.M, BrickSize.C4x4, BrickSize.L,
     )
 
     private val standard = listOf(DesignSpec(STANDARD_DESIGN))

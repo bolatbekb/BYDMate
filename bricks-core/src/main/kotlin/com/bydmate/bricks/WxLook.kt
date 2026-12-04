@@ -128,7 +128,7 @@ fun wxArrangement(size: BrickSize): WxArrangement = when (size) {
     BrickSize.C3x3 -> WxArrangement.TALL
     BrickSize.C4x2 -> WxArrangement.MAIN_PANEL
     BrickSize.S -> WxArrangement.COMPACT
-    BrickSize.C3x1, BrickSize.C2x1 -> WxArrangement.ROW
+    BrickSize.C3x1, BrickSize.C2x1, BrickSize.C5x1 -> WxArrangement.ROW
     BrickSize.C1x1 -> WxArrangement.TINY
 }
 

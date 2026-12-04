@@ -28,7 +28,7 @@ class NavTest {
 
     @Test fun showBySize() = assertEquals(
         listOf(
-            NavShow(false, false), NavShow(false, false), NavShow(true, false), NavShow(false, false),
+            NavShow(false, false), NavShow(false, false), NavShow(true, false), NavShow(true, false), NavShow(false, false),
             NavShow(true, false), NavShow(true, false), NavShow(true, false), NavShow(true, true), NavShow(true, true), NavShow(true, true),
         ),
         BrickSize.entries.map(::navShow),

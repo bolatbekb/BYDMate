@@ -102,6 +102,8 @@ class ClimateKeysController @Inject constructor(
         }
         launch { follow(ClimateKey.SEAT_HEAT_DRIVER) { dispatcher.seatHeatDriverState(it) } }
         launch { follow(ClimateKey.SEAT_VENT_DRIVER) { it?.seatVentDriver } }
+        launch { follow(ClimateKey.SEAT_HEAT_PASSENGER) { dispatcher.seatHeatPassengerState(it) } }
+        launch { follow(ClimateKey.SEAT_VENT_PASSENGER) { it?.seatVentPassenger } }
     }
 
     /** One tap on [key]: ignored while its previous command is in flight. */
@@ -180,6 +182,8 @@ class ClimateKeysController @Inject constructor(
     private suspend fun readLevel(key: ClimateKey, count: Int?): Int? = when (key) {
         ClimateKey.SEAT_HEAT_DRIVER -> dispatcher.seatHeatDriverState(TrackingService.lastData.value)
         ClimateKey.SEAT_VENT_DRIVER -> TrackingService.lastData.value?.seatVentDriver
+        ClimateKey.SEAT_HEAT_PASSENGER -> dispatcher.seatHeatPassengerState(TrackingService.lastData.value)
+        ClimateKey.SEAT_VENT_PASSENGER -> TrackingService.lastData.value?.seatVentPassenger
         ClimateKey.STEERING_HEAT -> {
             val state = helper.read(WriteAllowlist.STEERING_HEAT_STATE_DEV, WriteAllowlist.STEERING_HEAT_STATE_FID)?.toInt()
             val levels = count
@@ -251,6 +255,8 @@ internal fun climateAction(key: ClimateKey, level: Int, context: Context, steeri
         }
         ClimateKey.SEAT_HEAT_DRIVER -> LevelFamily.SEAT_HEAT_DRIVER.displayName(level, lc)
         ClimateKey.SEAT_VENT_DRIVER -> LevelFamily.SEAT_VENT_DRIVER.displayName(level, lc)
+        ClimateKey.SEAT_HEAT_PASSENGER -> LevelFamily.SEAT_HEAT_PASSENGER.displayName(level, lc)
+        ClimateKey.SEAT_VENT_PASSENGER -> LevelFamily.SEAT_VENT_PASSENGER.displayName(level, lc)
     }
     return ActionDef(climateCommand(key, level, steeringLevels), name)
 }
@@ -268,6 +274,8 @@ internal fun climateCommand(key: ClimateKey, level: Int, steeringLevels: Int? = 
     }
     ClimateKey.SEAT_HEAT_DRIVER -> LevelFamily.SEAT_HEAT_DRIVER.command(level)
     ClimateKey.SEAT_VENT_DRIVER -> LevelFamily.SEAT_VENT_DRIVER.command(level)
+    ClimateKey.SEAT_HEAT_PASSENGER -> LevelFamily.SEAT_HEAT_PASSENGER.command(level)
+    ClimateKey.SEAT_VENT_PASSENGER -> LevelFamily.SEAT_VENT_PASSENGER.command(level)
 }
 
 /** The automation catalog's «Подогрев руля выкл» command. */

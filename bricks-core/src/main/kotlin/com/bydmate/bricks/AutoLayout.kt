@@ -7,7 +7,7 @@ data class SizePlan(val columns: Int, val smallRows: Int, val graph: Boolean, va
 /** Ruling 7: the slots of a group brick by size; [hasGraph] says a graph-view metric is there to fill the strip. */
 fun sizePlan(size: BrickSize, hasGraph: Boolean): SizePlan = when (size) {
     BrickSize.C1x1, BrickSize.C2x1 -> SizePlan(1, 0, false)
-    BrickSize.C3x1 -> if (hasGraph) SizePlan(1, 0, true) else SizePlan(1, 1, false)
+    BrickSize.C3x1, BrickSize.C5x1 -> if (hasGraph) SizePlan(1, 0, true) else SizePlan(1, 1, false)
     BrickSize.S -> SizePlan(2, 1, false)
     BrickSize.C4x2 -> SizePlan(3, 1, false)
     BrickSize.C3x3 -> SizePlan(1, 3, false)

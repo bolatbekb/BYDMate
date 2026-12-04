@@ -40,8 +40,8 @@ fun ClimateIcon(key: ClimateKey, color: Color, modifier: Modifier = Modifier) {
                 scale(s, s, pivot = Offset.Zero) {
                     when (key) {
                         ClimateKey.STEERING_HEAT -> drawWheelHeat(art, color)
-                        ClimateKey.SEAT_HEAT_DRIVER -> drawCutSeat(art.seat, art.heatArrows, color)
-                        ClimateKey.SEAT_VENT_DRIVER -> drawCutSeat(art.seat, art.ventArrows, color)
+                        ClimateKey.SEAT_HEAT_DRIVER, ClimateKey.SEAT_HEAT_PASSENGER -> drawCutSeat(art.seat, art.heatArrows, color)
+                        ClimateKey.SEAT_VENT_DRIVER, ClimateKey.SEAT_VENT_PASSENGER -> drawCutSeat(art.seat, art.ventArrows, color)
                     }
                 }
             }

@@ -39,11 +39,21 @@ class ClimateKeysTest {
     }
 
     @Test fun `seat cycles off 1 2 off`() {
-        listOf(ClimateKey.SEAT_HEAT_DRIVER, ClimateKey.SEAT_VENT_DRIVER).forEach { key ->
+        listOf(
+            ClimateKey.SEAT_HEAT_DRIVER, ClimateKey.SEAT_VENT_DRIVER,
+            ClimateKey.SEAT_HEAT_PASSENGER, ClimateKey.SEAT_VENT_PASSENGER,
+        ).forEach { key ->
             val levels = levelsOf(key, null)
             assertEquals(key.name, 2, levels)
             assertEquals(key.name, listOf(0, 1, 2, 0), cycle(0, levels!!, 3))
         }
+    }
+
+    @Test fun `only the two passenger seats are flagged passenger`() {
+        assertEquals(
+            listOf(ClimateKey.SEAT_HEAT_PASSENGER, ClimateKey.SEAT_VENT_PASSENGER),
+            ClimateKey.entries.filter { it.isPassenger },
+        )
     }
 
     @Test fun `seat at 3 from the car turns off next`() {

@@ -331,6 +331,10 @@
     <string name="bricks_climate_key_steering">Kierownica</string>
     <string name="bricks_climate_key_seat_heat">Fotel</string>
     <string name="bricks_climate_key_seat_vent">Wentylacja</string>
+    <string name="bricks_climate_key_seat_heat_passenger">Fotel pasażera</string>
+    <string name="bricks_climate_key_seat_vent_passenger">Wentylacja pasażera</string>
+    <string name="bricks_climate_side_driver">K</string>
+    <string name="bricks_climate_side_passenger">P</string>
     <string name="bricks_climate_key_not_equipped">Brak w tym aucie</string>
     <string name="bricks_set_dial">Styl tarczy</string>
     <string name="bricks_dial_classic">Klasyczny</string>

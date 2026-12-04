@@ -61,18 +61,18 @@ class ThemesTest {
 
     @Test fun schemaBySize() {
         val g = SchemaShow(SchemaPart.GROUP, false)
-        assertEquals(listOf(g, g, g, SchemaShow(SchemaPart.SCHEMA, false), SchemaShow(SchemaPart.SCHEMA, false)) +
+        assertEquals(listOf(g, g, g, g, SchemaShow(SchemaPart.SCHEMA, false), SchemaShow(SchemaPart.SCHEMA, false)) +
             List(5) { SchemaShow(SchemaPart.SCHEMA, true) }, BrickSize.entries.map { schemaShow("tyres", it) })
-        assertEquals(listOf(g, g, g, SchemaShow(SchemaPart.SUMMARY, false), SchemaShow(SchemaPart.SUMMARY, false),
+        assertEquals(listOf(g, g, g, g, SchemaShow(SchemaPart.SUMMARY, false), SchemaShow(SchemaPart.SUMMARY, false),
             SchemaShow(SchemaPart.SCHEMA, false), SchemaShow(SchemaPart.SCHEMA, false), SchemaShow(SchemaPart.SCHEMA, false),
             SchemaShow(SchemaPart.SCHEMA, true), SchemaShow(SchemaPart.SCHEMA, true)), BrickSize.entries.map { schemaShow("body", it) })
         assertEquals(BrickSize.entries.map { schemaShow("body", it) }, BrickSize.entries.map { schemaShow("cabin", it) })
     }
 
     @Test fun panelsBySize() {
-        assertEquals(listOf(null, null, null, PanelShow(3, false, 0), PanelShow(4, false, 0), PanelShow(2, true, 0),
+        assertEquals(listOf(null, null, null, null, PanelShow(3, false, 0), PanelShow(4, false, 0), PanelShow(2, true, 0),
             PanelShow(3, true, 0), PanelShow(2, true, 3), PanelShow(3, true, 3), PanelShow(4, true, 5)), BrickSize.entries.map(::periodShow))
-        assertEquals(listOf(null, null, null, PanelShow(2, false, 0), PanelShow(3, false, 0), PanelShow(3, false, 0),
+        assertEquals(listOf(null, null, null, null, PanelShow(2, false, 0), PanelShow(3, false, 0), PanelShow(3, false, 0),
             PanelShow(4, false, 0), PanelShow(3, false, 3), PanelShow(4, false, 3), PanelShow(4, false, 5)), BrickSize.entries.map(::healthShow))
     }
 }

@@ -20,7 +20,7 @@ fun messagesTone(loading: Boolean, noData: Boolean, severities: List<Int>): Mess
 /** How many alert rows a size shows at once: none at 1×1 (the circle), one in a row, then as many as fit. */
 fun messagesLines(size: BrickSize): Int = when (size) {
     BrickSize.C1x1 -> 0
-    BrickSize.C2x1, BrickSize.C3x1 -> 1
+    BrickSize.C2x1, BrickSize.C3x1, BrickSize.C5x1 -> 1
     BrickSize.S, BrickSize.C4x2 -> 2
     BrickSize.C3x3, BrickSize.M -> 3
     BrickSize.C3x4, BrickSize.C4x4, BrickSize.L -> 4

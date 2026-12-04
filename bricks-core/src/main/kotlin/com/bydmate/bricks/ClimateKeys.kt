@@ -1,7 +1,17 @@
 package com.bydmate.bricks
 
-/** The driver keys of «Климат: кнопки» (пробная): steering heat, seat heat and seat ventilation. fork-local. */
-enum class ClimateKey { STEERING_HEAT, SEAT_HEAT_DRIVER, SEAT_VENT_DRIVER }
+/**
+ * The keys of «Климат: кнопки» (пробная): steering heat, then the driver's and the passenger's seat heat and
+ * seat ventilation. Order is the left-to-right row order (wheel, driver pair, passenger pair). fork-local.
+ */
+enum class ClimateKey {
+    STEERING_HEAT,
+    SEAT_HEAT_DRIVER, SEAT_VENT_DRIVER,
+    SEAT_HEAT_PASSENGER, SEAT_VENT_PASSENGER,
+}
+
+/** True for the two passenger seat keys (used to draw the driver/passenger mark and read the passenger fids). */
+val ClimateKey.isPassenger: Boolean get() = this == ClimateKey.SEAT_HEAT_PASSENGER || this == ClimateKey.SEAT_VENT_PASSENGER
 
 /** The front seats do not report their level count; the key cycles off → 1 → 2 → off. */
 const val CLIMATE_SEAT_LEVELS = 2
@@ -14,7 +24,8 @@ const val CLIMATE_SEAT_LEVELS = 2
  */
 fun levelsOf(key: ClimateKey, steeringLevelCount: Int?): Int? = when (key) {
     ClimateKey.STEERING_HEAT -> steeringLevelCount?.coerceAtLeast(0)
-    ClimateKey.SEAT_HEAT_DRIVER, ClimateKey.SEAT_VENT_DRIVER -> CLIMATE_SEAT_LEVELS
+    ClimateKey.SEAT_HEAT_DRIVER, ClimateKey.SEAT_VENT_DRIVER,
+    ClimateKey.SEAT_HEAT_PASSENGER, ClimateKey.SEAT_VENT_PASSENGER -> CLIMATE_SEAT_LEVELS
 }
 
 /**

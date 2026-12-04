@@ -15,9 +15,9 @@ const val DIAL_NEON = "dialNeon"
 
 data class CellRect(val col: Int, val row: Int, val w: Int, val h: Int)
 
-/** Ten sizes by area (M before 3x4 on equal area); "C" = cells, w columns x h rows. */
+/** Eleven sizes by area (M before 3x4 on equal area); "C" = cells, w columns x h rows. */
 enum class BrickSize(val w: Int, val h: Int) {
-    C1x1(1, 1), C2x1(2, 1), C3x1(3, 1), S(3, 2), C4x2(4, 2), C3x3(3, 3), M(4, 3), C3x4(3, 4), C4x4(4, 4), L(6, 4)
+    C1x1(1, 1), C2x1(2, 1), C3x1(3, 1), C5x1(5, 1), S(3, 2), C4x2(4, 2), C3x3(3, 3), M(4, 3), C3x4(3, 4), C4x4(4, 4), L(6, 4)
 }
 
 /** "w×h" with U+00D7, the same in every language. */
@@ -34,14 +34,14 @@ enum class SizeShape { TINY, ROW, BOX, TALL }
 
 val BrickSize.shape: SizeShape get() = when (this) {
     BrickSize.C1x1 -> SizeShape.TINY
-    BrickSize.C2x1, BrickSize.C3x1 -> SizeShape.ROW
+    BrickSize.C2x1, BrickSize.C3x1, BrickSize.C5x1 -> SizeShape.ROW
     BrickSize.C3x3, BrickSize.C3x4 -> SizeShape.TALL
     BrickSize.S, BrickSize.C4x2, BrickSize.M, BrickSize.C4x4, BrickSize.L -> SizeShape.BOX
 }
 
-/** Whether a graph fits: not at 1x1, 2x1, S and 4x2. */
+/** Whether a graph fits: not at 1x1, 2x1, 5x1, S and 4x2. */
 fun graphRoom(size: BrickSize): Boolean = when (size) {
-    BrickSize.C1x1, BrickSize.C2x1, BrickSize.S, BrickSize.C4x2 -> false
+    BrickSize.C1x1, BrickSize.C2x1, BrickSize.C5x1, BrickSize.S, BrickSize.C4x2 -> false
     else -> true
 }
 

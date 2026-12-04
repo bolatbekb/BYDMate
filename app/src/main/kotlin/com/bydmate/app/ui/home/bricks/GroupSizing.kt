@@ -49,7 +49,7 @@ internal data class RowSplit(val hero: Float, val graph: Float, val small: Float
 internal fun rowSplit(totalDp: Float, size: BrickSize, graph: Boolean): RowSplit {
     val (h, g, s) = when (size) {
         // One line: the whole height is the line; there are no rows.
-        BrickSize.C1x1, BrickSize.C2x1, BrickSize.C3x1 -> Triple(1f, 0f, 0f)
+        BrickSize.C1x1, BrickSize.C2x1, BrickSize.C3x1, BrickSize.C5x1 -> Triple(1f, 0f, 0f)
         BrickSize.S, BrickSize.C4x2 -> Triple(0.58f, 0f, 0.42f)
         BrickSize.C3x3 -> Triple(0.34f, 0f, 0.22f)
         BrickSize.M -> Triple(0.40f, 0f, 0.30f)

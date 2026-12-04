@@ -32,6 +32,15 @@ class ClimateKeysCommandTest {
         assertEquals("主驾座椅通风2档", climateCommand(ClimateKey.SEAT_VENT_DRIVER, 2))
     }
 
+    @Test fun `passenger seat commands resolve to the passenger seat channel`() {
+        (0..2).forEach { n ->
+            assertEquals(SeatCommand(SeatGroup.PASSENGER_HEAT, n), CommandTranslator.resolveSeat(climateCommand(ClimateKey.SEAT_HEAT_PASSENGER, n)))
+            assertEquals(SeatCommand(SeatGroup.PASSENGER_VENT, n), CommandTranslator.resolveSeat(climateCommand(ClimateKey.SEAT_VENT_PASSENGER, n)))
+        }
+        assertEquals("副驾座椅加热关闭", climateCommand(ClimateKey.SEAT_HEAT_PASSENGER, 0))
+        assertEquals("副驾座椅通风2档", climateCommand(ClimateKey.SEAT_VENT_PASSENGER, 2))
+    }
+
     @Test fun `steering state reads as a level only when known`() {
         assertEquals(0, steeringLevelOf(1, null))
         assertEquals(3, steeringLevelOf(2, 3))

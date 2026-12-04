@@ -331,6 +331,10 @@
     <string name="bricks_climate_key_steering">Volante</string>
     <string name="bricks_climate_key_seat_heat">Banco</string>
     <string name="bricks_climate_key_seat_vent">Ventilação</string>
+    <string name="bricks_climate_key_seat_heat_passenger">Banco do passageiro</string>
+    <string name="bricks_climate_key_seat_vent_passenger">Ventilação do passageiro</string>
+    <string name="bricks_climate_side_driver">C</string>
+    <string name="bricks_climate_side_passenger">P</string>
     <string name="bricks_climate_key_not_equipped">Não há neste carro</string>
     <string name="bricks_set_dial">Estilo do mostrador</string>
     <string name="bricks_dial_classic">Clássico</string>

@@ -89,7 +89,7 @@ data class SchemaShow(val part: SchemaPart, val more: Boolean)
 fun schemaShow(typeId: String, size: BrickSize): SchemaShow {
     val tyres = typeId == "tyres"
     return when (size) {
-        BrickSize.C1x1, BrickSize.C2x1, BrickSize.C3x1 -> SchemaShow(SchemaPart.GROUP, false)
+        BrickSize.C1x1, BrickSize.C2x1, BrickSize.C3x1, BrickSize.C5x1 -> SchemaShow(SchemaPart.GROUP, false)
         BrickSize.S, BrickSize.C4x2 ->
             if (tyres) SchemaShow(SchemaPart.SCHEMA, false) else SchemaShow(SchemaPart.SUMMARY, false)
         BrickSize.C3x3, BrickSize.M, BrickSize.C3x4 -> SchemaShow(SchemaPart.SCHEMA, tyres)
@@ -100,7 +100,7 @@ fun schemaShow(typeId: String, size: BrickSize): SchemaShow {
 data class PanelShow(val cells: Int, val week: Boolean, val lines: Int)
 
 fun periodShow(size: BrickSize): PanelShow? = when (size) {
-    BrickSize.C1x1, BrickSize.C2x1, BrickSize.C3x1 -> null
+    BrickSize.C1x1, BrickSize.C2x1, BrickSize.C3x1, BrickSize.C5x1 -> null
     BrickSize.S -> PanelShow(3, false, 0)
     BrickSize.C4x2 -> PanelShow(4, false, 0)
     BrickSize.C3x3 -> PanelShow(2, true, 0)
@@ -111,7 +111,7 @@ fun periodShow(size: BrickSize): PanelShow? = when (size) {
 }
 
 fun healthShow(size: BrickSize): PanelShow? = when (size) {
-    BrickSize.C1x1, BrickSize.C2x1, BrickSize.C3x1 -> null
+    BrickSize.C1x1, BrickSize.C2x1, BrickSize.C3x1, BrickSize.C5x1 -> null
     BrickSize.S -> PanelShow(2, false, 0)
     BrickSize.C4x2 -> PanelShow(3, false, 0)
     BrickSize.C3x3 -> PanelShow(3, false, 0)
