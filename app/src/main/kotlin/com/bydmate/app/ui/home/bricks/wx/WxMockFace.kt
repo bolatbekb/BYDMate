@@ -7,6 +7,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -20,9 +21,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -84,6 +88,9 @@ import com.bydmate.bricks.wxLocalHour
 import com.bydmate.bricks.wxMood
 import java.time.ZoneId
 import java.util.Locale
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.filter
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sqrt
@@ -149,6 +156,8 @@ private const val MIN_FIT = 0.6f
 private const val STALE_ICON_ALPHA = 0.55f
 private const val HOURS_FULL = 4
 private const val HOURS_TALL = 2
+private const val HOURS_MAX = 12
+private const val HOURS_IDLE_MS = 30_000L
 
 /**
  * WIDE's temperature block at most (mockup px): «Ощущается как −12°» at 12 px (≈ 121); a longer condition
@@ -495,18 +504,49 @@ private fun Divider(u: Px) {
     Box(Modifier.fillMaxWidth().height(u.dp(1f)).background(Color.White.copy(alpha = 0.07f)))
 }
 
-/** «Сейчас» and the next [count] hours (3 h apart) in equal columns; a missing hour leaves its column empty. */
+/**
+ * «Сейчас» and the next hours (3 h apart). When no more than [count] forecast hours are available they share
+ * the width equally (the mockup layout); when there are more, the row scrolls horizontally with «Сейчас» plus
+ * [count] columns in view, and after [HOURS_IDLE_MS] untouched it eases back to «Сейчас». A missing hour
+ * leaves its column empty.
+ */
 @Composable
 private fun Hours(d: WxFaceData, u: Px, count: Int, modifier: Modifier = Modifier) {
-    val hours = remember(d.r, d.nowMs, count) { WeatherPick.nextHours(d.r, d.nowMs, count) }
-    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(u.dp(6f))) {
-        val now = d.now
-        HourCell(stringResource(R.string.bricks_wx_now), now.cond, now.isDay, tempText(now.tempC), true, d, u, Modifier.weight(1f))
-        for (h in hours) {
-            val label = hourText(wxLocalHour(d.r, h.epochSec), d.is24)
-            HourCell(label, h.cond, wxHourIsDay(d.r, h), tempText(h.tempC), false, d, u, Modifier.weight(1f))
+    val hours = remember(d.r, d.nowMs) { WeatherPick.nextHours(d.r, d.nowMs, HOURS_MAX) }
+    val now = d.now
+    val gap = u.dp(6f)
+    if (hours.size <= count) {
+        Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
+            HourCell(stringResource(R.string.bricks_wx_now), now.cond, now.isDay, tempText(now.tempC), true, d, u, Modifier.weight(1f))
+            for (h in hours) {
+                HourCell(hourText(wxLocalHour(d.r, h.epochSec), d.is24), h.cond, wxHourIsDay(d.r, h), tempText(h.tempC), false, d, u, Modifier.weight(1f))
+            }
+            repeat(count - hours.size) { Spacer(Modifier.weight(1f)) }
         }
-        repeat(count - hours.size) { Spacer(Modifier.weight(1f)) }
+        return
+    }
+    val visible = count + 1
+    val scroll = rememberScrollState()
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        val colW = ((maxWidth - gap * (visible - 1)) / visible).coerceAtLeast(0.dp)
+        Row(Modifier.horizontalScroll(scroll), horizontalArrangement = Arrangement.spacedBy(gap)) {
+            HourCell(stringResource(R.string.bricks_wx_now), now.cond, now.isDay, tempText(now.tempC), true, d, u, Modifier.width(colW))
+            for (h in hours) {
+                HourCell(hourText(wxLocalHour(d.r, h.epochSec), d.is24), h.cond, wxHourIsDay(d.r, h), tempText(h.tempC), false, d, u, Modifier.width(colW))
+            }
+        }
+    }
+    // keyed on the stable scroll state (not on isScrollInProgress, which the return animation itself raises):
+    // when the user stops scrolling away from «Сейчас», ease back after the idle wait; a new touch restarts it.
+    LaunchedEffect(scroll) {
+        snapshotFlow { scroll.isScrollInProgress }
+            .filter { !it }
+            .collectLatest {
+                if (scroll.value != 0) {
+                    delay(HOURS_IDLE_MS)
+                    scroll.animateScrollTo(0)
+                }
+            }
     }
 }
 
