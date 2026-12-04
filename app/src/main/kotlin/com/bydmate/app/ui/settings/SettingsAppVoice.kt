@@ -191,7 +191,7 @@ internal fun AppSection(state: SettingsUiState, viewModel: SettingsViewModel) {
             }
         }
     }
-    */
+    */ // fork: end of the hidden donations block
 
     SectionHeader(text = stringResource(R.string.settings_about_header))
     Card(
