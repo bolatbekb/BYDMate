@@ -36,11 +36,13 @@ fun tempGrade(kind: TempKind, c: Int): TempGrade = when (kind) {
         c <= 30 -> TempGrade.WARN
         else -> TempGrade.ALARM
     }
+    // Outside is weather, not a car-health signal: green only for the mild band, cold trends to amber
+    // (near-freezing deserves attention even above the ≤3 °C ice note), sub-zero / heat go red.
     TempKind.OUTSIDE -> when {
-        c < -10 -> TempGrade.ALARM
-        c < 5 -> TempGrade.WARN
-        c <= 30 -> TempGrade.OK
-        c <= 38 -> TempGrade.WARN
+        c < 0 -> TempGrade.ALARM
+        c < 12 -> TempGrade.WARN
+        c <= 28 -> TempGrade.OK
+        c <= 36 -> TempGrade.WARN
         else -> TempGrade.ALARM
     }
 }

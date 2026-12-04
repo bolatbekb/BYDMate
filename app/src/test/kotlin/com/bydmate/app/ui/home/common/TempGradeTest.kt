@@ -27,11 +27,14 @@ class TempGradeTest {
         assertEquals(TempGrade.ALARM, tempGrade(TempKind.CABIN, 31))
     }
     @Test fun outsideMildBand() {
+        // Weather, not health: green only for the mild 12–28 band; cold (incl. 7 °C) → amber, sub-zero / heat → red.
         assertEquals(TempGrade.OK, tempGrade(TempKind.OUTSIDE, 20))
-        assertEquals(TempGrade.WARN, tempGrade(TempKind.OUTSIDE, 4))
-        assertEquals(TempGrade.WARN, tempGrade(TempKind.OUTSIDE, 38))
-        assertEquals(TempGrade.ALARM, tempGrade(TempKind.OUTSIDE, -11))
-        assertEquals(TempGrade.ALARM, tempGrade(TempKind.OUTSIDE, 39))
+        assertEquals(TempGrade.OK, tempGrade(TempKind.OUTSIDE, 12))
+        assertEquals(TempGrade.OK, tempGrade(TempKind.OUTSIDE, 28))
+        assertEquals(TempGrade.WARN, tempGrade(TempKind.OUTSIDE, 7))
+        assertEquals(TempGrade.WARN, tempGrade(TempKind.OUTSIDE, 36))
+        assertEquals(TempGrade.ALARM, tempGrade(TempKind.OUTSIDE, -1))
+        assertEquals(TempGrade.ALARM, tempGrade(TempKind.OUTSIDE, 37))
     }
     @Test fun gradeColourIsNullOnlyForUnknown() {
         assertEquals(null, tempGradeColor(TempKind.BATTERY, null))

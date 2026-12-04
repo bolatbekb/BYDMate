@@ -62,25 +62,30 @@ object DemoCar {
         val (speed, powerKw, t) = step(nowMs)
         val hvVoltage = 395 + (soc / 10).roundToInt()
         val rpm = engineRpm(nowMs)
+        // Demo sweeps the three graded temperatures across their health zones, each on its own phase,
+        // so green / amber / red all appear on the home screen. Not physical — only to exercise the grading.
+        val batT = (22 + 27 * sin(t / 18.0 + 2)).roundToInt()
+        val outT = (16 + 24 * sin(t / 22.0)).roundToInt()
+        val cabT = (20 + 15 * sin(t / 14.0 + 4)).roundToInt()
         return DiParsData(
             soc = soc.roundToInt(),
             speed = speed.roundToInt(),
             mileage = odometerKm,
             power = powerKw,
             chargeGunState = 1,
-            maxBatTemp = 28,
-            avgBatTemp = 27,
-            minBatTemp = 25,
+            maxBatTemp = batT + 2,
+            avgBatTemp = batT,
+            minBatTemp = batT - 2,
             chargingStatus = 0,
             batteryCapacityKwh = CAPACITY_KWH,
             totalElecConsumption = LIFETIME_KWH_START + usedKwh,
             voltage12v = 13.9,
             maxCellVoltage = 3.342,
             minCellVoltage = 3.331,
-            exteriorTemp = 7,
+            exteriorTemp = outT,
             gear = if (isParked(nowMs)) 1 else 4,
             powerState = 2,
-            insideTemp = 21,
+            insideTemp = cabT,
             acStatus = 1,
             acTemp = 21,
             fanLevel = 3,
