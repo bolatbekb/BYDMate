@@ -25,6 +25,44 @@ class GraphiteTexturesTest {
 
     @Test fun concrete() = check(GrTextures.concrete(), 256, 256, GrTextures.CONCRETE_MAX)
 
+    @Test fun frosted() = check(GrTextures.frosted(), 128, 128, GrTextures.FROSTED_MAX)
+
+    @Test fun honeycomb() = check(GrTextures.honeycomb(), 24, 42, GrTextures.HONEYCOMB_MAX)
+
+    @Test fun wood() = check(GrTextures.wood(), 512, 128, GrTextures.WOOD_MAX)
+
+    /** Honeycomb: mostly dark cells, with light walls between them. */
+    @Test fun honeycombHasCellsAndWalls() {
+        val t = GrTextures.honeycomb()
+        val dark = t.argb.count { (it and 0xFFFFFF) == 0 && (it ushr 24) == GrTextures.HONEYCOMB_MAX }
+        val wall = t.argb.count { (it and 0xFFFFFF) == 0xFFFFFF && (it ushr 24) > 0 }
+        assertTrue("dark $dark", dark > t.argb.size / 2)
+        assertTrue("wall $wall", wall > t.argb.size / 20)
+    }
+
+    /** The honeycomb tile repeats cleanly: its wrap-around seams change no more than any inner step. */
+    @Test fun honeycombIsSeamless() {
+        val t = GrTextures.honeycomb()
+        fun at(x: Int, y: Int) = t.argb[Math.floorMod(y, t.height) * t.width + Math.floorMod(x, t.width)]
+        fun colStep(x: Int) = (0 until t.height).count { at(x, it) != at(x + 1, it) }
+        fun rowStep(y: Int) = (0 until t.width).count { at(it, y) != at(it, y + 1) }
+        assertTrue(colStep(t.width - 1) <= (0 until t.width - 1).maxOf { colStep(it) })
+        assertTrue(rowStep(t.height - 1) <= (0 until t.height - 1).maxOf { rowStep(it) })
+    }
+
+    /** Wood grain runs along the rows, like the metal streaks. */
+    @Test fun woodGrainIsHorizontal() {
+        val t = GrTextures.wood()
+        fun at(x: Int, y: Int) = t.argb[y * t.width + x].let { (it ushr 24) * if (it and 0xFFFFFF == 0) -1 else 1 }
+        var along = 0L
+        var across = 0L
+        for (y in 0 until t.height - 1) for (x in 0 until t.width - 1) {
+            along += kotlin.math.abs(at(x + 1, y) - at(x, y))
+            across += kotlin.math.abs(at(x, y + 1) - at(x, y))
+        }
+        assertTrue("along $along, across $across", along * 2 < across)
+    }
+
     @Test fun capsStaySubtle() {
         assertEquals(40, GrTextures.SAND_FINE_MAX)
         assertTrue(GrTextures.METAL_MAX <= 13) // 5 %
@@ -35,6 +73,9 @@ class GraphiteTexturesTest {
         assertArrayEquals(GrTextures.sandFine().argb, GrTextures.sandFine().argb)
         assertArrayEquals(GrTextures.metal().argb, GrTextures.metal().argb)
         assertArrayEquals(GrTextures.concrete().argb, GrTextures.concrete().argb)
+        assertArrayEquals(GrTextures.frosted().argb, GrTextures.frosted().argb)
+        assertArrayEquals(GrTextures.honeycomb().argb, GrTextures.honeycomb().argb)
+        assertArrayEquals(GrTextures.wood().argb, GrTextures.wood().argb)
     }
 
     /** Brushed metal: mostly very low streaks, a few brighter ones. */

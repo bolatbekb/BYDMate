@@ -26,6 +26,7 @@ class GraphiteLocaleTest {
         assertEquals(GrLang.PT, grLang("pt-BR"))
         assertEquals(GrLang.PL, grLang("PL"))
         assertEquals(GrLang.BE, grLang("be"))
+        assertEquals(GrLang.ES, grLang("es-ES"))
         assertEquals(GrLang.RU, grLang(null))
         assertEquals(GrLang.RU, grLang(""))
         assertEquals(GrLang.RU, grLang("de"))
@@ -76,6 +77,7 @@ class GraphiteLocaleTest {
         assertEquals("seg., 16 de novembro de 2026", grDate(d, GrLang.PT))
         assertEquals("pon., 16 listopada 2026", grDate(d, GrLang.PL))
         assertEquals("Пн, 16 лістапада 2026", grDate(d, GrLang.BE))
+        assertEquals("lun., 16 de noviembre de 2026", grDate(d, GrLang.ES))
         val sunday = LocalDate.of(2026, 3, 1)
         assertEquals("Sun, 1 March 2026", grDate(sunday, GrLang.EN))
         assertEquals("2026年3月1日 周日", grDate(sunday, GrLang.ZH))
@@ -142,7 +144,14 @@ class GraphiteLocaleTest {
     }
 
     @Test fun lookTitles() {
-        assertEquals(listOf("None", "Glass", "Metal", "Fine sand", "Concrete"), GrMaterial.entries.map { it.title(GrLang.EN) })
+        assertEquals(
+            listOf(
+                "None", "Glass", "Frosted glass", "Piano black", "Metal", "Titanium",
+                "Fine sand", "Concrete", "Honeycomb", "Dark wood",
+            ),
+            GrMaterial.entries.map { it.title(GrLang.EN) },
+        )
+        for (lang in GrLang.entries) assertEquals(lang.name, GrMaterial.entries.size, lang.words.materials.size)
         assertEquals(listOf("Flat", "Convex", "Concave"), GrRelief.entries.map { it.title(GrLang.EN) })
         for (lang in GrLang.entries) {
             for (m in GrMaterial.entries) assertEquals(lang.name, false, m.title(lang).isBlank())
@@ -154,7 +163,7 @@ class GraphiteLocaleTest {
 
     @Test fun onlyRussianAndBelarusianUseCyrillic() {
         fun String.cyrillic() = any { it in 'Ѐ'..'ӿ' }
-        for (lang in listOf(GrLang.EN, GrLang.ZH, GrLang.PT, GrLang.PL)) {
+        for (lang in listOf(GrLang.EN, GrLang.ZH, GrLang.PT, GrLang.PL, GrLang.ES)) {
             val d = LocalDate.of(2026, 11, 16)
             val texts = listOfNotNull(
                 grDate(d, lang), grDuration(72, lang), powerChip(2, lang), powerChip(0, lang), engineChip(1, lang),
