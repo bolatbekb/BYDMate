@@ -19,8 +19,6 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.LinearGradientShader
-import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -44,19 +42,19 @@ internal fun TempsCard(data: HomeData, pm25: List<Pm25Side>?, modifier: Modifier
             TempColumn(
                 Modifier.weight(1f), bottom, false, R.drawable.gr_ic_tree, lang.words.outside,
                 data.outsideTemp?.let { grDec(it.toDouble(), lang = lang) }, data.outsideTemp?.let { tempFraction(TempKind.OUTSIDE, it) },
-                listOf(0f to p.coldDeep, 1f to p.cold),
+                p.gradeColor(TempKind.OUTSIDE, data.outsideTemp),
                 outsideNote(data.outsideTemp, lang)?.let { Triple(R.drawable.gr_ic_snow, it, p.cold) },
             )
             TempColumn(
                 Modifier.weight(1f), bottom, true, R.drawable.gr_ic_seat, lang.words.cabin,
                 data.insideTemp?.let { grDec(it.toDouble(), lang = lang) }, data.insideTemp?.let { tempFraction(TempKind.CABIN, it) },
-                listOf(0f to p.cold, 0.55f to p.fuel, 1f to p.heat),
+                p.gradeColor(TempKind.CABIN, data.insideTemp),
                 cabinNote(data.acAuto, data.acOn, data.acTemp, lang)?.let { Triple(R.drawable.gr_ic_fan, it, p.textTertiary) },
             )
             TempColumn(
                 Modifier.weight(1f), bottom, true, R.drawable.gr_ic_battery, stringResource(R.string.home_gr_battery),
                 data.batteryTemp?.let { grDec(it.toDouble(), lang = lang) }, data.batteryTemp?.let { tempFraction(TempKind.BATTERY, it) },
-                listOf(0f to p.heat, 1f to p.heat), null,
+                p.gradeColor(TempKind.BATTERY, data.batteryTemp), null,
             )
         }
         if (pm25 != null) Pm25Line(pm25, Modifier.padding(start = px(30), end = px(30), bottom = px(24)))
@@ -72,7 +70,7 @@ private fun TempColumn(
     title: String,
     value: String?,
     fraction: Float?,
-    stops: List<Pair<Float, Color>>,
+    fill: Color,
     note: Triple<Int, String, Color>?,
 ) {
     val p = LocalGr.current
@@ -107,7 +105,7 @@ private fun TempColumn(
                 )
             }
         }
-        TempBar(fraction, stops, Modifier.padding(top = px(26)))
+        TempBar(fraction, fill, Modifier.padding(top = px(26)))
         if (note != null) {
             Row(Modifier.padding(top = px(18)), verticalAlignment = Alignment.CenterVertically) {
                 GrIcon(note.first, 20f, note.third)
@@ -156,17 +154,25 @@ private fun GrPalette.tone(t: Tone): Color = when (t) {
     Tone.HEAT -> heat
 }
 
+/** Health-grade colour for a temperature bar: green = OK, amber = watch, red = alarm. */
+private fun GrPalette.gradeColor(kind: TempKind, c: Int?): Color = when (c?.let { tempGrade(kind, it) }) {
+    TempGrade.OK -> electric
+    TempGrade.WARN -> fuel
+    TempGrade.ALARM -> heat
+    null -> electric // unknown value: the bar stays empty, colour unused
+}
+
 /** Width of the fill of a bar [width] wide: nothing for an unknown value, else the clamped [fraction] of it. */
 internal fun tempFillWidth(width: Float, fraction: Float?): Float =
     if (fraction == null) 0f else width * fraction.coerceIn(0f, 1f)
 
 /**
  * 6 px scale without a knob (it only shows a value, it is not a slider): the whole bar is Track, the fill
- * runs from 0 to the value with round ends. The gradient [stops] span the WHOLE bar and are clipped at the
- * fill end, so one colour always means one temperature. Unknown value: the track only.
+ * runs from 0 to the value with round ends. The solid [fill] is the reading's health grade colour
+ * (green = OK, amber = watch, red = alarm). Unknown value: the track only.
  */
 @Composable
-private fun TempBar(fraction: Float?, stops: List<Pair<Float, Color>>, modifier: Modifier) {
+private fun TempBar(fraction: Float?, fill: Color, modifier: Modifier) {
     val p = LocalGr.current
     val eased by animatedValue(fraction, "tempFill")
     Canvas(modifier.fillMaxWidth().height(px(6))) {
@@ -174,8 +180,7 @@ private fun TempBar(fraction: Float?, stops: List<Pair<Float, Color>>, modifier:
         drawRoundRect(p.track, size = size, cornerRadius = r)
         val w = tempFillWidth(size.width, if (fraction == null) null else eased)
         if (w > 0f) {
-            val brush = ShaderBrush(LinearGradientShader(Offset.Zero, Offset(size.width, 0f), stops.map { it.second }, stops.map { it.first }))
-            drawRoundRect(brush, size = Size(w, size.height), cornerRadius = CornerRadius(minOf(r.x, w / 2), minOf(r.y, w / 2)))
+            drawRoundRect(fill, size = Size(w, size.height), cornerRadius = CornerRadius(minOf(r.x, w / 2), minOf(r.y, w / 2)))
         }
     }
 }
