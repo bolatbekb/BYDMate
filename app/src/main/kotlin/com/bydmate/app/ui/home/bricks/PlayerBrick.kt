@@ -111,7 +111,7 @@ fun PlayerBrick(instance: BrickInstance, deps: BrickDeps) {
     BrickCard {
         when (playerLayout(size)) {
             PlayerLayout.MINI -> MiniPlayer(np, deps, connected, open, wide = size == BrickSize.C3x1)
-            PlayerLayout.COMPACT -> CompactPlayer(np, deps, connected, open, coverRight = size == BrickSize.S)
+            PlayerLayout.COMPACT -> CompactPlayer(np, deps, connected, open, coverRight = false) // 3×2 and 4×2: cover left (owner)
             PlayerLayout.FULL -> FullPlayer(np, deps, playerParts(size), connected, open)
         }
     }
