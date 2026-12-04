@@ -408,7 +408,7 @@ Remote `upstream` настроен только на чтение (push URL — 
    git tag -a v4.4.1.2 -m "BYDMate 4.4.1.2 (fork)"
    git push origin v4.4.1.2
    ```
-5. Workflow **Fork release APK** соберёт подписанный APK и создаст релиз на странице [Releases](https://github.com/bolatbekb/BYDMate/releases). Приложение в машине предложит обновиться.
+5. Workflow **Fork release APK** соберёт подписанный APK и создаст релиз на странице [Releases](https://github.com/bolatbekb/BYDMate/releases). Приложение в машине предложит обновиться. В конце та же сборка удаляет релизы старше двух недель вместе с их APK и тегами (кроме текущего Latest); описания всех версий остаются в `release-notes/`.
 
 Когда запускается сборка:
 - **push в `main`** — APK попадает в Actions → запуск → Artifacts, скачать можно только залогинившись в GitHub;
