@@ -332,4 +332,10 @@
     <string name="bricks_climate_key_seat_heat">Сядзенне</string>
     <string name="bricks_climate_key_seat_vent">Абдув</string>
     <string name="bricks_climate_key_not_equipped">Няма ў гэтай машыны</string>
+    <string name="bricks_set_dial">Выгляд цыферблата</string>
+    <string name="bricks_dial_classic">Класіка</string>
+    <string name="bricks_dial_minimal">Мінімал</string>
+    <string name="bricks_dial_arc">Дуга</string>
+    <string name="bricks_dial_gauge">Градыент</string>
+    <string name="bricks_dial_neon">Неон</string>
 </resources>

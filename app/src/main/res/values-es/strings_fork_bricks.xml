@@ -332,4 +332,10 @@
     <string name="bricks_climate_key_seat_heat">Asiento</string>
     <string name="bricks_climate_key_seat_vent">Ventilación</string>
     <string name="bricks_climate_key_not_equipped">No disponible en este coche</string>
+    <string name="bricks_set_dial">Estilo del dial</string>
+    <string name="bricks_dial_classic">Clásico</string>
+    <string name="bricks_dial_minimal">Minimalista</string>
+    <string name="bricks_dial_arc">Arco</string>
+    <string name="bricks_dial_gauge">Degradado</string>
+    <string name="bricks_dial_neon">Neón</string>
 </resources>

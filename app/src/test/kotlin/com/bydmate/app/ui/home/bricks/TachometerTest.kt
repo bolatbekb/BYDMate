@@ -1,5 +1,6 @@
 package com.bydmate.app.ui.home.bricks
 
+import com.bydmate.bricks.BrickSize
 import com.bydmate.bricks.Tacho
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -40,14 +41,14 @@ class TachometerTest {
     }
 
     @Test fun wholeBrickWithoutOthers() {
-        val l = tachoLayout(0, 400f, 300f)
+        val l = tachoLayout(0, BrickSize.L, 400f, 300f)
         assertEquals(300f, l.side, 0.01f)
         assertEquals(0, l.grid.shown)
     }
 
     @Test fun wideShapeDialLeftCellsInAColumn() {
         // S on a 1920x720 unit: about 444 x 170 dp under the header
-        val l = tachoLayout(2, 444f, 170f)
+        val l = tachoLayout(2, BrickSize.S, 444f, 170f)
         assertTrue(l.beside)
         assertEquals(170f, l.side, 0.01f)
         assertEquals(2, l.grid.shown)
@@ -57,14 +58,14 @@ class TachometerTest {
 
     @Test fun dialLeavesRoomBeside() {
         // near-square body: the dial takes at most its share of the width
-        val l = tachoLayout(5, 400f, 390f)
+        val l = tachoLayout(5, BrickSize.L, 400f, 390f)
         assertTrue(l.side <= 400f * 0.6f + 0.01f)
         assertTrue(l.grid.shown > 0)
     }
 
     @Test fun tallShapeDialOnTopCellsInRows() {
         // 3x4 on a 2560x1440 unit: about 284 x 400 dp
-        val l = tachoLayout(5, 284f, 400f)
+        val l = tachoLayout(5, BrickSize.C3x4, 284f, 400f)
         assertFalse(l.beside)
         assertTrue(l.side <= 284f + 0.01f)
         assertTrue(l.grid.columns >= 2)
@@ -73,9 +74,34 @@ class TachometerTest {
     }
 
     @Test fun noRoomForCellsGivesTheWholeBrickToTheDial() {
-        val l = tachoLayout(3, 150f, 140f)
+        val l = tachoLayout(3, BrickSize.L, 150f, 140f)
         assertEquals(0, l.grid.shown)
         assertEquals(140f, l.side, 0.01f)
+    }
+
+    // The bug the owner saw: at 3×3 the 0.6 dial share left the rest strip under 96 dp, so nothing drew.
+    @Test fun squareFitsAColumnOfReadings() {
+        // 3×3 on a 2560x1440 unit: about 267 x 264 dp under the header
+        val l = tachoLayout(3, BrickSize.C3x3, 267f, 264f)
+        assertTrue(l.beside)
+        assertTrue("rest must draw at 3x3", l.grid.shown >= 1)
+        assertEquals(1, l.grid.columns)
+    }
+
+    @Test fun fourByTwoStacksAtMostTwoLines() {
+        // 4×2: about 372 x 154 dp under the header
+        val l = tachoLayout(3, BrickSize.C4x2, 372f, 154f)
+        assertEquals(1, l.grid.columns)
+        assertTrue(l.grid.rows <= 2)
+        assertEquals(2, l.grid.shown)
+    }
+
+    @Test fun fourByThreeGivesUpToFourRows() {
+        // 4×3 (M): about 372 x 264 dp under the header
+        val l = tachoLayout(5, BrickSize.M, 372f, 264f)
+        assertEquals(1, l.grid.columns)
+        assertEquals(4, l.grid.rows)
+        assertEquals(4, l.grid.shown)
     }
 
     @Test fun gridShowsInOrderAsManyAsFit() {
@@ -90,10 +116,10 @@ class TachometerTest {
     }
 
     @Test fun neverClipsAtAnyAllowedSize() {
-        for (w in 100..1000 step 37) for (h in 80..900 step 41) for (n in 0..5) {
-            val l = tachoLayout(n, w.toFloat(), h.toFloat())
-            assertTrue("$w $h $n", l.side > 0f && l.side <= minOf(w, h) + 0.01f)
-            assertTrue("$w $h $n", l.grid.shown <= n)
+        for (s in BrickSize.entries) for (w in 100..1000 step 37) for (h in 80..900 step 41) for (n in 0..5) {
+            val l = tachoLayout(n, s, w.toFloat(), h.toFloat())
+            assertTrue("$s $w $h $n", l.side > 0f && l.side <= minOf(w, h) + 0.01f)
+            assertTrue("$s $w $h $n", l.grid.shown <= n)
         }
     }
 }

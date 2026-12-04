@@ -332,4 +332,10 @@
     <string name="bricks_climate_key_seat_heat">座椅加热</string>
     <string name="bricks_climate_key_seat_vent">座椅通风</string>
     <string name="bricks_climate_key_not_equipped">本车未配备</string>
+    <string name="bricks_set_dial">表盘样式</string>
+    <string name="bricks_dial_classic">经典</string>
+    <string name="bricks_dial_minimal">极简</string>
+    <string name="bricks_dial_arc">弧形</string>
+    <string name="bricks_dial_gauge">渐变</string>
+    <string name="bricks_dial_neon">霓虹</string>
 </resources>

@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -54,6 +56,7 @@ import com.bydmate.app.ui.theme.SkinState
 import com.bydmate.bricks.BrickInstance
 import com.bydmate.bricks.BrickSettings
 import com.bydmate.bricks.BrickSize
+import com.bydmate.bricks.BrickTypeSpec
 import com.bydmate.bricks.BrickTypes
 import com.bydmate.bricks.MetricValue
 import com.bydmate.bricks.Metrics
@@ -92,6 +95,7 @@ internal fun SettingsPanel(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
     others: () -> List<BrickInstance> = { emptyList() },
+    onDesign: (String) -> Unit = {},
 ) {
     val p = SkinState.palette
     val size = sizeOf(instance.rect) ?: BrickSize.M
@@ -108,6 +112,10 @@ internal fun SettingsPanel(
                 // The clock and the weather draw no caption, so they have no caption field.
                 if (instance.typeId != BrickTypes.CLOCK && instance.typeId != BrickTypes.WEATHER) {
                     item(key = "title") { TitleField(instance, onChange) }
+                }
+                // The dial faces: only the tacho bricks offer more than one design (ruling: owner wants variants).
+                if (spec != null && spec.designs.size > 1) {
+                    item(key = "design") { DesignField(instance, spec, onDesign) }
                 }
                 when {
                     instance.typeId == BrickTypes.SINGLE -> singleMetricItems(instance, isPhev, leopard5, size, onChange)
@@ -173,6 +181,27 @@ private fun TitleField(instance: BrickInstance, onChange: (BrickSettings) -> Uni
         SkinField(text, placeholder = default) {
             text = it.take(TITLE_MAX)
             onChange(SettingsOps.setTitle(instance.settings, text))
+        }
+    }
+}
+
+/** «Вид циферблата»: the dial face of a tacho brick, as a row of chips; the current one in the accent. */
+@OptIn(ExperimentalLayoutApi::class) // FlowRow
+@Composable
+private fun DesignField(instance: BrickInstance, spec: BrickTypeSpec, onDesign: (String) -> Unit) {
+    val current = instance.designId
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        SectionTitle(stringResource(R.string.bricks_set_dial))
+        FlowRow(
+            Modifier.fillMaxWidth().padding(start = 52.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            for (d in spec.designs) {
+                EditTextKey(stringResource(dialDesignNameRes(d.id)), accent = d.id == current) {
+                    if (d.id != current) onDesign(d.id)
+                }
+            }
         }
     }
 }

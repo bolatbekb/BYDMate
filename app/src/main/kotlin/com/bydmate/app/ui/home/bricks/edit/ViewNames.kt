@@ -3,6 +3,10 @@ package com.bydmate.app.ui.home.bricks.edit
 import androidx.annotation.StringRes
 import com.bydmate.app.R
 import com.bydmate.bricks.Collect
+import com.bydmate.bricks.DIAL_ARC
+import com.bydmate.bricks.DIAL_GAUGE
+import com.bydmate.bricks.DIAL_MINIMAL
+import com.bydmate.bricks.DIAL_NEON
 import com.bydmate.bricks.MetricGroup
 import com.bydmate.bricks.VIEW_BAR
 import com.bydmate.bricks.VIEW_GAUGE
@@ -23,6 +27,16 @@ internal fun viewNameRes(view: String): Int = when (view) {
     VIEW_RING -> R.string.bricks_view_ring
     VIEW_TACHO -> R.string.bricks_view_tacho
     else -> R.string.bricks_view_number
+}
+
+/** The name of a dial face on its chip; an unknown design is the classic one. */
+@StringRes
+internal fun dialDesignNameRes(design: String): Int = when (design) {
+    DIAL_MINIMAL -> R.string.bricks_dial_minimal
+    DIAL_ARC -> R.string.bricks_dial_arc
+    DIAL_GAUGE -> R.string.bricks_dial_gauge
+    DIAL_NEON -> R.string.bricks_dial_neon
+    else -> R.string.bricks_dial_classic
 }
 
 /** The header of a metric group in the single brick's list: its brick's title; DRIVE is «Движение». */

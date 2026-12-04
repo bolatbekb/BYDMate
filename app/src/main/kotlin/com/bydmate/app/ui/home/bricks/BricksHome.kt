@@ -380,6 +380,11 @@ fun BricksHome(
                                             it.apply(EditOps.updateSettings(it.current, it.page, panelBrick.id, next))
                                         }
                                     },
+                                    onDesign = { design ->
+                                        session = session?.let {
+                                            it.apply(EditOps.updateDesign(it.current, it.page, panelBrick.id, design))
+                                        }
+                                    },
                                     onClose = { settingsFor = null },
                                     modifier = Modifier.align(Alignment.CenterEnd).width(panelW).fillMaxHeight()
                                         .padding(GAP / 2),

@@ -54,6 +54,15 @@ object BrickTypes {
 
     private val standard = listOf(DesignSpec(STANDARD_DESIGN))
 
+    /** The dial faces a tachometer brick offers; the first is the classic ticked one ([STANDARD_DESIGN]). */
+    private val dials = listOf(
+        DesignSpec(STANDARD_DESIGN),
+        DesignSpec(DIAL_MINIMAL),
+        DesignSpec(DIAL_ARC),
+        DesignSpec(DIAL_GAUGE),
+        DesignSpec(DIAL_NEON),
+    )
+
     private fun keys(prefix: String) = Metrics.ALL.map { it.key }.filter { it.startsWith("$prefix.") }
 
     @Suppress("LongParameterList") // a private catalog builder, defaults for views and phevOnly
@@ -76,7 +85,8 @@ object BrickTypes {
         catalog: CatalogGroup,
         views: Map<String, String>,
         phevOnly: Boolean = false,
-    ) = BrickTypeSpec(id, metrics, metrics, standard, catalog, phevOnly, defaultViews = views)
+        designs: List<DesignSpec> = standard,
+    ) = BrickTypeSpec(id, metrics, metrics, designs, catalog, phevOnly, defaultViews = views)
 
     private fun plain(id: String, catalog: CatalogGroup, sizes: List<BrickSize> = BrickSize.entries) =
         BrickTypeSpec(id, emptyList(), emptyList(), standard, catalog, sizes = sizes)
@@ -114,15 +124,18 @@ object BrickTypes {
             listOf("speed", "gear", "mode", "power", "split", "motorTempF", "motorTempR", "accel", "brake"),
             mapOf("speed" to "graph15", "split" to "bar", "accel" to "bar", "brake" to "bar"),
         ),
-        fixed(SPEEDO, listOf("drive.speed", "drive.gear", "drive.mode"), CatalogGroup.CAR, mapOf("drive.speed" to VIEW_TACHO)),
+        fixed(
+            SPEEDO, listOf("drive.speed", "drive.gear", "drive.mode"), CatalogGroup.CAR,
+            mapOf("drive.speed" to VIEW_TACHO), designs = dials,
+        ),
         fixed(
             ENGINE, listOf("phev.rpm", "phev.coolant", "phev.fuelTrip", "phev.fuelWeek"), CatalogGroup.PHEV,
-            mapOf("phev.rpm" to VIEW_TACHO), phevOnly = true,
+            mapOf("phev.rpm" to VIEW_TACHO), phevOnly = true, designs = dials,
         ),
         fixed(
             MOTORS,
             listOf("drive.rpmFront", "drive.rpmRear", "drive.motorTempF", "drive.motorTempR", "drive.invTempF", "drive.invTempR"),
-            CatalogGroup.CAR, mapOf("drive.rpmFront" to VIEW_TACHO),
+            CatalogGroup.CAR, mapOf("drive.rpmFront" to VIEW_TACHO), designs = dials,
         ),
         group(TYRES, "tyre", CatalogGroup.CAR, listOf("pressure", "temp")),
         group(BODY, "body", CatalogGroup.CAR, listOf("lock", "doors", "trunk", "frunk", "windows", "sunroof", "hood")),

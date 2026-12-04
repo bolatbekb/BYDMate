@@ -3,6 +3,16 @@ package com.bydmate.bricks
 const val LAYOUT_VERSION = 2
 const val STANDARD_DESIGN = "standard"
 
+/**
+ * The dial designs a tachometer brick (speedo / engine / motors) may wear; [STANDARD_DESIGN] is the
+ * classic ticked face. Any other brick knows only [STANDARD_DESIGN]. See the dial renderer in
+ * `ui/home/bricks/Tachometer.kt` and the picker in the edit settings panel.
+ */
+const val DIAL_MINIMAL = "dialMinimal"
+const val DIAL_ARC = "dialArc"
+const val DIAL_GAUGE = "dialGauge"
+const val DIAL_NEON = "dialNeon"
+
 data class CellRect(val col: Int, val row: Int, val w: Int, val h: Int)
 
 /** Ten sizes by area (M before 3x4 on equal area); "C" = cells, w columns x h rows. */

@@ -103,6 +103,9 @@ object EditOps {
 
     fun updateSettings(layout: BrickLayout, page: Int, id: String, settings: BrickSettings): BrickLayout =
         layout.mapBrick(page, id) { it.copy(settings = settings) }
+
+    fun updateDesign(layout: BrickLayout, page: Int, id: String, designId: String): BrickLayout =
+        layout.mapBrick(page, id) { it.copy(designId = designId) }
 }
 
 /** The rect of [s] that keeps the [anchor] corner of this one. */

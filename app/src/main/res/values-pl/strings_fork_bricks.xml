@@ -332,4 +332,10 @@
     <string name="bricks_climate_key_seat_heat">Fotel</string>
     <string name="bricks_climate_key_seat_vent">Wentylacja</string>
     <string name="bricks_climate_key_not_equipped">Brak w tym aucie</string>
+    <string name="bricks_set_dial">Styl tarczy</string>
+    <string name="bricks_dial_classic">Klasyczny</string>
+    <string name="bricks_dial_minimal">Minimalny</string>
+    <string name="bricks_dial_arc">Łuk</string>
+    <string name="bricks_dial_gauge">Gradient</string>
+    <string name="bricks_dial_neon">Neon</string>
 </resources>

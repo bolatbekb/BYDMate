@@ -184,7 +184,8 @@ internal fun GroupBody(instance: BrickInstance, spec: BrickTypeSpec, values: Map
             size.shape == SizeShape.ROW ->
                 RowGroup(lay, lay.graph?.let { groupView(s, spec, it, size) }, values, s, maxHeight.value, tick)
             dial != null -> TachoGroup(
-                instance.typeId, dial, shownKeys, values, s, GroupCtx(spec, size, tick), maxWidth.value, maxHeight.value,
+                instance.typeId, dial, shownKeys, values, s,
+                GroupCtx(spec, size, tick, instance.designId), maxWidth.value, maxHeight.value,
             )
             else -> Column(Modifier.fillMaxSize()) {
                 BrickHeader(s.title ?: stringResource(brickTitleRes(instance.typeId)), lay.hidden)
@@ -206,8 +207,8 @@ internal fun heroTacho(hero: String?, s: BrickSettings, spec: BrickTypeSpec, siz
     return Tacho.scale(hero)?.let { HeroDial(hero, it) }
 }
 
-/** What every cell of a group needs from its brick: the type, the size and the graph ticker. */
-private data class GroupCtx(val spec: BrickTypeSpec, val size: BrickSize, val tick: State<Long>?)
+/** What every cell of a group needs from its brick: the type spec, the size, the graph ticker and the dial design. */
+private data class GroupCtx(val spec: BrickTypeSpec, val size: BrickSize, val tick: State<Long>?, val design: String)
 
 /**
  * A group whose hero is a dial: under the title, the dial in a square at the left (wide body) or the top
@@ -227,10 +228,10 @@ private fun TachoGroup(
     hDp: Float,
 ) {
     val rest = enabled.filter { it != dial.key }
-    val plan = tachoLayout(rest.size, wDp, hDp - HEADER_DP)
+    val plan = tachoLayout(rest.size, ctx.size, wDp, hDp - HEADER_DP)
     val shown = rest.take(plan.grid.shown)
     val gauge: @Composable (Modifier) -> Unit = { m ->
-        Tachometer(dial.key, values[dial.key], dial.scale, m, s.thresholds[dial.key])
+        Tachometer(dial.key, values[dial.key], dial.scale, m, s.thresholds[dial.key], ctx.design)
     }
     Column(Modifier.fillMaxSize()) {
         BrickHeader(s.title ?: stringResource(brickTitleRes(typeId)), rest.size - shown.size)
