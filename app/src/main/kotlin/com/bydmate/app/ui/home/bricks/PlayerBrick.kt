@@ -99,10 +99,13 @@ internal fun playerParts(size: BrickSize): PlayerParts = when (size) {
 @Composable
 fun PlayerBrick(instance: BrickInstance, deps: BrickDeps) {
     val np = deps.music.value
-    val parts = playerParts(sizeOf(instance.rect) ?: BrickSize.M)
+    val size = sizeOf(instance.rect) ?: BrickSize.M
+    val parts = playerParts(size)
     val open = openSourceTap(np.hasTrack) { deps.controls.openSource() }
     BrickCard {
-        if (!parts.art) {
+        if (size == BrickSize.C4x2) {
+            CompactPlayer(np, deps, open)
+        } else if (!parts.art) {
             Row(
                 Modifier.fillMaxSize().padding(14.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -149,6 +152,80 @@ fun PlayerBrick(instance: BrickInstance, deps: BrickDeps) {
                 }
             }
         }
+    }
+}
+
+/**
+ * The compact 4×2 player (owner): an equalizer animation in place of the cover, two lines — the artist (band)
+ * over the song title — and small transport keys; no «Сейчас играет» label.
+ */
+@Composable
+private fun CompactPlayer(np: NowPlaying, deps: BrickDeps, open: Modifier) {
+    Column(Modifier.fillMaxSize().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(
+            Modifier.fillMaxWidth().weight(1f),
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            ArtEqualizer(np.isPlaying && np.hasTrack, Modifier.fillMaxHeight().aspectRatio(1f))
+            CompactText(np, Modifier.weight(1f).fillMaxHeight().then(open))
+        }
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            PlayerButton(Icons.Rounded.SkipPrevious, stringResource(R.string.bricks_prev), 28.dp, deps.controls::previous)
+            PlayPause(np, deps, 40.dp)
+            PlayerButton(Icons.Rounded.SkipNext, stringResource(R.string.bricks_next), 28.dp, deps.controls::next)
+        }
+    }
+}
+
+/** A square of equalizer bars filling the cover's slot; they dance while [playing], else rest low. */
+@Composable
+private fun ArtEqualizer(playing: Boolean, modifier: Modifier) {
+    val p = SkinState.palette
+    val t by rememberInfiniteTransition(label = "arteq").animateFloat(
+        0f, EQ_SPAN, infiniteRepeatable(tween(EQ_SPAN_MS, easing = LinearEasing)), label = "arteqT",
+    )
+    Box(modifier, contentAlignment = Alignment.Center) {
+        Canvas(Modifier.fillMaxSize(0.66f)) {
+            val bars = 5
+            val slot = size.width / bars
+            val bar = slot * 0.58f
+            for (i in 0 until bars) {
+                val f = (if (playing) eqLevel(i % 4, t) else EQ_REST).coerceIn(0.12f, 1f)
+                val h = size.height * f
+                drawRoundRect(
+                    p.accentGreen, Offset(i * slot + (slot - bar) / 2f, size.height - h),
+                    Size(bar, h), CornerRadius(bar / 2f),
+                )
+            }
+        }
+    }
+}
+
+/** Two lines for the compact player: the artist (band) over the song title. */
+@Composable
+private fun CompactText(np: NowPlaying, modifier: Modifier) {
+    val p = SkinState.palette
+    Column(modifier, verticalArrangement = Arrangement.Center) {
+        if (np.title == null) {
+            FitText(
+                text = stringResource(R.string.bricks_no_music),
+                style = brickText(p.textMuted, FontWeight.Bold), maxSize = 26f, minSize = 15f, modifier = Modifier,
+            )
+            return@Column
+        }
+        np.artist?.let {
+            FitText(text = it, style = brickText(p.textSecondary, FontWeight.Medium), maxSize = 22f, minSize = 12f, modifier = Modifier)
+            Spacer(Modifier.height(3.dp))
+        }
+        FitText(
+            text = np.title.orEmpty(),
+            style = brickText(p.textPrimary, FontWeight.Bold), maxSize = 28f, minSize = 15f, modifier = Modifier,
+        )
     }
 }
 
