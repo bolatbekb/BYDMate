@@ -1,5 +1,6 @@
 package com.bydmate.app.ui.settings
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -14,6 +15,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -28,6 +30,7 @@ import com.bydmate.app.ui.components.AppAlertDialog
 import com.bydmate.app.ui.skin.Text
 import com.bydmate.app.ui.skin.TextButton
 import com.bydmate.app.ui.theme.AccentGreen
+import com.bydmate.app.ui.theme.CardBorder
 import com.bydmate.app.ui.theme.CardSurface
 import com.bydmate.app.ui.theme.CardSurfaceElevated
 import com.bydmate.app.ui.theme.TextPrimary
@@ -103,7 +106,15 @@ internal fun FidScanBlock() {
     if (showSkipped) {
         list?.let { FidScanSkippedDialog(it.skipped) { showSkipped = false } }
     }
+    // One framed block (thin border) below «Сохранить каталог fid'ов»: list → record → zip → clear.
     SettingDivider()
+    Column(
+        Modifier
+            .padding(vertical = 10.dp)
+            .fillMaxWidth()
+            .border(1.dp, CardBorder, RoundedCornerShape(12.dp))
+            .padding(horizontal = 12.dp, vertical = 2.dp),
+    ) {
     SettingActionRow(
         title = stringResource(R.string.fork_fidscan_list_title),
         buttonLabel = stringResource(R.string.fork_fidscan_list_button),
@@ -177,6 +188,7 @@ internal fun FidScanBlock() {
     )
     status.clearInfo?.let { SettingHint(text = it) }
     status.clearError?.let { SettingHint(text = it) }
+    }
 }
 
 @Composable

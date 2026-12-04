@@ -224,6 +224,11 @@ app/src/main/kotlin/com/bydmate/app/data/repository/PlaceRepository.kt
 app/src/main/kotlin/com/bydmate/app/data/repository/SettingsRepository.kt
 app/src/main/kotlin/com/bydmate/app/data/repository/TripRepository.kt
 app/src/main/kotlin/com/bydmate/app/data/settings/TimezoneLock.kt
+app/src/main/kotlin/com/bydmate/app/data/setup/AndroidSetupPresetRuntime.kt
+app/src/main/kotlin/com/bydmate/app/data/setup/SetupPreset.kt
+app/src/main/kotlin/com/bydmate/app/data/setup/SetupPresetApplier.kt
+app/src/main/kotlin/com/bydmate/app/data/setup/SetupPresetCodec.kt
+app/src/main/kotlin/com/bydmate/app/data/setup/SetupPresetFiles.kt
 app/src/main/kotlin/com/bydmate/app/data/telegram/PowerOffArmState.kt
 app/src/main/kotlin/com/bydmate/app/data/telegram/PowerOffArmer.kt
 app/src/main/kotlin/com/bydmate/app/data/telegram/ReportField.kt
@@ -502,6 +507,8 @@ app/src/main/kotlin/com/bydmate/app/ui/settings/SettingsService.kt
 app/src/main/kotlin/com/bydmate/app/ui/settings/SettingsSplit.kt
 app/src/main/kotlin/com/bydmate/app/ui/settings/SettingsViewModel.kt
 app/src/main/kotlin/com/bydmate/app/ui/settings/SettingsWidgetDisplay.kt
+app/src/main/kotlin/com/bydmate/app/ui/settings/SetupPresetDialogs.kt
+app/src/main/kotlin/com/bydmate/app/ui/settings/SetupPresetLabels.kt
 app/src/main/kotlin/com/bydmate/app/ui/settings/SpoilerDiagnostics.kt
 app/src/main/kotlin/com/bydmate/app/ui/settings/SteeringHeatDiagnostics.kt
 app/src/main/kotlin/com/bydmate/app/ui/settings/SteeringKeyLearner.kt
@@ -611,6 +618,7 @@ app/src/main/kotlin/com/bydmate/app/voice/VoiceLangPack.kt
 app/src/main/kotlin/com/bydmate/app/voice/VoiceLanguage.kt
 app/src/main/kotlin/com/bydmate/app/voice/VoiceModelDownloads.kt
 app/src/main/kotlin/com/bydmate/app/voice/VoiceNormalizer.kt
+app/src/main/kotlin/com/bydmate/app/voice/VoiceOverlayText.kt
 app/src/main/kotlin/com/bydmate/app/voice/VoicePhrase.kt
 app/src/main/kotlin/com/bydmate/app/voice/VoiceSamples.kt
 app/src/main/kotlin/com/bydmate/app/voice/VoiceSlots.kt

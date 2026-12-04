@@ -708,7 +708,6 @@ private fun DiagnosticsRows(state: SettingsUiState, viewModel: SettingsViewModel
             )
         }
     }
-    FidScanBlock() // fork: fid scan
     SettingDivider()
     SettingActionRow(
         title = stringResource(R.string.settings_fid_dump_button),
@@ -722,6 +721,7 @@ private fun DiagnosticsRows(state: SettingsUiState, viewModel: SettingsViewModel
             text = state.fidDumpStatus!!,
         )
     }
+    FidScanBlock() // fork: fid scan — framed block below the fid catalogue
 }
 
 /** «Проверка HUD»: about 90 s of test hints on the glass; the recorded log and a video of the
