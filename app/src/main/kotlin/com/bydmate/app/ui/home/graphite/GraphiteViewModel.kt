@@ -15,8 +15,9 @@ import com.bydmate.app.fork.ledger.data.LedgerRepository
 import com.bydmate.app.fork.mycar.MyCarSettings
 import com.bydmate.app.fork.range.ConsumptionModel
 import com.bydmate.app.fork.range.ConsumptionStore
-import com.bydmate.app.fork.range.RangeEstimator
+import com.bydmate.app.fork.range.RangeCapacity
 import com.bydmate.app.fork.range.RangeLive
+import com.bydmate.app.fork.range.RangeProducer
 import com.bydmate.app.fork.range.forVariant
 import com.bydmate.app.fork.range.toConsumption
 import com.bydmate.app.fork.tank.TankCurveSource
@@ -211,14 +212,19 @@ class GraphiteViewModel @Inject constructor(
             ZonedDateTime.now(ZoneId.systemDefault()).minusDays(CONSUMPTION_WINDOW_DAYS).toInstant().toEpochMilli(),
             Long.MAX_VALUE,
         ),
-        batteryCapacityKwh,
-    ) { trips, capacity ->
+        // Variant B's capacity: the «Мой автомобиль» value when set, else unknown (RangeCapacity)
+        settings.observeString(SettingsRepository.KEY_BATTERY_CAPACITY)
+            .onEach { RangeLive.capacitySetting = it }
+            .map { RangeCapacity.resolve(it) }
+            .distinctUntilChanged(),
+        myCar.rangeVariant,
+    ) { trips, capacity, variant ->
         // getByDateRange is newest-first (ORDER BY start_ts DESC); fold oldest→newest so the EWMA
         // weights recent trips most.
-        RangeEstimator.fromTrips(trips.asReversed().map { it.toConsumption() }, capacity)
-            .also { consumptionStore.model = it; RangeLive.raw = it }
+        RangeProducer.produce(trips.asReversed().map { it.toConsumption() }, capacity, variant)
+            .also { consumptionStore.model = it.raw; RangeLive.raw = it.raw }
+            .shown
     }
-        .combine(myCar.rangeVariant) { raw, variant -> raw.forVariant(variant) }
         .flowOn(Dispatchers.Default)
         .stateIn(
             viewModelScope, SharingStarted.WhileSubscribed(5_000),

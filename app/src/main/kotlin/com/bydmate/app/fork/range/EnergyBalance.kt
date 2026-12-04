@@ -3,13 +3,19 @@ package com.bydmate.app.fork.range
 /**
  * Variant B of the fuel consumption — the energy balance. The engine both drives the car and charges the pack, so
  * the litres of a trip are spread over the km driven plus the km the battery gained (or minus the km it gave):
- * `kmFuel = distance + ΔE / kEv`, ΔE = (socEnd − socStart) % of the capacity. Every new-format trip counts —
- * a pure-electric one adds ≈0 to both sums, parked engine heating adds litres with ~0 km (the real winter cost).
+ * `kmFuel = distance + ΔE / kEv`, ΔE = (socEnd − socStart) % of the capacity. Every new-format trip that burned
+ * fuel counts; parked engine heating adds litres with ~0 km (the real winter cost).
  * Pure, fork-owned.
  */
 object EnergyBalance {
     /** Going back from the newest trip until this many km on fuel are summed. */
     const val WINDOW_KM = 400.0
+
+    /**
+     * Only trips that burned at least this much fuel count: an EV-only trip adds ≈0 km but its whole-% SOC noise
+     * (with the per-trip clamp) could only add km. Parked heating (litres at ~0 km) still counts.
+     */
+    const val MIN_FUEL_L = 0.05
 
     /** [lPerKm] null = unknown; [kmFuel] = the km on fuel behind it (its confidence). */
     data class Result(val lPerKm: Double?, val kmFuel: Double)
@@ -43,7 +49,7 @@ object EnergyBalance {
     /** (litres, km on fuel) of every usable trip, lazily in the given order. */
     private fun samples(trips: List<TripConsumption>, capacityKwh: Double, kEv: Double): Sequence<Pair<Double, Double>> =
         trips.asSequence().mapNotNull { t ->
-            val l = t.fuelLiters?.takeIf { it.isFinite() && it >= 0.0 }
+            val l = t.fuelLiters?.takeIf { it.isFinite() && it >= MIN_FUEL_L }
             val km = kmFuel(t, capacityKwh, kEv)?.takeIf { it.isFinite() }
             if (l != null && km != null) l to km else null
         }

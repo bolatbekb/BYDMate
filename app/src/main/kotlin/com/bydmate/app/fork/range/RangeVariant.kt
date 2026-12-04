@@ -20,8 +20,26 @@ fun ConsumptionModel.forVariant(v: RangeVariant): ConsumptionModel = when (v) {
 
 /** The producer's one step: fold the trips (oldest→newest) and pick the variant every consumer gets. */
 object RangeProducer {
+    /** [raw] = both variants (what is stored), [shown] = what every consumer gets. */
+    data class Output(val raw: ConsumptionModel, val shown: ConsumptionModel)
+
+    fun produce(trips: List<TripConsumption>, capacityKwh: Double?, variant: RangeVariant): Output {
+        val raw = RangeEstimator.fromTrips(trips, capacityKwh)
+        return Output(raw, raw.forVariant(variant))
+    }
+
     fun model(trips: List<TripConsumption>, capacityKwh: Double?, variant: RangeVariant): ConsumptionModel =
-        RangeEstimator.fromTrips(trips, capacityKwh).forVariant(variant)
+        produce(trips, capacityKwh, variant).shown
+}
+
+/**
+ * The battery capacity Variant B uses, the same in the home, the «Мой автомобиль» table and the trip log: the
+ * «Мой автомобиль» value when it is set (a positive number), else unknown. Not the app's 72.9 default, and not
+ * the live reading's capacity — on this head unit that is the same setting with the same default filled in.
+ */
+object RangeCapacity {
+    fun resolve(settingRaw: String?): Double? =
+        settingRaw?.trim()?.replace(',', '.')?.toDoubleOrNull()?.takeIf { it.isFinite() && it > 0.0 }
 }
 
 /**
@@ -31,6 +49,9 @@ object RangeProducer {
 object RangeLive {
     @Volatile var raw: ConsumptionModel? = null
     @Volatile var reservePct: Int = DEFAULT_RESERVE_PCT
+
+    /** The raw «Мой автомобиль» battery setting as last observed (null = unset or not read yet). */
+    @Volatile var capacitySetting: String? = null
 
     const val DEFAULT_RESERVE_PCT = 18
 }

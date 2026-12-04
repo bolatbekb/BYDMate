@@ -1,6 +1,7 @@
 package com.bydmate.app.fork.range
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Test
 
@@ -39,5 +40,23 @@ class RangeVariantTest {
         assertEquals(15.0, a.iceKmSeen, 1e-9)
         assertEquals(0.075, b.lPerKm!!, 1e-9)
         assertEquals(40.0, b.iceKmSeen, 1e-9)
+    }
+
+    @Test fun producerKeepsTheRawModelForTheStore() {
+        val trips = listOf(TripConsumption(100.0, 20.0, 0.0, 0.0, 80, 30), TripConsumption(20.0, null, 3.0, 15.0, 50, 60))
+        val out = RangeProducer.produce(trips, 40.0, RangeVariant.B)
+        assertEquals(0.20, out.raw.lPerKm!!, 1e-9)
+        assertEquals(0.075, out.raw.lPerKmB!!, 1e-9)
+        assertEquals(0.075, out.shown.lPerKm!!, 1e-9)
+    }
+
+    /** B's capacity: the «Мой автомобиль» value when set, else unknown — never a silent default. */
+    @Test fun capacityFromSettingOnly() {
+        assertEquals(40.0, RangeCapacity.resolve("40")!!, 0.0)
+        assertEquals(18.3, RangeCapacity.resolve(" 18,3 ")!!, 1e-9)
+        assertNull(RangeCapacity.resolve(null))
+        assertNull(RangeCapacity.resolve(""))
+        assertNull(RangeCapacity.resolve("0"))
+        assertNull(RangeCapacity.resolve("abc"))
     }
 }

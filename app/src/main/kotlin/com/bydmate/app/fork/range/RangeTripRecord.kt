@@ -34,6 +34,9 @@ data class RangeTripStart(val startMs: Long, val soc: Int?, val comparison: Rang
  */
 object RangeTripRecord {
     const val KEEP_ROWS = 2000
+
+    /** The end reading counts as the trip's end only this close to the session's last seen moment. */
+    const val END_FRESH_MS = 2 * 60_000L
     const val CSV_HEADER = "end_ts,start_A_fuel_km,start_A_total_km,start_B_fuel_km,start_B_total_km," +
         "start_car_fuel_km,start_car_total_km,lPerKmA,lPerKmB,kwhPerKm,fact_km,fact_fuel_l,fact_dsoc,fact_dkwh,fact_hev_km"
 
@@ -41,6 +44,16 @@ object RangeTripRecord {
     fun factFields(f: TripFact): List<Pair<String, Any?>> = listOf(
         "| fact km" to f.km, "fuel" to f.fuelL, "dsoc" to f.dsoc, "dkwh" to f.dkwh, "ev_km" to f.evKm, "hev_km" to f.hevKm,
     )
+
+    /**
+     * True when the reading at [readingAtMs] is the trip's own end: within [maxMs] of the session's [lastSeenMs].
+     * A trip closed at the next wake (sleep, boot, a gap) is not — its soc may follow an overnight charge.
+     */
+    fun endReadingFresh(readingAtMs: Long, lastSeenMs: Long?, maxMs: Long = END_FRESH_MS): Boolean =
+        lastSeenMs != null && readingAtMs > 0L && kotlin.math.abs(readingAtMs - lastSeenMs) <= maxMs
+
+    /** `late=1` on an end line whose reading came too late (its battery delta is then unknown). */
+    fun lateFields(late: Boolean): List<Pair<String, Any?>> = if (late) listOf("late" to 1) else emptyList()
 
     /** One CSV row; unknown values are empty fields; decimals with a dot. */
     fun csvRow(endMs: Long, start: RangeComparison?, raw: ConsumptionModel, fact: TripFact): String = listOf(

@@ -95,4 +95,14 @@ class EnergyBalanceTest {
         assertEquals(40.0, m.iceKmSeenB, 1e-9)
         assertEquals(0.20, m.lPerKm!!, 1e-9) // A: 3 L over 15 engine km
     }
+
+    /** Only trips that burned real fuel count: an EV-only trip (any battery noise) leaves B unchanged. */
+    @Test fun evOnlyTripDoesNotChangeB() {
+        val engine = trip(50.0, 4.0, 70, 70)
+        val base = EnergyBalance.estimate(listOf(engine), 40.0, 0.3)
+        val withEv = EnergyBalance.estimate(listOf(engine, trip(30.0, 0.0, 70, 69, hev = 0.0)), 40.0, 0.3)
+        val withTrace = EnergyBalance.estimate(listOf(engine, trip(30.0, 0.04, 70, 69, hev = 0.0)), 40.0, 0.3)
+        assertEquals(base, withEv)
+        assertEquals(base, withTrace)
+    }
 }

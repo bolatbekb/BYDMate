@@ -1,6 +1,8 @@
 package com.bydmate.app.fork.range
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertNull
 import org.junit.Test
 
@@ -64,5 +66,23 @@ class RangeTripRecordTest {
         assertNull(RangeTripRecord.decodeStart(null))
         assertNull(RangeTripRecord.decodeStart("x;1"))
         assertNull(RangeTripRecord.decodeStart("x;1;2;3;4;5;6;7;8;9;10"))
+    }
+
+    /** A trip closed at the next wake (sleep, boot, gap) must not take the morning soc as its end. */
+    @Test fun endReadingFreshness() {
+        assertTrue(RangeTripRecord.endReadingFresh(readingAtMs = 1_000_000L, lastSeenMs = 1_000_000L - 60_000L))
+        assertTrue(RangeTripRecord.endReadingFresh(readingAtMs = 1_000_000L, lastSeenMs = 1_000_000L - 120_000L))
+        assertFalse(RangeTripRecord.endReadingFresh(readingAtMs = 1_000_000L, lastSeenMs = 1_000_000L - 120_001L))
+        assertFalse(RangeTripRecord.endReadingFresh(readingAtMs = 40_000_000L, lastSeenMs = 1_000_000L))
+        assertFalse(RangeTripRecord.endReadingFresh(readingAtMs = 0L, lastSeenMs = 1_000_000L))
+        assertFalse(RangeTripRecord.endReadingFresh(readingAtMs = 1_000_000L, lastSeenMs = null))
+    }
+
+    @Test fun lateFactHasNoBatteryDelta() {
+        val f = TripFact.of(20.0, 3.0, 15.0, 50, null, 40.0)
+        val line = (RangeTripRecord.factFields(f) + RangeTripRecord.lateFields(late = true))
+            .joinToString(" ") { (k, v) -> "$k=${v ?: "-"}" }
+        assertEquals("| fact km=20.0 fuel=3.0 dsoc=- dkwh=- ev_km=5.0 hev_km=15.0 late=1", line)
+        assertEquals(emptyList<Pair<String, Any?>>(), RangeTripRecord.lateFields(late = false))
     }
 }

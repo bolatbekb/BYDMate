@@ -94,7 +94,6 @@ internal fun MyCarSection(vm: MyCarViewModel = hiltViewModel()) {
             }
             SettingDivider()
             RangeForecastBlock(
-                capacityText = battery,
                 reserveText = reserve,
                 tankText = tank,
                 hasFuelCar = driveKind == VehicleKind.HYBRID,

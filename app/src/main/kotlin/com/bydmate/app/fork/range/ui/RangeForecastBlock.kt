@@ -43,13 +43,12 @@ private const val RATE_W = 2.6f
  */
 @Composable
 fun RangeForecastBlock(
-    capacityText: String,
     reserveText: String,
     tankText: String,
     hasFuelCar: Boolean,
     vm: RangeForecastViewModel = hiltViewModel(),
 ) {
-    LaunchedEffect(capacityText, reserveText, tankText) { vm.setInputs(capacityText, reserveText, tankText) }
+    LaunchedEffect(reserveText, tankText) { vm.setInputs(reserveText, tankText) }
     val table by vm.table.collectAsStateWithLifecycle()
     val variant by vm.variant.collectAsStateWithLifecycle()
     val locale = LocalConfiguration.current.locales[0]

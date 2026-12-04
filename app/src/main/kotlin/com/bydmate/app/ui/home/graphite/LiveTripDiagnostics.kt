@@ -13,9 +13,9 @@ object LiveTripDiagnostics {
 
     /** The range forecast comparison CSV (one row per finished trip), next to the trip log. */
     private fun rangeCompareLines(): List<String> = runCatching {
-        val csv = com.bydmate.app.fork.range.RangeTripRecorder.current?.lines().orEmpty()
-        listOf("--- range forecast compare (fork, ${com.bydmate.app.fork.range.RangeTripRecorder.FILE}) ---") +
-            csv.ifEmpty { listOf("(no data)") }
+        val rec = com.bydmate.app.fork.range.RangeTripRecorder.current
+        val csv = rec?.lines().orEmpty()
+        listOf("--- range forecast compare (fork, ${rec?.fileName ?: "no recorder"}) ---") + csv.ifEmpty { listOf("(no data)") }
     }.getOrElse { listOf("--- range forecast compare (fork) ---", "(unavailable: ${it.javaClass.simpleName})") }
 
     fun lines(state: LiveTripState, log: List<String>, zone: ZoneId): List<String> = runCatching {
