@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fork: «О приложении» — ссылка на репозиторий форка и указание апстрима -->
+<resources>
+    <string name="fork_about_repo">Репозиторий проекта</string>
+    <string name="fork_about_based_on">Основано на BYDMate от AndyShaman</string>
+</resources>

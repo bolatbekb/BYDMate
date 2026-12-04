@@ -168,6 +168,8 @@ internal fun AppSection(state: SettingsUiState, viewModel: SettingsViewModel) {
         }
     }
 
+    // fork: donations are hidden in this fork — the About card below links to the fork's own repo instead
+    /*
     SectionHeader(text = stringResource(R.string.settings_donate_header))
     Card(
         shape = RoundedCornerShape(12.dp),
@@ -189,6 +191,7 @@ internal fun AppSection(state: SettingsUiState, viewModel: SettingsViewModel) {
             }
         }
     }
+    */
 
     SectionHeader(text = stringResource(R.string.settings_about_header))
     Card(
@@ -201,11 +204,21 @@ internal fun AppSection(state: SettingsUiState, viewModel: SettingsViewModel) {
             modifier = Modifier.padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Text(stringResource(R.string.settings_copyright), color = TextSecondary, fontSize = 14.sp)
+            // fork: this fork links to its own repo first, and credits AndyShaman's as the upstream it is based on
             Text(
-                text = "github.com/AndyShaman/BYDMate",
+                text = stringResource(R.string.fork_about_repo),
                 color = AccentBlue,
                 fontSize = 14.sp,
+                textDecoration = TextDecoration.Underline,
+                modifier = Modifier.clickable {
+                    context.startActivity(Intent(Intent.ACTION_VIEW,
+                        Uri.parse("https://github.com/bolatbekb/BYDMate")))
+                }
+            )
+            Text(
+                text = stringResource(R.string.fork_about_based_on),
+                color = TextSecondary,
+                fontSize = 12.sp,
                 textDecoration = TextDecoration.Underline,
                 modifier = Modifier.clickable {
                     context.startActivity(Intent(Intent.ACTION_VIEW,

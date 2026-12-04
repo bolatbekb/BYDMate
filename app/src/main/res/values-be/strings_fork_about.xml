@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fork: About — link to the fork repo and credit to the upstream -->
+<resources>
+    <string name="fork_about_repo">Рэпазіторый праекта</string>
+    <string name="fork_about_based_on">Заснавана на BYDMate ад AndyShaman</string>
+</resources>
