@@ -68,6 +68,7 @@ app/src/main/kotlin/com/bydmate/app/data/automation/NetworkAvailableMonitor.kt
 app/src/main/kotlin/com/bydmate/app/data/automation/OneShotTrigger.kt
 app/src/main/kotlin/com/bydmate/app/data/automation/PlaceGeometry.kt
 app/src/main/kotlin/com/bydmate/app/data/automation/PlaceMemory.kt
+app/src/main/kotlin/com/bydmate/app/data/automation/PowerOffWiperRule.kt
 app/src/main/kotlin/com/bydmate/app/data/automation/PowerStateRuleMigration.kt
 app/src/main/kotlin/com/bydmate/app/data/automation/RouteNavigatorUris.kt
 app/src/main/kotlin/com/bydmate/app/data/automation/RuleDraftValidator.kt
@@ -265,6 +266,7 @@ app/src/main/kotlin/com/bydmate/app/data/vehicle/VehicleApiImpl.kt
 app/src/main/kotlin/com/bydmate/app/data/vehicle/VehicleWriteError.kt
 app/src/main/kotlin/com/bydmate/app/data/vehicle/WindowChannelRouter.kt
 app/src/main/kotlin/com/bydmate/app/data/vehicle/WindowChannelStore.kt
+app/src/main/kotlin/com/bydmate/app/data/vehicle/WiperServiceChannel.kt
 app/src/main/kotlin/com/bydmate/app/data/vehicle/WriteAllowlist.kt
 app/src/main/kotlin/com/bydmate/app/data/vehicle/WriteLogGate.kt
 app/src/main/kotlin/com/bydmate/app/data/vehicle/WriteOutcome.kt
@@ -331,6 +333,7 @@ app/src/main/kotlin/com/bydmate/app/helper/dtc/TpmsWire.kt
 app/src/main/kotlin/com/bydmate/app/helper/offreport/OffReport.kt
 app/src/main/kotlin/com/bydmate/app/helper/offreport/OffReportRetry.kt
 app/src/main/kotlin/com/bydmate/app/helper/offreport/OffReportWire.kt
+app/src/main/kotlin/com/bydmate/app/helper/offreport/OffWiper.kt
 app/src/main/kotlin/com/bydmate/app/helper/offreport/PendingReports.kt
 app/src/main/kotlin/com/bydmate/app/helper/offreport/PowerOffAutomaton.kt
 app/src/main/kotlin/com/bydmate/app/helper/push/FidPushListeners.kt
@@ -409,6 +412,7 @@ app/src/main/kotlin/com/bydmate/app/service/LiveRange.kt
 app/src/main/kotlin/com/bydmate/app/service/LiveTelemetrySender.kt
 app/src/main/kotlin/com/bydmate/app/service/ServiceStartWorker.kt
 app/src/main/kotlin/com/bydmate/app/service/SessionPersistence.kt
+app/src/main/kotlin/com/bydmate/app/service/StarA11yReassert.kt
 app/src/main/kotlin/com/bydmate/app/service/TrackingService.kt
 app/src/main/kotlin/com/bydmate/app/service/UpdateApkCleanup.kt
 app/src/main/kotlin/com/bydmate/app/service/UpdateChecker.kt
