@@ -4,19 +4,31 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 
 /**
- * Shared temperature colouring for all fork home themes (graphite, cdrive, layers, kenwood, onkyo).
- * One source of truth so the thermometer reads the same everywhere.
+ * Shared temperature colouring for all fork home themes (graphite, cdrive, layers, kenwood, onkyo) and the
+ * «Моя панель» bricks. One source of truth so the thermometer reads the same everywhere.
  *
  * Each reading gets a continuous blue → green → red colour: cold is blue, hot is red, and each kind has its
  * own comfortable band that sits green in the middle — so the colour is calibrated to what is good for THAT
- * reading, not to one absolute scale. Battery comfort follows the BYD Blade (LFP) optimum (15–35 °C, charge
- * window −10…50 °C); cabin and outside use human comfort. A cold pack therefore reads blue (not red): it is
- * a thermometer, the «ice ≤ 3 °C» note still carries the hard warning.
+ * reading, not to one absolute scale. A cold pack therefore reads blue (not red): it is a thermometer, the
+ * «ice ≤ 3 °C» note still carries the hard warning.
+ *
+ * ── TUNING ─────────────────────────────────────────────────────────────────────
+ * Everything adjustable is in THIS file: the four numbers on each [TempKind] row and the gradient colour
+ * stops in [TempColors]. Nothing about temperature colour is hardcoded elsewhere. To retune one thermometer,
+ * edit the four °C numbers on its row:
+ *   • coldEnd            — fully blue at or below this °C;
+ *   • comfLow..comfHigh  — the green «comfortable» band;
+ *   • hotEnd             — fully red at or above this °C;
+ *   • in between the colour ramps through the [TempColors] gradient (blue → green → amber → red).
+ * To recolour every thermometer at once, edit [TempColors.stops].
  */
 enum class TempKind(val coldEnd: Int, val comfLow: Int, val comfHigh: Int, val hotEnd: Int) {
-    OUTSIDE(coldEnd = -15, comfLow = 12, comfHigh = 24, hotEnd = 40),
-    CABIN(coldEnd = 2, comfLow = 18, comfHigh = 25, hotEnd = 36),
-    BATTERY(coldEnd = -10, comfLow = 15, comfHigh = 35, hotEnd = 50),
+    OUTSIDE(coldEnd = -15, comfLow = 12, comfHigh = 24, hotEnd = 40), // outdoor weather: mild 12–24 is green
+    CABIN(coldEnd = 2, comfLow = 18, comfHigh = 25, hotEnd = 36), // cabin comfort 18–25
+    BATTERY(coldEnd = -10, comfLow = 15, comfHigh = 35, hotEnd = 50), // BYD Blade LFP optimum 15–35
+    MOTOR(coldEnd = 10, comfLow = 40, comfHigh = 95, hotEnd = 118), // motor + inverter: operating 40–95
+    COOLANT(coldEnd = 20, comfLow = 80, comfHigh = 100, hotEnd = 114), // engine coolant: warmed-up 80–100
+    TYRE(coldEnd = -5, comfLow = 10, comfHigh = 45, hotEnd = 80), // tyre: normal 10–45
 }
 
 /** Position of a reading on its thermometer (coldEnd..hotEnd), 0..1 — for a bar fill. */

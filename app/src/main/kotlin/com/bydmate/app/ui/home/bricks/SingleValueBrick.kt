@@ -138,7 +138,7 @@ private fun SingleView(
     val text = metricText(key, v)
     val sample = widestSample(def)?.let { metricText(key, it) }
     val fitTo = widerMask(splitValue(text).first, sample?.let { splitValue(it).first })
-    val valueColor = toneColor(valueTone(key, instance.settings.thresholds[key], v, BricksHomeSettings.colorful)) ?: p.textPrimary
+    val valueColor = metricColor(key, instance.settings.thresholds[key], v, BricksHomeSettings.colorful) ?: p.textPrimary
     val gaugeColor = alert ?: p.accentGreen
     val num = (v as? MetricValue.Num)?.v
     when (view) {

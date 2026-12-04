@@ -1,41 +1,49 @@
 package com.bydmate.app.ui.home.bricks
 
+import com.bydmate.app.ui.home.common.TempKind
+import com.bydmate.bricks.MetricValue.Multi
 import com.bydmate.bricks.MetricValue.Num
 import com.bydmate.bricks.MetricValue.Span
-import com.bydmate.bricks.Thresholds
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ValueToneTest {
-    @Test fun ruleWins() {
-        val t = Thresholds(30.0, 40.0)
-        assertNull(valueTone("climate.outside", t, Num(-10.0), true))
-        assertEquals(Tone.WARN, valueTone("climate.outside", t, Num(31.0), true))
-        assertEquals(Tone.ALARM, valueTone("climate.outside", t, Num(41.0), true))
+    @Test fun tempKindMapping() {
+        assertEquals(TempKind.OUTSIDE, tempKindOf("climate.outside"))
+        assertEquals(TempKind.CABIN, tempKindOf("climate.inside"))
+        assertEquals(TempKind.BATTERY, tempKindOf("bat.temp"))
+        assertEquals(TempKind.MOTOR, tempKindOf("drive.motorTempF"))
+        assertEquals(TempKind.MOTOR, tempKindOf("drive.invTempR"))
+        assertEquals(TempKind.COOLANT, tempKindOf("phev.coolant"))
+        assertEquals(TempKind.TYRE, tempKindOf("tyre.temp"))
+        assertNull(tempKindOf("bat.soc"))
     }
 
-    @Test fun emptyRuleIsNoRule() {
-        assertEquals(Tone.COLD, valueTone("climate.outside", Thresholds(null, null), Num(-10.0), true))
+    @Test fun nonTemperatureOrEmptyHasNoThermometerColour() {
+        assertNull(tempMetricColor("bat.soc", Num(55.0)))
+        assertNull(tempMetricColor("climate.outside", null))
     }
 
-    @Test fun scaleWithoutRule() {
-        assertEquals(Tone.HOT, valueTone("bat.temp", null, Span(20.0, 30.0, 46.0), true))
-        assertEquals(Tone.WARM, valueTone("climate.outside", null, Num(30.0), true))
-        assertNull(valueTone("climate.outside", null, Num(20.0), true))
+    @Test fun coldReadsBlueHotReadsRed() {
+        val cold = tempMetricColor("climate.outside", Num(-10.0))!!
+        val hot = tempMetricColor("climate.outside", Num(38.0))!!
+        assertTrue("cold is bluer", cold.blue > hot.blue)
+        assertTrue("hot is redder", hot.red > cold.red)
     }
 
-    @Test fun switchOff() {
-        assertNull(valueTone("climate.outside", null, Num(-10.0), false))
-        assertEquals(Tone.ALARM, valueTone("climate.outside", Thresholds(30.0, 40.0), Num(41.0), false))
+    @Test fun spanColoursByTheReadingFurthestFromComfort() {
+        // bat.temp 20 / 30 / 46: 46 °C is furthest from the 15–35 comfort band → red side.
+        val hot = tempMetricColor("bat.temp", Span(20.0, 30.0, 46.0))!!
+        val comfortable = tempMetricColor("bat.temp", Num(25.0))!!
+        assertTrue(hot.red > comfortable.red)
     }
 
-    @Test fun noScaleKey() {
-        assertNull(valueTone("bat.soc", null, Num(5.0), true))
-    }
-
-    @Test fun multiIgnoresRule() {
-        val tyres = com.bydmate.bricks.MetricValue.Multi(listOf(20.0, 85.0, null, 30.0))
-        assertEquals(Tone.HOT, valueTone("tyre.temp", Thresholds(50.0, 70.0), tyres, true))
+    @Test fun multiColoursByTheExtreme() {
+        // tyres 20 / 85 / — / 30: the 85 °C tyre dominates.
+        val hot = tempMetricColor("tyre.temp", Multi(listOf(20.0, 85.0, null, 30.0)))!!
+        val mild = tempMetricColor("tyre.temp", Num(25.0))!!
+        assertTrue(hot.red > mild.red)
     }
 }

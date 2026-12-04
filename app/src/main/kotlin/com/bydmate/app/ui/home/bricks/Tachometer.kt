@@ -197,7 +197,7 @@ private fun DialCentre(key: String, v: MetricValue?, scale: TachoScale, threshol
     val number = splitValue(metricText(key, v)).first
     val unit = splitValue(numberText(scale.min)).second.trim()
     val widest = splitValue(numberText(scale.max)).first
-    val color = toneColor(valueTone(key, thresholds, v, BricksHomeSettings.colorful)) ?: p.textPrimary
+    val color = metricColor(key, thresholds, v, BricksHomeSettings.colorful) ?: p.textPrimary
     val numberSp = rDp * NUMBER_H / LINE
     CentreLine(rDp, NUMBER_TOP, NUMBER_H) {
         FitText(

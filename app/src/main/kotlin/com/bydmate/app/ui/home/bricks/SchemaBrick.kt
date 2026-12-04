@@ -210,8 +210,8 @@ private fun TyresSchema(
         val lines = buildList {
             if (hasP) add(oneText("tyre.pressure", kpa[i]) to if (marks[i] == Mark.OPEN) p.socYellow else p.textPrimary)
             if (hasT) {
-                val tone = temp[i]?.let { valueTone("tyre.temp", tempRule, MetricValue.Num(it), BricksHomeSettings.colorful) }
-                add(oneText("tyre.temp", temp[i]) to (toneColor(tone) ?: p.textSecondary))
+                val tColor = temp[i]?.let { metricColor("tyre.temp", tempRule, MetricValue.Num(it), BricksHomeSettings.colorful) }
+                add(oneText("tyre.temp", temp[i]) to (tColor ?: p.textSecondary))
             }
         }
         SideLabel(CarOutline.axleY[i / 2], i % 2 == 0, lines)

@@ -42,6 +42,12 @@ private val PERCENT = 0..100
 object MetricSources {
     private fun num(v: Number?): MetricValue? = v?.let { MetricValue.Num(it.toDouble()) }
 
+    /** A plausible Celsius reading, or null for a sentinel / error code (e.g. -10011, -10013, 65535). */
+    private fun plausibleC(v: Double?): Double? = v?.takeIf { it in -60.0..250.0 }
+
+    /** A temperature as a metric value, or null when the fid returned a sentinel (the sensor is then hidden). */
+    private fun tempC(v: Number?): MetricValue? = plausibleC(v?.toDouble())?.let { MetricValue.Num(it) }
+
     private fun flag(src: Int?, on: (Int) -> Boolean): MetricValue? = src?.let { MetricValue.Flag(on(it)) }
 
     private fun durationMin(i: BrickInputs): Double? =
@@ -86,9 +92,9 @@ object MetricSources {
             "bat.soc" -> num(s.soc ?: l?.soc)
             "bat.power" -> num(l?.batteryPowerW?.let { it / 1000.0 } ?: l?.power)
             "bat.temp" -> {
-                val min = l?.minBatTemp?.toDouble()
-                val avg = (s.avgBatTemp ?: l?.avgBatTemp)?.toDouble()
-                val max = l?.maxBatTemp?.toDouble()
+                val min = plausibleC(l?.minBatTemp?.toDouble())
+                val avg = plausibleC((s.avgBatTemp ?: l?.avgBatTemp)?.toDouble())
+                val max = plausibleC(l?.maxBatTemp?.toDouble())
                 if (min == null && avg == null && max == null) null else MetricValue.Span(min, avg, max)
             }
             "bat.remain" -> num(l?.batteryRemainKwh)
@@ -148,8 +154,8 @@ object MetricSources {
         val s = i.state
         val l = i.live
         return when (key) {
-            "climate.inside" -> num(s.insideTemp ?: l?.insideTemp)
-            "climate.outside" -> num(s.exteriorTemp ?: l?.exteriorTemp)
+            "climate.inside" -> tempC(s.insideTemp ?: l?.insideTemp)
+            "climate.outside" -> tempC(s.exteriorTemp ?: l?.exteriorTemp)
             "climate.set" -> num(l?.acTemp)
             "climate.fan" -> num(l?.fanLevel)
             "climate.ac" -> flag(l?.acStatus) { it == 1 }
@@ -225,7 +231,7 @@ object MetricSources {
         val l = i.live ?: return null
         return when (key) {
             "tyre.pressure" -> multi(listOf(l.tirePressFL, l.tirePressFR, l.tirePressRL, l.tirePressRR))
-            "tyre.temp" -> multi(listOf(l.tyreTempFL, l.tyreTempFR, l.tyreTempRL, l.tyreTempRR))
+            "tyre.temp" -> multi(listOf(l.tyreTempFL, l.tyreTempFR, l.tyreTempRL, l.tyreTempRR).map { plausibleC(it?.toDouble()) })
             "body.lock" -> l.lockFL?.takeIf { it == 1 || it == 2 }?.let { MetricValue.Flag(it == 2) }
             "body.doors" -> multi(only(listOf(l.doorFL, l.doorFR, l.doorRL, l.doorRR), DOOR_VALUES))
             "body.trunk" -> lid(l.trunk)
@@ -322,7 +328,7 @@ object MetricSources {
             "phev.rpm" -> num(s.engineRpm ?: l?.engineRpm)
             "phev.fuelRange" -> num(s.fuelRangeKm ?: l?.fuelRangeKm)
             "phev.fuelTotal" -> num(s.fuelTotalL ?: l?.fuelTotalL)
-            "phev.coolant" -> num(i.extras.coolantC)
+            "phev.coolant" -> tempC(i.extras.coolantC)
             "phev.fuelTrip" -> num(i.fuelTripL100)
             "phev.fuelWeek" -> num(i.extras.fuelWeekL100)
             "phev.kmEv" -> num(s.mileageEvKm ?: l?.mileageEvKm)

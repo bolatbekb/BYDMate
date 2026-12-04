@@ -166,15 +166,17 @@ internal fun GroupBody(instance: BrickInstance, spec: BrickTypeSpec, values: Map
     val s = instance.settings
     val size = sizeOf(instance.rect) ?: BrickSize.M
     val enabled = remember(s, spec, isPhev, leopard5) { enabledKeys(s, spec, isPhev, leopard5) }
+    // A temperature sensor whose fid returned a sentinel (so its value is null) is hidden, not shown as «—».
+    val shownKeys = enabled.filter { it == s.hero || tempKindOf(it) == null || values[it] != null }
     // One ticker for every graph of the brick (strip and cells), only when the brick draws a graph.
-    val tick = if (enabled.any { isGraphView(groupView(s, spec, it, size)) }) rememberGraphTick() else null
+    val tick = if (shownKeys.any { isGraphView(groupView(s, spec, it, size)) }) rememberGraphTick() else null
     val compact = size.shape == SizeShape.TINY || size.shape == SizeShape.ROW
     BoxWithConstraints(
         Modifier.fillMaxSize().padding(horizontal = if (compact) 12.dp else 18.dp, vertical = if (compact) 8.dp else 14.dp),
     ) {
         val maxColumns = columnsFor(maxWidth.value, sizePlan(size, hasGraph = false).columns)
-        val lay = remember(enabled, s, spec, size, maxColumns) {
-            sizedLayout(enabled, s.hero, size, { groupView(s, spec, it, size) }, maxColumns)
+        val lay = remember(shownKeys, s, spec, size, maxColumns) {
+            sizedLayout(shownKeys, s.hero, size, { groupView(s, spec, it, size) }, maxColumns)
         }
         val dial = heroTacho(lay.hero, s, spec, size)
         when {
@@ -182,7 +184,7 @@ internal fun GroupBody(instance: BrickInstance, spec: BrickTypeSpec, values: Map
             size.shape == SizeShape.ROW ->
                 RowGroup(lay, lay.graph?.let { groupView(s, spec, it, size) }, values, s, maxHeight.value, tick)
             dial != null -> TachoGroup(
-                instance.typeId, dial, enabled, values, s, GroupCtx(spec, size, tick), maxWidth.value, maxHeight.value,
+                instance.typeId, dial, shownKeys, values, s, GroupCtx(spec, size, tick), maxWidth.value, maxHeight.value,
             )
             else -> Column(Modifier.fillMaxSize()) {
                 BrickHeader(s.title ?: stringResource(brickTitleRes(instance.typeId)), lay.hidden)
@@ -348,7 +350,7 @@ private fun RowValue(key: String?, values: Map<String, MetricValue?>, s: BrickSe
     val v = key?.let { values[it] }
     val text = key?.let { metricText(it, v) } ?: DASH
     val fitTo = key?.let { k -> Metrics.byKey(k)?.let(::widestSample)?.let { widerMask(text, metricText(k, it)) } }
-    val tone = key?.let { toneColor(valueTone(it, s.thresholds[it], v, BricksHomeSettings.colorful)) }
+    val tone = key?.let { metricColor(it, s.thresholds[it], v, BricksHomeSettings.colorful) }
     ValueText(text, fitTo, tone ?: p.textPrimary, f, hero = true, modifier)
 }
 
@@ -474,7 +476,7 @@ internal fun MetricCell(
     val barH = if (hero) 8.dp else 5.dp
     val bar = view == VIEW_BAR && def != null
     val valueH = (heightDp.dp - labelH).coerceAtLeast(0.dp)
-    val valueColor = toneColor(valueTone(key, thresholds, v, BricksHomeSettings.colorful)) ?: p.textPrimary
+    val valueColor = metricColor(key, thresholds, v, BricksHomeSettings.colorful) ?: p.textPrimary
     Column(modifier) {
         FitText(
             text = stringResource(metricLabelRes(key)),
@@ -543,7 +545,7 @@ private fun GraphStrip(
     val minutes = graphMinutes(view)
     val alert = alertColor(thresholds, v)
     val text = metricText(key, v)
-    val valueColor = toneColor(valueTone(key, thresholds, v, BricksHomeSettings.colorful)) ?: p.textPrimary
+    val valueColor = metricColor(key, thresholds, v, BricksHomeSettings.colorful) ?: p.textPrimary
     val enough by rememberEnoughPoints(key, minutes, tick)
     BoxWithConstraints(modifier) {
         val lineDp = maxHeight.value * STRIP_LINE_SHARE
