@@ -19,6 +19,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -27,11 +28,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import com.bydmate.app.R
 import com.bydmate.app.ui.home.HomeData
-import com.bydmate.app.ui.home.common.TempGrade
 import com.bydmate.app.ui.home.common.TempKind
 import com.bydmate.app.ui.home.common.px
 import com.bydmate.app.ui.home.common.tempFraction
-import com.bydmate.app.ui.home.common.tempGrade
+import com.bydmate.app.ui.home.common.tempTone
 
 /* ---------------------------------------------------------------- «Температуры» */
 
@@ -158,12 +158,18 @@ private fun GrPalette.tone(t: Tone): Color = when (t) {
     Tone.HEAT -> heat
 }
 
-/** Health-grade colour for a temperature bar: green = OK, amber = watch, red = alarm. */
-private fun GrPalette.gradeColor(kind: TempKind, c: Int?): Color = when (c?.let { tempGrade(kind, it) }) {
-    TempGrade.OK -> electric
-    TempGrade.WARN -> fuel
-    TempGrade.ALARM -> heat
-    null -> electric // unknown value: the bar stays empty, colour unused
+/** Thermometer colour for a temperature bar, tinted to the active scheme: coldDeep/cold (blue) → electric
+ *  (green, comfortable) → fuel (amber) → heat (red). Unknown value: electric (the bar stays empty). */
+private fun GrPalette.gradeColor(kind: TempKind, c: Int?): Color {
+    val tone = c?.let { tempTone(kind, it) } ?: return electric
+    val stops = listOf(-1f to coldDeep, -0.5f to cold, 0f to electric, 0.5f to fuel, 1f to heat)
+    val t = tone.coerceIn(-1f, 1f)
+    for (i in 0 until stops.size - 1) {
+        val (lo, loColor) = stops[i]
+        val (hi, hiColor) = stops[i + 1]
+        if (t <= hi) return lerp(loColor, hiColor, ((t - lo) / (hi - lo)).coerceIn(0f, 1f))
+    }
+    return heat
 }
 
 /** Width of the fill of a bar [width] wide: nothing for an unknown value, else the clamped [fraction] of it. */

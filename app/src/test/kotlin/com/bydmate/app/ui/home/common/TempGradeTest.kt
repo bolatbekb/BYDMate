@@ -1,44 +1,43 @@
 package com.bydmate.app.ui.home.common
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class TempGradeTest {
-    @Test fun fractions() {
-        assertEquals(0.2875f, tempFraction(TempKind.OUTSIDE, -7), 0.0001f)
-        assertEquals(1f, tempFraction(TempKind.CABIN, 99), 0f)
-        assertEquals(0f, tempFraction(TempKind.BATTERY, -50), 0f)
+    @Test fun toneIsZeroWithinTheComfortBand() {
+        assertEquals(0f, tempTone(TempKind.OUTSIDE, 18), 0f) // comfort 12..24
+        assertEquals(0f, tempTone(TempKind.CABIN, 22), 0f)   // comfort 18..25
+        assertEquals(0f, tempTone(TempKind.BATTERY, 25), 0f) // comfort 15..35
     }
-    @Test fun batteryBandsFromBladeDatasheet() {
-        // <0 and >45 red, 0–10 and 35–45 amber, 10–35 green. A ~14 °C pack is fine.
-        assertEquals(TempGrade.OK, tempGrade(TempKind.BATTERY, 14))
-        assertEquals(TempGrade.OK, tempGrade(TempKind.BATTERY, 10))
-        assertEquals(TempGrade.OK, tempGrade(TempKind.BATTERY, 35))
-        assertEquals(TempGrade.WARN, tempGrade(TempKind.BATTERY, 9))
-        assertEquals(TempGrade.WARN, tempGrade(TempKind.BATTERY, 45))
-        assertEquals(TempGrade.ALARM, tempGrade(TempKind.BATTERY, -1))
-        assertEquals(TempGrade.ALARM, tempGrade(TempKind.BATTERY, 46))
+    @Test fun toneReachesMinusOneAtColdEndPlusOneAtHotEnd() {
+        assertEquals(-1f, tempTone(TempKind.OUTSIDE, -15), 0f)
+        assertEquals(1f, tempTone(TempKind.OUTSIDE, 40), 0f)
+        assertEquals(-1f, tempTone(TempKind.CABIN, 2), 0f)
+        assertEquals(1f, tempTone(TempKind.CABIN, 36), 0f)
+        assertEquals(-1f, tempTone(TempKind.BATTERY, -10), 0f)
+        assertEquals(1f, tempTone(TempKind.BATTERY, 50), 0f)
     }
-    @Test fun cabinComfortBand() {
-        assertEquals(TempGrade.OK, tempGrade(TempKind.CABIN, 22))
-        assertEquals(TempGrade.WARN, tempGrade(TempKind.CABIN, 17))
-        assertEquals(TempGrade.WARN, tempGrade(TempKind.CABIN, 30))
-        assertEquals(TempGrade.ALARM, tempGrade(TempKind.CABIN, 9))
-        assertEquals(TempGrade.ALARM, tempGrade(TempKind.CABIN, 31))
+    @Test fun coldReadsBlueSideHotReadsRedSide() {
+        assertTrue(tempTone(TempKind.OUTSIDE, 7) < 0f)  // cool outside → blue side
+        assertTrue(tempTone(TempKind.BATTERY, 5) < 0f)  // cold pack → blue (a thermometer, not an alarm)
+        assertTrue(tempTone(TempKind.BATTERY, 40) > 0f) // warm pack → red side
+        assertEquals(-1f, tempTone(TempKind.BATTERY, -40), 0f) // clamps past the ends
+        assertEquals(1f, tempTone(TempKind.CABIN, 99), 0f)
     }
-    @Test fun outsideMildBand() {
-        // Weather, not health: green only for the mild 12–28 band; cold (incl. 7 °C) → amber, sub-zero / heat → red.
-        assertEquals(TempGrade.OK, tempGrade(TempKind.OUTSIDE, 20))
-        assertEquals(TempGrade.OK, tempGrade(TempKind.OUTSIDE, 12))
-        assertEquals(TempGrade.OK, tempGrade(TempKind.OUTSIDE, 28))
-        assertEquals(TempGrade.WARN, tempGrade(TempKind.OUTSIDE, 7))
-        assertEquals(TempGrade.WARN, tempGrade(TempKind.OUTSIDE, 36))
-        assertEquals(TempGrade.ALARM, tempGrade(TempKind.OUTSIDE, -1))
-        assertEquals(TempGrade.ALARM, tempGrade(TempKind.OUTSIDE, 37))
+    @Test fun fractionSpansColdEndToHotEnd() {
+        assertEquals(0f, tempFraction(TempKind.OUTSIDE, -15), 0f)
+        assertEquals(1f, tempFraction(TempKind.OUTSIDE, 40), 0f)
+        assertEquals(0f, tempFraction(TempKind.BATTERY, -50), 0f) // clamped
     }
-    @Test fun gradeColourIsNullOnlyForUnknown() {
-        assertEquals(null, tempGradeColor(TempKind.BATTERY, null))
-        assertEquals(TempColors.ok, tempGradeColor(TempKind.BATTERY, 20))
-        assertEquals(TempColors.alarm, tempGradeColor(TempKind.OUTSIDE, 50))
+    @Test fun colourRunsColdBlueToHotRed() {
+        val cold = tempGradeColor(TempKind.BATTERY, -10)!!
+        val hot = tempGradeColor(TempKind.BATTERY, 50)!!
+        assertTrue("cold is bluer", cold.blue > hot.blue)
+        assertTrue("hot is redder", hot.red > cold.red)
+    }
+    @Test fun colourIsNullForUnknown() {
+        assertNull(tempGradeColor(TempKind.BATTERY, null))
     }
 }
