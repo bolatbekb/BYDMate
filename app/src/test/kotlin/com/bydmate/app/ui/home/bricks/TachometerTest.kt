@@ -116,7 +116,12 @@ class TachometerTest {
     }
 
     @Test fun neverClipsAtAnyAllowedSize() {
-        for (s in BrickSize.entries) for (w in 100..1000 step 37) for (h in 80..900 step 41) for (n in 0..5) {
+        for (s in BrickSize.entries) for (w in 100..1000 step 37) checkColumn(s, w)
+    }
+
+    // the inner sweep lives in its own function so the exhaustive loop nest stays shallow (detekt NestedBlockDepth)
+    private fun checkColumn(s: BrickSize, w: Int) {
+        for (h in 80..900 step 41) for (n in 0..5) {
             val l = tachoLayout(n, s, w.toFloat(), h.toFloat())
             assertTrue("$s $w $h $n", l.side > 0f && l.side <= minOf(w, h) + 0.01f)
             assertTrue("$s $w $h $n", l.grid.shown <= n)

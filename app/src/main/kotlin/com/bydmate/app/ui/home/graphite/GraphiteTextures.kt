@@ -223,21 +223,24 @@ internal object GrTextures {
         fun tile() = GrTile(w, h, IntArray(w * h) { speck(alpha[it], light[it]) })
     }
 
-    private fun lattice(cells: Int, rnd: Random) = FloatArray(cells * cells) { rnd.nextFloat() * 2f - 1f }
-
-    /** Smooth value noise over a [cells]² lattice that wraps, sampled at pixel ([x], [y]) of an [n]² tile. */
-    private fun noise(lat: FloatArray, cells: Int, x: Int, y: Int, n: Int): Float {
-        val fx = (x + 0.5f) * cells / n
-        val fy = (y + 0.5f) * cells / n
-        val x0 = floor(fx).toInt()
-        val y0 = floor(fy).toInt()
-        val tx = smooth(fx - x0)
-        val ty = smooth(fy - y0)
-        fun at(i: Int, j: Int) = lat[Math.floorMod(j, cells) * cells + Math.floorMod(i, cells)]
-        val top = at(x0, y0) + (at(x0 + 1, y0) - at(x0, y0)) * tx
-        val bottom = at(x0, y0 + 1) + (at(x0 + 1, y0 + 1) - at(x0, y0 + 1)) * tx
-        return top + (bottom - top) * ty
-    }
-
-    private fun smooth(t: Float) = t * t * (3f - 2f * t)
 }
+
+// Value-noise helpers, kept at file level (outside GrTextures) so the object stays small (detekt TooManyFunctions).
+
+private fun lattice(cells: Int, rnd: Random) = FloatArray(cells * cells) { rnd.nextFloat() * 2f - 1f }
+
+/** Smooth value noise over a [cells]² lattice that wraps, sampled at pixel ([x], [y]) of an [n]² tile. */
+private fun noise(lat: FloatArray, cells: Int, x: Int, y: Int, n: Int): Float {
+    val fx = (x + 0.5f) * cells / n
+    val fy = (y + 0.5f) * cells / n
+    val x0 = floor(fx).toInt()
+    val y0 = floor(fy).toInt()
+    val tx = smooth(fx - x0)
+    val ty = smooth(fy - y0)
+    fun at(i: Int, j: Int) = lat[Math.floorMod(j, cells) * cells + Math.floorMod(i, cells)]
+    val top = at(x0, y0) + (at(x0 + 1, y0) - at(x0, y0)) * tx
+    val bottom = at(x0, y0 + 1) + (at(x0 + 1, y0 + 1) - at(x0, y0 + 1)) * tx
+    return top + (bottom - top) * ty
+}
+
+private fun smooth(t: Float) = t * t * (3f - 2f * t)
