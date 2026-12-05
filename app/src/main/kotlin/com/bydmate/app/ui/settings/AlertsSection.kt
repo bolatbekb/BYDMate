@@ -12,6 +12,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
@@ -32,6 +33,8 @@ import com.bydmate.app.fork.alerts.model.AlertBlock
 import com.bydmate.app.fork.alerts.model.AlertSourceId
 import com.bydmate.app.fork.alerts.model.Severity
 import com.bydmate.app.fork.alerts.ui.ActiveAlerts
+import com.bydmate.app.ui.home.bricks.LocalBricksPsi
+import com.bydmate.app.ui.tech.TyrePressureUnit
 import com.bydmate.app.fork.alerts.ui.AlertsSettingsViewModel
 import com.bydmate.app.fork.alerts.ui.AlertsViewModel
 import com.bydmate.app.fork.alerts.source.Readiness
@@ -60,8 +63,13 @@ internal fun AlertsSection(
     val config by vm.config.collectAsStateWithLifecycle()
     val readiness by vm.readiness.collectAsStateWithLifecycle() // fork: source readiness
     val active by alertsVm.active.collectAsStateWithLifecycle()
+    val pressureUnit by alertsVm.pressureUnit.collectAsStateWithLifecycle()
     SectionHeader(text = stringResource(R.string.fork_alerts_settings_title))
-    ActiveAlerts(active, nowMs = System.currentTimeMillis(), modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp))
+    // Provide the bar/psi setting here (this screen is not under the bricks home) so a tyre-pressure alert
+    // reads in the chosen unit, like the home. fork-local.
+    CompositionLocalProvider(LocalBricksPsi provides (pressureUnit == TyrePressureUnit.Unit.PSI)) {
+        ActiveAlerts(active, nowMs = System.currentTimeMillis(), modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp))
+    }
     SettingHint(text = stringResource(R.string.fork_alerts_settings_hint))
     SettingToggleRow(
         title = stringResource(R.string.fork_alerts_background),

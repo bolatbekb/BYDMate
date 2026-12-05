@@ -10,6 +10,9 @@ import com.bydmate.app.fork.alerts.model.AlertBlock
 import com.bydmate.app.fork.alerts.model.AlertSourceId
 import com.bydmate.app.fork.alerts.model.AlertValue
 import com.bydmate.app.fork.alerts.model.ScalarUnit
+import com.bydmate.app.ui.home.bricks.LocalBricksPsi
+import com.bydmate.app.ui.tech.TyrePressureUnit
+import com.bydmate.app.ui.tech.formatTyrePressure
 import com.bydmate.app.fork.alerts.model.Severity
 import com.bydmate.app.fork.alerts.source.ReadinessHint
 import com.bydmate.app.fork.cells.verdict.Level // fork: cell verdict
@@ -73,7 +76,7 @@ fun severityColor(severity: Severity): Color = when (severity) {
     Severity.INFO -> AccentBlue
 }
 
-/** The value line the list shows: «остаток 8 % (10 ГБ из 128 ГБ)», «11,6 В», «RL: 175 кПа». */
+/** The value line the list shows: «остаток 8 % (10 ГБ из 128 ГБ)», «11,6 В», «RL: 1,75 бар». */
 @Composable
 fun alertValueText(alert: Alert): String = when (val v = alert.value) {
     is AlertValue.Storage -> stringResource(R.string.fork_alerts_value_storage, v.percent, v.freeGb, v.totalGb)
@@ -104,7 +107,11 @@ fun storageLabel(alert: Alert): String? = (alert.value as? AlertValue.Storage)?.
 private fun scalarText(unit: ScalarUnit, amount: Double): String = when (unit) {
     ScalarUnit.VOLT -> stringResource(R.string.fork_alerts_value_volt, oneDecimal(amount))
     ScalarUnit.CELSIUS -> stringResource(R.string.fork_alerts_value_celsius, amount.toInt())
-    ScalarUnit.KPA -> stringResource(R.string.fork_alerts_value_kpa, amount.toInt())
+    // kPa from the sensor, shown in the app's chosen unit (bar/psi) so it matches the home and «Машина».
+    ScalarUnit.KPA -> {
+        val pu = if (LocalBricksPsi.current) TyrePressureUnit.Unit.PSI else TyrePressureUnit.Unit.BAR
+        formatTyrePressure(amount.toInt(), pu)
+    }
     ScalarUnit.KOHM -> stringResource(R.string.fork_alerts_value_kohm, amount.toInt())
 }
 

@@ -128,6 +128,9 @@ private val TYRES_CHIP_SIZES = setOf(BrickSize.C1x1, BrickSize.C2x1, BrickSize.C
 // The fork tyres designs (each with its own adaptive layout); STANDARD_DESIGN stays the car-top schematic.
 private val FORK_TYRES_DESIGNS = setOf(TYRES_GRID, TYRES_STATUS, TYRES_SEGMENTS)
 
+// The wide-short tyres sizes (one cell tall): a single-row layout, not a stacked one.
+private val TYRES_WIDE_SIZES = setOf(BrickSize.C2x1, BrickSize.C3x1, BrickSize.C5x1)
+
 private fun multi(values: Map<String, MetricValue?>, key: String, n: Int): List<Double?> =
     (values[key] as? MetricValue.Multi)?.v.let { v -> List(n) { v?.getOrNull(it) } }
 
@@ -563,14 +566,62 @@ private fun TyresStatusTile(
     }
     val worst = looks[info.worst]
     val subText = if (problem) "${worst.name} · ${worst.value}" else stringResource(R.string.bricks_tyres_status_n_ok, info.okCount)
+    // The wide-short rows fill the width with the headline over a four-wheel line; everything taller keeps the
+    // header + headline + the four-wheel list, which fills the height so no tile reads as half-empty.
+    if (size in TYRES_WIDE_SIZES) {
+        // Short codes (ПЛ/ПП/ЗЛ/ЗП) so all four wheels fit the one-line row even on the 2×1.
+        val shortLooks = wheelLooks(hasP, hasT, kpa, temp, marks, tempRule, short = true, decimals = 2)
+        StatusWide(icon, color, headline, shortLooks, modifier)
+    } else {
+        StatusFull(title, icon, color, headline, subText, looks, modifier)
+    }
+}
+
+/** «Статус» on a wide-short row: the headline filling the width over a one-line «ПЛ 2,48  ПП 2,50 …» of the four wheels. */
+@Composable
+private fun StatusWide(icon: ImageVector, color: Color, headline: String, looks: List<WheelLook>, modifier: Modifier) {
+    val p = SkinState.palette
+    val line = buildAnnotatedString {
+        looks.forEachIndexed { i, w ->
+            if (i > 0) append("   ")
+            withStyle(SpanStyle(color = p.textMuted)) { append(w.name + " ") }
+            withStyle(SpanStyle(color = w.valueColor, fontWeight = FontWeight.SemiBold)) { append(w.value.substringBefore(' ')) }
+        }
+    }
+    BoxWithConstraints(modifier.padding(10.dp)) {
+        val h = maxHeight.value
+        val headDp = (h * STATUS_WIDE_HEAD_SHARE).coerceIn(STATUS_HEAD_MIN, STATUS_HEAD_MAX)
+        val rowDp = (h * STATUS_WIDE_ROW_SHARE).coerceIn(STATUS_ROW_MIN, STATUS_ROW_MAX)
+        Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size((headDp * 1.1f).dp))
+                Spacer(Modifier.width(8.dp))
+                FitText(
+                    text = headline, style = brickText(color, FontWeight.SemiBold),
+                    maxSize = (headDp / TEXT_FACTOR) / K, minSize = MIN_SP / K,
+                    modifier = Modifier.weight(1f).height(headDp.dp),
+                )
+            }
+            Spacer(Modifier.height(4.dp))
+            FitText(
+                text = line, style = brickText(p.textPrimary, FontWeight.Medium),
+                maxSize = (rowDp / TEXT_FACTOR) / K, minSize = MIN_SP / K,
+                modifier = Modifier.fillMaxWidth().height(rowDp.dp),
+            )
+        }
+    }
+}
+
+/** «Статус» on the larger tiles: the header, the headline with the problem wheel, then the four wheels listed below. */
+@Composable
+private fun StatusFull(title: String, icon: ImageVector, color: Color, headline: String, subText: String, looks: List<WheelLook>, modifier: Modifier) {
+    val p = SkinState.palette
     BoxWithConstraints(modifier.padding(14.dp)) {
         val h = maxHeight.value
-        val showHeader = h > STATUS_HEADER_MIN_H
-        val showList = h > STATUS_LIST_MIN_H && maxWidth.value > STATUS_LIST_MIN_W
         val headDp = (h * STATUS_HEAD_SHARE).coerceIn(STATUS_HEAD_MIN, STATUS_HEAD_MAX)
         val subDp = (h * STATUS_SUB_SHARE).coerceIn(STATUS_SUB_MIN, STATUS_SUB_MAX)
-        Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (showHeader) TyresGridHeader(title)
+        Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            TyresGridHeader(title)
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size((headDp * 1.1f).dp))
                 Spacer(Modifier.width(10.dp))
@@ -587,10 +638,8 @@ private fun TyresStatusTile(
                     )
                 }
             }
-            if (showList) {
-                Column(Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    looks.forEach { StatusRow(it, Modifier.fillMaxWidth().weight(1f)) }
-                }
+            Column(Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                looks.forEach { StatusRow(it, Modifier.fillMaxWidth().weight(1f)) }
             }
         }
     }
@@ -834,9 +883,8 @@ private const val STATUS_SUB_MAX = 18f
 private const val STATUS_ROW_SHARE = 0.7f
 private const val STATUS_ROW_MIN = 12f
 private const val STATUS_ROW_MAX = 22f
-private const val STATUS_HEADER_MIN_H = 150f
-private const val STATUS_LIST_MIN_H = 210f
-private const val STATUS_LIST_MIN_W = 150f
+private const val STATUS_WIDE_HEAD_SHARE = 0.4f
+private const val STATUS_WIDE_ROW_SHARE = 0.34f
 
 // «Число+сегменты»: the big value's height share (with/without a header), the segment bar, and the breakpoints.
 private val SEG_GAP = 4.dp
