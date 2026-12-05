@@ -5,7 +5,6 @@ package com.bydmate.app.ui.home.bricks
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -25,12 +24,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -42,13 +37,12 @@ import com.bydmate.app.data.vehicle.DriveMode
 import com.bydmate.app.fork.DriveModeSupport
 import com.bydmate.app.fork.alerts.center.AlertsStatus
 import com.bydmate.app.fork.alerts.model.Severity
-import com.bydmate.app.fork.alerts.ui.severityColor
 import com.bydmate.app.fork.bricks.BricksHomeSettings
 import com.bydmate.app.fork.bricks.statusModes
-import com.bydmate.app.fork.nav.ForkNavRequest
 import com.bydmate.app.service.TrackingService
 import com.bydmate.app.ui.home.common.fs
 import com.bydmate.app.ui.home.common.px
+import com.bydmate.app.ui.home.graphite.AlertsBadge
 import com.bydmate.app.ui.home.graphite.Chip
 import com.bydmate.app.ui.home.graphite.GrIcon
 import com.bydmate.app.ui.home.graphite.LocalGr
@@ -74,8 +68,9 @@ internal val STATUS_HEIGHT = px(68)
  * bar (its chips, scheme and font); with any other skin, pills in the skin's colours. A mode the car does not
  * report shows nothing; the line keeps its height, so the bricks do not jump when a mode appears.
  *
- * At the right end a badge counts the active problem alerts, coloured by the worst severity; it taps through
- * to Settings › «Предупреждения». It is hidden entirely while nothing needs attention — see [AlertsBadge].
+ * Right after the date a badge counts the active problem alerts, coloured by the worst severity; it taps
+ * through to Settings › «Предупреждения», and is hidden entirely while nothing needs attention. It is the
+ * shared [com.bydmate.app.ui.home.graphite.AlertsBadge], the same badge the Graphite top bar shows.
  */
 @Composable
 internal fun BricksStatusBar(
@@ -93,46 +88,19 @@ internal fun BricksStatusBar(
     Row(modifier.fillMaxWidth().height(STATUS_HEIGHT), verticalAlignment = Alignment.CenterVertically) {
         if (date != null) {
             Text(date, maxLines = 1, softWrap = false, style = dateStyle(graphite))
-            Spacer(Modifier.width(px(34)))
+            Spacer(Modifier.width(px(20)))
+        }
+        // Right after the date: the alerts badge, only for WARNING / CRITICAL (otherwise it takes no room).
+        if (worst != null && worst >= Severity.WARNING) {
+            AlertsBadge(active.size, worst)
+            Spacer(Modifier.width(px(20)))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(px(14)), verticalAlignment = Alignment.CenterVertically) {
             shown.everyday?.let { ModeChip(it.name, everydayIcon(it), graphite) }
             shown.terrain?.let { ModeChip(stringResource(terrainName(it)), terrainIcon(it), graphite) }
         }
-        // The badge draws only for WARNING / CRITICAL; otherwise it takes no room and the right end is empty.
-        if (worst != null && worst >= Severity.WARNING) {
-            Spacer(Modifier.weight(1f))
-            AlertsBadge(active.size, worst)
-        }
     }
 }
-
-/**
- * A pill at the right end of the status line: a warning-triangle glyph and the alert count on a rounded
- * background in the worst severity's colour (red critical, amber warning). A tap opens Settings ›
- * «Предупреждения». Shown only for [Severity.WARNING] and above — see the caller.
- */
-@Composable
-private fun AlertsBadge(count: Int, worst: Severity) {
-    val shape = RoundedCornerShape(px(28))
-    val desc = stringResource(R.string.bricks_alerts_badge_desc)
-    Row(
-        Modifier.height(px(56))
-            .clip(shape)
-            .background(severityColor(worst), shape)
-            .clickable { ForkNavRequest.openAlerts() }
-            .padding(horizontal = px(20))
-            .semantics { contentDescription = desc },
-        horizontalArrangement = Arrangement.spacedBy(px(8)),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text("⚠", maxLines = 1, softWrap = false, style = badgeStyle(FontWeight.Bold))
-        Text(count.toString(), maxLines = 1, softWrap = false, style = badgeStyle(FontWeight.SemiBold))
-    }
-}
-
-@Composable
-private fun badgeStyle(weight: FontWeight) = brickText(Color.White, weight).copy(fontSize = fs(22f))
 
 /** The mode the first frame shows; later changes come from the flow. */
 private fun currentMode(): DriveMode? = DriveModeSupport.current(TrackingService.lastData.value)

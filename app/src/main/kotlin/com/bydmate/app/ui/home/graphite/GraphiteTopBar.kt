@@ -26,6 +26,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.bydmate.app.R
+import com.bydmate.app.fork.alerts.model.Severity
 import com.bydmate.app.ui.home.HomeData
 import com.bydmate.app.ui.home.cdrive.ReadyLamp
 import com.bydmate.app.ui.home.cdrive.ReadyShown
@@ -39,13 +40,17 @@ private const val DATE_TICK_MS = 60_000L
 private const val LAMP_TICK_MS = 250L
 
 @Composable
-internal fun TopBar(data: HomeData, online: Boolean, modifier: Modifier) {
+internal fun TopBar(data: HomeData, online: Boolean, alertCount: Int, alertWorst: Severity?, modifier: Modifier) {
     val p = LocalGr.current
     val lang = LocalGrLang.current
     val today = rememberToday()
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(px(14))) {
         // No clock: the car's own status bar shows the time.
         Text(grDate(today, lang), maxLines = 1, softWrap = false, style = grStyle(24f, 400, color = p.textSecondary), modifier = Modifier.padding(end = px(20)))
+        // Right after the date: the problem-alerts badge (only WARNING / CRITICAL), the same one «Конструктор» shows.
+        if (alertWorst != null && alertWorst >= Severity.WARNING) {
+            AlertsBadge(alertCount, alertWorst)
+        }
         engineChip(data.engineRpm, lang)?.let { text ->
             Chip(text, lead = { GrIcon(R.drawable.gr_ic_engine, 26f, p.fuel) })
         }

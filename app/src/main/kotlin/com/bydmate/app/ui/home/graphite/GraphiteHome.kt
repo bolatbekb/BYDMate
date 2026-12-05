@@ -31,6 +31,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.bydmate.app.demo.DemoMode
+import com.bydmate.app.fork.alerts.ui.AlertsViewModel
 import com.bydmate.app.fork.range.ui.HomeRangeViewModel
 import com.bydmate.app.service.TrackingService
 import com.bydmate.app.ui.home.HomeData
@@ -74,8 +75,10 @@ fun GraphiteHome(
     controls: MusicControls,
     vm: GraphiteViewModel = hiltViewModel(),
     rng: HomeRangeViewModel = hiltViewModel(), // the one honest-range source every fork home shares
+    alertsVm: AlertsViewModel = hiltViewModel(), // active problem alerts for the top-bar badge
 ) {
     val period by vm.period.collectAsStateWithLifecycle()
+    val alerts by alertsVm.active.collectAsStateWithLifecycle()
     val energy by vm.energy.collectAsStateWithLifecycle()
     val trip by vm.trip.collectAsStateWithLifecycle()
     val soh by vm.sohPercent.collectAsStateWithLifecycle()
@@ -104,7 +107,7 @@ fun GraphiteHome(
                 Modifier.fillMaxSize().grBackground(p).padding(start = px(32), top = px(22), end = px(32), bottom = px(22)),
                 verticalArrangement = Arrangement.spacedBy(px(20)),
             ) {
-                TopBar(data, online, Modifier.fillMaxWidth().height(px(68)))
+                TopBar(data, online, alerts.size, alerts.maxOfOrNull { it.severity }, Modifier.fillMaxWidth().height(px(68)))
                 // The six cards. Tasks 6–9 swap each *Slot call here for its card (same arguments).
                 Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(px(20))) {
                     val hasFuelTank = data.fuelPercent != null || tankL != null
