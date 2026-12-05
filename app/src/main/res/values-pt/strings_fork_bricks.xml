@@ -350,6 +350,12 @@
     <string name="bricks_set_appearance">Aparência</string>
     <string name="bricks_tyres_view_schema">Esquema</string>
     <string name="bricks_tyres_view_grid">Grade</string>
+    <string name="bricks_tyres_view_status">Status</string>
+    <string name="bricks_tyres_view_segments">Segmentos</string>
+    <string name="bricks_tyres_status_low">Pressão baixa</string>
+    <string name="bricks_tyres_status_high">Pressão alta</string>
+    <string name="bricks_tyres_status_ok">Tudo normal</string>
+    <string name="bricks_tyres_status_n_ok">%d normais</string>
     <string name="bricks_tyre_fl">Diant. esq.</string>
     <string name="bricks_tyre_fr">Diant. dir.</string>
     <string name="bricks_tyre_rl">Tras. esq.</string>

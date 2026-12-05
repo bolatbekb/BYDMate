@@ -430,6 +430,22 @@ fun metricText(key: String, v: MetricValue?): String {
 }
 
 /**
+ * One wheel's pressure with a chosen number of decimals — the «Сетка» tile wants two on all sizes but
+ * the 1×1 (where the bare number has to stay short). Honours the bar/psi unit setting. fork-local.
+ */
+@Composable
+internal fun tyrePressureText(kpa: Double?, decimals: Int): String {
+    if (kpa == null) return DASH
+    val strings = rememberMetricStrings()
+    val locale = Locale.getDefault()
+    return if (LocalBricksPsi.current) {
+        String.format(locale, "%.0f", kpa * PSI_PER_KPA) + " " + strings.getValue("unit_psi")
+    } else {
+        String.format(locale, "%.${decimals}f", kpa / KPA_PER_BAR) + " " + strings.getValue("unit_bar")
+    }
+}
+
+/**
  * A number of [key] as [metricText] writes it (its unit and decimals, the device locale), as a plain
  * function for a draw phase: the strings are resolved here, in composition.
  */

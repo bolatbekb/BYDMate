@@ -350,6 +350,12 @@
     <string name="bricks_set_appearance">Wygląd</string>
     <string name="bricks_tyres_view_schema">Schemat</string>
     <string name="bricks_tyres_view_grid">Siatka</string>
+    <string name="bricks_tyres_view_status">Status</string>
+    <string name="bricks_tyres_view_segments">Segmenty</string>
+    <string name="bricks_tyres_status_low">Niskie ciśnienie</string>
+    <string name="bricks_tyres_status_high">Wysokie ciśnienie</string>
+    <string name="bricks_tyres_status_ok">Wszystko w normie</string>
+    <string name="bricks_tyres_status_n_ok">%d w normie</string>
     <string name="bricks_tyre_fl">Przód lewe</string>
     <string name="bricks_tyre_fr">Przód prawe</string>
     <string name="bricks_tyre_rl">Tył lewe</string>

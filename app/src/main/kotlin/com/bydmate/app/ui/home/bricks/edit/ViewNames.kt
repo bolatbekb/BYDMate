@@ -9,6 +9,8 @@ import com.bydmate.bricks.DIAL_MINIMAL
 import com.bydmate.bricks.DIAL_NEON
 import com.bydmate.bricks.MetricGroup
 import com.bydmate.bricks.TYRES_GRID
+import com.bydmate.bricks.TYRES_SEGMENTS
+import com.bydmate.bricks.TYRES_STATUS
 import com.bydmate.bricks.VIEW_BAR
 import com.bydmate.bricks.VIEW_GAUGE
 import com.bydmate.bricks.VIEW_GRAPH15
@@ -44,6 +46,8 @@ internal fun dialDesignNameRes(design: String): Int = when (design) {
 @StringRes
 internal fun tyresViewNameRes(design: String): Int = when (design) {
     TYRES_GRID -> R.string.bricks_tyres_view_grid
+    TYRES_STATUS -> R.string.bricks_tyres_view_status
+    TYRES_SEGMENTS -> R.string.bricks_tyres_view_segments
     else -> R.string.bricks_tyres_view_schema
 }
 

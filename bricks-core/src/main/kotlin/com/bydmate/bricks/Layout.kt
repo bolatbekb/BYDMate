@@ -13,8 +13,14 @@ const val DIAL_ARC = "dialArc"
 const val DIAL_GAUGE = "dialGauge"
 const val DIAL_NEON = "dialNeon"
 
-/** The tyres brick's grid view ([STANDARD_DESIGN] stays its car-top schematic); see `ui/home/bricks/SchemaBrick.kt`. */
+/**
+ * The tyres brick's fork designs ([STANDARD_DESIGN] stays its car-top schematic); see
+ * `ui/home/bricks/SchemaBrick.kt`. [TYRES_GRID] is the heat 2×2, [TYRES_STATUS] leads with «всё ли в
+ * порядке?», [TYRES_SEGMENTS] is one big number over a four-segment wheel bar.
+ */
 const val TYRES_GRID = "tyresGrid"
+const val TYRES_STATUS = "tyresStatus"
+const val TYRES_SEGMENTS = "tyresSegments"
 
 data class CellRect(val col: Int, val row: Int, val w: Int, val h: Int)
 

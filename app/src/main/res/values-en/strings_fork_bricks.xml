@@ -350,6 +350,12 @@
     <string name="bricks_set_appearance">Appearance</string>
     <string name="bricks_tyres_view_schema">Schematic</string>
     <string name="bricks_tyres_view_grid">Grid</string>
+    <string name="bricks_tyres_view_status">Status</string>
+    <string name="bricks_tyres_view_segments">Segments</string>
+    <string name="bricks_tyres_status_low">Low pressure</string>
+    <string name="bricks_tyres_status_high">High pressure</string>
+    <string name="bricks_tyres_status_ok">All normal</string>
+    <string name="bricks_tyres_status_n_ok">%d normal</string>
     <string name="bricks_tyre_fl">Front left</string>
     <string name="bricks_tyre_fr">Front right</string>
     <string name="bricks_tyre_rl">Rear left</string>

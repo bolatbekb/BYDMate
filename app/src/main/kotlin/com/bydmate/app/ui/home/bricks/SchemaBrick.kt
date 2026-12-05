@@ -21,9 +21,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.LockOpen
+import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material.icons.outlined.WaterDrop
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
@@ -34,7 +36,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.bydmate.app.R
 import com.bydmate.app.fork.bricks.BricksHomeSettings
@@ -49,6 +54,8 @@ import com.bydmate.bricks.MetricValue
 import com.bydmate.bricks.MultiSummary
 import com.bydmate.bricks.SchemaPart
 import com.bydmate.bricks.TYRES_GRID
+import com.bydmate.bricks.TYRES_SEGMENTS
+import com.bydmate.bricks.TYRES_STATUS
 import com.bydmate.bricks.Thresholds
 import com.bydmate.bricks.bodyOpen
 import com.bydmate.bricks.enabledKeys
@@ -65,11 +72,13 @@ import com.bydmate.bricks.sizeOf
 @Composable
 fun SchemaBrick(instance: BrickInstance, spec: BrickTypeSpec, values: Map<String, MetricValue?>) {
     val size = sizeOf(instance.rect) ?: BrickSize.M
-    // The «Сетка» look shows the four wheels at every size (its own adaptive layout), so it skips the group
-    // summary the schema falls back to on the small sizes — that is where the plain tile reads as just a range.
-    val gridTyres = instance.typeId == BrickTypes.TYRES && instance.designId == TYRES_GRID
+    // The fork tyres designs show the four wheels at every size (their own adaptive layout), so they skip the
+    // group summary the schema falls back to on the small sizes — that is where the plain tile reads as a range.
+    val tyres = instance.typeId == BrickTypes.TYRES
+    val gridTyres = tyres && instance.designId == TYRES_GRID
+    val forkTyres = tyres && instance.designId in FORK_TYRES_DESIGNS
     val show = schemaShow(instance.typeId, size)
-    if (show.part == SchemaPart.GROUP && !gridTyres) {
+    if (show.part == SchemaPart.GROUP && !forkTyres) {
         BrickCard { GroupBody(instance, spec, values) }
         return
     }
@@ -78,11 +87,26 @@ fun SchemaBrick(instance: BrickInstance, spec: BrickTypeSpec, values: Map<String
     val s = instance.settings
     val enabled = remember(s, spec, isPhev, leopard5) { enabledKeys(s, spec, isPhev, leopard5).toSet() }
     val shown = remember(values, enabled) { values.filterKeys { it in enabled } }
+    // «Статус» and «Число+сегменты» draw their own header and padding, so they take the whole card.
+    if (forkTyres && !gridTyres) {
+        val title = s.title ?: stringResource(brickTitleRes(instance.typeId))
+        BrickCard {
+            when (instance.designId) {
+                TYRES_STATUS -> TyresStatusTile(size, enabled, shown, s.thresholds["tyre.temp"], title, Modifier.fillMaxSize())
+                else -> TyresSegmentsTile(size, enabled, shown, s.thresholds["tyre.temp"], title, Modifier.fillMaxSize())
+            }
+        }
+        return
+    }
     val tiny = size == BrickSize.C1x1
+    // The «Сетка» compact sizes fill the whole tile with the four values, so they skip the header to leave room.
+    val compact = tiny || (gridTyres && size in TYRES_CHIP_SIZES)
     BrickCard {
-        Column(Modifier.fillMaxSize().padding(horizontal = if (tiny) 8.dp else 18.dp, vertical = if (tiny) 8.dp else 14.dp)) {
-            if (!tiny) {
-                BrickHeader(s.title ?: stringResource(brickTitleRes(instance.typeId)), 0)
+        Column(Modifier.fillMaxSize().padding(horizontal = if (compact) 8.dp else 18.dp, vertical = if (compact) 8.dp else 14.dp)) {
+            if (!compact) {
+                val title = s.title ?: stringResource(brickTitleRes(instance.typeId))
+                // On the «Сетка» cards the unit is dropped from every cell and shown once here, right-aligned.
+                if (gridTyres && "tyre.pressure" in enabled) TyresGridHeader(title) else BrickHeader(title, 0)
                 Spacer(Modifier.height(6.dp))
             }
             val body = Modifier.fillMaxWidth().weight(1f)
@@ -97,6 +121,12 @@ fun SchemaBrick(instance: BrickInstance, spec: BrickTypeSpec, values: Map<String
         }
     }
 }
+
+// The «Сетка» sizes that show the four values as chips (and so drop the header), not the 2×2 cards.
+private val TYRES_CHIP_SIZES = setOf(BrickSize.C1x1, BrickSize.C2x1, BrickSize.C3x1, BrickSize.C5x1)
+
+// The fork tyres designs (each with its own adaptive layout); STANDARD_DESIGN stays the car-top schematic.
+private val FORK_TYRES_DESIGNS = setOf(TYRES_GRID, TYRES_STATUS, TYRES_SEGMENTS)
 
 private fun multi(values: Map<String, MetricValue?>, key: String, n: Int): List<Double?> =
     (values[key] as? MetricValue.Multi)?.v.let { v -> List(n) { v?.getOrNull(it) } }
@@ -236,6 +266,26 @@ private fun TyresSchema(
  * status colour with a small temperature line, a thin status bar on the left; a deviating wheel is
  * tinted. Pressure is shown when enabled, else the temperature carries the card.
  */
+/** The «Сетка» header: the title with the pressure unit (бар/psi) shown once, right-aligned over the cells. */
+@Composable
+private fun TyresGridHeader(title: String) {
+    val p = SkinState.palette
+    val unit = stringResource(if (LocalBricksPsi.current) R.string.bricks_unit_psi else R.string.bricks_unit_bar)
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(6.dp).background(p.accentGreen, CircleShape))
+        Spacer(Modifier.width(8.dp))
+        FitText(
+            text = title, style = brickText(p.textSecondary, FontWeight.SemiBold),
+            maxSize = 28f, minSize = 20f, modifier = Modifier.weight(1f),
+        )
+        Spacer(Modifier.width(8.dp))
+        FitText(
+            text = unit, style = brickText(p.textMuted, FontWeight.Medium),
+            maxSize = 22f, minSize = 14f, modifier = Modifier,
+        )
+    }
+}
+
 /** «Сетка»: the four wheels at every size — a 2×2 grid, a 1×4 strip on the wide rows, the worst one on the tiny tiles. */
 @Composable
 private fun TyresGridTile(
@@ -250,15 +300,28 @@ private fun TyresGridTile(
     val kpa = multi(values, "tyre.pressure", 4)
     val temp = multi(values, "tyre.temp", 4)
     val marks = if (hasP) tyreMarks(kpa) else List(4) { Mark.UNKNOWN }
+    // 1×1: only the main wheel — the problem one, else the lowest pressure — with a small position label.
+    // The wide-short rows: one line each («ПЛ 2,50 · 24°»). Everything larger: the 2×2 cards. Two decimals
+    // on the bar everywhere but the 1×1, where the single value stays one decimal.
     when {
-        size == BrickSize.C1x1 || size == BrickSize.C2x1 ->
-            TyresWorst(wheelLooks(hasP, hasT, kpa, temp, marks, tempRule, short = false), marks, modifier)
+        size == BrickSize.C1x1 -> {
+            val looks = wheelLooks(hasP, hasT, kpa, temp, marks, tempRule, short = true, decimals = 1)
+            TyresOne(looks[worstWheel(marks, kpa)], modifier)
+        }
+        size == BrickSize.C2x1 ->
+            TyresChips(wheelLooks(hasP, hasT, kpa, temp, marks, tempRule, short = true, decimals = 2), rows = 2, modifier)
         size == BrickSize.C3x1 || size == BrickSize.C5x1 ->
-            TyresStrip(wheelLooks(hasP, hasT, kpa, temp, marks, tempRule, short = true), modifier)
+            TyresChips(wheelLooks(hasP, hasT, kpa, temp, marks, tempRule, short = true, decimals = 2), rows = 1, modifier)
         else ->
-            TyresGrid2x2(wheelLooks(hasP, hasT, kpa, temp, marks, tempRule, short = false), modifier)
+            TyresGrid2x2(wheelLooks(hasP, hasT, kpa, temp, marks, tempRule, short = false, decimals = 2), modifier)
     }
 }
+
+/** The wheel that matters on a tiny tile: the problem one if any, else the lowest pressure, else the first. */
+private fun worstWheel(marks: List<Mark>, kpa: List<Double?>): Int =
+    marks.indexOfFirst { it == Mark.OPEN }.takeIf { it >= 0 }
+        ?: kpa.indices.filter { kpa[it] != null }.minByOrNull { kpa[it]!! }
+        ?: 0
 
 /** One wheel's drawn text and colours. */
 @Suppress("LongParameterList") // a small holder: name, value and sub lines, each with its colour, plus the bar
@@ -277,6 +340,7 @@ private fun wheelLooks(
     marks: List<Mark>,
     tempRule: Thresholds?,
     short: Boolean,
+    decimals: Int,
 ): List<WheelLook> {
     val p = SkinState.palette
     val names = if (short) {
@@ -287,7 +351,7 @@ private fun wheelLooks(
     return List(4) { i ->
         val pColor = markColor(marks[i])
         val tColor = temp[i]?.let { metricColor("tyre.temp", tempRule, MetricValue.Num(it), BricksHomeSettings.colorful) } ?: p.textSecondary
-        val value = if (hasP) oneText("tyre.pressure", kpa[i]) else if (hasT) oneText("tyre.temp", temp[i]) else DASH
+        val value = if (hasP) tyrePressureText(kpa[i], decimals) else if (hasT) oneText("tyre.temp", temp[i]) else DASH
         WheelLook(
             name = stringResource(names[i]), value = value, valueColor = if (hasP) pColor else tColor,
             sub = if (hasP && hasT) oneText("tyre.temp", temp[i]) else null,
@@ -302,44 +366,103 @@ private fun TyresGrid2x2(w: List<WheelLook>, modifier: Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(TYRE_GRID_GAP)) {
         for (row in 0 until 2) {
             Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(TYRE_GRID_GAP)) {
-                for (col in 0 until 2) WheelCard(w[row * 2 + col], Modifier.weight(1f).fillMaxHeight())
+                for (col in 0 until 2) WheelCard(w[row * 2 + col], showName = true, showSub = true, Modifier.weight(1f).fillMaxHeight())
             }
         }
     }
 }
 
-/** The wide strips (3×1, 5×1): the four wheels in one row with short names. */
+/** The wide-short rows (2×1, 3×1, 5×1): the four wheels as one-line chips — [rows] 1 (a row of 4) or 2 (a 2×2). */
 @Composable
-private fun TyresStrip(w: List<WheelLook>, modifier: Modifier) {
-    Row(modifier, horizontalArrangement = Arrangement.spacedBy(TYRE_GRID_GAP)) {
-        for (i in 0 until 4) WheelCard(w[i], Modifier.weight(1f).fillMaxHeight())
-    }
-}
-
-/** The tiny tiles (1×1, 2×1): the worst wheel large, with a 2×2 cluster of the four status dots beside it. */
-@Composable
-private fun TyresWorst(w: List<WheelLook>, marks: List<Mark>, modifier: Modifier) {
-    val worst = marks.indexOfFirst { it == Mark.OPEN }.takeIf { it >= 0 } ?: 0
-    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
-        WheelCard(w[worst], Modifier.weight(1f).fillMaxHeight())
-        Spacer(Modifier.width(8.dp))
-        Column(verticalArrangement = Arrangement.spacedBy(TYRE_DOT_GAP)) {
+private fun TyresChips(w: List<WheelLook>, rows: Int, modifier: Modifier) {
+    if (rows == 1) {
+        Row(modifier, horizontalArrangement = Arrangement.spacedBy(TYRE_GRID_GAP)) {
+            for (i in 0 until 4) WheelChip(w[i], Modifier.weight(1f).fillMaxHeight())
+        }
+    } else {
+        Column(modifier, verticalArrangement = Arrangement.spacedBy(TYRE_GRID_GAP)) {
             for (row in 0 until 2) {
-                Row(horizontalArrangement = Arrangement.spacedBy(TYRE_DOT_GAP)) {
-                    for (col in 0 until 2) Box(Modifier.size(TYRE_DOT).background(w[row * 2 + col].barColor, CircleShape))
+                Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(TYRE_GRID_GAP)) {
+                    for (col in 0 until 2) WheelChip(w[row * 2 + col], Modifier.weight(1f).fillMaxHeight())
                 }
             }
         }
     }
 }
 
-/** One wheel: the status bar, the name over the big pressure and a readable temperature line; a problem wheel is tinted. */
+/** A one-line chip: «ПЛ 2,50 · 24°» — label, pressure, dot, temperature, each in its colour. A deviating wheel is tinted. */
 @Composable
-private fun WheelCard(w: WheelLook, modifier: Modifier) {
+private fun WheelChip(w: WheelLook, modifier: Modifier) {
     val p = SkinState.palette
     val shape = LocalBrickSkin.current.key
     val border = if (w.problem) w.barColor.copy(alpha = TYRE_TINT_BORDER_ALPHA) else p.cardBorder
     val bg = if (w.problem) w.barColor.copy(alpha = TYRE_TINT_BG_ALPHA) else p.cardSurfaceElevated
+    val value = w.value.substringBefore(' ')
+    Box(modifier.background(bg, shape).border(1.dp, border, shape)) {
+        BoxWithConstraints(Modifier.fillMaxSize().padding(TYRE_CHIP_PAD)) {
+            val lineDp = (maxHeight.value * TYRE_CHIP_LINE_SHARE).coerceIn(TYRE_CHIP_LINE_MIN, TYRE_CHIP_LINE_MAX)
+            val line = buildAnnotatedString {
+                if (w.name.isNotEmpty()) withStyle(SpanStyle(color = p.textMuted)) { append(w.name + "  ") }
+                withStyle(SpanStyle(color = w.valueColor, fontWeight = FontWeight.SemiBold)) { append(value) }
+                w.sub?.let {
+                    withStyle(SpanStyle(color = p.textMuted)) { append(" · ") }
+                    withStyle(SpanStyle(color = w.subColor)) { append(it) }
+                }
+            }
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                FitText(
+                    text = line, style = brickText(p.textPrimary, FontWeight.Medium),
+                    maxSize = (lineDp / TEXT_FACTOR) / K, minSize = MIN_SP / K,
+                    modifier = Modifier.fillMaxWidth().height(lineDp.dp),
+                )
+            }
+        }
+    }
+}
+
+/** 1×1: only the main wheel — a small position label over its pressure, in the wheel's status colour. */
+@Composable
+private fun TyresOne(w: WheelLook, modifier: Modifier) {
+    val p = SkinState.palette
+    val shape = LocalBrickSkin.current.key
+    val border = if (w.problem) w.barColor.copy(alpha = TYRE_TINT_BORDER_ALPHA) else p.cardBorder
+    val bg = if (w.problem) w.barColor.copy(alpha = TYRE_TINT_BG_ALPHA) else p.cardSurfaceElevated
+    val value = w.value.substringBefore(' ')
+    Box(modifier.background(bg, shape).border(1.dp, border, shape)) {
+        BoxWithConstraints(Modifier.fillMaxSize().padding(TYRE_CHIP_PAD)) {
+            val nameDp = (maxHeight.value * TYRE_NAME_SHARE).coerceIn(TYRE_NAME_MIN, TYRE_NAME_MAX)
+            val valueDp = (maxHeight.value * TYRE_ONE_VALUE_SHARE).coerceIn(TYRE_VALUE_MIN, TYRE_VALUE_MAX)
+            Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+                if (w.name.isNotEmpty()) {
+                    val nameSp = nameDp / TEXT_FACTOR
+                    FitText(
+                        text = w.name, style = brickText(p.textMuted, FontWeight.Medium),
+                        maxSize = nameSp / K, minSize = MIN_SP / K,
+                        modifier = Modifier.fillMaxWidth().height(nameDp.dp),
+                    )
+                }
+                FitText(
+                    text = value, style = brickNumber(value, valueDp / K, w.valueColor, hero = true),
+                    maxSize = valueDp / K, minSize = MIN_SP / K,
+                    modifier = Modifier.fillMaxWidth().height(valueDp.dp),
+                )
+            }
+        }
+    }
+}
+
+/**
+ * One wheel card (the 2×2 grid): a thin status bar, the position name, then the big pressure with the
+ * temperature beside it on the same line, so the two facts read as one. A deviating wheel is tinted.
+ * Each line is height-bounded so a short card never overflows, and the pressure shrinks to fit.
+ */
+@Composable
+private fun WheelCard(w: WheelLook, showName: Boolean, showSub: Boolean, modifier: Modifier) {
+    val p = SkinState.palette
+    val shape = LocalBrickSkin.current.key
+    val border = if (w.problem) w.barColor.copy(alpha = TYRE_TINT_BORDER_ALPHA) else p.cardBorder
+    val bg = if (w.problem) w.barColor.copy(alpha = TYRE_TINT_BG_ALPHA) else p.cardSurfaceElevated
+    val value = w.value.substringBefore(' ') // the unit rides in the tile header, so cells show the bare number
     Box(modifier.background(bg, shape).border(1.dp, border, shape)) {
         BoxWithConstraints(Modifier.fillMaxSize().padding(TYRE_CARD_PAD)) {
             val nameDp = (maxHeight.value * TYRE_NAME_SHARE).coerceIn(TYRE_NAME_MIN, TYRE_NAME_MAX)
@@ -349,22 +472,199 @@ private fun WheelCard(w: WheelLook, modifier: Modifier) {
                 Box(Modifier.width(TYRE_BAR_W).fillMaxHeight(TYRE_BAR_SHARE).background(w.barColor, RoundedCornerShape(TYRE_BAR_W / 2)))
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
-                    val nameSp = nameDp / TEXT_FACTOR
-                    FitText(
-                        text = w.name, style = brickText(p.textMuted, FontWeight.Medium),
-                        maxSize = nameSp / K, minSize = minOf(nameSp, MIN_SP) / K, modifier = Modifier.fillMaxWidth(),
-                    )
-                    FitText(
-                        text = w.value, style = brickNumber(w.value, valueDp / K, w.valueColor, hero = true),
-                        maxSize = valueDp / K, minSize = minOf(valueDp, TYRE_VALUE_MIN) / K, modifier = Modifier.fillMaxWidth(),
-                    )
-                    if (w.sub != null) {
-                        val subSp = subDp / TEXT_FACTOR
+                    if (showName && w.name.isNotEmpty()) {
+                        val nameSp = nameDp / TEXT_FACTOR
                         FitText(
-                            text = w.sub, style = brickText(w.subColor, FontWeight.SemiBold),
-                            maxSize = subSp / K, minSize = minOf(subSp, MIN_SP) / K, modifier = Modifier.fillMaxWidth(),
+                            text = w.name, style = brickText(p.textMuted, FontWeight.Medium),
+                            maxSize = nameSp / K, minSize = minOf(nameSp, MIN_SP) / K,
+                            modifier = Modifier.fillMaxWidth().height(nameDp.dp),
                         )
                     }
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
+                        FitText(
+                            text = value, style = brickNumber(value, valueDp / K, w.valueColor, hero = true),
+                            maxSize = valueDp / K, minSize = TYRE_VALUE_MIN / K,
+                            modifier = Modifier.weight(1f).height(valueDp.dp),
+                        )
+                        if (showSub && w.sub != null) {
+                            Spacer(Modifier.width(8.dp))
+                            val subSp = subDp / TEXT_FACTOR
+                            FitText(
+                                text = w.sub, style = brickText(w.subColor, FontWeight.SemiBold),
+                                maxSize = subSp / K, minSize = minOf(subSp, MIN_SP) / K,
+                                modifier = Modifier.weight(TYRE_SUB_WEIGHT).height(subDp.dp),
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+// ---- «Статус» and «Число+сегменты» (fork tyres designs) ----
+
+/** The main wheel to surface, whether it reads low, and how many wheels are fine. */
+private class TyresInfo(val worst: Int, val anyProblem: Boolean, val low: Boolean, val okCount: Int)
+
+private fun tyresInfo(marks: List<Mark>, kpa: List<Double?>): TyresInfo {
+    val worst = worstWheel(marks, kpa)
+    val others = kpa.filterIndexed { i, v -> i != worst && v != null }.map { it!! }
+    val ref = if (others.isNotEmpty()) others.average() else (kpa[worst] ?: 0.0)
+    return TyresInfo(
+        worst = worst,
+        anyProblem = marks.any { it == Mark.OPEN },
+        low = (kpa[worst] ?: ref) <= ref,
+        okCount = marks.count { it == Mark.OK },
+    )
+}
+
+/**
+ * «Статус»: leads with the answer — a headline (всё в норме / низкое / высокое давление) with the problem
+ * wheel beside it; the larger tiles also list the four wheels below. The 1×1 is the status icon over the value.
+ */
+@Composable
+private fun TyresStatusTile(
+    size: BrickSize,
+    enabled: Set<String>,
+    values: Map<String, MetricValue?>,
+    tempRule: Thresholds?,
+    title: String,
+    modifier: Modifier,
+) {
+    val p = SkinState.palette
+    val hasP = "tyre.pressure" in enabled
+    val hasT = "tyre.temp" in enabled
+    val kpa = multi(values, "tyre.pressure", 4)
+    val temp = multi(values, "tyre.temp", 4)
+    val marks = if (hasP) tyreMarks(kpa) else List(4) { Mark.UNKNOWN }
+    val looks = wheelLooks(hasP, hasT, kpa, temp, marks, tempRule, short = false, decimals = 2)
+    val info = tyresInfo(marks, kpa)
+    val problem = hasP && info.anyProblem
+    val icon = if (problem) Icons.Outlined.WarningAmber else Icons.Outlined.CheckCircle
+    val color = if (problem) markColor(marks[info.worst]) else p.accentGreen
+    if (size == BrickSize.C1x1) {
+        val value = looks[info.worst].value.substringBefore(' ')
+        Column(modifier.padding(8.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+            Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(STATUS_TINY_ICON))
+            Spacer(Modifier.height(4.dp))
+            FitText(
+                text = value, style = brickNumber(value, STATUS_TINY_VALUE / K, color, hero = true),
+                maxSize = STATUS_TINY_VALUE / K, minSize = MIN_SP / K,
+                modifier = Modifier.fillMaxWidth().height(STATUS_TINY_VALUE.dp),
+            )
+        }
+        return
+    }
+    val headline = when {
+        problem && info.low -> stringResource(R.string.bricks_tyres_status_low)
+        problem -> stringResource(R.string.bricks_tyres_status_high)
+        else -> stringResource(R.string.bricks_tyres_status_ok)
+    }
+    val worst = looks[info.worst]
+    val subText = if (problem) "${worst.name} · ${worst.value}" else stringResource(R.string.bricks_tyres_status_n_ok, info.okCount)
+    BoxWithConstraints(modifier.padding(14.dp)) {
+        val h = maxHeight.value
+        val showHeader = h > STATUS_HEADER_MIN_H
+        val showList = h > STATUS_LIST_MIN_H && maxWidth.value > STATUS_LIST_MIN_W
+        val headDp = (h * STATUS_HEAD_SHARE).coerceIn(STATUS_HEAD_MIN, STATUS_HEAD_MAX)
+        val subDp = (h * STATUS_SUB_SHARE).coerceIn(STATUS_SUB_MIN, STATUS_SUB_MAX)
+        Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (showHeader) TyresGridHeader(title)
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size((headDp * 1.1f).dp))
+                Spacer(Modifier.width(10.dp))
+                Column(Modifier.weight(1f)) {
+                    FitText(
+                        text = headline, style = brickText(color, FontWeight.SemiBold),
+                        maxSize = (headDp / TEXT_FACTOR) / K, minSize = MIN_SP / K,
+                        modifier = Modifier.fillMaxWidth().height(headDp.dp),
+                    )
+                    FitText(
+                        text = subText, style = brickText(p.textMuted, FontWeight.Medium),
+                        maxSize = (subDp / TEXT_FACTOR) / K, minSize = MIN_SP / K,
+                        modifier = Modifier.fillMaxWidth().height(subDp.dp),
+                    )
+                }
+            }
+            if (showList) {
+                Column(Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    looks.forEach { StatusRow(it, Modifier.fillMaxWidth().weight(1f)) }
+                }
+            }
+        }
+    }
+}
+
+/** One wheel line in the «Статус» list: a status dot, the full name, the temperature, then the pressure. */
+@Composable
+private fun StatusRow(w: WheelLook, modifier: Modifier) {
+    val p = SkinState.palette
+    BoxWithConstraints(modifier) {
+        val sp = ((maxHeight.value * STATUS_ROW_SHARE).coerceIn(STATUS_ROW_MIN, STATUS_ROW_MAX)) / TEXT_FACTOR
+        Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(STATUS_DOT).background(w.barColor, CircleShape))
+            Spacer(Modifier.width(8.dp))
+            FitText(w.name, brickText(p.textSecondary, FontWeight.Medium), sp / K, MIN_SP / K, Modifier.weight(1f))
+            w.sub?.let {
+                FitText(it, brickText(p.textMuted, FontWeight.Medium), sp / K, MIN_SP / K, Modifier)
+                Spacer(Modifier.width(10.dp))
+            }
+            FitText(w.value.substringBefore(' '), brickText(w.valueColor, FontWeight.SemiBold), sp / K, MIN_SP / K, Modifier)
+        }
+    }
+}
+
+/**
+ * «Число+сегменты»: one big number — the problem wheel, else the lowest — over a bar of four segments, one per
+ * wheel in its status colour, so which wheel is off reads at a glance even on the 1×1.
+ */
+@Composable
+private fun TyresSegmentsTile(
+    size: BrickSize,
+    enabled: Set<String>,
+    values: Map<String, MetricValue?>,
+    tempRule: Thresholds?,
+    title: String,
+    modifier: Modifier,
+) {
+    val p = SkinState.palette
+    val hasP = "tyre.pressure" in enabled
+    val hasT = "tyre.temp" in enabled
+    val kpa = multi(values, "tyre.pressure", 4)
+    val temp = multi(values, "tyre.temp", 4)
+    val marks = if (hasP) tyreMarks(kpa) else List(4) { Mark.UNKNOWN }
+    val looks = wheelLooks(hasP, hasT, kpa, temp, marks, tempRule, short = true, decimals = 2)
+    val info = tyresInfo(marks, kpa)
+    val w = looks[info.worst]
+    val value = w.value.substringBefore(' ')
+    BoxWithConstraints(modifier.padding(if (size == BrickSize.C1x1) 8.dp else 14.dp)) {
+        val h = maxHeight.value
+        val showHeader = h > SEG_HEADER_MIN_H
+        val showName = h > SEG_NAME_MIN_H
+        val valueShare = if (showHeader) SEG_VALUE_SHARE_HEAD else SEG_VALUE_SHARE_SOLO
+        val valueDp = (h * valueShare).coerceIn(TYRE_VALUE_MIN, TYRE_VALUE_MAX)
+        val nameDp = (h * TYRE_NAME_SHARE).coerceIn(TYRE_NAME_MIN, TYRE_NAME_MAX)
+        val barDp = (h * SEG_BAR_SHARE).coerceIn(SEG_BAR_MIN, SEG_BAR_MAX)
+        Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (showHeader) TyresGridHeader(title)
+            Column(Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+                if (showName) {
+                    FitText(
+                        text = w.name, style = brickText(p.textMuted, FontWeight.Medium),
+                        maxSize = (nameDp / TEXT_FACTOR) / K, minSize = MIN_SP / K,
+                        modifier = Modifier.fillMaxWidth().height(nameDp.dp),
+                    )
+                }
+                FitText(
+                    text = value, style = brickNumber(value, valueDp / K, w.valueColor, hero = true),
+                    maxSize = valueDp / K, minSize = MIN_SP / K,
+                    modifier = Modifier.fillMaxWidth().height(valueDp.dp),
+                )
+            }
+            Row(Modifier.fillMaxWidth().height(barDp.dp), horizontalArrangement = Arrangement.spacedBy(SEG_GAP)) {
+                marks.forEach { m ->
+                    Box(Modifier.weight(1f).fillMaxHeight().background(markColor(m), RoundedCornerShape(barDp / 2)))
                 }
             }
         }
@@ -500,18 +800,50 @@ private const val SEAT_RADIUS = 5f
 // «Сетка» (TyresGrid): the gaps, the status bar, and the name/value line sizes (dp, by the card's height).
 private val TYRE_GRID_GAP = 8.dp
 private val TYRE_CARD_PAD = 10.dp
+private val TYRE_CHIP_PAD = 6.dp
 private val TYRE_BAR_W = 4.dp
-private val TYRE_DOT = 8.dp
-private val TYRE_DOT_GAP = 5.dp
 private const val TYRE_BAR_SHARE = 0.7f
+private const val TYRE_ONE_VALUE_SHARE = 0.5f // the 1×1 single value's height, under its small label
+private const val TYRE_CHIP_LINE_SHARE = 0.5f // the inline «label value · temp» line height, by the chip height
+private const val TYRE_CHIP_LINE_MIN = 13f
+private const val TYRE_CHIP_LINE_MAX = 30f
+private const val TYRE_SUB_WEIGHT = 0.6f // the temperature's share of the value row, beside the pressure
 private const val TYRE_NAME_SHARE = 0.18f
 private const val TYRE_NAME_MIN = 12f
 private const val TYRE_NAME_MAX = 20f
 private const val TYRE_VALUE_SHARE = 0.40f
-private const val TYRE_VALUE_MIN = 22f
+private const val TYRE_VALUE_MIN = 16f
 private const val TYRE_VALUE_MAX = 64f
 private const val TYRE_SUB_SHARE = 0.26f
 private const val TYRE_SUB_MIN = 14f
 private const val TYRE_SUB_MAX = 34f
 private const val TYRE_TINT_BORDER_ALPHA = 0.9f
-private const val TYRE_TINT_BG_ALPHA = 0.14f
+private const val TYRE_TINT_BG_ALPHA = 0.22f // a bolder heat fill so a problem wheel is visible in peripheral vision
+
+// «Статус»: the headline/sub/row sizes (dp by tile height), the tiny-tile icon and value, and the breakpoints
+// at which the header and the four-wheel list appear.
+private val STATUS_TINY_ICON = 26.dp
+private const val STATUS_TINY_VALUE = 34f
+private val STATUS_DOT = 7.dp
+private const val STATUS_HEAD_SHARE = 0.24f
+private const val STATUS_HEAD_MIN = 15f
+private const val STATUS_HEAD_MAX = 30f
+private const val STATUS_SUB_SHARE = 0.14f
+private const val STATUS_SUB_MIN = 11f
+private const val STATUS_SUB_MAX = 18f
+private const val STATUS_ROW_SHARE = 0.7f
+private const val STATUS_ROW_MIN = 12f
+private const val STATUS_ROW_MAX = 22f
+private const val STATUS_HEADER_MIN_H = 150f
+private const val STATUS_LIST_MIN_H = 210f
+private const val STATUS_LIST_MIN_W = 150f
+
+// «Число+сегменты»: the big value's height share (with/without a header), the segment bar, and the breakpoints.
+private val SEG_GAP = 4.dp
+private const val SEG_VALUE_SHARE_SOLO = 0.5f
+private const val SEG_VALUE_SHARE_HEAD = 0.34f
+private const val SEG_BAR_SHARE = 0.14f
+private const val SEG_BAR_MIN = 6f
+private const val SEG_BAR_MAX = 18f
+private const val SEG_HEADER_MIN_H = 150f
+private const val SEG_NAME_MIN_H = 90f

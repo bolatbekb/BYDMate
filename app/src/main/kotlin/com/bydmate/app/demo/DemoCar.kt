@@ -97,7 +97,9 @@ object DemoCar {
             hood = 0,
             seatbeltFL = 1,
             lockFL = 2,
-            tirePressFL = 248, tirePressFR = 250, tirePressRL = 245, tirePressRR = 246,
+            // fork: RL low (1,75 бар) so the demo shows a problem wheel that matches the seeded
+            // fork: low-pressure warning in DemoAlertSource — the tile and «Предупреждения» agree.
+            tirePressFL = 248, tirePressFR = 250, tirePressRL = 175, tirePressRR = 246,
             driveMode = 3,
             workMode = if (rpm > 0) 3 else 1,
             autoPark = 0,

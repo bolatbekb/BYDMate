@@ -350,6 +350,12 @@
     <string name="bricks_set_appearance">Оформление</string>
     <string name="bricks_tyres_view_schema">Схема</string>
     <string name="bricks_tyres_view_grid">Сетка</string>
+    <string name="bricks_tyres_view_status">Статус</string>
+    <string name="bricks_tyres_view_segments">Сегменты</string>
+    <string name="bricks_tyres_status_low">Низкое давление</string>
+    <string name="bricks_tyres_status_high">Высокое давление</string>
+    <string name="bricks_tyres_status_ok">Всё в норме</string>
+    <string name="bricks_tyres_status_n_ok">%d в норме</string>
     <string name="bricks_tyre_fl">Пер. левая</string>
     <string name="bricks_tyre_fr">Пер. правая</string>
     <string name="bricks_tyre_rl">Зад. левая</string>

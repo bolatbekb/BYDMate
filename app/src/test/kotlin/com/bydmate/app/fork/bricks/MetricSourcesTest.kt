@@ -73,7 +73,7 @@ class MetricSourcesTest {
         assertEquals(MetricValue.Flag(true), MetricSources.read("body.lock", inputs(live = l))) // demo lockFL = 2
         assertEquals(MetricValue.Flag(false), MetricSources.read("body.trunk", inputs(live = l))) // demo trunk = 2
         assertEquals(
-            MetricValue.Multi(listOf(248.0, 250.0, 245.0, 246.0)),
+            MetricValue.Multi(listOf(248.0, 250.0, 175.0, 246.0)), // demo RL low (1,75 бар), see DemoCar
             MetricSources.read("tyre.pressure", inputs(live = l)),
         )
         assertEquals(

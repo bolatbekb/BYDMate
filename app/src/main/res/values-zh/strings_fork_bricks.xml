@@ -350,6 +350,12 @@
     <string name="bricks_set_appearance">外观</string>
     <string name="bricks_tyres_view_schema">示意图</string>
     <string name="bricks_tyres_view_grid">网格</string>
+    <string name="bricks_tyres_view_status">状态</string>
+    <string name="bricks_tyres_view_segments">分段</string>
+    <string name="bricks_tyres_status_low">胎压偏低</string>
+    <string name="bricks_tyres_status_high">胎压偏高</string>
+    <string name="bricks_tyres_status_ok">一切正常</string>
+    <string name="bricks_tyres_status_n_ok">%d 个正常</string>
     <string name="bricks_tyre_fl">左前</string>
     <string name="bricks_tyre_fr">右前</string>
     <string name="bricks_tyre_rl">左后</string>

@@ -140,7 +140,10 @@ object BrickTypes {
         ),
         group(
             TYRES, "tyre", CatalogGroup.CAR, listOf("pressure", "temp"),
-            designs = listOf(DesignSpec(STANDARD_DESIGN), DesignSpec(TYRES_GRID)),
+            designs = listOf(
+                DesignSpec(STANDARD_DESIGN), DesignSpec(TYRES_GRID),
+                DesignSpec(TYRES_STATUS), DesignSpec(TYRES_SEGMENTS),
+            ),
         ),
         group(BODY, "body", CatalogGroup.CAR, listOf("lock", "doors", "trunk", "frunk", "windows", "sunroof", "hood")),
         group(CABIN, "cabin", CatalogGroup.CAR, listOf("belts", "seats", "lowBeam", "highBeam", "drl", "wipers")),
