@@ -327,6 +327,7 @@
     <string name="bricks_messages_ok">Машына спраўная</string>
     <string name="bricks_messages_count">Паведамленняў: %1$d</string>
     <string name="bricks_messages_no_data">Няма даных</string>
+    <string name="bricks_alerts_badge_desc">Папярэджанні</string>
     <string name="bricks_title_climate_keys">Клімат: кнопкі</string>
     <string name="bricks_climate_key_steering">Руль</string>
     <string name="bricks_climate_key_seat_heat">Сядзенне</string>

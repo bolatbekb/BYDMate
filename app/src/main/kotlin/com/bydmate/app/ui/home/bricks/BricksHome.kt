@@ -322,7 +322,7 @@ fun BricksHome(
                         )
                     }
                 } else if (statusShown()) {
-                    BricksStatusBar(skin.isGraphite, Modifier.padding(horizontal = GAP / 2))
+                    BricksStatusBar(skin.isGraphite, Modifier.padding(horizontal = GAP / 2), brickData.alertsStatus)
                 }
                 // A composed page is not recomposed when only the captures of the page lambda change, so the
                 // pages read what changes from state ([shownLayout], [session], [shown], [deps]); the pager

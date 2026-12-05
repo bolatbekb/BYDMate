@@ -327,6 +327,7 @@
     <string name="bricks_messages_ok">El coche está en buen estado</string>
     <string name="bricks_messages_count">Mensajes: %1$d</string>
     <string name="bricks_messages_no_data">Sin datos</string>
+    <string name="bricks_alerts_badge_desc">Avisos</string>
     <string name="bricks_title_climate_keys">Clima: botones</string>
     <string name="bricks_climate_key_steering">Volante</string>
     <string name="bricks_climate_key_seat_heat">Asiento</string>
