@@ -328,6 +328,9 @@
     <string name="bricks_messages_count">Сообщений: %1$d</string>
     <string name="bricks_messages_no_data">Нет данных</string>
     <string name="bricks_alerts_badge_desc">Предупреждения</string>
+    <string name="bricks_messages_active">%1$d активных</string>
+    <string name="bricks_messages_more">+ ещё %1$d</string>
+    <string name="bricks_messages_ok_caption">нет активных сигналов</string>
     <string name="bricks_title_climate_keys">Климат: кнопки</string>
     <string name="bricks_climate_key_steering">Руль</string>
     <string name="bricks_climate_key_seat_heat">Сиденье</string>
