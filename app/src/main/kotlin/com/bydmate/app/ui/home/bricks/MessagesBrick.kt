@@ -1,3 +1,5 @@
+@file:Suppress("TooManyFunctions") // the alert tile is split into many small card composables
+
 package com.bydmate.app.ui.home.bricks
 
 import androidx.compose.animation.AnimatedContent

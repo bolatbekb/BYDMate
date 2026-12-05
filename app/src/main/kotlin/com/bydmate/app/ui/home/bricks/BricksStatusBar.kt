@@ -1,3 +1,5 @@
+@file:Suppress("TooManyFunctions") // small composables: date, the drive-mode chips and the alerts badge
+
 package com.bydmate.app.ui.home.bricks
 
 import androidx.annotation.DrawableRes
