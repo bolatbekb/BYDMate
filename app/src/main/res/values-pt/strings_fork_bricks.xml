@@ -342,4 +342,12 @@
     <string name="bricks_dial_arc">Arco</string>
     <string name="bricks_dial_gauge">Gradiente</string>
     <string name="bricks_dial_neon">Néon</string>
+    <!-- «Pneus»: aparência do bloco (Esquema / Grade) e nomes das rodas para a grade -->
+    <string name="bricks_set_appearance">Aparência</string>
+    <string name="bricks_tyres_view_schema">Esquema</string>
+    <string name="bricks_tyres_view_grid">Grade</string>
+    <string name="bricks_tyre_fl">Diant. esq.</string>
+    <string name="bricks_tyre_fr">Diant. dir.</string>
+    <string name="bricks_tyre_rl">Tras. esq.</string>
+    <string name="bricks_tyre_rr">Tras. dir.</string>
 </resources>

@@ -342,4 +342,12 @@
     <string name="bricks_dial_arc">弧形</string>
     <string name="bricks_dial_gauge">渐变</string>
     <string name="bricks_dial_neon">霓虹</string>
+    <!-- «轮胎»：卡片外观（示意图 / 网格）及网格中的车轮名称 -->
+    <string name="bricks_set_appearance">外观</string>
+    <string name="bricks_tyres_view_schema">示意图</string>
+    <string name="bricks_tyres_view_grid">网格</string>
+    <string name="bricks_tyre_fl">左前</string>
+    <string name="bricks_tyre_fr">右前</string>
+    <string name="bricks_tyre_rl">左后</string>
+    <string name="bricks_tyre_rr">右后</string>
 </resources>

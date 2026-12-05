@@ -185,20 +185,25 @@ private fun TitleField(instance: BrickInstance, onChange: (BrickSettings) -> Uni
     }
 }
 
-/** «Вид циферблата»: the dial face of a tacho brick, as a row of chips; the current one in the accent. */
+/**
+ * The design of a brick, as a row of chips; the current one in the accent. For a tacho brick it is the
+ * dial face («Вид циферблата»); for the tyres brick the whole-tile view («Оформление»: Схема / Сетка).
+ */
 @OptIn(ExperimentalLayoutApi::class) // FlowRow
 @Composable
 private fun DesignField(instance: BrickInstance, spec: BrickTypeSpec, onDesign: (String) -> Unit) {
     val current = instance.designId
+    val tyres = instance.typeId == BrickTypes.TYRES
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        SectionTitle(stringResource(R.string.bricks_set_dial))
+        SectionTitle(stringResource(if (tyres) R.string.bricks_set_appearance else R.string.bricks_set_dial))
         FlowRow(
             Modifier.fillMaxWidth().padding(start = 52.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             for (d in spec.designs) {
-                EditTextKey(stringResource(dialDesignNameRes(d.id)), accent = d.id == current) {
+                val name = if (tyres) tyresViewNameRes(d.id) else dialDesignNameRes(d.id)
+                EditTextKey(stringResource(name), accent = d.id == current) {
                     if (d.id != current) onDesign(d.id)
                 }
             }

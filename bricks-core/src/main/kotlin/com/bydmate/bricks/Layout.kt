@@ -13,6 +13,9 @@ const val DIAL_ARC = "dialArc"
 const val DIAL_GAUGE = "dialGauge"
 const val DIAL_NEON = "dialNeon"
 
+/** The tyres brick's grid view ([STANDARD_DESIGN] stays its car-top schematic); see `ui/home/bricks/SchemaBrick.kt`. */
+const val TYRES_GRID = "tyresGrid"
+
 data class CellRect(val col: Int, val row: Int, val w: Int, val h: Int)
 
 /** Eleven sizes by area (M before 3x4 on equal area); "C" = cells, w columns x h rows. */

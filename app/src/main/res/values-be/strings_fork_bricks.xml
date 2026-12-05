@@ -342,4 +342,12 @@
     <string name="bricks_dial_arc">Дуга</string>
     <string name="bricks_dial_gauge">Градыент</string>
     <string name="bricks_dial_neon">Неон</string>
+    <!-- «Шыны»: афармленне пліткі (Схема / Сетка) і назвы колаў для сеткі -->
+    <string name="bricks_set_appearance">Афармленне</string>
+    <string name="bricks_tyres_view_schema">Схема</string>
+    <string name="bricks_tyres_view_grid">Сетка</string>
+    <string name="bricks_tyre_fl">Пер. левае</string>
+    <string name="bricks_tyre_fr">Пер. правае</string>
+    <string name="bricks_tyre_rl">Зад. левае</string>
+    <string name="bricks_tyre_rr">Зад. правае</string>
 </resources>

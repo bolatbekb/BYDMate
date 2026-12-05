@@ -2,6 +2,8 @@
 
 package com.bydmate.app.ui.home.bricks
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -16,6 +18,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.material.icons.outlined.Lock
@@ -44,6 +47,7 @@ import com.bydmate.bricks.BrickTypes
 import com.bydmate.bricks.MetricValue
 import com.bydmate.bricks.MultiSummary
 import com.bydmate.bricks.SchemaPart
+import com.bydmate.bricks.TYRES_GRID
 import com.bydmate.bricks.Thresholds
 import com.bydmate.bricks.bodyOpen
 import com.bydmate.bricks.enabledKeys
@@ -78,6 +82,8 @@ fun SchemaBrick(instance: BrickInstance, spec: BrickTypeSpec, values: Map<String
             when {
                 show.part == SchemaPart.SUMMARY && instance.typeId == BrickTypes.CABIN -> CabinSummary(enabled, shown, body)
                 show.part == SchemaPart.SUMMARY -> BodySummary(enabled, shown, body)
+                instance.typeId == BrickTypes.TYRES && instance.designId == TYRES_GRID ->
+                    TyresGrid(enabled, shown, s.thresholds["tyre.temp"], body)
                 instance.typeId == BrickTypes.TYRES -> TyresSchema(enabled, shown, s.thresholds["tyre.temp"], show.more, body)
                 instance.typeId == BrickTypes.BODY -> BodySchema(enabled, shown, show.more, body)
                 else -> CabinSchema(enabled, shown, show.more, body)
@@ -219,6 +225,98 @@ private fun TyresSchema(
     CarSchema(modifier, labels, overlay = { k -> drawWheels(k, colors, marks) })
 }
 
+/**
+ * «Сетка»: the four wheels as a 2×2 of cards (FL, FR / RL, RR), each a big pressure value in its
+ * status colour with a small temperature line, a thin status bar on the left; a deviating wheel is
+ * tinted. Pressure is shown when enabled, else the temperature carries the card.
+ */
+@Composable
+private fun TyresGrid(
+    enabled: Set<String>,
+    values: Map<String, MetricValue?>,
+    tempRule: Thresholds?,
+    modifier: Modifier,
+) {
+    val p = SkinState.palette
+    val hasP = "tyre.pressure" in enabled
+    val hasT = "tyre.temp" in enabled
+    val kpa = multi(values, "tyre.pressure", 4)
+    val temp = multi(values, "tyre.temp", 4)
+    val marks = if (hasP) tyreMarks(kpa) else List(4) { Mark.UNKNOWN }
+    val names = listOf(R.string.bricks_tyre_fl, R.string.bricks_tyre_fr, R.string.bricks_tyre_rl, R.string.bricks_tyre_rr)
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(TYRE_GRID_GAP)) {
+        for (row in 0 until 2) {
+            Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(TYRE_GRID_GAP)) {
+                for (col in 0 until 2) {
+                    val i = row * 2 + col
+                    val pColor = markColor(marks[i])
+                    val tColor = temp[i]?.let { metricColor("tyre.temp", tempRule, MetricValue.Num(it), BricksHomeSettings.colorful) }
+                        ?: p.textSecondary
+                    // The hero is the pressure; with no pressure the temperature carries the card.
+                    val value = if (hasP) oneText("tyre.pressure", kpa[i]) else if (hasT) oneText("tyre.temp", temp[i]) else DASH
+                    WheelCard(
+                        name = stringResource(names[i]),
+                        value = value,
+                        valueColor = if (hasP) pColor else tColor,
+                        sub = if (hasP && hasT) oneText("tyre.temp", temp[i]) else null,
+                        subColor = tColor,
+                        barColor = pColor,
+                        problem = marks[i] == Mark.OPEN,
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** One wheel: the status bar, the name over the big value and its small [sub] line; a problem wheel is tinted. */
+@Composable
+@Suppress("LongParameterList") // a small private card: its name, value and sub lines, each with its colour
+private fun WheelCard(
+    name: String,
+    value: String,
+    valueColor: Color,
+    sub: String?,
+    subColor: Color,
+    barColor: Color,
+    problem: Boolean,
+    modifier: Modifier,
+) {
+    val p = SkinState.palette
+    val shape = LocalBrickSkin.current.key
+    val border = if (problem) barColor.copy(alpha = TYRE_TINT_BORDER_ALPHA) else p.cardBorder
+    val bg = if (problem) barColor.copy(alpha = TYRE_TINT_BG_ALPHA) else p.cardSurfaceElevated
+    Box(modifier.background(bg, shape).border(1.dp, border, shape)) {
+        BoxWithConstraints(Modifier.fillMaxSize().padding(TYRE_CARD_PAD)) {
+            val nameDp = (maxHeight.value * TYRE_NAME_SHARE).coerceIn(TYRE_NAME_MIN, TYRE_NAME_MAX)
+            val valueDp = (maxHeight.value * TYRE_VALUE_SHARE).coerceIn(TYRE_VALUE_MIN, TYRE_VALUE_MAX)
+            Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.width(TYRE_BAR_W).fillMaxHeight(TYRE_BAR_SHARE).background(barColor, RoundedCornerShape(TYRE_BAR_W / 2)))
+                Spacer(Modifier.width(10.dp))
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
+                    val nameSp = nameDp / TEXT_FACTOR
+                    FitText(
+                        text = name, style = brickText(p.textMuted, FontWeight.Medium),
+                        maxSize = nameSp / K, minSize = minOf(nameSp, MIN_SP) / K, modifier = Modifier.fillMaxWidth(),
+                    )
+                    FitText(
+                        text = value, style = brickNumber(value, valueDp / K, valueColor, hero = true),
+                        maxSize = valueDp / K, minSize = minOf(valueDp, TYRE_VALUE_MIN) / K, modifier = Modifier.fillMaxWidth(),
+                    )
+                    if (sub != null) {
+                        val subSp = nameDp / TEXT_FACTOR
+                        FitText(
+                            text = sub, style = brickText(subColor, FontWeight.SemiBold),
+                            maxSize = subSp / K, minSize = minOf(subSp, MIN_SP) / K, modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
 @Composable
 private fun BodySchema(enabled: Set<String>, values: Map<String, MetricValue?>, more: Boolean, modifier: Modifier) {
     val p = SkinState.palette
@@ -344,3 +442,17 @@ private const val UNDER_RATIO = 0.6f
 private const val EXTRA_LINE_DP = 24f
 private const val LIGHT_ROW_DP = 34f
 private const val SEAT_RADIUS = 5f
+
+// «Сетка» (TyresGrid): the gaps, the status bar, and the name/value line sizes (dp, by the card's height).
+private val TYRE_GRID_GAP = 8.dp
+private val TYRE_CARD_PAD = 10.dp
+private val TYRE_BAR_W = 4.dp
+private const val TYRE_BAR_SHARE = 0.7f
+private const val TYRE_NAME_SHARE = 0.22f
+private const val TYRE_NAME_MIN = 13f
+private const val TYRE_NAME_MAX = 22f
+private const val TYRE_VALUE_SHARE = 0.42f
+private const val TYRE_VALUE_MIN = 22f
+private const val TYRE_VALUE_MAX = 64f
+private const val TYRE_TINT_BORDER_ALPHA = 0.9f
+private const val TYRE_TINT_BG_ALPHA = 0.14f
