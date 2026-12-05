@@ -354,4 +354,8 @@
     <string name="bricks_tyre_fr">Front right</string>
     <string name="bricks_tyre_rl">Rear left</string>
     <string name="bricks_tyre_rr">Rear right</string>
+    <string name="bricks_tyre_fl_s">FL</string>
+    <string name="bricks_tyre_fr_s">FR</string>
+    <string name="bricks_tyre_rl_s">RL</string>
+    <string name="bricks_tyre_rr_s">RR</string>
 </resources>

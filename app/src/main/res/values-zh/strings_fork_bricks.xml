@@ -354,4 +354,8 @@
     <string name="bricks_tyre_fr">右前</string>
     <string name="bricks_tyre_rl">左后</string>
     <string name="bricks_tyre_rr">右后</string>
+    <string name="bricks_tyre_fl_s">左前</string>
+    <string name="bricks_tyre_fr_s">右前</string>
+    <string name="bricks_tyre_rl_s">左后</string>
+    <string name="bricks_tyre_rr_s">右后</string>
 </resources>

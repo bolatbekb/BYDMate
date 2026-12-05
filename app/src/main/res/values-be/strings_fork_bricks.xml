@@ -354,4 +354,8 @@
     <string name="bricks_tyre_fr">Пер. правае</string>
     <string name="bricks_tyre_rl">Зад. левае</string>
     <string name="bricks_tyre_rr">Зад. правае</string>
+    <string name="bricks_tyre_fl_s">ПЛ</string>
+    <string name="bricks_tyre_fr_s">ПП</string>
+    <string name="bricks_tyre_rl_s">ЗЛ</string>
+    <string name="bricks_tyre_rr_s">ЗП</string>
 </resources>

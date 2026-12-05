@@ -354,4 +354,8 @@
     <string name="bricks_tyre_fr">Przód prawe</string>
     <string name="bricks_tyre_rl">Tył lewe</string>
     <string name="bricks_tyre_rr">Tył prawe</string>
+    <string name="bricks_tyre_fl_s">PL</string>
+    <string name="bricks_tyre_fr_s">PP</string>
+    <string name="bricks_tyre_rl_s">TL</string>
+    <string name="bricks_tyre_rr_s">TP</string>
 </resources>

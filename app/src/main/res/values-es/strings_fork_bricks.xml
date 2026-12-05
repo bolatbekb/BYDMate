@@ -354,4 +354,8 @@
     <string name="bricks_tyre_fr">Del. der.</string>
     <string name="bricks_tyre_rl">Tras. izq.</string>
     <string name="bricks_tyre_rr">Tras. der.</string>
+    <string name="bricks_tyre_fl_s">DI</string>
+    <string name="bricks_tyre_fr_s">DD</string>
+    <string name="bricks_tyre_rl_s">TI</string>
+    <string name="bricks_tyre_rr_s">TD</string>
 </resources>

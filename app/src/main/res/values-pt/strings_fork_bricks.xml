@@ -354,4 +354,8 @@
     <string name="bricks_tyre_fr">Diant. dir.</string>
     <string name="bricks_tyre_rl">Tras. esq.</string>
     <string name="bricks_tyre_rr">Tras. dir.</string>
+    <string name="bricks_tyre_fl_s">DE</string>
+    <string name="bricks_tyre_fr_s">DD</string>
+    <string name="bricks_tyre_rl_s">TE</string>
+    <string name="bricks_tyre_rr_s">TD</string>
 </resources>
