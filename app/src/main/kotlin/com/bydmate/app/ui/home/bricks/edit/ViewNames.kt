@@ -8,6 +8,7 @@ import com.bydmate.bricks.DIAL_GAUGE
 import com.bydmate.bricks.DIAL_MINIMAL
 import com.bydmate.bricks.DIAL_NEON
 import com.bydmate.bricks.MetricGroup
+import com.bydmate.bricks.TYRES_GRID
 import com.bydmate.bricks.VIEW_BAR
 import com.bydmate.bricks.VIEW_GAUGE
 import com.bydmate.bricks.VIEW_GRAPH15
@@ -37,6 +38,13 @@ internal fun dialDesignNameRes(design: String): Int = when (design) {
     DIAL_GAUGE -> R.string.bricks_dial_gauge
     DIAL_NEON -> R.string.bricks_dial_neon
     else -> R.string.bricks_dial_classic
+}
+
+/** The name of a tyres view on its chip; the default is the car-top schematic. */
+@StringRes
+internal fun tyresViewNameRes(design: String): Int = when (design) {
+    TYRES_GRID -> R.string.bricks_tyres_view_grid
+    else -> R.string.bricks_tyres_view_schema
 }
 
 /** The header of a metric group in the single brick's list: its brick's title; DRIVE is «Движение». */

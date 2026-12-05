@@ -343,4 +343,12 @@
     <string name="bricks_dial_arc">Łuk</string>
     <string name="bricks_dial_gauge">Gradient</string>
     <string name="bricks_dial_neon">Neon</string>
+    <!-- «Opony»: wygląd kafelka (Schemat / Siatka) oraz nazwy kół dla siatki -->
+    <string name="bricks_set_appearance">Wygląd</string>
+    <string name="bricks_tyres_view_schema">Schemat</string>
+    <string name="bricks_tyres_view_grid">Siatka</string>
+    <string name="bricks_tyre_fl">Przód lewe</string>
+    <string name="bricks_tyre_fr">Przód prawe</string>
+    <string name="bricks_tyre_rl">Tył lewe</string>
+    <string name="bricks_tyre_rr">Tył prawe</string>
 </resources>

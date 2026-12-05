@@ -343,4 +343,12 @@
     <string name="bricks_dial_arc">Arco</string>
     <string name="bricks_dial_gauge">Degradado</string>
     <string name="bricks_dial_neon">Neón</string>
+    <!-- «Neumáticos»: apariencia del bloque (Esquema / Cuadrícula) y nombres de ruedas para la cuadrícula -->
+    <string name="bricks_set_appearance">Apariencia</string>
+    <string name="bricks_tyres_view_schema">Esquema</string>
+    <string name="bricks_tyres_view_grid">Cuadrícula</string>
+    <string name="bricks_tyre_fl">Del. izq.</string>
+    <string name="bricks_tyre_fr">Del. der.</string>
+    <string name="bricks_tyre_rl">Tras. izq.</string>
+    <string name="bricks_tyre_rr">Tras. der.</string>
 </resources>

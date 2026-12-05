@@ -73,8 +73,9 @@ object BrickTypes {
         defaults: List<String>,
         views: Map<String, String> = emptyMap(),
         phevOnly: Boolean = false,
+        designs: List<DesignSpec> = standard,
     ) = BrickTypeSpec(
-        id, keys(prefix), defaults.map { "$prefix.$it" }, standard, catalog, phevOnly,
+        id, keys(prefix), defaults.map { "$prefix.$it" }, designs, catalog, phevOnly,
         defaultViews = views.mapKeys { "$prefix.${it.key}" },
     )
 
@@ -137,7 +138,10 @@ object BrickTypes {
             listOf("drive.rpmFront", "drive.rpmRear", "drive.motorTempF", "drive.motorTempR", "drive.invTempF", "drive.invTempR"),
             CatalogGroup.CAR, mapOf("drive.rpmFront" to VIEW_TACHO), designs = dials,
         ),
-        group(TYRES, "tyre", CatalogGroup.CAR, listOf("pressure", "temp")),
+        group(
+            TYRES, "tyre", CatalogGroup.CAR, listOf("pressure", "temp"),
+            designs = listOf(DesignSpec(STANDARD_DESIGN), DesignSpec(TYRES_GRID)),
+        ),
         group(BODY, "body", CatalogGroup.CAR, listOf("lock", "doors", "trunk", "frunk", "windows", "sunroof", "hood")),
         group(CABIN, "cabin", CatalogGroup.CAR, listOf("belts", "seats", "lowBeam", "highBeam", "drl", "wipers")),
         group(HEALTH, "health", CatalogGroup.CAR, listOf("v12", "errors", "keyBattery", "alerts")),

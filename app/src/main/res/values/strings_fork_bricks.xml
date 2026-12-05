@@ -343,4 +343,12 @@
     <string name="bricks_dial_arc">Дуга</string>
     <string name="bricks_dial_gauge">Градиент</string>
     <string name="bricks_dial_neon">Неон</string>
+    <!-- «Шины»: оформление плитки (Схема / Сетка) и имена колёс для сетки -->
+    <string name="bricks_set_appearance">Оформление</string>
+    <string name="bricks_tyres_view_schema">Схема</string>
+    <string name="bricks_tyres_view_grid">Сетка</string>
+    <string name="bricks_tyre_fl">Пер. левая</string>
+    <string name="bricks_tyre_fr">Пер. правая</string>
+    <string name="bricks_tyre_rl">Зад. левая</string>
+    <string name="bricks_tyre_rr">Зад. правая</string>
 </resources>
