@@ -146,10 +146,10 @@ internal fun DeckRight(
         }
         Box(Modifier.weight(1f))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            RangeKnob(data.totalRangeKm)
+            RangeKnob(data.shownTotalRangeKm)
             Column(horizontalAlignment = Alignment.End) {
                 Label("ЗАПАС", spacing = 0.5.sp)
-                Label(data.totalRangeKm?.let { "$it км" } ?: "—", size = 18.sp, color = Ok.White, weight = FontWeight.ExtraBold, spacing = 0.sp)
+                Label(data.shownTotalRangeKm?.let { "$it км" } ?: "—", size = 18.sp, color = Ok.White, weight = FontWeight.ExtraBold, spacing = 0.sp)
                 Box(Modifier.size(1.dp, 6.dp))
                 Label("TA-2026", size = 13.sp, color = Ok.White, weight = FontWeight.ExtraBold, spacing = 0.sp)
             }
@@ -242,13 +242,13 @@ internal fun AmpTier(
             if (percent) {
                 VuMeter("ЭЛЕКТРО", "УРОВЕНЬ · %", PctMarks, data.socPercent, data.socPercent.unit("%"), sway, Modifier.weight(1f).fillMaxHeight())
             } else {
-                VuMeter("ЭЛЕКТРО", "ЗАПАС · КМ", EvMarks, data.evRangeKm, data.evRangeKm.unit("км"), sway, Modifier.weight(1f).fillMaxHeight())
+                VuMeter("ЭЛЕКТРО", "ЗАПАС · КМ", EvMarks, data.shownEvRangeKm, data.shownEvRangeKm.unit("км"), sway, Modifier.weight(1f).fillMaxHeight())
             }
             CentrePanel(data, music, centre, Modifier.width(230.dp).fillMaxHeight())
             if (percent) {
                 VuMeter("БЕНЗИН", "УРОВЕНЬ · %", PctMarks, data.fuelPercent, data.fuelPercent.unit("%"), sway, Modifier.weight(1f).fillMaxHeight())
             } else {
-                VuMeter("БЕНЗИН", "ЗАПАС · КМ", FuelMarks, data.fuelRangeKm, data.fuelRangeKm.unit("км"), sway, Modifier.weight(1f).fillMaxHeight())
+                VuMeter("БЕНЗИН", "ЗАПАС · КМ", FuelMarks, data.shownFuelRangeKm, data.shownFuelRangeKm.unit("км"), sway, Modifier.weight(1f).fillMaxHeight())
             }
         }
     }

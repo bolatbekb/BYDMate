@@ -80,7 +80,7 @@ import com.bydmate.app.fork.bricks.data.bricksExtraSources
 import com.bydmate.app.fork.bricks.data.bricksLeopard5
 import com.bydmate.app.fork.bricks.data.bricksLeopard5Now
 import com.bydmate.app.fork.bricks.data.bricksPsi
-import com.bydmate.app.ui.home.graphite.GraphiteViewModel
+import com.bydmate.app.fork.range.ui.HomeRangeViewModel
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.bydmate.app.fork.bricks.visibleBricks
 import com.bydmate.app.fork.bricks.weather.BrickWeather
@@ -137,9 +137,9 @@ fun BricksHome(
     val phevFlow = remember(state) { state.map { it.vehicleKind == VehicleKind.HYBRID }.distinctUntilChanged() }
     val isPhev by phevFlow.collectAsStateWithLifecycle(remember(state) { startsPhev(state) })
     // The extra sources (Ruling 17), built once; each is collected only while the page on screen needs it.
-    // The real range reads the Graphite home's inputs, as «Две энергии» does (Ruling 18).
-    val gvm: GraphiteViewModel = hiltViewModel()
-    val sources = remember(context, gvm) { bricksExtraSources(context.applicationContext, gvm) }
+    // The real range reads the one shared honest-range source, as «Две энергии» does (Ruling 18).
+    val rng: HomeRangeViewModel = hiltViewModel()
+    val sources = remember(context, rng) { bricksExtraSources(context.applicationContext, rng) }
     // The thematic data (Ruling 16): cold flows, collected only by a brick that draws them.
     val brickData = remember(context, state) { bricksData(context.applicationContext, state) }
     val leopard5Flow = remember(context) { bricksLeopard5(context.applicationContext) }

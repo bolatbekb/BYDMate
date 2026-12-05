@@ -254,8 +254,8 @@ private fun RangeColumn(data: HomeData, modifier: Modifier) {
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         KText("ЗАПАС ХОДА", 11f, spacing = 2f)
         Spacer(Modifier.height(2.dp))
-        KnurledKnob(data.totalRangeKm, 900, diameter = 112.dp)
-        KText("${data.totalRangeKm.orDash()} км", 22f, color = Kw.vfd, family = VfdFont, italic = true)
+        KnurledKnob(data.shownTotalRangeKm, 900, diameter = 112.dp)
+        KText("${data.shownTotalRangeKm.orDash()} км", 22f, color = Kw.vfd, family = VfdFont, italic = true)
         Spacer(Modifier.weight(1f))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             RoundButton("САЛОН", data.insideTemp.deg(), Modifier.weight(1f), valueColor = tempGradeColor(TempKind.CABIN, data.insideTemp) ?: Kw.white)
@@ -402,8 +402,8 @@ private fun AmplifierTier(
                 Modifier.fillMaxWidth().weight(1f).window().padding(horizontal = 14.dp, vertical = 5.dp),
                 verticalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterVertically),
             ) {
-                PowerMeter("ЭЛЕКТРО", data.evRangeKm)
-                PowerMeter("БЕНЗИН", data.fuelRangeKm)
+                PowerMeter("ЭЛЕКТРО", data.shownEvRangeKm)
+                PowerMeter("БЕНЗИН", data.shownFuelRangeKm)
                 Row(
                     Modifier.fillMaxWidth().padding(start = 100.dp, end = 90.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,

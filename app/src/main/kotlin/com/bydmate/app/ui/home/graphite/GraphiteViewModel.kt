@@ -8,22 +8,10 @@ import com.bydmate.app.data.autoservice.AdbOnDeviceClient
 import com.bydmate.app.data.autoservice.Pm25
 import com.bydmate.app.data.autoservice.Pm25Reader
 import com.bydmate.app.data.local.dao.TripDao
-import com.bydmate.app.data.repository.SettingsRepository
 import com.bydmate.app.demo.DemoMode
 import com.bydmate.app.domain.battery.BatteryStateRepository
-import com.bydmate.app.fork.ledger.data.LedgerRepository
-import com.bydmate.app.fork.mycar.MyCarSettings
-import com.bydmate.app.fork.range.ConsumptionModel
-import com.bydmate.app.fork.range.ConsumptionStore
-import com.bydmate.app.fork.range.RangeCapacity
-import com.bydmate.app.fork.range.RangeLive
-import com.bydmate.app.fork.range.RangeProducer
-import com.bydmate.app.fork.range.forVariant
-import com.bydmate.app.fork.range.toConsumption
-import com.bydmate.app.fork.tank.TankCurveSource
 import com.bydmate.app.ui.home.cdrive.ChartBuckets
 import com.bydmate.app.ui.home.cdrive.ChartPeriod
-import com.bydmate.bricks.TankCurve
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
@@ -53,14 +41,10 @@ import javax.inject.Inject
 @Suppress("LongParameterList") // Hilt constructor injection
 class GraphiteViewModel @Inject constructor(
     private val tripDao: TripDao,
-    ledger: LedgerRepository,
-    settings: SettingsRepository,
     private val battery: BatteryStateRepository,
     private val pm25Reader: Pm25Reader,
     private val adb: AdbOnDeviceClient,
     @ApplicationContext ctx: Context,
-    tankCurveSource: TankCurveSource,
-    myCar: MyCarSettings,
 ) : ViewModel() {
     private val prefs = ctx.getSharedPreferences("bydmate_home", Context.MODE_PRIVATE)
     private val demo = DemoMode.isOn(ctx)
@@ -181,59 +165,11 @@ class GraphiteViewModel @Inject constructor(
 
     private fun warmPm(): Pm25? = (GraphiteWarm.pm25 as? Pm25Memo.Reading)?.pm
 
-    val tankCapacityL: StateFlow<Double?> = flow { emit(runCatching { ledger.tankCapacityL() }) }
-        .onEach { r -> r.onSuccess { GraphiteWarm.tankL = it } } // a cleared capacity (null) is forgotten too
-        .map { it.getOrNull() }
-        .flowOn(Dispatchers.IO)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), GraphiteWarm.tankL)
-
-    /** The learned litres-by-tank-% curve (null until there is one): litres in the tank in every theme. */
-    val tankCurve: StateFlow<TankCurve?> = tankCurveSource.curve
-
-    val batteryCapacityKwh: StateFlow<Double?> = flow { emit(runCatching { settings.getBatteryCapacity() }.getOrNull()) }
-        .onEach { v -> v?.let { GraphiteWarm.capacityKwh = it } }
-        .flowOn(Dispatchers.IO)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), GraphiteWarm.capacityKwh)
-
-    /** EV reserve floor (%), set in «Мой автомобиль»; used by the honest range estimate. */
-    val batteryReservePct: StateFlow<Int> = flow { emit(runCatching { settings.getBatteryReservePct() }.getOrDefault(18)) }
-        .onEach { RangeLive.reservePct = it }
-        .flowOn(Dispatchers.IO)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 18)
-
-    private val consumptionStore = ConsumptionStore(prefs)
-
-    /**
-     * The driver's learned consumption from ~90 days of trips; persisted (both variants) so it's ready on the first
-     * frame. The one place the «Мой автомобиль» variant applies: every consumer gets the chosen variant's L/km.
-     */
-    val consumption: StateFlow<ConsumptionModel> = combine(
-        tripDao.getByDateRange(
-            ZonedDateTime.now(ZoneId.systemDefault()).minusDays(CONSUMPTION_WINDOW_DAYS).toInstant().toEpochMilli(),
-            Long.MAX_VALUE,
-        ),
-        // Variant B's capacity: the «Мой автомобиль» value when set, else unknown (RangeCapacity)
-        settings.observeString(SettingsRepository.KEY_BATTERY_CAPACITY)
-            .onEach { RangeLive.capacitySetting = it }
-            .map { RangeCapacity.resolve(it) }
-            .distinctUntilChanged(),
-        myCar.rangeVariant,
-    ) { trips, capacity, variant ->
-        // getByDateRange is newest-first (ORDER BY start_ts DESC); fold oldest→newest so the EWMA
-        // weights recent trips most.
-        RangeProducer.produce(trips.asReversed().map { it.toConsumption() }, capacity, variant)
-            .also { consumptionStore.model = it.raw; RangeLive.raw = it.raw }
-            .shown
-    }
-        .flowOn(Dispatchers.Default)
-        .stateIn(
-            viewModelScope, SharingStarted.WhileSubscribed(5_000),
-            consumptionStore.model.forVariant(myCar.rangeVariant.value),
-        )
+    // The honest-range inputs (consumption / capacity / reserve / tank size / the litres-by-tank-% curve)
+    // now live in the one source every fork home shares: fork.range.ui.HomeRangeViewModel.
 
     private companion object {
         const val KEY = "graphite_chart_period"
-        const val CONSUMPTION_WINDOW_DAYS = 90L
         const val SOH_POLL_MS = 10 * 60_000L
         const val PM25_POLL_MS = 60_000L
         val DEMO_PM25 = Pm25(inside = 12, outside = 35, levelIn = 1, levelOut = 2)

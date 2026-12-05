@@ -1,0 +1,43 @@
+package com.bydmate.app.ui.home
+
+import com.bydmate.app.fork.range.ConsumptionModel
+import com.bydmate.app.fork.range.RangeInputs
+import com.bydmate.app.ui.dashboard.DashboardUiState
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** The honest forecast [HomeData.from] now carries for every fork theme (retro / Bricks / Graphite / «Слои»). */
+class HomeDataForecastTest {
+
+    /** No learned history → the forecast equals the car's own number, so a theme shows the car's figure (no dash). */
+    @Test fun noHistoryFallsBackToCar() {
+        val data = HomeData.from(
+            s = DashboardUiState(soc = 100, evRangeKm = 300),
+            live = null,
+            range = RangeInputs(model = ConsumptionModel(), capacityKwh = 60.0, reservePct = 0), // nothing learned yet
+        )
+        assertEquals(300, data.forecastEvRangeKm)
+        assertEquals(300, data.shownEvRangeKm)
+    }
+
+    /** With learned history the forecast is the honest figure, never above the car's number. */
+    @Test fun historyIsHonestAndClampedToCar() {
+        val data = HomeData.from(
+            s = DashboardUiState(soc = 100, evRangeKm = 300),
+            live = null,
+            // full confidence (evKmSeen ≥ 400) at 0.3 kWh/km: 60 kWh / 0.3 = 200 km < the car's 300
+            range = RangeInputs(model = ConsumptionModel(kwhPerKm = 0.3, evKmSeen = 400.0), capacityKwh = 60.0, reservePct = 0),
+        )
+        assertEquals(200, data.forecastEvRangeKm)
+        assertTrue("forecast must not exceed the car", data.forecastEvRangeKm!! <= data.evRangeKm!!)
+        assertEquals(200, data.shownEvRangeKm) // the theme shows our forecast
+    }
+
+    /** The car is silent → no forecast and no shown number (a dash), never a made-up value. */
+    @Test fun carSilentStaysNull() {
+        val data = HomeData.from(DashboardUiState(), live = null)
+        assertEquals(null, data.forecastEvRangeKm)
+        assertEquals(null, data.shownEvRangeKm)
+    }
+}

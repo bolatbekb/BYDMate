@@ -20,6 +20,7 @@ import com.bydmate.app.fork.cells.data.CheckView
 import com.bydmate.app.fork.cells.data.SnapshotSummary
 import com.bydmate.app.fork.cells.motors.MotorTemps
 import com.bydmate.app.fork.range.ConsumptionModel
+import com.bydmate.app.fork.range.RangeInputs
 import com.bydmate.app.ui.dashboard.DashboardUiState
 import com.bydmate.bricks.ExtraNeed
 import com.bydmate.bricks.MetricValue

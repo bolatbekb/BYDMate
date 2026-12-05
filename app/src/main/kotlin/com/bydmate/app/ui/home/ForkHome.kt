@@ -19,8 +19,11 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.bydmate.app.fork.range.RangeInputs
+import com.bydmate.app.fork.range.ui.HomeRangeViewModel
 import com.bydmate.app.service.TrackingService
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.combine
 import com.bydmate.app.ui.dashboard.DashboardViewModel
 import com.bydmate.app.ui.home.kenwood.KenwoodHome
 import com.bydmate.app.ui.home.onkyo.OnkyoHome
@@ -68,6 +71,7 @@ private fun RetroHome(
     tabs: List<RetroTab>,
     onTab: (RetroTab) -> Unit,
     viewModel: DashboardViewModel = hiltViewModel(),
+    rng: HomeRangeViewModel = hiltViewModel(), // the one honest-range source every fork home shares
 ) {
     // Same as the author's screen: period totals and the insight reload on every resume.
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -97,7 +101,7 @@ private fun RetroHome(
     when {
         style == HomeStyle.BRICKS -> SkinNeutralTheme { BricksHome(viewModel.uiState, music, NowPlayingSource, tabs, onTab) }
         buildsHomeData(style) -> {
-            val data by rememberHomeData(viewModel)
+            val data by rememberHomeData(viewModel, rng)
             when (style) {
                 HomeStyle.KENWOOD -> SkinNeutralTheme { LiveMusic(music) { KenwoodHome(data = data, music = it, controls = NowPlayingSource, tabs = tabs, onTab = onTab) } }
                 HomeStyle.ONKYO -> SkinNeutralTheme { LiveMusic(music) { OnkyoHome(data = data, music = it, controls = NowPlayingSource, tabs = tabs, onTab = onTab) } }
@@ -120,17 +124,25 @@ internal fun buildsHomeData(style: HomeStyle): Boolean = style != HomeStyle.BRIC
  * built from the current snapshot, so the home never opens blank.
  */
 @Composable
-private fun rememberHomeData(viewModel: DashboardViewModel): State<HomeData> {
-    val dataFlow = remember(viewModel) {
+private fun rememberHomeData(viewModel: DashboardViewModel, rng: HomeRangeViewModel): State<HomeData> {
+    val dataFlow = remember(viewModel, rng) {
         homeDataFlow(
             viewModel.uiState, TrackingService.lastData,
             com.bydmate.app.fork.DriveModeSupport.supported, DayMileage.todayKm,
+            combine(rng.consumption, rng.tankL, rng.capacityKwh, rng.reservePct, rng.tankCurve) { c, tank, cap, res, curve ->
+                RangeInputs(model = c, tankL = tank, capacityKwh = cap, reservePct = res, tankCurve = curve)
+            },
         )
     }
-    val initial = remember(viewModel) {
+    val initial = remember(viewModel, rng) {
         HomeData.from(
             viewModel.uiState.value, TrackingService.lastData.value,
             com.bydmate.app.fork.DriveModeSupport.supported.value, DayMileage.todayKm.value,
+            RangeInputs(
+                model = rng.consumption.value, tankL = rng.tankL.value,
+                capacityKwh = rng.capacityKwh.value, reservePct = rng.reservePct.value,
+                tankCurve = rng.tankCurve.value,
+            ),
         )
     }
     return dataFlow.collectAsStateWithLifecycle(initialValue = initial)

@@ -31,6 +31,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.bydmate.app.demo.DemoMode
+import com.bydmate.app.fork.range.ui.HomeRangeViewModel
 import com.bydmate.app.service.TrackingService
 import com.bydmate.app.ui.home.HomeData
 import com.bydmate.app.ui.home.MusicControls
@@ -72,6 +73,7 @@ fun GraphiteHome(
     music: State<NowPlaying>, // read only inside the media card, so a track change recomposes just that card
     controls: MusicControls,
     vm: GraphiteViewModel = hiltViewModel(),
+    rng: HomeRangeViewModel = hiltViewModel(), // the one honest-range source every fork home shares
 ) {
     val period by vm.period.collectAsStateWithLifecycle()
     val energy by vm.energy.collectAsStateWithLifecycle()
@@ -83,11 +85,11 @@ fun GraphiteHome(
     LaunchedEffect(lang) { vm.setLang(lang) }
     val pmSides = remember(pm25, lang) { pm25Sides(pm25, lang) }
     val online = rememberOnline()
-    val tankL by vm.tankCapacityL.collectAsStateWithLifecycle()
-    val tankCurve by vm.tankCurve.collectAsStateWithLifecycle()
-    val capacityKwh by vm.batteryCapacityKwh.collectAsStateWithLifecycle()
-    val consumption by vm.consumption.collectAsStateWithLifecycle()
-    val batteryReserve by vm.batteryReservePct.collectAsStateWithLifecycle()
+    val tankL by rng.tankL.collectAsStateWithLifecycle()
+    val tankCurve by rng.tankCurve.collectAsStateWithLifecycle()
+    val capacityKwh by rng.capacityKwh.collectAsStateWithLifecycle()
+    val consumption by rng.consumption.collectAsStateWithLifecycle()
+    val batteryReserve by rng.reservePct.collectAsStateWithLifecycle()
 
     CompositionLocalProvider(
         LocalGr provides GraphiteLookState.scheme.palette,

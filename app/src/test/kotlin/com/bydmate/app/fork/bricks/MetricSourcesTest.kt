@@ -5,6 +5,7 @@ import com.bydmate.app.data.nativestack.VehicleKind
 import com.bydmate.app.demo.DemoCar
 import com.bydmate.app.fork.cells.motors.MotorTemps
 import com.bydmate.app.fork.range.ConsumptionModel
+import com.bydmate.app.fork.range.RangeInputs
 import com.bydmate.app.ui.dashboard.DashboardUiState
 import com.bydmate.bricks.MetricValue
 import com.bydmate.bricks.Metrics

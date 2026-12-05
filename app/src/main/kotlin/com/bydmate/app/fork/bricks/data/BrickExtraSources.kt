@@ -11,14 +11,14 @@ import com.bydmate.app.data.repository.SettingsRepository
 import com.bydmate.app.fork.bricks.BrickExtras
 import com.bydmate.app.fork.bricks.CellsReading
 import com.bydmate.app.fork.bricks.ChargeLite
-import com.bydmate.app.fork.bricks.RangeInputs
 import com.bydmate.app.fork.cells.data.CarProfile
 import com.bydmate.app.fork.cells.data.CellsConfig
 import com.bydmate.app.fork.cells.data.SnapshotSummary
 import com.bydmate.app.fork.cells.motors.MotorTemps
+import com.bydmate.app.fork.range.RangeInputs
+import com.bydmate.app.fork.range.ui.HomeRangeViewModel
 import com.bydmate.app.service.TrackingService
 import com.bydmate.app.ui.home.DayMileage
-import com.bydmate.app.ui.home.graphite.GraphiteViewModel
 import com.bydmate.app.ui.tech.TyrePressureUnit
 import com.bydmate.bricks.ExtraNeed
 import com.bydmate.bricks.litresPer100
@@ -212,8 +212,8 @@ internal fun coolantFlow(
     }
 }
 
-/** The live extra sources, from the existing repositories and the Graphite home's range inputs (Ruling 18). */
-fun bricksExtraSources(context: Context, graphite: GraphiteViewModel): BrickExtraSources {
+/** The live extra sources, from the existing repositories and the one shared honest-range source (Ruling 18). */
+fun bricksExtraSources(context: Context, range: HomeRangeViewModel): BrickExtraSources {
     val ep = entryPoint(context)
     val cost = ep.costCalculator()
     val cells = ep.cellsSettings()
@@ -227,8 +227,8 @@ fun bricksExtraSources(context: Context, graphite: GraphiteViewModel): BrickExtr
         tripRate = tripRateFlow(TrackingService.sessionStartedAt, cost.pricingVersion) { cost.tripRateAt(it) }
             .flowOn(Dispatchers.IO),
         range = combine(
-            graphite.consumption, graphite.tankCapacityL, graphite.batteryCapacityKwh, graphite.batteryReservePct,
-            graphite.tankCurve,
+            range.consumption, range.tankL, range.capacityKwh, range.reservePct,
+            range.tankCurve,
             ::RangeInputs,
         ),
         cells = combine(cells.config, cellRepo.measurements(1).map { it.firstOrNull() }, ::cellsReading)

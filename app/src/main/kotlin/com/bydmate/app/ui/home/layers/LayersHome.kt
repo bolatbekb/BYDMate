@@ -57,6 +57,7 @@ import com.bydmate.app.fork.cells.coolant.CoolantViewModel
 import com.bydmate.app.fork.cells.motors.MotorTempsViewModel // fork: one motor °C source
 import com.bydmate.app.fork.cells.motors.denoiseMotorRpm
 import com.bydmate.app.fork.range.RealRangePredictor
+import com.bydmate.app.fork.range.ui.HomeRangeViewModel
 import com.bydmate.app.service.TrackingService
 import com.bydmate.app.ui.home.HomeData
 import com.bydmate.app.ui.home.common.LocalMockupExtra
@@ -141,13 +142,14 @@ fun LayersHome(
     gvm: GraphiteViewModel = hiltViewModel(),
     motorsVm: MotorTempsViewModel = hiltViewModel(), // fork: one motor °C source
     coolantVm: CoolantViewModel = hiltViewModel(),
+    rng: HomeRangeViewModel = hiltViewModel(), // the one honest-range source every fork home shares
 ) {
     val soh by gvm.sohPercent.collectAsStateWithLifecycle()
-    val tankL by gvm.tankCapacityL.collectAsStateWithLifecycle()
-    val tankCurve by gvm.tankCurve.collectAsStateWithLifecycle()
-    val capacitySet by gvm.batteryCapacityKwh.collectAsStateWithLifecycle()
-    val consumption by gvm.consumption.collectAsStateWithLifecycle()
-    val reserve by gvm.batteryReservePct.collectAsStateWithLifecycle()
+    val tankL by rng.tankL.collectAsStateWithLifecycle()
+    val tankCurve by rng.tankCurve.collectAsStateWithLifecycle()
+    val capacitySet by rng.capacityKwh.collectAsStateWithLifecycle()
+    val consumption by rng.consumption.collectAsStateWithLifecycle()
+    val reserve by rng.reservePct.collectAsStateWithLifecycle()
     val motorTemps by motorsVm.temps.collectAsStateWithLifecycle()
     val coolant by coolantVm.tempC.collectAsStateWithLifecycle()
     val live by TrackingService.lastData.collectAsStateWithLifecycle()

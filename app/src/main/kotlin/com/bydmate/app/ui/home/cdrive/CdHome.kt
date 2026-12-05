@@ -128,15 +128,15 @@ private fun CdCarData(d: HomeData) {
     SegmentBar(d.fuelPercent, FuelBar, Modifier.at(1416, 259, 190, 16), unlitRim = BarRim)
 
     // four digits ("1200") take a smaller face so they stay inside the cell
-    val range = d.totalRangeKm?.toString() ?: "—"
+    val range = d.shownTotalRangeKm?.toString() ?: "—"
     if (range.length >= 4) {
         ValueUnit(range, " км", 1679, 251, 42f, 32f, RangeCyan)
     } else {
         ValueUnit(range, " км", 1679, 251, 49f, 37f, RangeCyan)
     }
     // the EV range must stay left of the printed (i) at x 2031; the fuel range inside its cleared cell (to 2045)
-    SmallKm(d.evRangeKm, 1963, 218, width = 66)
-    SmallKm(d.fuelRangeKm, 1963, 260, width = 82)
+    SmallKm(d.shownEvRangeKm, 1963, 218, width = 66)
+    SmallKm(d.shownFuelRangeKm, 1963, 260, width = 82)
 
     Txt(d.insideTemp.celsius(), 1243, 352, 42f, tempGradeColor(TempKind.CABIN, d.insideTemp) ?: TempCyan, glow = true, width = 118)
     if (d.acOn == true && d.acAuto == true) {

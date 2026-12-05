@@ -2,6 +2,8 @@ package com.bydmate.app.ui.home
 
 import androidx.compose.runtime.Immutable
 import com.bydmate.app.data.remote.DiParsData
+import com.bydmate.app.fork.range.RangeInputs
+import com.bydmate.app.fork.range.RealRangePredictor
 import com.bydmate.app.ui.dashboard.DashboardUiState
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -81,7 +83,20 @@ data class HomeData(
     val voltage12v: Double? = null,
     /** HV pack to body insulation resistance, kΩ. */
     val insulationKohm: Int? = null,
+    /**
+     * Our honest range forecast (history-blended, never above the car's figure): the EV part, the fuel part
+     * and the total. With no learned history each equals the car's own number, so a theme can show «our»
+     * forecast and fall back to the car's figure, as Graphite and «Слои» do. null only when the car is silent too.
+     */
+    val forecastEvRangeKm: Int? = null,
+    val forecastFuelRangeKm: Int? = null,
+    val forecastTotalRangeKm: Int? = null,
 ) {
+    /** The range a fork theme shows: our forecast, falling back to the car's own number (null only if both are). */
+    val shownEvRangeKm: Int? get() = forecastEvRangeKm ?: evRangeKm
+    val shownFuelRangeKm: Int? get() = forecastFuelRangeKm ?: fuelRangeKm
+    val shownTotalRangeKm: Int? get() = forecastTotalRangeKm ?: totalRangeKm
+
     companion object {
         // SimpleDateFormat is not thread-safe and HomeData is now built on Default as well as Main: one per call.
         private fun fmt(pattern: String) = SimpleDateFormat(pattern, Locale.getDefault())
@@ -92,10 +107,17 @@ data class HomeData(
             live: DiParsData?,
             supported: List<com.bydmate.app.data.vehicle.DriveMode>? = null,
             todayKm: Double? = null,
+            range: RangeInputs = RangeInputs(),
         ): HomeData {
             val ev = s.evRangeKm ?: live?.evRangeKm ?: s.estimatedRangeKm?.roundToInt()
             val fuel = s.fuelRangeKm ?: live?.fuelRangeKm
             val total = if (ev != null || fuel != null) (ev ?: 0) + (fuel ?: 0) else null
+            val soc = s.soc ?: live?.soc
+            val fuelPct = s.fuelPercent ?: live?.fuelPercent
+            // Our honest forecast, blended with the car's own figure (ev/fuel): no history → the car's number.
+            val forecast = RealRangePredictor.compute(
+                range.model, soc, fuelPct, range.capacityKwh ?: live?.batteryCapacityKwh, range.tankL, ev, fuel, range.reservePct,
+            )
             val mf = live?.motorCurrentFront?.let { kotlin.math.abs(it) }
             val mr = live?.motorCurrentRear?.let { kotlin.math.abs(it) }
             val front = if (mf != null && mr != null && mf + mr > 0.1f) mf / (mf + mr) else null
@@ -129,8 +151,8 @@ data class HomeData(
                 )
             }
             return HomeData(
-                socPercent = s.soc ?: live?.soc,
-                fuelPercent = s.fuelPercent ?: live?.fuelPercent,
+                socPercent = soc,
+                fuelPercent = fuelPct,
                 evRangeKm = ev,
                 fuelRangeKm = fuel,
                 totalRangeKm = total,
@@ -163,6 +185,9 @@ data class HomeData(
                 liveCapacityKwh = live?.batteryCapacityKwh,
                 voltage12v = live?.voltage12v,
                 insulationKohm = live?.insulationKohm,
+                forecastEvRangeKm = forecast.evKm,
+                forecastFuelRangeKm = forecast.fuelKm,
+                forecastTotalRangeKm = forecast.totalKm,
             )
         }
     }
