@@ -6,7 +6,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bydmate.app.R
 import com.bydmate.app.demo.DemoMode
-import com.bydmate.app.fork.cells.data.CarProfile
 import com.bydmate.app.fork.cells.data.CellRepository
 import com.bydmate.app.fork.cells.data.CellStats
 import com.bydmate.app.fork.cells.data.CellStatsRow
@@ -32,7 +31,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** Settings block «Диагностика батареи»: profile, collection, interval, view, stored data. fork-local. */
+/** Settings block «Диагностика батареи»: collection, interval, view, stored data. fork-local. */
 @HiltViewModel
 class CellsSettingsViewModel @Inject constructor(
     private val settings: CellsSettings,
@@ -60,7 +59,6 @@ class CellsSettingsViewModel @Inject constructor(
     private val noticeState = MutableStateFlow<String?>(null)
     val notice: StateFlow<String?> = noticeState.asStateFlow()
 
-    fun setProfile(p: CarProfile) = settings.setProfile(p)
     fun setCollect(on: Boolean) = settings.setCollect(on)
     fun setInterval(sec: Int) = settings.setIntervalSec(sec)
     fun setView(v: CheckView) = settings.setView(v)

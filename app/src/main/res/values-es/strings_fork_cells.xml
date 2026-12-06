@@ -6,8 +6,6 @@
     <!-- Car -->
     <string name="fork_cells_car_title">Coche</string>
     <string name="fork_cells_car_desc">Al elegir el modelo se activan datos que solo se conocen para él: temperaturas del refrigerante, de los inversores y de los motores. La recogida de datos de las celdas funciona también sin elegir modelo. La capacidad para el umbral «bajo carga» se toma del campo «Capacidad de la batería» (si está vacío, 31,8 kWh).</string>
-    <string name="fork_cells_car_none">No seleccionado</string>
-    <string name="fork_cells_car_leopard5">BYD Leopard 5/8</string>
     <!-- Collection -->
     <string name="fork_cells_collect_title">Recoger datos de las celdas de la batería</string>
     <string name="fork_cells_collect_desc">Mientras el coche está encendido, la app guarda cada cierto intervalo las tensiones de todas las celdas y las temperaturas de todos los sensores, tantos como informe el coche. Con estas instantáneas se calculan las mediciones «en reposo», «tras la carga», «bajo carga» y el historial. Solo lectura: no se escribe nada en el coche. Los datos se guardan aparte de la base de viajes y cargas.</string>
