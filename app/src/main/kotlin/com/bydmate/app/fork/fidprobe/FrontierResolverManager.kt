@@ -4,9 +4,12 @@ import com.bydmate.app.data.nativestack.FidProbe
 import com.bydmate.app.data.nativestack.VehicleKind
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
@@ -39,6 +42,13 @@ class FrontierResolverManager(
 
     /** Исход для сигнала; [Resolution.Pending] пока не разрешён. */
     fun resolution(id: FrontierSignal): Resolution = _resolved.value[id] ?: Resolution.Pending
+
+    /** Разрешён ли сигнал прямо сейчас (для разового чтения). */
+    fun accepted(id: FrontierSignal): Boolean = resolution(id) is Resolution.Accepted
+
+    /** Поток «сигнал разрешён» — для гейта видимости у потребителей (ОЖ/моторы в «Машине» и т.д.). */
+    fun acceptedFlow(id: FrontierSignal): Flow<Boolean> =
+        resolved.map { it[id] is Resolution.Accepted }.distinctUntilChanged()
 
     private suspend fun resolveLoop() {
         var attempts = 0

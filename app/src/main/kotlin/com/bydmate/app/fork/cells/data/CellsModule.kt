@@ -18,6 +18,8 @@ import com.bydmate.app.fork.cells.motors.HelperMotorTempsReader
 import com.bydmate.app.fork.cells.motors.MotorTempsReader
 import com.bydmate.app.fork.cells.verdict.CellHistoryLoader
 import com.bydmate.app.fork.cells.verdict.LatestCellVerdict
+import com.bydmate.app.fork.fidprobe.FrontierResolverManager
+import com.bydmate.app.fork.fidprobe.FrontierSignal
 import com.bydmate.app.fork.safeScope
 import com.bydmate.app.service.TrackingService
 import dagger.Module
@@ -28,6 +30,7 @@ import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import javax.inject.Named
 import javax.inject.Singleton
@@ -97,15 +100,30 @@ object CellsModule {
         )
     }
 
-    /** Coolant °C of the Leopard 5; the demo never touches the real helper. */
+    /** Coolant °C at the address the frontier resolver chose (COOLANT_C); the demo keeps its own model. */
     @Provides @Singleton
-    fun provideCoolantReader(@ApplicationContext ctx: Context, helper: HelperClient): CoolantReader =
-        if (DemoMode.isOn(ctx)) DemoCoolant(TrackingService.lastData) else HelperCoolantReader(helper)
+    fun provideCoolantReader(
+        @ApplicationContext ctx: Context,
+        helper: HelperClient,
+        manager: FrontierResolverManager,
+    ): CoolantReader =
+        if (DemoMode.isOn(ctx)) {
+            DemoCoolant(TrackingService.lastData)
+        } else {
+            HelperCoolantReader(helper::readBatch) { manager.resolution(FrontierSignal.COOLANT_C) }
+        }
 
-    /** The one coolant poll of the process, shared by the tile and the alert source. */ // fork: shared coolant poll
+    /** The one coolant poll of the process, shared by the tile and the alert source. Visible when COOLANT_C is
+     *  resolved (demo: always), not by a manual car model. */
     @Provides @Singleton
-    fun provideCoolantTemps(settings: CellsSettings, reader: CoolantReader): CoolantTemps = // fork: shared coolant poll
-        CoolantTemps(settings, reader, safeScope("CoolantTemps")) // fork: shared coolant poll; failures logged, never crash
+    fun provideCoolantTemps(
+        @ApplicationContext ctx: Context,
+        reader: CoolantReader,
+        manager: FrontierResolverManager,
+    ): CoolantTemps {
+        val visible = if (DemoMode.isOn(ctx)) flowOf(true) else manager.acceptedFlow(FrontierSignal.COOLANT_C)
+        return CoolantTemps(reader, visible, safeScope("CoolantTemps")) // failures logged, never crash
+    }
 
     /** The latest battery-check verdict, shared by the «Машина» row and the cell alert source. */ // fork: shared latest verdict
     @Provides @Singleton
