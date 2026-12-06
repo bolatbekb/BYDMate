@@ -127,8 +127,8 @@ object CellsModule {
 
     /** The latest battery-check verdict, shared by the «Машина» row and the cell alert source. */ // fork: shared latest verdict
     @Provides @Singleton
-    fun provideLatestCellVerdict(settings: CellsSettings, repo: CellRepository, loader: CellHistoryLoader): LatestCellVerdict = // fork: shared latest verdict
-        LatestCellVerdict(settings.config, repo, loader, safeScope("LatestCellVerdict")) { Dispatchers.IO } // fork: shared latest verdict; failures logged
+    fun provideLatestCellVerdict(repo: CellRepository, loader: CellHistoryLoader): LatestCellVerdict = // fork: shared latest verdict
+        LatestCellVerdict(repo, loader, safeScope("LatestCellVerdict")) { Dispatchers.IO } // fork: shared latest verdict; failures logged
 
     /** Motor and inverter °C of the Leopard 5; the demo keeps the demo car's own values. */
     @Provides @Singleton

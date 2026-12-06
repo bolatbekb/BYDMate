@@ -12,7 +12,6 @@ import com.bydmate.app.fork.cells.collect.ManualProblem
 import com.bydmate.app.fork.cells.collect.ManualResult
 import com.bydmate.app.fork.cells.collect.Relax
 import com.bydmate.app.fork.cells.collect.RelaxUpdate
-import com.bydmate.app.fork.cells.data.CarProfile
 import com.bydmate.app.fork.cells.data.CellBlob
 import com.bydmate.app.fork.cells.data.CellRepository
 import com.bydmate.app.fork.cells.data.CellSnapshotEntity
@@ -89,7 +88,8 @@ class BatteryCheckViewModelTest {
         val prefs = ctx.getSharedPreferences("battery-check-vm-test", Context.MODE_PRIVATE)
         prefs.edit().clear().commit()
         settings = CellsSettings(prefs) { NOON }
-        settings.setProfile(CarProfile.LEOPARD5_318)
+        // No setProfile here on purpose: production never sets a model (the selector is gone), so the
+        // verdict must appear with profile = NONE. This guards the LatestCellVerdict profile-gate regression.
     }
 
     @After fun tearDown() {
@@ -99,7 +99,7 @@ class BatteryCheckViewModelTest {
 
     // fork: the row's verdict is its own shared object now
     private fun verdict(r: CellRepository, l: CellHistoryLoader) =
-        LatestCellVerdict(settings.config, r, l, CoroutineScope(dispatcher)) { dispatcher }
+        LatestCellVerdict(r, l, CoroutineScope(dispatcher)) { dispatcher }
 
     private fun vm() = BatteryCheckViewModel(settings, repo, collector, CellHistoryLoader(repo), battery, live, verdict(repo, CellHistoryLoader(repo))).also { it.io = dispatcher }
 
