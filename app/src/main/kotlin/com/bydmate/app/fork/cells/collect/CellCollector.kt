@@ -83,6 +83,17 @@ class CellCollector(
             combine(live, settings.config) { d, c -> d to c }.collect { (d, c) -> lock.withLock { onSample(d, c) } }
         }
         scope.launch(guard) { window.collectLatest { open -> windowLoop(open) } }
+        // Auto-stop: the car's cell stream never came (NO_STREAM) or declares inconsistent counts (UNSUPPORTED)
+        // → stop collecting and remember why, so the UI tells the driver to contact the developer (#frontier).
+        scope.launch(guard) {
+            combine(stream, settings.config, window) { s, c, w -> Triple(cellsAutoStopReason(s.state), c, w) }
+                .collect { (reason, c, w) ->
+                    if (reason != null && c.error != reason && (c.collect || w)) {
+                        if (c.collect) settings.setCollect(false)
+                        settings.setError(reason)
+                    }
+                }
+        }
         // An unchanged poll is no new state-flow value: while TrackingService still polls, the last one is re-fed,
         // so the rest clock and the schedule keep running at a standstill.
         scope.launch(guard) {

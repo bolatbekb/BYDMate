@@ -348,4 +348,6 @@
     <string name="fork_cells_entry_unsupported">no se puede leer la composición de la batería</string>
     <string name="fork_cells_stats_note">Las instantáneas son datos en bruto: con ellas se calcula cuánto tiempo estuvo aparcado el coche, se comprueba si las celdas se estabilizaron tras la carga y se construye el gráfico «Ecualización»; todas se incluyen en el CSV. La conclusión sobre la batería se saca solo de las mediciones.</string>
     <string name="fork_cells_norm_load_note">Medición bajo carga: estas normas son para reposo, por eso no hay punto «Estás aquí».</string>
+    <string name="fork_cells_error_not_found">No se encontraron las celdas de la batería en este coche — recopilación detenida. Contacta con el desarrollador.</string>
+    <string name="fork_cells_error_malformed">Los datos de las celdas son incorrectos — recopilación detenida. Contacta con el desarrollador.</string>
 </resources>

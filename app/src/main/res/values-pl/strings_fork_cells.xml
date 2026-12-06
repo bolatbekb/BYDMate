@@ -348,4 +348,6 @@
     <string name="fork_cells_entry_unsupported">układ baterii nieczytelny</string>
     <string name="fork_cells_stats_note">Zapisy to surowe dane: z nich wiadomo, jak długo auto stało i czy ogniwa uspokoiły się po ładowaniu, z nich powstaje wykres „Wyrównywanie”; wszystkie trafiają do CSV. Werdykt o baterii opiera się tylko na pomiarach.</string>
     <string name="fork_cells_norm_load_note">Pomiar pod obciążeniem: te normy dotyczą spoczynku, więc nie ma punktu „Jesteś tutaj”.</string>
+    <string name="fork_cells_error_not_found">Nie znaleziono ogniw baterii w tym samochodzie — zbieranie zatrzymane. Skontaktuj się z deweloperem.</string>
+    <string name="fork_cells_error_malformed">Dane ogniw są nieprawidłowe — zbieranie zatrzymane. Skontaktuj się z deweloperem.</string>
 </resources>

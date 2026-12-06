@@ -348,4 +348,6 @@
     <string name="fork_cells_entry_unsupported">composição da bateria ilegível</string>
     <string name="fork_cells_stats_note">Os registros são dados brutos: mostram quanto tempo o carro ficou parado e se as células se acomodaram após a carga, e desenham o gráfico «Equalização»; todos vão para o CSV. O veredito da bateria vem só das medições.</string>
     <string name="fork_cells_norm_load_note">Medição sob carga: estas normas são para repouso, por isso não há o ponto «Você está aqui».</string>
+    <string name="fork_cells_error_not_found">As células da bateria não foram encontradas neste carro — coleta interrompida. Contate o desenvolvedor.</string>
+    <string name="fork_cells_error_malformed">Os dados das células estão inválidos — coleta interrompida. Contate o desenvolvedor.</string>
 </resources>

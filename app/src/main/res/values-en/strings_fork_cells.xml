@@ -348,4 +348,6 @@
     <string name="fork_cells_entry_unsupported">battery layout not readable</string>
     <string name="fork_cells_stats_note">Snapshots are raw data: they tell how long the car stood and whether the cells settled after a charge, and they draw the “Balancing” chart; all of them go to the CSV. The battery verdict comes from the measurements only.</string>
     <string name="fork_cells_norm_load_note">A measurement under load: these norms are for rest, so there is no “You are here” point.</string>
+    <string name="fork_cells_error_not_found">Battery cells were not found on this car — collection stopped. Please contact the developer.</string>
+    <string name="fork_cells_error_malformed">Cell data looks malformed — collection stopped. Please contact the developer.</string>
 </resources>

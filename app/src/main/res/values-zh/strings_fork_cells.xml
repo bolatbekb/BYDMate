@@ -348,4 +348,6 @@
     <string name="fork_cells_entry_unsupported">无法读取电池组成</string>
     <string name="fork_cells_stats_note">快照是原始数据：用于计算停放时长、判断充电后电芯是否已稳定、绘制“均衡”图表，并全部导出到 CSV。电池结论只依据测量。</string>
     <string name="fork_cells_norm_load_note">负载下的测量：这些正常值适用于静置，因此没有“您在这里”的点。</string>
+    <string name="fork_cells_error_not_found">在本车未找到电池单体数据 — 已停止采集。请联系开发者。</string>
+    <string name="fork_cells_error_malformed">电池单体数据异常 — 已停止采集。请联系开发者。</string>
 </resources>

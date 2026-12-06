@@ -5,7 +5,9 @@ import com.bydmate.app.data.remote.DiParsData
 import com.bydmate.app.fork.cells.data.CarProfile
 import com.bydmate.app.fork.cells.data.CellBlob
 import com.bydmate.app.fork.cells.data.CellSnapshotEntity
+import com.bydmate.app.fork.cells.data.CellsError
 import com.bydmate.app.fork.cells.data.CellsSettings
+import com.bydmate.app.fork.cells.data.StreamState
 import com.bydmate.app.fork.cells.stream.CellReading
 import kotlinx.coroutines.CancellationException
 import kotlin.math.abs
@@ -43,6 +45,17 @@ fun oneCAmps(capacityKwh: Double, cells: Int): Double =
 /** R24: every cell within 2000..4000 mV and every probe within −40..125 °C, else the reading is not stored. */
 internal fun saneReading(r: CellReading.Complete): Boolean =
     r.cellsMv.isNotEmpty() && r.cellsMv.all { it in CELL_MV } && r.probesC.all { it in PROBE_C }
+
+/**
+ * Reason to auto-stop cell collection: the car's stream never came (NO_STREAM, already graced 60 s by
+ * [com.bydmate.app.fork.cells.data.StreamHealth]) → the pack has no cell stream here; or the declared counts
+ * are inconsistent (UNSUPPORTED) → malformed. Helper/listen failures are infrastructure, not the car — no stop.
+ */
+fun cellsAutoStopReason(state: StreamState): CellsError? = when (state) {
+    StreamState.NO_STREAM -> CellsError.NOT_FOUND
+    StreamState.UNSUPPORTED -> CellsError.MALFORMED
+    else -> null
+}
 
 /** Whole days since the last 100 %; null when unknown or when the wall clock went back more than a day. */
 internal fun daysSinceFull(wallMs: Long, lastFullMs: Long): Int? {

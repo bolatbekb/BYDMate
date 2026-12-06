@@ -16,6 +16,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bydmate.app.R
 import com.bydmate.app.fork.cells.data.CellStats
+import com.bydmate.app.fork.cells.data.CellsError
 import com.bydmate.app.fork.cells.data.CellsSettings
 import com.bydmate.app.fork.cells.data.CheckView
 import com.bydmate.app.fork.cells.ui.BlockRow
@@ -61,6 +62,7 @@ internal fun BatteryCheckBlock(vm: CellsSettingsViewModel = hiltViewModel()) {
                     checked = config.collect,
                     onCheckedChange = vm::setCollect,
                 )
+                config.error?.let { SettingHint(text = stringResource(cellsErrorRes(it))) }
             }
             if (BlockRow.INTERVAL in rows) {
                 SettingDivider()
@@ -89,6 +91,11 @@ internal fun BatteryCheckBlock(vm: CellsSettingsViewModel = hiltViewModel()) {
             }
         }
     }
+}
+
+private fun cellsErrorRes(e: CellsError): Int = when (e) {
+    CellsError.NOT_FOUND -> R.string.fork_cells_error_not_found
+    CellsError.MALFORMED -> R.string.fork_cells_error_malformed
 }
 
 @Composable
