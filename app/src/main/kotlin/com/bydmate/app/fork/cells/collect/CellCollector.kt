@@ -7,6 +7,7 @@ import com.bydmate.app.fork.cells.data.CarProfile
 import com.bydmate.app.fork.cells.data.CellRepository
 import com.bydmate.app.fork.cells.data.CellSource
 import com.bydmate.app.fork.cells.data.CellsConfig
+import com.bydmate.app.fork.cells.data.CellsError
 import com.bydmate.app.fork.cells.data.CellsSettings
 import com.bydmate.app.fork.cells.data.StreamState
 import com.bydmate.app.fork.cells.data.StreamStatus
@@ -18,6 +19,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -31,6 +33,9 @@ sealed interface ManualResult {
 }
 
 enum class ManualProblem { CURRENT, SHORT_REST, UNKNOWN_REST, CHARGING, COLD }
+
+/** fork: inputs the background auto-stop watches; a distinct value restarts the pending-stop delay (collectLatest). */
+private data class AutoStop(val reason: CellsError?, val armed: Boolean, val collect: Boolean, val error: CellsError?)
 
 /**
  * Takes the cell snapshots: driven by the live samples, decided by [CellSchedule], stored through
@@ -83,18 +88,20 @@ class CellCollector(
             combine(live, settings.config) { d, c -> d to c }.collect { (d, c) -> lock.withLock { onSample(d, c) } }
         }
         scope.launch(guard) { window.collectLatest { open -> windowLoop(open) } }
-        // Auto-stop (background collection only, window closed): the car's cell stream never came (NO_STREAM, after
-        // a generous grace) or declares inconsistent counts (UNSUPPORTED) → stop collecting and remember why, so the
-        // UI tells the driver to contact the developer (#frontier). An open diagnostics window is never cut.
+        // Auto-stop (background collection only — window closed): the car's cell stream never came (NO_STREAM) or
+        // declares inconsistent counts (UNSUPPORTED) → stop collecting and remember why, so the UI tells the driver
+        // to contact the developer (#frontier). collectLatest makes the wait time-driven and anchored to when the
+        // reason appears: a recovering stream or a transient wake frame cancels the pending stop; an open diagnostics
+        // window is never cut.
         scope.launch(guard) {
-            val autoStop = CellAutoStop()
-            combine(stream, settings.config, window) { s, c, w -> Triple(c, w, cellsAutoStopReason(s.state)) }
-                .collect { (c, w, reason) ->
-                    autoStop.decide(reason, c, w, elapsed())?.let { stop ->
-                        if (c.collect) settings.setCollect(false)
-                        settings.setError(stop)
-                    }
-                }
+            combine(stream, settings.config, window) { s, c, w ->
+                AutoStop(cellsAutoStopReason(s.state), armed = c.collect && !w, collect = c.collect, error = c.error)
+            }.distinctUntilChanged().collectLatest { a ->
+                val wait = autoStopDelayMs(a.reason, a.armed, a.error) ?: return@collectLatest
+                delay(wait) // cancelled by collectLatest if the stream recovers or collection/window changes
+                if (a.collect) settings.setCollect(false)
+                settings.setError(a.reason)
+            }
         }
         // An unchanged poll is no new state-flow value: while TrackingService still polls, the last one is re-fed,
         // so the rest clock and the schedule keep running at a standstill.

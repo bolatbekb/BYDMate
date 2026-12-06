@@ -1,5 +1,6 @@
 package com.bydmate.app.fork.fidprobe
 
+import android.util.Log
 import com.bydmate.app.data.nativestack.FidProbe
 import com.bydmate.app.data.nativestack.VehicleKind
 import kotlinx.coroutines.CoroutineScope
@@ -10,11 +11,13 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * fork: holds the resolved addresses of the frontier signals and keeps resolving until each is found. Not one-shot:
@@ -76,6 +79,10 @@ class FrontierResolverManager(
     }
 
     private suspend fun resolveLoop() {
+        // Let vehicle-kind detection settle before the first probe so an UNKNOWN cold start doesn't read a
+        // kind-gated candidate (engine coolant) on a car it doesn't belong to (#frontier). Fall through on timeout
+        // so a car that never reports a kind is still probed (UNKNOWN then deliberately allows every candidate).
+        withTimeoutOrNull(KIND_WAIT_MS) { kindFlow.first { it != VehicleKind.UNKNOWN } }
         var delayMs = FIRST_RETRY_MS
         while (scope.isActive) {
             runProbe()
@@ -87,23 +94,26 @@ class FrontierResolverManager(
 
     private suspend fun runProbe() = lock.withLock {
         val kind = kindFlow.value
-        val toProbe = FrontierRegistry.specs.map { it.id }
-            .filter { _resolved.value[it] !is Resolution.Accepted }
-            .toSet()
-        val outcome = resolver.resolve(kind, autoType(), probe, only = toProbe)
-        if (outcome.transportDead) return@withLock // unreliable: keep current state, retry later
-        val current = _resolved.value
-        _resolved.value = FrontierRegistry.specs.associate { spec ->
-            val id = spec.id
-            val cur = current[id]
-            val next = when {
-                cur is Resolution.Accepted && FrontierRegistry.candidateEligible(cur.candidate, kind) -> cur
-                cur is Resolution.Accepted -> Resolution.Unsupported // kind confirmed → candidate no longer eligible
-                else -> outcome.resolved[id] ?: cur ?: Resolution.Pending
-            }
-            id to next
+        // Demote any cached Accepted the now-known kind rules out — ALWAYS, before the dead-transport early-out,
+        // so an EV stops showing an engine-coolant value that was accepted while the kind was still UNKNOWN.
+        var state = _resolved.value.mapValues { (_, r) ->
+            if (r is Resolution.Accepted && !FrontierRegistry.candidateEligible(r.candidate, kind)) Resolution.Unsupported else r
         }
-        cache.save(_resolved.value, fingerprint, version) // persists only Accepted
+        val toProbe = FrontierRegistry.specs.map { it.id }.filter { state[it] !is Resolution.Accepted }.toSet()
+        val outcome = resolver.resolve(kind, autoType(), probe, only = toProbe)
+        if (!outcome.transportDead) { // all reads null = unreliable: keep current state (after demotion), retry later
+            state = FrontierRegistry.specs.associate { spec ->
+                val id = spec.id
+                val cur = state[id]
+                id to if (cur is Resolution.Accepted) cur else (outcome.resolved[id] ?: cur ?: Resolution.Pending)
+            }
+        }
+        if (state != _resolved.value) {
+            _resolved.value = state
+            // A failed cache write (e.g. disk full) must never kill the loop — log and carry on.
+            runCatching { cache.save(state, fingerprint, version) } // persists only Accepted
+                .onFailure { t -> runCatching { Log.w(TAG, "frontier cache save failed: ${t.javaClass.simpleName}") } }
+        }
     }
 
     private fun allPending(): Map<FrontierSignal, Resolution> =
@@ -113,7 +123,9 @@ class FrontierResolverManager(
         FrontierRegistry.specs.associate { it.id to (loaded[it.id] ?: Resolution.Pending) }
 
     companion object {
+        private const val TAG = "FrontierResolver"
         private const val FIRST_RETRY_MS = 30_000L
         private const val MAX_RETRY_MS = 600_000L // 10 min cap; keeps retrying while any signal is unresolved
+        private const val KIND_WAIT_MS = 15_000L // wait this long for VehicleKind before the first probe, then proceed
     }
 }

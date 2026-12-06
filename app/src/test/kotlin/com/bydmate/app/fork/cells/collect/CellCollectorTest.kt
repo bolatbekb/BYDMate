@@ -11,6 +11,7 @@ import com.bydmate.app.fork.cells.data.CellRepository
 import com.bydmate.app.fork.cells.data.CellSnapshotEntity
 import com.bydmate.app.fork.cells.data.CellSource
 import com.bydmate.app.fork.cells.data.CellsDatabase
+import com.bydmate.app.fork.cells.data.CellsError
 import com.bydmate.app.fork.cells.data.CellsSettings
 import com.bydmate.app.fork.cells.data.SourceReply
 import com.bydmate.app.fork.cells.data.StreamState
@@ -250,12 +251,61 @@ class CellCollectorTest {
         on()
         source.reply = { SourceReply.Ok(pass(it).copy(declaredCells = 120, declaredProbes = 16)) }
         val c = collector()
-        c.setWindowOpen(true) // active diagnostics window: observe the raw UNSUPPORTED state, exempt from auto-stop
         sample(0)
         sample(5)
+        // within the malformed debounce, so the raw state is observable before any auto-stop acts
         assertEquals(StreamStatus(StreamState.UNSUPPORTED, 120, 16), c.stream.value)
         assertTrue(rows().isEmpty())
     }
+
+    private fun noStreamReply(): (Long) -> SourceReply<CellStreamSnapshot> = { now ->
+        SourceReply.Ok(
+            pass(now).copy(
+                lastFrameMs = 0L, listeningSinceMs = el(0),
+                cellPageMs = LongArray(MAX_CELL_PAGES), probePageMs = LongArray(MAX_PROBE_PAGES),
+            ),
+        )
+    }
+
+    @Test fun `background collection with no stream auto-stops after the grace`() = test {
+        settings.setCollect(true)
+        source.reply = noStreamReply()
+        val c = collector()
+        for (t in 0L..70L step 10) sample(t)
+        assertEquals(StreamState.NO_STREAM, c.stream.value.state)
+        assertTrue("still collecting within the grace", settings.config.value.collect)
+        advanceTimeBy(NO_STREAM_GRACE_MS)
+        runCurrent()
+        assertEquals(false, settings.config.value.collect)
+        assertEquals(CellsError.NOT_FOUND, settings.config.value.error)
+    }
+
+    @Test fun `a stream that recovers before the grace is not auto-stopped`() = test {
+        settings.setCollect(true)
+        source.reply = noStreamReply()
+        val c = collector()
+        for (t in 0L..70L step 10) sample(t)
+        assertEquals(StreamState.NO_STREAM, c.stream.value.state)
+        source.reply = { now -> SourceReply.Ok(pass(now)) } // frames resume
+        // reads in NO_STREAM are paced ~60 s apart, so sample past the gaps to pick up the fresh frame
+        for (t in 130L..250L step 60) sample(t)
+        assertEquals(StreamState.OK, c.stream.value.state)
+        advanceTimeBy(NO_STREAM_GRACE_MS)
+        runCurrent()
+        assertTrue("recovery cancels the pending stop", settings.config.value.collect)
+    }
+
+    @Test fun `an open diagnostics window is never auto-stopped`() = test {
+        settings.setCollect(true)
+        source.reply = noStreamReply()
+        val c = collector()
+        c.setWindowOpen(true)
+        for (t in 0L..70L step 10) sample(t)
+        advanceTimeBy(NO_STREAM_GRACE_MS * 2)
+        runCurrent()
+        assertTrue("an open window is never cut", settings.config.value.collect)
+    }
+
 
     @Test fun `a bigger pack is stored whole, as the car declares it`() = test {
         on()

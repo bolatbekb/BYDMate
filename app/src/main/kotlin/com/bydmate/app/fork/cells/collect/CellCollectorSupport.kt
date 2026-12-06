@@ -1,4 +1,4 @@
-// why: a cohesive set of cell-collector helpers (plus the small CellAutoStop decider); splitting adds no clarity.
+// why: a cohesive set of cell-collector helpers (plus the small auto-stop decision); splitting adds no clarity.
 @file:Suppress("TooManyFunctions")
 
 package com.bydmate.app.fork.cells.collect
@@ -8,7 +8,6 @@ import com.bydmate.app.data.remote.DiParsData
 import com.bydmate.app.fork.cells.data.CarProfile
 import com.bydmate.app.fork.cells.data.CellBlob
 import com.bydmate.app.fork.cells.data.CellSnapshotEntity
-import com.bydmate.app.fork.cells.data.CellsConfig
 import com.bydmate.app.fork.cells.data.CellsError
 import com.bydmate.app.fork.cells.data.CellsSettings
 import com.bydmate.app.fork.cells.data.StreamState
@@ -62,37 +61,22 @@ fun cellsAutoStopReason(state: StreamState): CellsError? = when (state) {
 }
 
 /**
- * fork: the auto-stop decision for background cell collection. Pulled out of [CellCollector]'s watcher so the
- * arming and grace logic is unit-testable. Stateful: [decide] is called once per combined (stream, config, window)
- * emission, in order, by the single collector coroutine.
+ * fork: how long to WAIT before auto-stopping background collection on [reason], or null to do nothing. The caller
+ * delays and cancels the wait (collectLatest) if the stream recovers or collection/window changes, so a slow stream
+ * that comes up — or a transient malformed frame (e.g. declaredCells = 0 while the BMS boots) — is never cut: the
+ * grace is long enough to span several reads, and the recovering read cancels the pending stop. Pure and unit-testable.
  *
- * It fires ONLY while collection is on AND the battery-check window is closed — an open window is an active
- * diagnostic session the driver is watching, so the stream is never cut there (this is also how a slow stream,
- * e.g. the Leopard 8 pack that has never been captured, gets the time to come up). [CellsError.NOT_FOUND]
- * (no frames) waits a fresh [graceMs] after background collection (re-)arms; the long grace means a slow-starting
- * stream is not killed early. [CellsError.MALFORMED] (the pack declares inconsistent counts) is a definite answer
- * and stops at once.
+ * [armed] = collection on AND the battery-check window closed. An open window is an active diagnostic session the
+ * driver is watching, never cut (also how a slow/never-captured stream, e.g. the Leopard 8 pack, gets time to come
+ * up). An already-recorded reason ([currentError] == [reason]) is a no-op. Both NO_STREAM and malformed counts use
+ * the same grace — a short debounce would be useless since background reads are paced tens of seconds apart.
  */
-class CellAutoStop(private val graceMs: Long = NO_STREAM_GRACE_MS) {
-    private var graceUntilMs = Long.MIN_VALUE
-    private var wasArmed = false
+fun autoStopDelayMs(reason: CellsError?, armed: Boolean, currentError: CellsError?): Long? =
+    if (!armed || reason == null || currentError == reason) null else NO_STREAM_GRACE_MS
 
-    /** The error to record (and stop collection) now, or null to do nothing. */
-    fun decide(reason: CellsError?, config: CellsConfig, windowOpen: Boolean, nowMs: Long): CellsError? {
-        val armed = config.collect && !windowOpen // background collection only; an open window is never cut
-        if (armed && !wasArmed) graceUntilMs = nowMs + graceMs
-        wasArmed = armed
-        if (reason == null || config.error == reason || !armed) return null
-        if (reason == CellsError.NOT_FOUND && nowMs < graceUntilMs) return null
-        return reason
-    }
-
-    companion object {
-        /** No cell frames for this long of background collection → the car has no stream here; stop and tell the
-         *  driver. Generous (5 min) so a slow-starting stream is not cut short; the window-open case is never cut. */
-        const val NO_STREAM_GRACE_MS = 300_000L
-    }
-}
+/** No usable cell data (no stream, or inconsistent counts) for this long of background collection → stop and tell the
+ *  driver. Generous (5 min) so a slow-starting stream or a transient malformed frame is not cut; window-open is never cut. */
+const val NO_STREAM_GRACE_MS = 300_000L
 
 /** Whole days since the last 100 %; null when unknown or when the wall clock went back more than a day. */
 internal fun daysSinceFull(wallMs: Long, lastFullMs: Long): Int? {
