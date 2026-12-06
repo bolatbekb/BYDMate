@@ -10,6 +10,7 @@ import com.bydmate.app.fork.cells.coolant.CoolantReader
 import com.bydmate.app.fork.cells.data.CellRepository
 import com.bydmate.app.fork.cells.data.CellsSettings
 import com.bydmate.app.fork.cells.motors.MotorTempsSource
+import com.bydmate.app.fork.fidprobe.FrontierResolverManager
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
@@ -28,4 +29,5 @@ interface BricksDataEntryPoint {
     fun settingsRepository(): SettingsRepository
     fun coolantReader(): CoolantReader
     fun motorTempsSource(): MotorTempsSource
+    fun frontierResolverManager(): FrontierResolverManager
 }

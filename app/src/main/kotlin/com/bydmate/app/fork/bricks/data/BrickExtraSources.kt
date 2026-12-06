@@ -11,9 +11,10 @@ import com.bydmate.app.data.repository.SettingsRepository
 import com.bydmate.app.fork.bricks.BrickExtras
 import com.bydmate.app.fork.bricks.CellsReading
 import com.bydmate.app.fork.bricks.ChargeLite
-import com.bydmate.app.fork.cells.data.CarProfile
+import com.bydmate.app.demo.DemoMode
 import com.bydmate.app.fork.cells.data.CellsConfig
 import com.bydmate.app.fork.cells.data.SnapshotSummary
+import com.bydmate.app.fork.fidprobe.FrontierSignal
 import com.bydmate.app.fork.cells.motors.MotorTemps
 import com.bydmate.app.fork.range.RangeInputs
 import com.bydmate.app.fork.range.ui.HomeRangeViewModel
@@ -112,9 +113,9 @@ fun brickExtrasFlow(needs: Set<ExtraNeed>, src: BrickExtraSources): Flow<BrickEx
     }
 }
 
-/** The latest diagnostics measurement, only while its collection is on and the profile is the Leopard 5 (Ruling 3). */
+/** The latest diagnostics measurement, only while cell collection is on (the model no longer gates it). */
 fun cellsReading(config: CellsConfig, latest: SnapshotSummary?): CellsReading? =
-    if (config.collect && config.profile == CarProfile.LEOPARD5_318 && latest != null) {
+    if (config.collect && latest != null) {
         CellsReading(latest.spreadMv, latest.probeMinC, latest.probeMaxC)
     } else {
         null
@@ -183,14 +184,15 @@ internal fun tripRateFlow(
 
 /**
  * Coolant °C, read every [pollMs] by [read] (the existing [com.bydmate.app.fork.cells.coolant.CoolantReader],
- * a getInt only) while [leopard5] holds; null elsewhere, without a single read. A failed read is null.
+ * a getInt only) while [visible] holds (the frontier resolver found COOLANT_C); null elsewhere, without a single
+ * read. A failed read is null.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 internal fun coolantFlow(
-    leopard5: Flow<Boolean>,
+    visible: Flow<Boolean>,
     pollMs: Long = COOLANT_POLL_MS,
     read: suspend () -> Int?,
-): Flow<Int?> = leopard5.distinctUntilChanged().flatMapLatest { on ->
+): Flow<Int?> = visible.distinctUntilChanged().flatMapLatest { on ->
     if (!on) {
         flowOf(null)
     } else {
@@ -223,6 +225,9 @@ fun bricksExtraSources(context: Context, range: HomeRangeViewModel): BrickExtraS
     val charges = ep.chargeRepository()
     val coolant = ep.coolantReader()
     val trips = ep.tripRepository()
+    val frontier = ep.frontierResolverManager()
+    // Coolant shows when the frontier resolver found COOLANT_C on this car (demo: always), not by a manual model.
+    val coolantVisible = if (DemoMode.isOn(context)) flowOf(true) else frontier.acceptedFlow(FrontierSignal.COOLANT_C)
     return BrickExtraSources(
         tripRate = tripRateFlow(TrackingService.sessionStartedAt, cost.pricingVersion) { cost.tripRateAt(it) }
             .flowOn(Dispatchers.IO),
@@ -247,7 +252,7 @@ fun bricksExtraSources(context: Context, range: HomeRangeViewModel): BrickExtraS
                 delay(CLOCK_TICK_MS)
             }
         },
-        coolant = coolantFlow(cells.config.map { it.profile == CarProfile.LEOPARD5_318 }) { coolant.readC() }
+        coolant = coolantFlow(coolantVisible) { coolant.readC() }
             .flowOn(Dispatchers.IO),
         // Trips since a week before the subscription; each new trip re-reads, the window from that moment.
         fuelWeek = flow {
@@ -261,12 +266,12 @@ fun bricksExtraSources(context: Context, range: HomeRangeViewModel): BrickExtraS
     )
 }
 
-/** Whether the battery diagnostics profile is the Leopard 5 now: the first frame's value, read outside composition. */
-fun bricksLeopard5Now(context: Context): Boolean = entryPoint(context).cellsSettings().config.value.profile == CarProfile.LEOPARD5_318
+/** Whether the cell-diagnostics metrics are offered now: cell collection is on (the model no longer gates it). */
+fun bricksLeopard5Now(context: Context): Boolean = entryPoint(context).cellsSettings().config.value.collect
 
-/** Whether the battery diagnostics profile is the Leopard 5 (the L5-only metrics are shown). */
+/** Whether the cell-diagnostics metrics are offered (cell collection on). The name is kept for the bricks catalog flag. */
 fun bricksLeopard5(context: Context): Flow<Boolean> =
-    entryPoint(context).cellsSettings().config.map { it.profile == CarProfile.LEOPARD5_318 }.distinctUntilChanged()
+    entryPoint(context).cellsSettings().config.map { it.collect }.distinctUntilChanged()
 
 /** Whether tyre pressure is shown in psi (the app's unit setting); bar otherwise. */
 fun bricksPsi(context: Context): Flow<Boolean> =

@@ -4,7 +4,6 @@ import com.bydmate.app.fork.alerts.model.Alert
 import com.bydmate.app.fork.alerts.model.AlertSourceId
 import com.bydmate.app.fork.alerts.model.AlertValue
 import com.bydmate.app.fork.alerts.model.Severity
-import com.bydmate.app.fork.cells.data.CarProfile
 import com.bydmate.app.fork.cells.data.CellsConfig
 import com.bydmate.app.fork.cells.verdict.Evaluation
 import com.bydmate.app.fork.cells.verdict.Level
@@ -30,7 +29,7 @@ class CellAlertSource(
 ) : AlertSource {
     override val id = AlertSourceId.CELL_IMBALANCE
 
-    private val active: Flow<Boolean> = config.map { it.profile != CarProfile.NONE && it.collect }.distinctUntilChanged()
+    private val active: Flow<Boolean> = config.map { it.collect }.distinctUntilChanged()
 
     override val readiness: Flow<Readiness> = active
         .map { if (it) Readiness.Working else Readiness.NeedsSetup(ReadinessHint.ENABLE_CELL_COLLECTION) }

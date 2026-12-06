@@ -4,6 +4,9 @@ import android.content.Context
 import com.bydmate.app.data.remote.DiParsData
 import com.bydmate.app.demo.DemoMode
 import com.bydmate.app.fork.alerts.center.AlertCenter
+import com.bydmate.app.fork.fidprobe.FrontierRegistry
+import com.bydmate.app.fork.fidprobe.FrontierResolverManager
+import com.bydmate.app.fork.fidprobe.Resolution
 import com.bydmate.app.fork.safeScope
 import com.bydmate.app.fork.alerts.center.AlertSettings
 import com.bydmate.app.fork.alerts.center.freshFlow
@@ -65,8 +68,13 @@ object AlertsModule {
         cellsSettings: CellsSettings,
         coolant: CoolantTemps, // fork: coolant alert source
         verdict: LatestCellVerdict, // fork: cell alert source
+        frontier: FrontierResolverManager,
     ): Set<@JvmSuppressWildcards AlertSource> =
-        if (DemoMode.isOn(ctx)) setOf(DemoAlertSource()) else realSources(ctx, settings, motorTemps, cellsSettings, coolant, verdict)
+        if (DemoMode.isOn(ctx)) {
+            setOf(DemoAlertSource())
+        } else {
+            realSources(ctx, settings, motorTemps, cellsSettings, coolant, verdict, frontier)
+        }
 
     @Provides @Singleton
     fun provideAlertCenter(
@@ -92,10 +100,13 @@ object AlertsModule {
         cellsSettings: CellsSettings,
         coolant: CoolantTemps, // fork: coolant alert source
         verdict: LatestCellVerdict, // fork: cell alert source
+        frontier: FrontierResolverManager,
     ): Set<AlertSource> {
         val now = System::currentTimeMillis
+        val motorsAvailable = frontier.resolved
+            .map { r -> FrontierRegistry.MOTOR_SIGNALS.any { r[it] is Resolution.Accepted } }
         return storageSources(ctx, settings, now) + liveSignalSources(liveFresh(), now) +
-            MotorAlertSource(motorTemps.temps, cellsSettings.config.map { it.profile }, now) +
+            MotorAlertSource(motorTemps.temps, motorsAvailable, now) +
             CoolantAlertSource(coolant.tempC, coolant.visible, now) + // fork: coolant alert source
             CellAlertSource(verdict.evaluation, cellsSettings.config, now) // fork: cell alert source
     }

@@ -15,8 +15,6 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bydmate.app.R
 import com.bydmate.app.data.nativestack.VehicleKind
-import com.bydmate.app.fork.cells.data.CarProfile
-import com.bydmate.app.fork.cells.ui.profileLabelRes
 import com.bydmate.app.fork.mycar.MyCarViewModel
 import com.bydmate.app.fork.range.ui.RangeForecastBlock
 import com.bydmate.app.fork.tank.ui.TankCurveBlock
@@ -35,7 +33,6 @@ import com.bydmate.app.ui.theme.CardSurfaceElevated
 internal fun MyCarSection(vm: MyCarViewModel = hiltViewModel()) {
     val name by vm.carName.collectAsStateWithLifecycle()
     val driveKind by vm.driveKind.collectAsStateWithLifecycle()
-    val profile by vm.profile.collectAsStateWithLifecycle()
     val battery by vm.batteryCapacity.collectAsStateWithLifecycle()
     val reserve by vm.batteryReserve.collectAsStateWithLifecycle()
     val tank by vm.tankCapacity.collectAsStateWithLifecycle()
@@ -57,15 +54,6 @@ internal fun MyCarSection(vm: MyCarViewModel = hiltViewModel()) {
             SettingInfoRow(
                 title = stringResource(R.string.fork_my_car_drive_title),
                 description = driveKindText(driveKind),
-            )
-            SettingDivider()
-            val profiles = CarProfile.entries
-            SettingChipRow(
-                title = stringResource(R.string.fork_cells_car_title),
-                description = stringResource(R.string.fork_cells_car_desc),
-                options = profiles.map { stringResource(profileLabelRes(it)) },
-                selectedIndex = profiles.indexOf(profile),
-                onSelect = { vm.setProfile(profiles[it]) },
             )
             SettingDivider()
             SettingsTextField(
