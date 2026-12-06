@@ -3,7 +3,6 @@ package com.bydmate.app.fork.cells.motors
 import com.bydmate.app.data.remote.DiParsData
 import com.bydmate.app.data.vehicle.BatchReadItem
 import com.bydmate.app.data.vehicle.HelperClient
-import com.bydmate.app.fork.cells.data.CarProfile
 import com.bydmate.app.ui.tech.TechPanelUiState
 import kotlinx.coroutines.flow.StateFlow
 import kotlin.math.abs
@@ -42,30 +41,33 @@ data class MotorTemps(
 internal fun motorTempOrNull(raw: Int): Int? = if (raw in MIN_C..MAX_C) raw else null
 
 /**
- * The one rule for motor and inverter °C, whatever the theme ([MotorTempsSource] feeds them all). The Leopard 5
- * profile takes [l5Read] (frame 0x4DA, [MOTOR_TEMP_ITEMS]) and never [live]: the author's fids read −40 or 182–209
- * on that car, so a failed read is dashes, not those numbers. Any other profile takes [live]; an axle
- * [com.bydmate.app.data.nativestack.MotorPresence] judged absent (#426) is dashes there. Every value passes
- * [motorTempOrNull].
+ * The one rule for motor and inverter °C, whatever the theme ([MotorTempsSource] feeds them all). When the frontier
+ * resolver found the _DM40 frame ([dm40Available], frame 0x4DA, [MOTOR_TEMP_ITEMS]) the values come from [dm40] and
+ * never from [live]: the author's fids read −40 or 182–209 on that car, so a failed _DM40 read is dashes, not those
+ * numbers. Otherwise the values come from [live] (the author's fids, correctly catalog-remapped in the main poll).
+ * An axle [com.bydmate.app.data.nativestack.MotorPresence] judged absent (#426) is dashes on either source
+ * (single-motor cars). Every value passes [motorTempOrNull].
  */
 internal fun motorTempsFor(
-    profile: CarProfile,
+    dm40Available: Boolean,
     live: DiParsData?,
-    l5Read: MotorTemps?,
+    dm40: MotorTemps?,
     frontAbsent: Boolean = false,
     rearAbsent: Boolean = false,
 ): MotorTemps {
     fun t(v: Int?): Int? = v?.let(::motorTempOrNull)
-    if (profile == CarProfile.LEOPARD5_318) {
-        val r = l5Read ?: return MotorTemps.NONE
-        return MotorTemps(t(r.inverterFront), t(r.motorFront), t(r.inverterRear), t(r.motorRear))
+    val base = if (dm40Available) {
+        val r = dm40 ?: return MotorTemps.NONE
+        MotorTemps(t(r.inverterFront), t(r.motorFront), t(r.inverterRear), t(r.motorRear))
+    } else {
+        val l = live ?: return MotorTemps.NONE
+        MotorTemps(t(l.inverterTempFront), t(l.motorTempFront), t(l.inverterTempRear), t(l.motorTempRear))
     }
-    val l = live ?: return MotorTemps.NONE
     return MotorTemps(
-        inverterFront = t(l.inverterTempFront).takeUnless { frontAbsent },
-        motorFront = t(l.motorTempFront).takeUnless { frontAbsent },
-        inverterRear = t(l.inverterTempRear).takeUnless { rearAbsent },
-        motorRear = t(l.motorTempRear).takeUnless { rearAbsent },
+        inverterFront = base.inverterFront.takeUnless { frontAbsent },
+        motorFront = base.motorFront.takeUnless { frontAbsent },
+        inverterRear = base.inverterRear.takeUnless { rearAbsent },
+        motorRear = base.motorRear.takeUnless { rearAbsent },
     )
 }
 

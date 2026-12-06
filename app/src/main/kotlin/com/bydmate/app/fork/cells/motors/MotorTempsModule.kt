@@ -1,7 +1,9 @@
 package com.bydmate.app.fork.cells.motors
 
 import com.bydmate.app.data.nativestack.MotorPresence
-import com.bydmate.app.fork.cells.data.CellsSettings
+import com.bydmate.app.fork.fidprobe.FrontierRegistry
+import com.bydmate.app.fork.fidprobe.FrontierResolverManager
+import com.bydmate.app.fork.fidprobe.Resolution
 import com.bydmate.app.fork.safeScope
 import com.bydmate.app.service.TrackingService
 import dagger.Module
@@ -15,11 +17,17 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 object MotorTempsModule {
-    /** One per process, shared by every theme; by the chosen car, see [MotorTempsSource]. */
+    /** One per process, shared by every theme. The _DM40 frame is used when the frontier resolver found it. */
     @Provides @Singleton
-    fun provideMotorTempsSource(settings: CellsSettings, reader: MotorTempsReader, presence: MotorPresence): MotorTempsSource =
+    fun provideMotorTempsSource(
+        reader: MotorTempsReader,
+        presence: MotorPresence,
+        manager: FrontierResolverManager,
+    ): MotorTempsSource =
         MotorTempsSource(
-            profile = settings.config.map { it.profile },
+            dm40Available = manager.resolved.map { r ->
+                FrontierRegistry.MOTOR_SIGNALS.any { r[it] is Resolution.Accepted }
+            },
             live = TrackingService.lastData,
             reader = reader,
             frontAbsent = { presence.frontAbsent },

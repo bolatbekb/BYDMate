@@ -76,21 +76,28 @@ object FrontierRegistry {
                 ),
             ),
         ),
-        motorSpec(FrontierSignal.MOTOR_T_FRONT, dm40 = 1302331672, base = 1154482192, what = "front motor"),
-        motorSpec(FrontierSignal.MOTOR_T_REAR, dm40 = 1302331756, base = 1155530768, what = "rear motor"),
-        motorSpec(FrontierSignal.INVERTER_T_FRONT, dm40 = 1302331648, base = 1154482184, what = "front inverter"),
-        motorSpec(FrontierSignal.INVERTER_T_REAR, dm40 = 1302331748, base = 1155530760, what = "rear inverter"),
+        motorSpec(FrontierSignal.MOTOR_T_FRONT, dm40 = 1302331672, what = "front motor"),
+        motorSpec(FrontierSignal.MOTOR_T_REAR, dm40 = 1302331756, what = "rear motor"),
+        motorSpec(FrontierSignal.INVERTER_T_FRONT, dm40 = 1302331648, what = "front inverter"),
+        motorSpec(FrontierSignal.INVERTER_T_REAR, dm40 = 1302331748, what = "rear inverter"),
     )
 
-    /** Температура мотора/инвертора: _DM40-кадр (dev 1039) подтверждён на L5; авторский базовый fid — запас для L3. */
-    private fun motorSpec(id: FrontierSignal, dm40: Int, base: Int, what: String) = FrontierSignalSpec(
+    /** Моторы/инверторы: детектор проверяет только _DM40-кадр (dev 1039), подтверждённый на L5. Если _DM40 нет —
+     *  откат на авторские fid из `DiParsData` (они уже переставлены каталогом и живут в основном опросе), поэтому
+     *  авторский адрес НЕ кладём кандидатом: его нельзя хардкодить (на другой прошивке у него другой номер). */
+    private fun motorSpec(id: FrontierSignal, dm40: Int, what: String) = FrontierSignalSpec(
         id = id,
         important = false,
         candidates = listOf(
             FidCandidate(device = 1039, fid = dm40, range = TEMP_C, pinnedFor = setOf(LEOPARD5), source = "_DM40 $what"),
-            FidCandidate(device = 1039, fid = base, range = TEMP_C, source = "base $what (L3)"),
         ),
     )
 
     fun spec(id: FrontierSignal): FrontierSignalSpec = specs.first { it.id == id }
+
+    /** Сигналы температур моторов/инверторов — читаются из _DM40-кадра, когда он разрешён. */
+    val MOTOR_SIGNALS: Set<FrontierSignal> = setOf(
+        FrontierSignal.MOTOR_T_FRONT, FrontierSignal.MOTOR_T_REAR,
+        FrontierSignal.INVERTER_T_FRONT, FrontierSignal.INVERTER_T_REAR,
+    )
 }
