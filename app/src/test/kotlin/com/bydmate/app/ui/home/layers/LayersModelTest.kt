@@ -36,6 +36,16 @@ class LayersModelTest {
     }
 
     @Test
+    fun `soh shrinks to full the same way it shrinks held, so a full worn pack reads zero`() {
+        // worn usable = 31.8 × 0.90 = 28.62; to full from 18.8 held = 28.62 − 18.8
+        assertEquals(31.8 * 0.90 - 18.8, LayersModel.toFull(18.8, 31.8, sohPct = 90.0)!!, 1e-9)
+        // a full worn battery (held == usable) → 0, never the old cap × (1 − SoH) = 3.18
+        assertEquals(0.0, LayersModel.toFull(31.8 * 0.90, 31.8, sohPct = 90.0)!!, 1e-9)
+        // no SoH keeps the nominal figure (tank caller path, no wear)
+        assertEquals(13.0, LayersModel.toFull(18.8, 31.8)!!, 1e-9)
+    }
+
+    @Test
     fun `litres follow the tank size`() {
         assertEquals(40.67, LayersModel.litres(49, 83.0)!!, 1e-9)
         assertNull(LayersModel.litres(49, null))

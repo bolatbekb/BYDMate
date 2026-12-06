@@ -27,9 +27,17 @@ internal object LayersModel {
         return usable * socPercent.coerceIn(0, 100) / 100.0
     }
 
-    /** What is missing to full: [capacity] − [held], never below zero. */
-    fun toFull(held: Double?, capacity: Double?): Double? =
-        if (held == null || capacity == null) null else (capacity - held).coerceAtLeast(0.0)
+    /**
+     * What is missing to full, never below zero: [held] against the SoH-adjusted usable capacity,
+     * the same basis as [kwhHeld]'s estimate — else a worn pack shows a non-zero «to full» at 100 %
+     * ([capacity] × (1 − SoH)). No [sohPct] (or a degenerate capacity) keeps the plain [capacity],
+     * so the tank caller (litres, no wear) is unchanged.
+     */
+    fun toFull(held: Double?, capacity: Double?, sohPct: Double? = null): Double? {
+        if (held == null || capacity == null) return null
+        val usable = usableCapacityKwh(capacity, sohPct) ?: capacity
+        return (usable - held).coerceAtLeast(0.0)
+    }
 
     /** Litres in the tank at [percent] of [tankL]: by the learned [curve], linear without one. */
     fun litres(percent: Int?, tankL: Double?, curve: TankCurve? = null): Double? = tankLitres(percent, tankL, curve)

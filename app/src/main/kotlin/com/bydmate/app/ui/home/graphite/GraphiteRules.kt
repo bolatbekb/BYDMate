@@ -1,5 +1,6 @@
 package com.bydmate.app.ui.home.graphite
 
+import com.bydmate.app.fork.range.usableCapacityKwh
 import com.bydmate.bricks.TankCurve
 import com.bydmate.bricks.tankCurveFor
 import kotlin.math.abs
@@ -78,11 +79,13 @@ internal fun modeChip(driveMode: String?, profile: String?): String? {
 }
 
 internal object ChargeEta {
-    fun minutesToFull(charging: Boolean, socPercent: Int?, capacityKwh: Double?, powerKw: Double?): Int? {
+    // SOC is relative to the current usable pack, so the energy still to add is (100−soc)% of the
+    // SoH-adjusted capacity, not the nominal — else a worn battery's ETA runs long.
+    fun minutesToFull(charging: Boolean, socPercent: Int?, capacityKwh: Double?, powerKw: Double?, sohPct: Double? = null): Int? {
         if (!charging || socPercent == null || socPercent >= 100) return null
-        if (capacityKwh == null || capacityKwh <= 0.0) return null
+        val usable = usableCapacityKwh(capacityKwh, sohPct) ?: return null
         if (powerKw == null || abs(powerKw) < 0.5) return null
-        return ceil((100 - socPercent) / 100.0 * capacityKwh / abs(powerKw) * 60).toInt()
+        return ceil((100 - socPercent) / 100.0 * usable / abs(powerKw) * 60).toInt()
     }
 }
 

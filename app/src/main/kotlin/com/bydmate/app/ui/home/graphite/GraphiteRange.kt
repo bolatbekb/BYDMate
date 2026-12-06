@@ -355,6 +355,7 @@ private fun RangeFooter(data: HomeData, sohPercent: Float?, capacityKwh: Double?
     val lang = LocalGrLang.current
     val eta = ChargeEta.minutesToFull(
         data.chargingStatus == 2, data.socPercent, data.liveCapacityKwh ?: capacityKwh, data.batteryPowerKw ?: data.powerKw,
+        sohPercent?.toDouble(),
     )
     val volts = stringResource(R.string.home_gr_footer_12v) + " "
     val insulation = stringResource(R.string.home_gr_footer_insulation) + " "

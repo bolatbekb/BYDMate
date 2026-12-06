@@ -163,7 +163,8 @@ fun LayersHome(
         )
     }
     val held = LayersModel.kwhHeld(live?.batteryRemainKwh, data.socPercent, capacity, soh?.toDouble())
-    val toFull = LayersModel.toFull(held, capacity)
+    // «до полного» against the worn usable capacity, the same basis as held — not the nominal
+    val toFull = LayersModel.toFull(held, capacity, soh?.toDouble())
     val hasFuel = data.fuelPercent != null
     val litreUnit = stringResource(R.string.fork_layers_litre)
 
