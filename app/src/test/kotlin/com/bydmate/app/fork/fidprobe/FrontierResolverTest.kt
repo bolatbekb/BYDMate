@@ -91,10 +91,35 @@ class FrontierResolverTest {
     }
 
     @Test
-    fun `dead transport marks outcome and does not falsely mark unsupported as reliable`() = runBlocking {
-        val probe = ScriptProbe(emptyMap()) // every read returns null
+    fun `dead transport marks outcome and leaves never-answered signals pending`() = runBlocking {
+        val probe = ScriptProbe(emptyMap()) // every read returns null → never answered
         val out = resolver.resolve(VehicleKind.HYBRID, autoType = null, probe = probe)
         assertTrue(out.transportDead)
-        assertEquals(Resolution.Unsupported, out.resolved[FrontierSignal.COOLANT_C])
+        // never answered ≠ unsupported: stays Pending so a later pass can still find it (not cached as absent)
+        assertEquals(Resolution.Pending, out.resolved[FrontierSignal.COOLANT_C])
+    }
+
+    @Test
+    fun `a candidate that answers a sentinel is unsupported, one that never answers is pending`() = runBlocking {
+        val answered = ScriptProbe(mapOf((1006 to 843055176) to listOf(0x0000FFFF))) // answered a sentinel
+        assertEquals(
+            Resolution.Unsupported,
+            resolver.resolve(VehicleKind.HYBRID, autoType = null, probe = answered).resolved[FrontierSignal.COOLANT_C],
+        )
+        val silent = ScriptProbe(emptyMap()) // never answers
+        assertEquals(
+            Resolution.Pending,
+            resolver.resolve(VehicleKind.HYBRID, autoType = null, probe = silent).resolved[FrontierSignal.COOLANT_C],
+        )
+    }
+
+    @Test
+    fun `only limits the probe to the requested signals`() = runBlocking {
+        val probe = ScriptProbe(mapOf((1006 to 843055176) to listOf(72)))
+        val out = resolver.resolve(
+            VehicleKind.HYBRID, autoType = null, probe = probe, only = setOf(FrontierSignal.COOLANT_C),
+        )
+        assertTrue(out.resolved[FrontierSignal.COOLANT_C] is Resolution.Accepted)
+        assertEquals(null, out.resolved[FrontierSignal.MOTOR_T_FRONT]) // not probed
     }
 }

@@ -32,14 +32,17 @@ object FidprobeModule {
     ): FrontierResolverManager {
         val cache = FrontierCache(File(ctx.filesDir, FrontierCache.CACHE_FILE))
         // Проба читает явные адреса кандидатов через авторский batch-read: status 0 → значение, иначе null.
+        // readBatch уже глотает DeadObject/прочие сбои (→ null), но обернём на всякий случай, чтобы не ронять цикл.
         val probe = FidProbe { requests ->
-            val reply = helper.readBatch(requests.map { BatchReadItem(it.transact, it.device, it.fid) })
+            val reply = runCatching {
+                helper.readBatch(requests.map { BatchReadItem(it.transact, it.device, it.fid) })
+            }.getOrNull()
             requests.indices.map { i -> reply?.getOrNull(i)?.let { (status, value) -> if (status == 0) value else null } }
         }
         return FrontierResolverManager(
             cache = cache,
             probe = probe,
-            kind = { kindMonitor.kind.value },
+            kindFlow = kindMonitor.kind,
             autoType = { runCatching { CarAutoType.read(helper) }.getOrNull() },
             fingerprint = Build.FINGERPRINT ?: "",
             version = BuildConfig.VERSION_CODE,

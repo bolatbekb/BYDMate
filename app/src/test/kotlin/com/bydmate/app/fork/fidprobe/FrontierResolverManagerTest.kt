@@ -5,9 +5,9 @@ import com.bydmate.app.data.nativestack.FidProbeRequest
 import com.bydmate.app.data.nativestack.VehicleKind
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -29,15 +29,19 @@ class FrontierResolverManagerTest {
         }
     }
 
-    private val coolantFid = FrontierRegistry.spec(FrontierSignal.COOLANT_C).candidates.first().fid
-    private val coolantDev = FrontierRegistry.spec(FrontierSignal.COOLANT_C).candidates.first().device
+    private val coolantCand = FrontierRegistry.spec(FrontierSignal.COOLANT_C).candidates.first()
+
+    private fun allAccepted(): Map<FrontierSignal, Resolution> =
+        FrontierSignal.entries.associateWith {
+            Resolution.Accepted(FrontierRegistry.spec(it).candidates.first(), confirmed = false)
+        }
 
     private fun cacheFile() = File(tmp.newFolder(), FrontierCache.CACHE_FILE)
 
     private fun manager(cacheFile: File, probe: FidProbe) = FrontierResolverManager(
         cache = FrontierCache(cacheFile),
         probe = probe,
-        kind = { VehicleKind.HYBRID },
+        kindFlow = MutableStateFlow(VehicleKind.HYBRID),
         autoType = { 153 },
         fingerprint = "FP",
         version = 1,
@@ -46,17 +50,10 @@ class FrontierResolverManagerTest {
     )
 
     @Test
-    fun `cache hit installs without probing`() = runBlocking {
+    fun `full cache hit installs without probing`() = runBlocking {
         val file = cacheFile()
-        FrontierCache(file).save(
-            mapOf(
-                FrontierSignal.COOLANT_C to Resolution.Accepted(
-                    FrontierRegistry.spec(FrontierSignal.COOLANT_C).candidates.first(), confirmed = true,
-                ),
-            ),
-            "FP", 1,
-        )
-        val probe = CountingProbe { _, _ -> error("probe must not run on a cache hit") }
+        FrontierCache(file).save(allAccepted(), "FP", 1)
+        val probe = CountingProbe { _, _ -> error("probe must not run when every signal is cached accepted") }
         val m = manager(file, probe)
         m.ensureResolved()
         assertTrue(m.resolution(FrontierSignal.COOLANT_C) is Resolution.Accepted)
@@ -64,20 +61,20 @@ class FrontierResolverManagerTest {
     }
 
     @Test
-    fun `cache miss probes and persists`() = runBlocking {
+    fun `cache miss probes and persists the accepted address`() = runBlocking {
         val file = cacheFile()
-        val probe = CountingProbe { dev, fid -> if (dev == coolantDev && fid == coolantFid) 72 else null }
+        val probe = CountingProbe { dev, fid -> if (dev == coolantCand.device && fid == coolantCand.fid) 72 else null }
         val m = manager(file, probe)
         m.ensureResolved()
         assertTrue(m.resolution(FrontierSignal.COOLANT_C) is Resolution.Accepted)
         assertTrue("probe ran", probe.calls > 0)
-        assertNotNull("result persisted", FrontierCache(file).load("FP", 1))
+        assertNotNull("accepted result persisted", FrontierCache(file).load("FP", 1))
     }
 
     @Test
-    fun `dead transport keeps pending and does not persist`() = runBlocking {
+    fun `a never-answered signal stays pending, not cached as unsupported`() = runBlocking {
         val file = cacheFile()
-        val probe = CountingProbe { _, _ -> null } // transport down
+        val probe = CountingProbe { _, _ -> null } // nothing answers at all → transport dead
         val m = manager(file, probe)
         m.ensureResolved()
         assertEquals(Resolution.Pending, m.resolution(FrontierSignal.COOLANT_C))
@@ -85,13 +82,13 @@ class FrontierResolverManagerTest {
     }
 
     @Test
-    fun `reprobe ignores cache`() = runBlocking {
+    fun `reprobe probes fresh instead of trusting the cache seed`() = runBlocking {
         val file = cacheFile()
-        FrontierCache(file).save(mapOf(FrontierSignal.COOLANT_C to Resolution.Unsupported), "FP", 1)
-        val probe = CountingProbe { dev, fid -> if (dev == coolantDev && fid == coolantFid) 72 else null }
+        FrontierCache(file).save(allAccepted(), "FP", 1)
+        val probe = CountingProbe { dev, fid -> if (dev == coolantCand.device && fid == coolantCand.fid) 72 else null }
         val m = manager(file, probe)
         m.reprobe()
-        assertTrue("reprobe overrode cached Unsupported", m.resolution(FrontierSignal.COOLANT_C) is Resolution.Accepted)
-        assertFalse(probe.calls == 0)
+        assertTrue("reprobe forgot the cache and probed", probe.calls > 0)
+        assertTrue(m.resolution(FrontierSignal.COOLANT_C) is Resolution.Accepted)
     }
 }

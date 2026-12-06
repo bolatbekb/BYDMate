@@ -95,6 +95,13 @@ object FrontierRegistry {
 
     fun spec(id: FrontierSignal): FrontierSignalSpec = specs.first { it.id == id }
 
+    /**
+     * A candidate may be probed/kept for [kind]: no requirement, the kind matches, or the kind is still UNKNOWN
+     * (don't hide on a car whose type isn't confirmed yet). A definite mismatch (engine coolant on a pure EV) fails.
+     */
+    fun candidateEligible(c: FidCandidate, kind: VehicleKind): Boolean =
+        c.requires == null || kind == c.requires || kind == VehicleKind.UNKNOWN
+
     /** Сигналы температур моторов/инверторов — читаются из _DM40-кадра, когда он разрешён. */
     val MOTOR_SIGNALS: Set<FrontierSignal> = setOf(
         FrontierSignal.MOTOR_T_FRONT, FrontierSignal.MOTOR_T_REAR,

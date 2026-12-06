@@ -7,7 +7,9 @@ import java.io.File
  * приложения (как у `FidCatalogCache`): при их смене кэш считается неактуальным и будет перепроба. filesDir
  * стирается при переустановке приложения — это осознанно: перепроба при первом запуске дёшева, а заводские пины
  * (в APK) достаточны. Хранятся только окончательные исходы ([Resolution.Accepted]/[Resolution.Unsupported]);
- * [Resolution.Pending] не сохраняется. Адрес кандидата восстанавливается из реестра по (device, fid).
+ * Сохраняются **только** [Resolution.Accepted] (найденный адрес). [Resolution.Unsupported]/[Resolution.Pending]
+ * НЕ кэшируются — чтобы сигнал, молчавший на холодном старте, при следующем запуске пробовался снова, а не прятался
+ * до переустановки. Адрес кандидата восстанавливается из реестра по (device, fid).
  */
 class FrontierCache(
     private val file: File,
@@ -38,8 +40,8 @@ class FrontierCache(
                 when (res) {
                     is Resolution.Accepted ->
                         appendLine("${id.name}=ACCEPTED:${res.candidate.device}:${res.candidate.fid}:${res.confirmed}")
-                    Resolution.Unsupported -> appendLine("${id.name}=UNSUPPORTED")
-                    Resolution.Pending -> Unit // не кэшируем «ещё не пробовали»
+                    // Unsupported/Pending не кэшируем: при следующем запуске сигнал пробуется заново.
+                    Resolution.Unsupported, Resolution.Pending -> Unit
                 }
             }
         }

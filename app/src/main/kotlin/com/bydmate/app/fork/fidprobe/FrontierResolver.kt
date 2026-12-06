@@ -22,6 +22,7 @@ class FrontierResolver(private val specs: List<FrontierSignalSpec> = FrontierReg
         autoType: Int?,
         probe: FidProbe,
         confirmRounds: Int = DEFAULT_CONFIRM_ROUNDS,
+        only: Set<FrontierSignal>? = null,
     ): Outcome {
         var anyRead = false
         var anyWord = false
@@ -33,13 +34,21 @@ class FrontierResolver(private val specs: List<FrontierSignalSpec> = FrontierReg
             return word
         }
 
+        val active = if (only == null) specs else specs.filter { it.id in only }
         val resolved = LinkedHashMap<FrontierSignal, Resolution>()
-        for (spec in specs) {
+        for (spec in active) {
             resolved[spec.id] = resolveOne(spec, kind, autoType, confirmRounds, ::readWord)
         }
         return Outcome(resolved, transportDead = anyRead && !anyWord)
     }
 
+    /**
+     * Outcome for one signal. A candidate that answered a word (even a sentinel) but was rejected makes the signal
+     * [Resolution.Unsupported] (genuinely the wrong/absent fid here). A signal whose candidates ALL returned null —
+     * never answered (transport momentarily quiet, frame not broadcast yet, no eligible candidate) — stays
+     * [Resolution.Pending] so a later pass can still find it; it is never cached. The first candidate that passes
+     * ([confirmRounds] consistent passes for an important signal) wins.
+     */
     private suspend fun resolveOne(
         spec: FrontierSignalSpec,
         kind: VehicleKind,
@@ -47,19 +56,22 @@ class FrontierResolver(private val specs: List<FrontierSignalSpec> = FrontierReg
         confirmRounds: Int,
         readWord: suspend (FidCandidate) -> Int?,
     ): Resolution {
-        val ordered = orderCandidates(spec.candidates, autoType).filter { eligible(it, kind) }
+        val ordered = orderCandidates(spec.candidates, autoType).filter { FrontierRegistry.candidateEligible(it, kind) }
+        var answered = false
         for (c in ordered) {
             val rounds = if (spec.important) maxOf(1, confirmRounds) else 1
             var pass = true
             for (i in 0 until rounds) {
-                if (FrontierJudge.judge(c, readWord(c)) !is FrontierJudge.JudgeResult.Pass) {
+                val word = readWord(c)
+                if (word != null) answered = true
+                if (FrontierJudge.judge(c, word) !is FrontierJudge.JudgeResult.Pass) {
                     pass = false
                     break
                 }
             }
             if (pass) return Resolution.Accepted(c, confirmed = spec.important)
         }
-        return Resolution.Unsupported
+        return if (answered) Resolution.Unsupported else Resolution.Pending
     }
 
     /** Закреплённые за данным AutoType кандидаты идут первыми (порядок внутри групп сохраняется). */
@@ -68,13 +80,6 @@ class FrontierResolver(private val specs: List<FrontierSignalSpec> = FrontierReg
         val (pinned, rest) = candidates.partition { autoType in it.pinnedFor }
         return pinned + rest
     }
-
-    /**
-     * Кандидат подходит, если не требует типа, либо тип совпадает, либо тип ещё UNKNOWN (не прячем на старте,
-     * пока тип не подтверждён). Пропускаем только при однозначном противоречии (напр. двигательная ОЖ на EV).
-     */
-    private fun eligible(c: FidCandidate, kind: VehicleKind): Boolean =
-        c.requires == null || kind == c.requires || kind == VehicleKind.UNKNOWN
 
     companion object {
         const val DEFAULT_CONFIRM_ROUNDS = 2
