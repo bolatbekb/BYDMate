@@ -25,10 +25,14 @@ class FrontierCacheTest {
         )
 
     @Test
-    fun `save then load with the same key returns the same map`() {
+    fun `save then load keeps the accepted entries and drops the rest`() {
         val c = cache()
         c.save(sample, "FP", 100)
-        assertEquals(sample, c.load("FP", 100))
+        // Only Accepted is persisted — an Unsupported/Pending "no" is never cached — so the Unsupported entry is gone.
+        assertEquals(
+            mapOf(FrontierSignal.COOLANT_C to sample.getValue(FrontierSignal.COOLANT_C)),
+            c.load("FP", 100),
+        )
     }
 
     @Test

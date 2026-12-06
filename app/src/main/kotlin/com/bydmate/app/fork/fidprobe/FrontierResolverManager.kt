@@ -25,6 +25,7 @@ import kotlinx.coroutines.sync.withLock
  * [Resolution.Accepted] results are cached (per firmware); Unsupported/Pending are re-probed next time. A dead
  * transport (all reads null) never overwrites state. Parameters are testable; the Hilt provider builds them.
  */
+@Suppress("LongParameterList") // why: testable seams (cache/probe/kindFlow/autoType/clock/scope/resolver) the Hilt provider wires
 class FrontierResolverManager(
     private val cache: FrontierCache,
     private val probe: FidProbe,

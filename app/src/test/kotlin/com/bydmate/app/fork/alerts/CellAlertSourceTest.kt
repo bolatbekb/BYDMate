@@ -48,12 +48,12 @@ class CellAlertSourceTest {
         assertTrue(source(null).alerts().toList().last().isEmpty())
     }
 
-    @Test fun `no car or collection off needs setup`() = runTest {
-        for (c in listOf(on.copy(profile = CarProfile.NONE), on.copy(collect = false))) {
-            val s = source(Level.SERVICE, config = c)
-            assertTrue(s.alerts().toList().last().isEmpty())
-            assertEquals(Readiness.NeedsSetup(ReadinessHint.ENABLE_CELL_COLLECTION), s.readiness.first())
-        }
+    @Test fun `collection off needs setup, on works regardless of the model`() = runTest {
+        val off = source(Level.SERVICE, config = on.copy(collect = false))
+        assertTrue(off.alerts().toList().last().isEmpty())
+        assertEquals(Readiness.NeedsSetup(ReadinessHint.ENABLE_CELL_COLLECTION), off.readiness.first())
+        // The model no longer gates the source: collection on with no chosen model still works.
+        assertEquals(Readiness.Working, source(Level.OK, config = on.copy(profile = CarProfile.NONE)).readiness.first())
         assertEquals(Readiness.Working, source(Level.OK).readiness.first())
     }
 

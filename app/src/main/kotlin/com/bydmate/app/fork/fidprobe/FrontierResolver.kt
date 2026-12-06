@@ -44,10 +44,11 @@ class FrontierResolver(private val specs: List<FrontierSignalSpec> = FrontierReg
 
     /**
      * Outcome for one signal. A candidate that answered a word (even a sentinel) but was rejected makes the signal
-     * [Resolution.Unsupported] (genuinely the wrong/absent fid here). A signal whose candidates ALL returned null —
-     * never answered (transport momentarily quiet, frame not broadcast yet, no eligible candidate) — stays
-     * [Resolution.Pending] so a later pass can still find it; it is never cached. The first candidate that passes
-     * ([confirmRounds] consistent passes for an important signal) wins.
+     * [Resolution.Unsupported] (genuinely the wrong/absent fid here); so does a known kind with no eligible candidate
+     * at all (e.g. engine coolant on a pure EV). A signal whose eligible candidates ALL returned null — never
+     * answered (transport momentarily quiet, frame not broadcast yet) — stays [Resolution.Pending] so a later pass
+     * can still find it; it is never cached. The first candidate that passes ([confirmRounds] consistent passes for
+     * an important signal) wins.
      */
     private suspend fun resolveOne(
         spec: FrontierSignalSpec,
@@ -57,16 +58,18 @@ class FrontierResolver(private val specs: List<FrontierSignalSpec> = FrontierReg
         readWord: suspend (FidCandidate) -> Int?,
     ): Resolution {
         val ordered = orderCandidates(spec.candidates, autoType).filter { FrontierRegistry.candidateEligible(it, kind) }
+        // No candidate applies to this (known, non-UNKNOWN) kind — e.g. engine coolant on a pure EV. That is a
+        // definite "absent here", not a transient "didn't answer yet": Unsupported, and never pointlessly retried.
+        if (ordered.isEmpty()) return Resolution.Unsupported
         var answered = false
         for (c in ordered) {
             val rounds = if (spec.important) maxOf(1, confirmRounds) else 1
             var pass = true
-            for (i in 0 until rounds) {
-                val word = readWord(c)
-                if (word != null) answered = true
-                if (FrontierJudge.judge(c, word) !is FrontierJudge.JudgeResult.Pass) {
-                    pass = false
-                    break
+            repeat(rounds) {
+                if (pass) {
+                    val word = readWord(c)
+                    if (word != null) answered = true
+                    if (FrontierJudge.judge(c, word) !is FrontierJudge.JudgeResult.Pass) pass = false
                 }
             }
             if (pass) return Resolution.Accepted(c, confirmed = spec.important)

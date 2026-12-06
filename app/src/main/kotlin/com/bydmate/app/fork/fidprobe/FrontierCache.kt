@@ -6,10 +6,9 @@ import java.io.File
  * fork: кэш авто-результата пробы в [file] (кладётся в `filesDir`). Ключ — отпечаток прошивки + код версии
  * приложения (как у `FidCatalogCache`): при их смене кэш считается неактуальным и будет перепроба. filesDir
  * стирается при переустановке приложения — это осознанно: перепроба при первом запуске дёшева, а заводские пины
- * (в APK) достаточны. Хранятся только окончательные исходы ([Resolution.Accepted]/[Resolution.Unsupported]);
- * Сохраняются **только** [Resolution.Accepted] (найденный адрес). [Resolution.Unsupported]/[Resolution.Pending]
- * НЕ кэшируются — чтобы сигнал, молчавший на холодном старте, при следующем запуске пробовался снова, а не прятался
- * до переустановки. Адрес кандидата восстанавливается из реестра по (device, fid).
+ * (в APK) достаточны. Сохраняются **только** [Resolution.Accepted] (найденный адрес). [Resolution.Unsupported] и
+ * [Resolution.Pending] НЕ кэшируются — чтобы сигнал, молчавший на холодном старте, при следующем запуске пробовался
+ * снова, а не прятался до переустановки. Адрес кандидата восстанавливается из реестра по (device, fid).
  */
 class FrontierCache(
     private val file: File,
@@ -24,10 +23,10 @@ class FrontierCache(
             val header = lines.firstOrNull() ?: return null
             if (header != header(fingerprint, version)) return null
             val out = LinkedHashMap<FrontierSignal, Resolution>()
-            for (line in lines.drop(1)) {
-                val (name, value) = line.split('=', limit = 2).takeIf { it.size == 2 } ?: continue
-                val id = FrontierSignal.entries.firstOrNull { it.name == name } ?: continue
-                parseResolution(id, value)?.let { out[id] = it }
+            lines.drop(1).forEach { line ->
+                val parts = line.split('=', limit = 2)
+                val id = if (parts.size == 2) FrontierSignal.entries.firstOrNull { it.name == parts[0] } else null
+                if (id != null) parseResolution(id, parts[1])?.let { out[id] = it }
             }
             out
         }.getOrNull()

@@ -73,13 +73,19 @@ class BrickExtrasTest {
 
     @Test fun cellsGate() {
         val m = SnapshotSummary(1, 0, "rest", null, "none", 50, null, false, null, null, 3340, 3300, 40, 20, 31)
+        // Collection off → no reading, whatever the (now unused) profile.
         assertNull(cellsReading(CellsConfig(CarProfile.LEOPARD5_318, collect = false, 30, CheckView.WHAT_TO_DO), m))
-        assertNull(cellsReading(CellsConfig(CarProfile.NONE, collect = true, 30, CheckView.WHAT_TO_DO), m))
+        // Collection on → a reading regardless of model: the model no longer gates cells.
+        assertEquals(
+            CellsReading(40, 20, 31),
+            cellsReading(CellsConfig(CarProfile.NONE, collect = true, 30, CheckView.WHAT_TO_DO), m),
+        )
         assertEquals(
             CellsReading(40, 20, 31),
             cellsReading(CellsConfig(CarProfile.LEOPARD5_318, collect = true, 30, CheckView.WHAT_TO_DO), m),
         )
-        assertNull(cellsReading(CellsConfig(CarProfile.LEOPARD5_318, collect = true, 30, CheckView.WHAT_TO_DO), null))
+        // No snapshot → no reading.
+        assertNull(cellsReading(CellsConfig(CarProfile.NONE, collect = true, 30, CheckView.WHAT_TO_DO), null))
     }
 
     @Test fun cellsOffIsNull() {

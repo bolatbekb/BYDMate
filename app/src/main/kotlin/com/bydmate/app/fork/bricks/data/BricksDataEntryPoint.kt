@@ -18,6 +18,7 @@ import dagger.hilt.components.SingletonComponent
 /** The existing singletons the bricks only read (Ruling 20): nothing here starts a collection or a scan. */
 @EntryPoint
 @InstallIn(SingletonComponent::class)
+@Suppress("TooManyFunctions") // why: a read-only Hilt entry point exposing existing singletons — one accessor each
 interface BricksDataEntryPoint {
     fun costCalculator(): CostCalculator
     fun cellsSettings(): CellsSettings
