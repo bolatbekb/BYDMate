@@ -1,5 +1,5 @@
 # fork-only: builds the signed release APK.
-#  - every push to main: APK as a build artifact (Actions › run › Artifacts);
+#  - every push to main: APK as a build artifact (Actions › run › Artifacts), kept 7 days;
 #  - a tag v* (e.g. v4.4.0.2): also a GitHub Release with the APK attached and the notes from
 #    release-notes/<tag>.md (required, written by a human), which the
 #    in-app updater (ForkConfig.UPDATE_REPO) picks up.
@@ -79,7 +79,7 @@ jobs:
         with:
           name: BYDMate-apk
           path: app/build/outputs/apk/release/*.apk
-          retention-days: 30
+          retention-days: 7
 
       - name: GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
