@@ -21,6 +21,14 @@ class LayersModelTest {
     }
 
     @Test
+    fun `soh shrinks the derived estimate but never the real BMS figure`() {
+        // derived: 59 % of the worn pack (31.8 × 0.96)
+        assertEquals(31.8 * 0.96 * 0.59, LayersModel.kwhHeld(0.0, 59, 31.8, sohPct = 96.0)!!, 1e-9)
+        // a live BMS figure is real energy already — SoH is not applied on top of it
+        assertEquals(18.8, LayersModel.kwhHeld(18.8, 59, 31.8, sohPct = 96.0)!!, 1e-9)
+    }
+
+    @Test
     fun `to full never goes below zero`() {
         assertEquals(13.0, LayersModel.toFull(18.8, 31.8)!!, 1e-9)
         assertEquals(0.0, LayersModel.toFull(33.0, 31.8)!!, 1e-9)

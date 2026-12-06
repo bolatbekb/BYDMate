@@ -44,6 +44,7 @@ import com.bydmate.app.R
 import com.bydmate.app.fork.range.ConsumptionModel
 import com.bydmate.app.fork.range.RealRangePredictor
 import com.bydmate.app.fork.range.kwhFromPercent
+import com.bydmate.app.fork.range.usableCapacityKwh
 import com.bydmate.app.ui.home.HomeData
 import com.bydmate.app.ui.home.common.LocalMockupExtra
 import com.bydmate.app.ui.home.common.fs
@@ -73,7 +74,8 @@ fun RangeCard(
     val w = lang.words
     val total = data.totalRangeKm?.takeIf { it > 0 }
     val real = RealRangePredictor.compute(
-        consumption, data.socPercent, data.fuelPercent, capacityKwh, tankL,
+        consumption, data.socPercent, data.fuelPercent,
+        usableCapacityKwh(capacityKwh, sohPercent?.toDouble()), tankL,
         data.evRangeKm, data.fuelRangeKm, floorSoc,
     )
     // Compact: the card is 76 shorter (the PM2.5 line below); only the gaps shrink.
@@ -122,7 +124,7 @@ fun RangeCard(
                 Modifier.weight(1f), R.drawable.gr_ic_battery, R.drawable.gr_ic_bolt, stringResource(R.string.home_gr_battery),
                 data.socPercent,
                 p.electric,
-                kmLine(real.evKm ?: data.evRangeKm, kwhFromPercent(data.socPercent, capacityKwh)?.let { "($it ${w.kwh})" }, lang),
+                kmLine(real.evKm ?: data.evRangeKm, kwhFromPercent(data.socPercent, capacityKwh, sohPercent?.toDouble())?.let { "($it ${w.kwh})" }, lang),
                 shimmer = data.chargingStatus == 2,
                 rpmSlot = rpmSlot,
                 carLine = carLine(data.evRangeKm, real.evKm, lang),

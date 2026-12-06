@@ -58,6 +58,7 @@ import com.bydmate.app.fork.cells.motors.MotorTempsViewModel // fork: one motor 
 import com.bydmate.app.fork.cells.motors.denoiseMotorRpm
 import com.bydmate.app.fork.range.RealRangePredictor
 import com.bydmate.app.fork.range.ui.HomeRangeViewModel
+import com.bydmate.app.fork.range.usableCapacityKwh
 import com.bydmate.app.service.TrackingService
 import com.bydmate.app.ui.home.HomeData
 import com.bydmate.app.ui.home.common.LocalMockupExtra
@@ -155,12 +156,13 @@ fun LayersHome(
     val live by TrackingService.lastData.collectAsStateWithLifecycle()
 
     val capacity = capacitySet ?: data.liveCapacityKwh
-    val real = remember(consumption, data.socPercent, data.fuelPercent, capacity, tankL, data.evRangeKm, data.fuelRangeKm, reserve) {
+    val real = remember(consumption, data.socPercent, data.fuelPercent, capacity, soh, tankL, data.evRangeKm, data.fuelRangeKm, reserve) {
         RealRangePredictor.compute(
-            consumption, data.socPercent, data.fuelPercent, capacity, tankL, data.evRangeKm, data.fuelRangeKm, reserve,
+            consumption, data.socPercent, data.fuelPercent,
+            usableCapacityKwh(capacity, soh?.toDouble()), tankL, data.evRangeKm, data.fuelRangeKm, reserve,
         )
     }
-    val held = LayersModel.kwhHeld(live?.batteryRemainKwh, data.socPercent, capacity)
+    val held = LayersModel.kwhHeld(live?.batteryRemainKwh, data.socPercent, capacity, soh?.toDouble())
     val toFull = LayersModel.toFull(held, capacity)
     val hasFuel = data.fuelPercent != null
     val litreUnit = stringResource(R.string.fork_layers_litre)

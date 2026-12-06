@@ -287,6 +287,32 @@ class MetricSourcesTest {
         Metrics.ALL.forEach { assertNotNull(it.key, MetricSources.read(it.key, i)) }
     }
 
+    @Test fun batteryRemainDerivesFromSocWhenTheBmsFidReadsZero() {
+        // Leopard 5/8 (and hybrids generally) never fill the BMS remaining-energy fid — it is a flat 0.
+        // The tile must derive soc × capacity instead of showing a useless 0, matching «Слои»/«Graphite».
+        val l5 = car().copy(soc = 46, batteryRemainKwh = 0.0, batteryCapacityKwh = 72.9)
+        assertEquals(
+            MetricValue.Num(72.9 * 46 / 100.0),
+            MetricSources.read("bat.remain", inputs(live = l5)),
+        )
+        // a real BMS figure (EV where the fid works) is used as-is, capped at capacity
+        val ev = car().copy(soc = 80, batteryRemainKwh = 55.0, batteryCapacityKwh = 72.9)
+        assertEquals(MetricValue.Num(55.0), MetricSources.read("bat.remain", inputs(live = ev)))
+        // SoH (96 %) shrinks the derived estimate: 72.9 × 0.96 × 46/100
+        assertEquals(
+            MetricValue.Num(72.9 * 0.96 * 46 / 100.0),
+            MetricSources.read("bat.remain", inputs(state = DashboardUiState(currentSoh = 96.0f), live = l5)),
+        )
+        // soc from the dashboard state when the live frame has none
+        val stateSoc = car().copy(soc = null, batteryRemainKwh = 0.0, batteryCapacityKwh = 60.0)
+        assertEquals(
+            MetricValue.Num(60.0 * 50 / 100.0),
+            MetricSources.read("bat.remain", inputs(state = DashboardUiState(soc = 50), live = stateSoc)),
+        )
+        // nothing known → no tile (dash), never a fake 0
+        assertNull(MetricSources.read("bat.remain", inputs(live = car().copy(soc = null, batteryRemainKwh = 0.0))))
+    }
+
     @Test fun everyGraphableMetricReadsFromLiveAlone() {
         val live = car(batteryPowerW = 5000.0, power = 5.0, mileageEvKm = 1, mileageHevKm = 1).copy(
             soc = 50, speed = 60, insideTemp = 22, exteriorTemp = 10, maxCellVoltage = 3.31, minCellVoltage = 3.30,

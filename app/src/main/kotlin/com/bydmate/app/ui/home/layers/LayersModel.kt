@@ -1,5 +1,6 @@
 package com.bydmate.app.ui.home.layers
 
+import com.bydmate.app.fork.range.usableCapacityKwh
 import com.bydmate.bricks.TankCurve
 import com.bydmate.bricks.tankApproxMark
 import com.bydmate.bricks.tankCurveFor
@@ -15,11 +16,15 @@ internal object LayersModel {
     /** A full tank: its litres are the tank volume, never an estimate. */
     private const val FULL_PCT = 100
 
-    /** kWh in the pack: the BMS figure when it reports one, else charge × capacity; null without either. */
-    fun kwhHeld(remainKwh: Double?, socPercent: Int?, capacityKwh: Double?): Double? {
+    /**
+     * kWh in the pack: the BMS figure when it reports one (already the real energy — SoH not applied),
+     * else charge × the SoH-adjusted usable capacity; null without either.
+     */
+    fun kwhHeld(remainKwh: Double?, socPercent: Int?, capacityKwh: Double?, sohPct: Double? = null): Double? {
         remainKwh?.takeIf { it.isFinite() && it > 0.0 }?.let { return capacityKwh?.let { c -> it.coerceAtMost(c) } ?: it }
-        if (socPercent == null || capacityKwh == null || capacityKwh <= 0.0) return null
-        return capacityKwh * socPercent.coerceIn(0, 100) / 100.0
+        val usable = usableCapacityKwh(capacityKwh, sohPct) ?: return null
+        if (socPercent == null) return null
+        return usable * socPercent.coerceIn(0, 100) / 100.0
     }
 
     /** What is missing to full: [capacity] − [held], never below zero. */

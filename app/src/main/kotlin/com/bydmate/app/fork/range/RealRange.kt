@@ -5,9 +5,19 @@ import kotlin.math.roundToInt
 /** Honest remaining range, by part and total; null where it cannot be known. Fork-owned. */
 data class RealRange(val evKm: Int?, val fuelKm: Int?, val totalKm: Int?)
 
+/**
+ * Usable capacity after wear: nominal × SoH when a plausible SoH (1..100 %) is known, else the nominal
+ * itself. The one place SoH enters an energy estimate, shared by every theme's pack-kWh helper.
+ */
+fun usableCapacityKwh(capacityKwh: Double?, sohPct: Double? = null): Double? =
+    capacityKwh?.takeIf { it > 0.0 }?.let { c -> sohPct?.takeIf { it in 1.0..100.0 }?.let { c * it / 100.0 } ?: c }
+
 /** Energy in the pack at a given SOC, kWh (null if unknown) — the battery analogue of litres in a tank. */
-fun kwhFromPercent(percent: Int?, capacityKwh: Double?): Int? =
-    if (percent == null || capacityKwh == null) null else (percent / 100.0 * capacityKwh).roundToInt()
+fun kwhFromPercent(percent: Int?, capacityKwh: Double?, sohPct: Double? = null): Int? {
+    if (percent == null) return null
+    val usable = usableCapacityKwh(capacityKwh, sohPct) ?: return null
+    return (percent / 100.0 * usable).roundToInt()
+}
 
 /**
  * Blends the car's (optimistic) range with the history-based estimate by a confidence weight that

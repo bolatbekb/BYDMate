@@ -4,6 +4,7 @@ import androidx.compose.runtime.Immutable
 import com.bydmate.app.data.remote.DiParsData
 import com.bydmate.app.fork.range.RangeInputs
 import com.bydmate.app.fork.range.RealRangePredictor
+import com.bydmate.app.fork.range.usableCapacityKwh
 import com.bydmate.app.ui.dashboard.DashboardUiState
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -115,8 +116,11 @@ data class HomeData(
             val soc = s.soc ?: live?.soc
             val fuelPct = s.fuelPercent ?: live?.fuelPercent
             // Our honest forecast, blended with the car's own figure (ev/fuel): no history → the car's number.
+            // SoH shrinks the usable pack, so every fork theme's forecast is for the worn capacity, not the nominal.
             val forecast = RealRangePredictor.compute(
-                range.model, soc, fuelPct, range.capacityKwh ?: live?.batteryCapacityKwh, range.tankL, ev, fuel, range.reservePct,
+                range.model, soc, fuelPct,
+                usableCapacityKwh(range.capacityKwh ?: live?.batteryCapacityKwh, s.currentSoh?.toDouble()),
+                range.tankL, ev, fuel, range.reservePct,
             )
             val mf = live?.motorCurrentFront?.let { kotlin.math.abs(it) }
             val mr = live?.motorCurrentRear?.let { kotlin.math.abs(it) }

@@ -48,5 +48,17 @@ class RealRangeTest {
         assertEquals(23, kwhFromPercent(72, 31.8))
         assertNull(kwhFromPercent(null, 31.8))
         assertNull(kwhFromPercent(72, null))
+        // SoH shrinks the usable pack: 72 % of 31.8 × 0.96 ≈ 21.98 → 22
+        assertEquals(22, kwhFromPercent(72, 31.8, sohPct = 96.0))
+    }
+
+    @Test fun usableCapacityAppliesSoh() {
+        assertEquals(31.8 * 0.96, usableCapacityKwh(31.8, 96.0)!!, 1e-9)
+        // unknown or implausible SoH → the nominal capacity, untouched
+        assertEquals(31.8, usableCapacityKwh(31.8, null)!!, 1e-9)
+        assertEquals(31.8, usableCapacityKwh(31.8, 0.0)!!, 1e-9)
+        assertEquals(31.8, usableCapacityKwh(31.8, 140.0)!!, 1e-9)
+        assertNull(usableCapacityKwh(null, 96.0))
+        assertNull(usableCapacityKwh(0.0, 96.0))
     }
 }

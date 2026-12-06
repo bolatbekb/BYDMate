@@ -34,6 +34,17 @@ class HomeDataForecastTest {
         assertEquals(200, data.shownEvRangeKm) // the theme shows our forecast
     }
 
+    /** SoH shrinks the usable pack, so every fork theme's honest forecast is for the worn capacity. */
+    @Test fun sohShrinksTheForecast() {
+        val data = HomeData.from(
+            s = DashboardUiState(soc = 100, evRangeKm = 300, currentSoh = 80.0f),
+            live = null,
+            // 80 % SoH of 60 kWh = 48 kWh usable; 48 / 0.3 = 160 km (< the car's 300, and below the 200 at full health)
+            range = RangeInputs(model = ConsumptionModel(kwhPerKm = 0.3, evKmSeen = 400.0), capacityKwh = 60.0, reservePct = 0),
+        )
+        assertEquals(160, data.forecastEvRangeKm)
+    }
+
     /** The car is silent → no forecast and no shown number (a dash), never a made-up value. */
     @Test fun carSilentStaysNull() {
         val data = HomeData.from(DashboardUiState(), live = null)
