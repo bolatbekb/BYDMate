@@ -83,14 +83,16 @@ class CellCollector(
             combine(live, settings.config) { d, c -> d to c }.collect { (d, c) -> lock.withLock { onSample(d, c) } }
         }
         scope.launch(guard) { window.collectLatest { open -> windowLoop(open) } }
-        // Auto-stop: the car's cell stream never came (NO_STREAM) or declares inconsistent counts (UNSUPPORTED)
-        // → stop collecting and remember why, so the UI tells the driver to contact the developer (#frontier).
+        // Auto-stop (background collection only, window closed): the car's cell stream never came (NO_STREAM, after
+        // a generous grace) or declares inconsistent counts (UNSUPPORTED) → stop collecting and remember why, so the
+        // UI tells the driver to contact the developer (#frontier). An open diagnostics window is never cut.
         scope.launch(guard) {
-            combine(stream, settings.config, window) { s, c, w -> Triple(cellsAutoStopReason(s.state), c, w) }
-                .collect { (reason, c, w) ->
-                    if (reason != null && c.error != reason && (c.collect || w)) {
+            val autoStop = CellAutoStop()
+            combine(stream, settings.config, window) { s, c, w -> Triple(c, w, cellsAutoStopReason(s.state)) }
+                .collect { (c, w, reason) ->
+                    autoStop.decide(reason, c, w, elapsed())?.let { stop ->
                         if (c.collect) settings.setCollect(false)
-                        settings.setError(reason)
+                        settings.setError(stop)
                     }
                 }
         }

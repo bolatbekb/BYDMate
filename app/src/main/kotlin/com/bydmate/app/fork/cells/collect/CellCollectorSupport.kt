@@ -1,3 +1,6 @@
+// why: a cohesive set of cell-collector helpers (plus the small CellAutoStop decider); splitting adds no clarity.
+@file:Suppress("TooManyFunctions")
+
 package com.bydmate.app.fork.cells.collect
 
 import android.util.Log
@@ -5,6 +8,7 @@ import com.bydmate.app.data.remote.DiParsData
 import com.bydmate.app.fork.cells.data.CarProfile
 import com.bydmate.app.fork.cells.data.CellBlob
 import com.bydmate.app.fork.cells.data.CellSnapshotEntity
+import com.bydmate.app.fork.cells.data.CellsConfig
 import com.bydmate.app.fork.cells.data.CellsError
 import com.bydmate.app.fork.cells.data.CellsSettings
 import com.bydmate.app.fork.cells.data.StreamState
@@ -55,6 +59,39 @@ fun cellsAutoStopReason(state: StreamState): CellsError? = when (state) {
     StreamState.NO_STREAM -> CellsError.NOT_FOUND
     StreamState.UNSUPPORTED -> CellsError.MALFORMED
     else -> null
+}
+
+/**
+ * fork: the auto-stop decision for background cell collection. Pulled out of [CellCollector]'s watcher so the
+ * arming and grace logic is unit-testable. Stateful: [decide] is called once per combined (stream, config, window)
+ * emission, in order, by the single collector coroutine.
+ *
+ * It fires ONLY while collection is on AND the battery-check window is closed — an open window is an active
+ * diagnostic session the driver is watching, so the stream is never cut there (this is also how a slow stream,
+ * e.g. the Leopard 8 pack that has never been captured, gets the time to come up). [CellsError.NOT_FOUND]
+ * (no frames) waits a fresh [graceMs] after background collection (re-)arms; the long grace means a slow-starting
+ * stream is not killed early. [CellsError.MALFORMED] (the pack declares inconsistent counts) is a definite answer
+ * and stops at once.
+ */
+class CellAutoStop(private val graceMs: Long = NO_STREAM_GRACE_MS) {
+    private var graceUntilMs = Long.MIN_VALUE
+    private var wasArmed = false
+
+    /** The error to record (and stop collection) now, or null to do nothing. */
+    fun decide(reason: CellsError?, config: CellsConfig, windowOpen: Boolean, nowMs: Long): CellsError? {
+        val armed = config.collect && !windowOpen // background collection only; an open window is never cut
+        if (armed && !wasArmed) graceUntilMs = nowMs + graceMs
+        wasArmed = armed
+        if (reason == null || config.error == reason || !armed) return null
+        if (reason == CellsError.NOT_FOUND && nowMs < graceUntilMs) return null
+        return reason
+    }
+
+    companion object {
+        /** No cell frames for this long of background collection → the car has no stream here; stop and tell the
+         *  driver. Generous (5 min) so a slow-starting stream is not cut short; the window-open case is never cut. */
+        const val NO_STREAM_GRACE_MS = 300_000L
+    }
 }
 
 /** Whole days since the last 100 %; null when unknown or when the wall clock went back more than a day. */

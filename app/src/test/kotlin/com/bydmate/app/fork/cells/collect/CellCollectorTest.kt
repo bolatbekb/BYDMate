@@ -250,6 +250,7 @@ class CellCollectorTest {
         on()
         source.reply = { SourceReply.Ok(pass(it).copy(declaredCells = 120, declaredProbes = 16)) }
         val c = collector()
+        c.setWindowOpen(true) // active diagnostics window: observe the raw UNSUPPORTED state, exempt from auto-stop
         sample(0)
         sample(5)
         assertEquals(StreamStatus(StreamState.UNSUPPORTED, 120, 16), c.stream.value)
