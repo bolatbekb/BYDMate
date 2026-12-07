@@ -8,9 +8,9 @@ import com.bydmate.app.data.dtc.DtcParser
 import com.bydmate.app.data.dtc.DtcSavedScan
 import com.bydmate.app.data.local.entity.ChargeEntity
 import com.bydmate.app.data.repository.SettingsRepository
-import com.bydmate.app.fork.bricks.BrickExtras
-import com.bydmate.app.fork.bricks.CellsReading
-import com.bydmate.app.fork.bricks.ChargeLite
+import com.bydmate.app.fork.metrics.MetricExtras
+import com.bydmate.app.fork.metrics.CellsReading
+import com.bydmate.app.fork.metrics.ChargeLite
 import com.bydmate.app.demo.DemoMode
 import com.bydmate.app.fork.cells.data.CellsConfig
 import com.bydmate.app.fork.cells.data.SnapshotSummary
@@ -81,7 +81,7 @@ class BrickExtraSources(
 }
 
 /** Only the [needs] parts are subscribed; every other part stays null and its source is never collected. */
-fun brickExtrasFlow(needs: Set<ExtraNeed>, src: BrickExtraSources): Flow<BrickExtras> {
+fun brickExtrasFlow(needs: Set<ExtraNeed>, src: BrickExtraSources): Flow<MetricExtras> {
     fun <T> part(need: ExtraNeed, f: Flow<T>): Flow<T?> = if (need in needs) f else flowOf(null)
     val parts: List<Flow<Any?>> = listOf(
         part(ExtraNeed.TARIFF, src.tripRate),
@@ -97,7 +97,7 @@ fun brickExtrasFlow(needs: Set<ExtraNeed>, src: BrickExtraSources): Flow<BrickEx
         part(ExtraNeed.MOTOR_TEMPS, src.motorTemps),
     )
     return combine(parts) { v ->
-        BrickExtras(
+        MetricExtras(
             tripRate = v[0] as Double?,
             range = v[1] as RangeInputs?,
             cells = v[2] as CellsReading?,

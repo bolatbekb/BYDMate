@@ -1,4 +1,9 @@
 package com.bydmate.app.fork.bricks
+import com.bydmate.app.fork.metrics.MetricSources
+import com.bydmate.app.fork.metrics.MetricInputs
+import com.bydmate.app.fork.metrics.MetricExtras
+import com.bydmate.app.fork.metrics.ChargeLite
+import com.bydmate.app.fork.metrics.CellsReading
 
 import com.bydmate.app.data.dtc.DtcSavedScan
 import com.bydmate.app.data.local.entity.ChargeEntity
@@ -49,8 +54,8 @@ class BrickExtrasTest {
         tripKm: Double? = null,
         tripKwh: Double? = null,
         started: Long? = null,
-        extras: BrickExtras = BrickExtras(),
-    ) = BrickInputs(state, live, tripKm, tripKwh, started, now, extras)
+        extras: MetricExtras = MetricExtras(),
+    ) = MetricInputs(state, live, tripKm, tripKwh, started, now, extras)
 
     @Test fun unneededSourcesNotCollected() = runTest {
         var alertsSubscribed = false
@@ -92,11 +97,11 @@ class BrickExtrasTest {
         assertNull(MetricSources.read("bat.diagSpread", inputs()))
         assertEquals(
             MetricValue.Num(42.0),
-            MetricSources.read("bat.diagSpread", inputs(extras = BrickExtras(cells = CellsReading(42, 20, 31)))),
+            MetricSources.read("bat.diagSpread", inputs(extras = MetricExtras(cells = CellsReading(42, 20, 31)))),
         )
         assertEquals(
             MetricValue.Span(20.0, null, 31.0),
-            MetricSources.read("bat.diagProbes", inputs(extras = BrickExtras(cells = CellsReading(42, 20, 31)))),
+            MetricSources.read("bat.diagProbes", inputs(extras = MetricExtras(cells = CellsReading(42, 20, 31)))),
         )
     }
 
@@ -104,12 +109,12 @@ class BrickExtrasTest {
         val ev = DashboardUiState(currencySymbol = "BYN")
         assertEquals(
             MetricValue.Money(2.0, "BYN"),
-            MetricSources.read("trip.cost", inputs(state = ev, tripKwh = 8.0, extras = BrickExtras(tripRate = 0.25))),
+            MetricSources.read("trip.cost", inputs(state = ev, tripKwh = 8.0, extras = MetricExtras(tripRate = 0.25))),
         )
         assertNull(
             MetricSources.read(
                 "trip.cost",
-                inputs(state = ev.copy(vehicleKind = VehicleKind.HYBRID), tripKwh = 8.0, extras = BrickExtras(tripRate = 0.25)),
+                inputs(state = ev.copy(vehicleKind = VehicleKind.HYBRID), tripKwh = 8.0, extras = MetricExtras(tripRate = 0.25)),
             ),
         )
     }
@@ -120,7 +125,7 @@ class BrickExtrasTest {
             "range.real",
             inputs(
                 state = DashboardUiState(soc = 50, evRangeKm = 200),
-                extras = BrickExtras(range = RangeInputs(ConsumptionModel(kwhPerKm = 0.2, evKmSeen = 400.0), null, 60.0, 10)),
+                extras = MetricExtras(range = RangeInputs(ConsumptionModel(kwhPerKm = 0.2, evKmSeen = 400.0), null, 60.0, 10)),
             ),
         ),
     )

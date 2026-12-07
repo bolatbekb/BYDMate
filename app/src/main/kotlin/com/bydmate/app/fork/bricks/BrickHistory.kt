@@ -1,4 +1,6 @@
 package com.bydmate.app.fork.bricks
+import com.bydmate.app.fork.metrics.MetricSources
+import com.bydmate.app.fork.metrics.MetricInputs
 
 import android.util.Log
 import com.bydmate.app.service.TrackingService
@@ -38,7 +40,7 @@ object BrickHistory {
             val started = scope.launch {
                 TrackingService.lastData.throttleLatest(HOME_SAMPLE_MS).retryingHistory().collect { live ->
                     val now = System.currentTimeMillis()
-                    val inputs = BrickInputs(DashboardUiState(), live, null, null, null, now)
+                    val inputs = MetricInputs(DashboardUiState(), live, null, null, null, now)
                     for (key in this@BrickHistory.keys) {
                         val v = runCatching { (MetricSources.read(key, inputs) as? MetricValue.Num)?.v }.getOrNull()
                         buffer.add(key, now, v)

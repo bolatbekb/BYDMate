@@ -1,4 +1,9 @@
 package com.bydmate.app.fork.bricks
+import com.bydmate.app.fork.metrics.MetricSources
+import com.bydmate.app.fork.metrics.MetricInputs
+import com.bydmate.app.fork.metrics.MetricExtras
+import com.bydmate.app.fork.metrics.ChargeLite
+import com.bydmate.app.fork.metrics.CellsReading
 
 import com.bydmate.app.data.remote.DiParsData
 import com.bydmate.app.data.nativestack.VehicleKind
@@ -51,8 +56,8 @@ class MetricSourcesTest {
         tripKm: Double? = null,
         tripKwh: Double? = null,
         started: Long? = null,
-        extras: BrickExtras = BrickExtras(),
-    ) = BrickInputs(state, live, tripKm, tripKwh, started, now, extras)
+        extras: MetricExtras = MetricExtras(),
+    ) = MetricInputs(state, live, tripKm, tripKwh, started, now, extras)
 
     @Test fun nullCarGivesNullNotZero() {
         val i = inputs(live = null)
@@ -63,7 +68,7 @@ class MetricSourcesTest {
     @Test fun graphableReadFromLiveAlone() {
         val live = DemoCar.snapshot(now).copy(chargingStatus = 2, batteryPowerW = -50_000.0)
         Metrics.ALL.filter { it.graphable && Metrics.available(it, isPhev = true, cellDiag = true) }.forEach {
-            val i = BrickInputs(DashboardUiState(), live, null, null, null, now)
+            val i = MetricInputs(DashboardUiState(), live, null, null, null, now)
             assertNotNull(it.key, MetricSources.read(it.key, i))
         }
     }
@@ -85,7 +90,7 @@ class MetricSourcesTest {
 
     @Test fun chargeSocLiveOnlyWhileCharging() {
         val l = DemoCar.snapshot(now).copy(soc = 64)
-        val x = BrickExtras(lastCharge = ChargeLite(kwh = 30.0, socEnd = 80, startMs = 0L, endMs = 1L, cost = null))
+        val x = MetricExtras(lastCharge = ChargeLite(kwh = 30.0, socEnd = 80, startMs = 0L, endMs = 1L, cost = null))
         assertNull(MetricSources.read("charge.soc", inputs(live = l.copy(chargingStatus = 0), extras = x)))
         assertEquals(
             MetricValue.Num(64.0),
@@ -131,7 +136,7 @@ class MetricSourcesTest {
         )
 
     @Test fun tripCostMoneyOnEvOnly() {
-        val x = BrickExtras(tripRate = 0.25)
+        val x = MetricExtras(tripRate = 0.25)
         assertEquals(
             MetricValue.Money(2.5, "BYN"),
             MetricSources.read("trip.cost", inputs(tripKwh = 10.0, extras = x)),
@@ -145,7 +150,7 @@ class MetricSourcesTest {
     }
 
     @Test fun lastChargeAndCells() {
-        val x = BrickExtras(
+        val x = MetricExtras(
             lastCharge = ChargeLite(kwh = 30.0, socEnd = 80, startMs = 0L, endMs = 3_600_000L, cost = 7.5),
             cells = CellsReading(spreadMv = 12, probeMinC = 21, probeMaxC = 24),
         )
@@ -156,9 +161,9 @@ class MetricSourcesTest {
         assertEquals(MetricValue.Money(7.5, "BYN"), MetricSources.read("charge.cost", i))
         assertEquals(MetricValue.Num(12.0), MetricSources.read("bat.diagSpread", i))
         assertEquals(MetricValue.Span(21.0, null, 24.0), MetricSources.read("bat.diagProbes", i))
-        val running = BrickExtras(lastCharge = ChargeLite(1.0, 50, 0L, null, null))
+        val running = MetricExtras(lastCharge = ChargeLite(1.0, 50, 0L, null, null))
         assertNull(MetricSources.read("charge.duration", inputs(extras = running)))
-        val backwards = BrickExtras(lastCharge = ChargeLite(1.0, 50, 3_600_000L, 0L, null))
+        val backwards = MetricExtras(lastCharge = ChargeLite(1.0, 50, 3_600_000L, 0L, null))
         assertNull(MetricSources.read("charge.duration", inputs(extras = backwards)))
     }
 
@@ -167,7 +172,7 @@ class MetricSourcesTest {
         assertEquals(MetricValue.Num(25.0), MetricSources.read("drive.split", inputs(live = l)))
         // motor °C come only from the one source (extras), never the raw live fids
         assertNull(MetricSources.read("drive.motorTempR", inputs(live = l)))
-        val src = BrickExtras(motorTemps = MotorTemps(inverterFront = 26, motorFront = -40, inverterRear = 30, motorRear = 39))
+        val src = MetricExtras(motorTemps = MotorTemps(inverterFront = 26, motorFront = -40, inverterRear = 30, motorRear = 39))
         assertNull(MetricSources.read("drive.motorTempF", inputs(live = l, extras = src)))
         assertEquals(MetricValue.Num(39.0), MetricSources.read("drive.motorTempR", inputs(live = l, extras = src)))
         assertEquals(MetricValue.Num(26.0), MetricSources.read("drive.invTempF", inputs(live = l, extras = src)))
@@ -227,7 +232,7 @@ class MetricSourcesTest {
 
     private fun tankInputs(pct: Int, tankL: Double?, curve: TankCurve?) = inputs(
         state = DashboardUiState(fuelPercent = pct),
-        extras = BrickExtras(range = RangeInputs(ConsumptionModel(), tankL, null, 20, curve)),
+        extras = MetricExtras(range = RangeInputs(ConsumptionModel(), tankL, null, 20, curve)),
     )
 
     @Test fun tankLitresFollowTheCurveAndMarkEstimates() {
@@ -275,7 +280,7 @@ class MetricSourcesTest {
             consumption = 15.0, avgBatTemp = 28, insulationKohm = 950, insideTemp = 23, exteriorTemp = 11,
             totalKm = 120.0, avgConsumption = 16.0,
         )
-        val extras = BrickExtras(
+        val extras = MetricExtras(
             tripRate = 0.2, range = RangeInputs(ConsumptionModel(), tankL = 60.0, capacityKwh = 60.0, reservePct = 20),
             cells = CellsReading(10, 20, 25), dtcCount = 0, alertCount = 0,
             lastCharge = ChargeLite(20.0, 80, now - 3_600_000L, now, 5.0), todayKm = 12.3,
@@ -320,7 +325,7 @@ class MetricSourcesTest {
             fuelPercent = 60, engineRpm = 1200, motorRpmFront = 2000, motorRpmRear = 2000, pedalAccel = 10,
             voltage12v = 13.9, chargingStatus = 2,
         )
-        val i = BrickInputs(DashboardUiState(), live, null, null, null, now)
+        val i = MetricInputs(DashboardUiState(), live, null, null, null, now)
         Metrics.ALL.filter { it.graphable }.forEach {
             assertTrue(it.key, MetricSources.read(it.key, i) is MetricValue.Num)
         }
@@ -329,7 +334,7 @@ class MetricSourcesTest {
     @Test fun energySnapshotSohAwareFields() {
         val state = DashboardUiState(soc = 78, currentSoh = 90.0f)
         val live = car().copy(soc = 78, batteryRemainKwh = 0.0, batteryCapacityKwh = 30.0, chargingStatus = 2, batteryPowerW = -7500.0)
-        val extras = BrickExtras(range = RangeInputs(ConsumptionModel(), tankL = null, capacityKwh = 30.0, reservePct = 18))
+        val extras = MetricExtras(range = RangeInputs(ConsumptionModel(), tankL = null, capacityKwh = 30.0, reservePct = 18))
         val e = MetricSources.energy(inputs(state = state, live = live, extras = extras))
         assertEquals(27.0, e.usableKwh!!, 1e-9) // 30 × 0.90
         assertEquals(27.0 * 0.78, e.packKwh!!, 1e-9) // no BMS figure → 78 % of the usable pack
@@ -342,7 +347,7 @@ class MetricSourcesTest {
     @Test fun energyFullWornPackReadsZeroToFull() {
         val state = DashboardUiState(currentSoh = 90.0f)
         val live = car().copy(soc = 100, batteryRemainKwh = 27.0, batteryCapacityKwh = 30.0)
-        val extras = BrickExtras(range = RangeInputs(ConsumptionModel(), tankL = null, capacityKwh = 30.0, reservePct = 18))
+        val extras = MetricExtras(range = RangeInputs(ConsumptionModel(), tankL = null, capacityKwh = 30.0, reservePct = 18))
         val e = MetricSources.energy(inputs(state = state, live = live, extras = extras))
         assertEquals(0.0, e.toFullKwh!!, 1e-9) // held (BMS 27, capped at usable) == usable 27
     }
@@ -350,7 +355,7 @@ class MetricSourcesTest {
     @Test fun energyForecastMatchesRangeRealKey() {
         val state = DashboardUiState(soc = 72, fuelPercent = 64)
         val live = car().copy(soc = 72, fuelPercent = 64, evRangeKm = 62, fuelRangeKm = 1118)
-        val i = inputs(state = state, live = live, extras = BrickExtras(range = RangeInputs(ConsumptionModel(), tankL = 60.0, capacityKwh = 31.8, reservePct = 18)))
+        val i = inputs(state = state, live = live, extras = MetricExtras(range = RangeInputs(ConsumptionModel(), tankL = 60.0, capacityKwh = 31.8, reservePct = 18)))
         val e = MetricSources.energy(i)
         assertEquals(MetricValue.Num(e.forecast!!.totalKm!!.toDouble()), MetricSources.read("range.real", i))
     }

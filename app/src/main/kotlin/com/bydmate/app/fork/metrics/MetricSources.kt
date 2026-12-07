@@ -1,9 +1,7 @@
-package com.bydmate.app.fork.bricks
+package com.bydmate.app.fork.metrics
 
 import com.bydmate.app.data.nativestack.VehicleKind
 import com.bydmate.app.data.remote.DiParsData
-import com.bydmate.app.fork.bricks.data.BrickExtraSources
-import com.bydmate.app.fork.bricks.data.brickExtrasFlow
 import com.bydmate.app.fork.cells.motors.denoiseMotorRpm
 import com.bydmate.app.fork.cells.motors.motorTempOrNull
 import com.bydmate.app.fork.range.RangeInputs
@@ -13,21 +11,13 @@ import com.bydmate.app.fork.range.chargeMinutesToFull
 import com.bydmate.app.fork.range.energyToFullKwh
 import com.bydmate.app.fork.range.packEnergyKwh
 import com.bydmate.app.fork.range.usableCapacityKwh
-import com.bydmate.app.service.TrackingService
 import com.bydmate.app.ui.dashboard.DashboardUiState
-import com.bydmate.app.ui.home.HOME_SAMPLE_MS
-import com.bydmate.app.ui.home.sampleBuild
 import com.bydmate.bricks.MetricValue
 import com.bydmate.bricks.beltSeats
-import com.bydmate.bricks.extraNeeds
 import com.bydmate.bricks.tankApprox
 import com.bydmate.bricks.tankLitres
 import com.bydmate.bricks.tankToFull
 import com.bydmate.bricks.tripCost
-import kotlin.coroutines.CoroutineContext
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.combine
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -56,7 +46,7 @@ object MetricSources {
 
     private fun flag(src: Int?, on: (Int) -> Boolean): MetricValue? = src?.let { MetricValue.Flag(on(it)) }
 
-    private fun durationMin(i: BrickInputs): Double? =
+    private fun durationMin(i: MetricInputs): Double? =
         i.sessionStartedAt?.let { (i.nowMs - it) / 60_000.0 }
 
     /** Fixed positions; null when no position is known. */
@@ -66,16 +56,16 @@ object MetricSources {
     /** Enum-like positions: only the documented values pass, anything else (an invalid reading) is unknown. */
     private fun only(v: List<Int?>, valid: IntRange): List<Int?> = v.map { it?.takeIf { x -> x in valid } }
 
-    private fun money(v: Double?, i: BrickInputs): MetricValue? =
+    private fun money(v: Double?, i: MetricInputs): MetricValue? =
         v?.let { MetricValue.Money(it, i.state.currencySymbol) }
 
     /** Tank litres at [pct]: by the learned curve, marked «≈» while it is not confident there (or linear). */
     private fun tank(v: Double?, pct: Int?, r: RangeInputs?): MetricValue? =
         if (v == null || pct == null) null else MetricValue.Num(v, approx = tankApprox(pct, r?.tankL, r?.tankCurve))
 
-    private fun isPhev(i: BrickInputs) = i.state.vehicleKind == VehicleKind.HYBRID
+    private fun isPhev(i: MetricInputs) = i.state.vehicleKind == VehicleKind.HYBRID
 
-    fun read(key: String, i: BrickInputs): MetricValue? = when (key.substringBefore('.')) {
+    fun read(key: String, i: MetricInputs): MetricValue? = when (key.substringBefore('.')) {
         "bat" -> battery(key, i)
         "range" -> range(key, i)
         "climate" -> climate(key, i)
@@ -91,7 +81,7 @@ object MetricSources {
     }
 
     @Suppress("CyclomaticComplexMethod") // a flat key to source-field table
-    private fun battery(key: String, i: BrickInputs): MetricValue? {
+    private fun battery(key: String, i: MetricInputs): MetricValue? {
         val s = i.state
         val l = i.live
         return when (key) {
@@ -129,13 +119,13 @@ object MetricSources {
     }
 
     /** The car's own range numbers, by HomeData.from's rule. */
-    private fun carRangeKm(i: BrickInputs): Int? =
+    private fun carRangeKm(i: MetricInputs): Int? =
         i.state.evRangeKm ?: i.live?.evRangeKm ?: i.state.estimatedRangeKm?.roundToInt()
 
-    private fun fuelRangeKm(i: BrickInputs): Int? = i.state.fuelRangeKm ?: i.live?.fuelRangeKm
+    private fun fuelRangeKm(i: MetricInputs): Int? = i.state.fuelRangeKm ?: i.live?.fuelRangeKm
 
     /** The honest EV/fuel/total forecast on the SoH-adjusted usable capacity (setting-or-live); null without range inputs. */
-    private fun forecast(i: BrickInputs): RealRange? = i.extras.range?.let { r ->
+    private fun forecast(i: MetricInputs): RealRange? = i.extras.range?.let { r ->
         val s = i.state
         val l = i.live
         RealRangePredictor.compute(
@@ -146,7 +136,7 @@ object MetricSources {
     }
 
     @Suppress("CyclomaticComplexMethod") // a flat key -> value table
-    private fun range(key: String, i: BrickInputs): MetricValue? = when (key) {
+    private fun range(key: String, i: MetricInputs): MetricValue? = when (key) {
         "range.car" -> num(carRangeKm(i))
         "range.fuel" -> num(fuelRangeKm(i))
         "range.total" -> {
@@ -160,7 +150,7 @@ object MetricSources {
     }
 
     @Suppress("CyclomaticComplexMethod") // a flat key to source-field table
-    private fun climate(key: String, i: BrickInputs): MetricValue? {
+    private fun climate(key: String, i: MetricInputs): MetricValue? {
         val s = i.state
         val l = i.live
         return when (key) {
@@ -181,7 +171,7 @@ object MetricSources {
         }
     }
 
-    private fun trip(key: String, i: BrickInputs): MetricValue? {
+    private fun trip(key: String, i: MetricInputs): MetricValue? {
         val s = i.state
         return when (key) {
             "trip.km" -> num(i.tripKm ?: s.tripDistanceKm)
@@ -208,7 +198,7 @@ object MetricSources {
     private fun temp(raw: Int?): MetricValue? = num(raw?.let(::motorTempOrNull))
 
     @Suppress("CyclomaticComplexMethod") // a flat key to source-field table
-    private fun drive(key: String, i: BrickInputs): MetricValue? {
+    private fun drive(key: String, i: MetricInputs): MetricValue? {
         val l = i.live
         return when (key) {
             "drive.speed" -> num(l?.speed)
@@ -237,7 +227,7 @@ object MetricSources {
     }
 
     @Suppress("CyclomaticComplexMethod") // a flat key to source-field table
-    private fun body(key: String, i: BrickInputs): MetricValue? {
+    private fun body(key: String, i: MetricInputs): MetricValue? {
         val l = i.live ?: return null
         return when (key) {
             "tyre.pressure" -> multi(listOf(l.tirePressFL, l.tirePressFR, l.tirePressRL, l.tirePressRR))
@@ -264,7 +254,7 @@ object MetricSources {
         else -> null
     }
 
-    private fun cabin(key: String, i: BrickInputs): MetricValue? {
+    private fun cabin(key: String, i: MetricInputs): MetricValue? {
         val l = i.live ?: return null
         val occupancy =
             only(listOf(l.occupancyFL, l.occupancyFR, l.occupancyRL, l.occupancyRM, l.occupancyRR), OCCUPANCY_VALUES)
@@ -288,7 +278,7 @@ object MetricSources {
     }
 
     /** km, cost and trips are the dashboard's period sums: 0 is a real «nothing driven». */
-    private fun period(key: String, i: BrickInputs): MetricValue? {
+    private fun period(key: String, i: MetricInputs): MetricValue? {
         val s = i.state
         return when (key) {
             "period.todayKm" -> num(i.extras.todayKm)
@@ -300,7 +290,7 @@ object MetricSources {
         }
     }
 
-    private fun health(key: String, i: BrickInputs): MetricValue? = when (key) {
+    private fun health(key: String, i: MetricInputs): MetricValue? = when (key) {
         "health.v12" -> num(i.state.voltage12v ?: i.live?.voltage12v)
         "health.errors" -> num(i.extras.dtcCount)
         "health.keyBattery" -> flag(i.live?.keyBatteryStatus) { it != 0 }
@@ -308,7 +298,7 @@ object MetricSources {
         else -> null
     }
 
-    private fun charge(key: String, i: BrickInputs): MetricValue? {
+    private fun charge(key: String, i: MetricInputs): MetricValue? {
         val l = i.live
         val charging = l?.chargingStatus == CHARGING
         val last = i.extras.lastCharge
@@ -325,7 +315,7 @@ object MetricSources {
     }
 
     @Suppress("CyclomaticComplexMethod") // a flat key -> value table
-    private fun phev(key: String, i: BrickInputs): MetricValue? {
+    private fun phev(key: String, i: MetricInputs): MetricValue? {
         val s = i.state
         val l = i.live
         val pct = s.fuelPercent ?: l?.fuelPercent
@@ -352,7 +342,7 @@ object MetricSources {
         }
     }
 
-    fun snapshot(keys: Set<String>, i: BrickInputs): Map<String, MetricValue?> =
+    fun snapshot(keys: Set<String>, i: MetricInputs): Map<String, MetricValue?> =
         keys.associateWith { read(it, i) }
 
     /**
@@ -361,7 +351,7 @@ object MetricSources {
      * usable capacity (setting-or-live), the basis that keeps the themes from diverging. Tiles keep their own
      * per-key reads (live capacity), so their numbers are unchanged.
      */
-    fun energy(i: BrickInputs): EnergyValues {
+    fun energy(i: MetricInputs): EnergyValues {
         val s = i.state
         val l = i.live
         val soh = s.currentSoh?.toDouble()
@@ -391,49 +381,3 @@ data class EnergyValues(
     val sohPct: Float?,
     val chargeEtaMin: Int?,
 )
-
-/**
- * The values of [keys], at most once a second, off Main, emitted only when they changed. Only the extra
- * [sources] the keys need are subscribed (Ruling 17); the clock's beat refreshes the time-based metrics.
- */
-fun brickValuesFlow(
-    state: Flow<DashboardUiState>,
-    keys: Set<String>,
-    sources: BrickExtraSources = BrickExtraSources.NONE,
-    context: CoroutineContext = Dispatchers.Default,
-): Flow<Map<String, MetricValue?>> = brickValuesFlow(
-    state, TrackingService.lastData, TrackingService.tripDistanceKm, TrackingService.tripKwhConsumed,
-    TrackingService.sessionStartedAt, keys, sources, context, tripFuel,
-)
-
-/** One trip-fuel baseline for the process: a page change keeps the trip's start. */
-private val tripFuel = FuelTripBaseline()
-
-/**
- * [brickValuesFlow] over given live sources (tests feed their own). Every build feeds [fuel] with the trip
- * km and the fuel counter, whatever the keys, so the trip's baseline is kept while any page is on screen.
- */
-@Suppress("LongParameterList") // the five live inputs, the keys, the extra sources, the context, the baseline
-internal fun brickValuesFlow(
-    state: Flow<DashboardUiState>,
-    live: Flow<DiParsData?>,
-    tripKm: Flow<Double?>,
-    tripKwh: Flow<Double?>,
-    sessionStartedAt: Flow<Long?>,
-    keys: Set<String>,
-    sources: BrickExtraSources,
-    context: CoroutineContext,
-    fuel: FuelTripBaseline = FuelTripBaseline(),
-): Flow<Map<String, MetricValue?>> =
-    combine(state, live, tripKm, tripKwh, sessionStartedAt, brickExtrasFlow(extraNeeds(keys), sources)) { v ->
-        @Suppress("UNCHECKED_CAST")
-        BrickInputs(
-            v[0] as DashboardUiState, v[1] as DiParsData?, v[2] as Double?, v[3] as Double?, v[4] as Long?,
-            System.currentTimeMillis(), v[5] as BrickExtras,
-        )
-    }.sampleBuild(HOME_SAMPLE_MS, context) { i ->
-        val trip = fuel.update(
-            i.tripKm ?: i.state.tripDistanceKm, i.state.fuelTotalL ?: i.live?.fuelTotalL, i.sessionStartedAt,
-        )
-        MetricSources.snapshot(keys, i.copy(fuelTripL100 = trip))
-    }

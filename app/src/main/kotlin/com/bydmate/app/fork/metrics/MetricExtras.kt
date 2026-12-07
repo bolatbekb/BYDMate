@@ -1,4 +1,4 @@
-package com.bydmate.app.fork.bricks
+package com.bydmate.app.fork.metrics
 
 import com.bydmate.app.fork.cells.motors.MotorTemps
 import com.bydmate.app.fork.range.RangeInputs
@@ -7,7 +7,7 @@ import com.bydmate.app.fork.range.RangeInputs
  * fork (bricks): what a metric reads beyond the dashboard state and the live car data. Every part is null
  * until a page on screen needs it (Ruling 17); [tickMs] is the clock ticker's last beat.
  */
-data class BrickExtras(
+data class MetricExtras(
     val tripRate: Double? = null,
     val range: RangeInputs? = null,
     val cells: CellsReading? = null,

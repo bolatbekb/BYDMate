@@ -2,9 +2,9 @@ package com.bydmate.app.ui.home
 
 import androidx.compose.runtime.Immutable
 import com.bydmate.app.data.remote.DiParsData
-import com.bydmate.app.fork.bricks.BrickExtras
-import com.bydmate.app.fork.bricks.BrickInputs
-import com.bydmate.app.fork.bricks.MetricSources
+import com.bydmate.app.fork.metrics.MetricExtras
+import com.bydmate.app.fork.metrics.MetricInputs
+import com.bydmate.app.fork.metrics.MetricSources
 import com.bydmate.app.fork.range.RangeInputs
 import com.bydmate.app.ui.dashboard.DashboardUiState
 import java.text.SimpleDateFormat
@@ -128,7 +128,7 @@ data class HomeData(
             val fuelPct = s.fuelPercent ?: live?.fuelPercent
             // The single source ([MetricSources.energy]) computes the honest forecast and the energy figures once
             // (SoH-adjusted usable capacity, setting-or-live) — every fork theme reads these, so they cannot diverge.
-            val e = MetricSources.energy(BrickInputs(s, live, null, null, null, 0L, BrickExtras(range = range)))
+            val e = MetricSources.energy(MetricInputs(s, live, null, null, null, 0L, MetricExtras(range = range)))
             val mf = live?.motorCurrentFront?.let { kotlin.math.abs(it) }
             val mr = live?.motorCurrentRear?.let { kotlin.math.abs(it) }
             val front = if (mf != null && mr != null && mf + mr > 0.1f) mf / (mf + mr) else null
