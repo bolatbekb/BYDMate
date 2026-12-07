@@ -53,7 +53,7 @@ android {
         release {
             signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = true
-            isShrinkResources = false
+            isShrinkResources = true  // drop resources no code keeps (nothing looks them up by name); shrinks the APK
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -137,12 +137,21 @@ android {
             // The BouncyCastle jars (and their transitive jspecify) each ship their own copy
             // of these entries; the packager refuses to merge duplicates and none of them are
             // of any use inside the APK. Everything under META-INF/versions is JPMS/OSGi
-            // metadata that Android ignores outright.
+            // metadata that Android ignores outright. The bcpkix post-quantum (Picnic) lookup
+            // tables under org/bouncycastle/pqc are ~1.2 MB of resources the app never touches
+            // (it builds only classic X.509 certificates), so they are dropped from the APK.
             excludes += setOf(
                 "META-INF/LICENSE.md",
                 "META-INF/NOTICE.md",
                 "META-INF/versions/**",
+                "org/bouncycastle/pqc/**",
             )
+        }
+        jniLibs {
+            // Compress the native libraries in the APK (chiefly the ~22 MB libsherpa-onnx-jni.so):
+            // a smaller download, paid back by a one-time unpack at install and the on-device copy
+            // (owner's call — download size matters most on the head unit).
+            useLegacyPackaging = true
         }
     }
 }
