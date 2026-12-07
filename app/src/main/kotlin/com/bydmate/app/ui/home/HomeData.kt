@@ -84,8 +84,6 @@ data class HomeData(
     val chargingStatus: Int? = null,
     /** Traction battery power, kW (+ draw / − charge). */
     val batteryPowerKw: Double? = null,
-    /** Battery capacity the car reports, kWh. */
-    val liveCapacityKwh: Double? = null,
     /** 12 V battery, V. */
     val voltage12v: Double? = null,
     /** HV pack to body insulation resistance, kΩ. */
@@ -198,7 +196,6 @@ data class HomeData(
                 acTemp = live?.acTemp,
                 chargingStatus = live?.chargingStatus,
                 batteryPowerKw = live?.batteryPowerW?.let { it / 1000.0 },
-                liveCapacityKwh = live?.batteryCapacityKwh,
                 voltage12v = live?.voltage12v,
                 insulationKohm = live?.insulationKohm,
                 forecastEvRangeKm = e.forecast?.evKm,
