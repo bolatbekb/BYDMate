@@ -100,6 +100,12 @@ object MetricSources {
             "bat.insulation" -> num(s.insulationKohm ?: l?.insulationKohm)
             "bat.maxCharge" -> num(l?.bmsMaxChargeKw)
             "bat.maxDischarge" -> num(l?.bmsMaxDischargeAllowKw)
+            // kWh still to a full charge, SoH-adjusted (as energy()): the cluster's «+N кВт·ч» tail
+            "bat.toFull" -> {
+                val cap = i.extras.range?.capacityKwh ?: l?.batteryCapacityKwh
+                val soh = s.currentSoh?.toDouble()
+                num(energyToFullKwh(packEnergyKwh(l?.batteryRemainKwh, s.soc ?: l?.soc, cap, soh), cap, soh))
+            }
             "bat.diagSpread" -> num(i.extras.cells?.spreadMv)
             "bat.diagProbes" -> i.extras.cells?.let { c ->
                 if (c.probeMinC == null && c.probeMaxC == null) {
@@ -130,6 +136,8 @@ object MetricSources {
         "range.total" -> num(totalRangeKm(i))
         "range.consumption" -> num(i.state.consumption)
         "range.real" -> num(forecast(i)?.totalKm)
+        "range.realEv" -> num(forecast(i)?.evKm)
+        "range.realFuel" -> num(forecast(i)?.fuelKm)
         else -> null
     }
 
