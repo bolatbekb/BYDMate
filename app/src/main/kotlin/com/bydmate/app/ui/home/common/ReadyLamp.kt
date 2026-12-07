@@ -1,13 +1,4 @@
-package com.bydmate.app.ui.home.cdrive
-
-/** Gear letter for the C-Drive header: 1=P, 2=R, 3=N, 4=D, anything else a dash. */
-fun gearLetter(gear: Int?): String = when (gear) {
-    1 -> "P"
-    2 -> "R"
-    3 -> "N"
-    4 -> "D"
-    else -> "—"
-}
+package com.bydmate.app.ui.home.common
 
 enum class ReadyShown { READY, ON, OFF }
 

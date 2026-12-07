@@ -1,4 +1,4 @@
-package com.bydmate.app.ui.home.cdrive
+package com.bydmate.app.fork.trips
 
 import com.bydmate.app.data.local.entity.TripEntity
 import org.junit.Assert.assertEquals

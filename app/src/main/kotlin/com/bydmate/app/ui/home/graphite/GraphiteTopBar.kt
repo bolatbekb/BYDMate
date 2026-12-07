@@ -28,8 +28,8 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.bydmate.app.R
 import com.bydmate.app.fork.alerts.model.Severity
 import com.bydmate.app.ui.home.HomeData
-import com.bydmate.app.ui.home.cdrive.ReadyLamp
-import com.bydmate.app.ui.home.cdrive.ReadyShown
+import com.bydmate.app.ui.home.common.ReadyLamp
+import com.bydmate.app.ui.home.common.ReadyShown
 import com.bydmate.app.ui.home.common.px
 import kotlinx.coroutines.delay
 import java.time.LocalDate
@@ -128,7 +128,7 @@ private fun rememberToday(): LocalDate {
 }
 
 /**
- * The lamp for [powerState] (as CdHeader): a rise shows at once, a fall only after 2 s, so the
+ * The lamp for [powerState] ([ReadyLamp]): a rise shows at once, a fall only after 2 s, so the
  * ~0.6 s dip of pressing start on a running car does not blink «Выключен».
  */
 @Composable

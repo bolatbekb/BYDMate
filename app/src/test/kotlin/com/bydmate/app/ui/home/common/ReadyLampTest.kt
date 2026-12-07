@@ -1,4 +1,4 @@
-package com.bydmate.app.ui.home.cdrive
+package com.bydmate.app.ui.home.common
 
 import org.junit.Assert.assertEquals
 import org.junit.Test

@@ -1,36 +1,19 @@
-package com.bydmate.app.ui.home.cdrive
+package com.bydmate.app.fork.trips
 
-import android.content.Context
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
-import com.bydmate.app.data.local.dao.TripDao
 import com.bydmate.app.data.local.entity.TripEntity
-import dagger.hilt.android.lifecycle.HiltViewModel
-import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.flowOn
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.stateIn
 import java.time.Instant
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
-import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
-import javax.inject.Inject
 import kotlin.math.ceil
 
+/**
+ * Trip-chart bucketing: turns the car's trips into per-bucket kWh/100 and l/100 for the day / week / month
+ * curve. Pure logic over [TripEntity], theme-independent (used by the Graphite home). Relocated here from
+ * the old C-Drive package when that theme was removed; a future trips refactor may grow this package.
+ */
 enum class ChartPeriod { DAY, WEEK, MONTH }
 
 /** [fuel] == null means the fuel line is hidden; a null value inside a list is a gap. */
@@ -128,44 +111,4 @@ private class PerKmSums(private val n: Int) {
     /** Fuel per 100 km uses only the km of trips that have a litres figure; null without any. */
     fun fuelPer100(): List<Double?>? =
         if (!anyFuel) null else List(n) { if (hasF[it]) (liters[it] / kmF[it] * 100.0).coerceAtLeast(0.0) else null }
-}
-
-@HiltViewModel
-class CdChartViewModel @Inject constructor(
-    tripDao: TripDao,
-    @ApplicationContext ctx: Context,
-) : ViewModel() {
-    private val prefs = ctx.getSharedPreferences("bydmate_home", Context.MODE_PRIVATE)
-
-    private val _period = MutableStateFlow(
-        runCatching { ChartPeriod.valueOf(prefs.getString(KEY, null) ?: "") }.getOrDefault(ChartPeriod.DAY)
-    )
-    val period: StateFlow<ChartPeriod> = _period.asStateFlow()
-
-    fun select(p: ChartPeriod) {
-        _period.value = p
-        prefs.edit().putString(KEY, p.name).apply()
-    }
-
-    /** Emits the local date at once and again whenever it rolls over (checked once a minute). */
-    private val today = flow {
-        while (true) {
-            emit(LocalDate.now(ZoneId.systemDefault()))
-            delay(60_000)
-        }
-    }.distinctUntilChanged()
-
-    @OptIn(ExperimentalCoroutinesApi::class)
-    val series: StateFlow<ChartSeries?> = combine(_period, today) { p, _ -> p }
-        .flatMapLatest { p ->
-            val now = ZonedDateTime.now(ZoneId.systemDefault())
-            val from = ChartBuckets.windowStart(p, now).toInstant().toEpochMilli()
-            // getByDateRange is inclusive on both ends: pass end - 1 for a half-open window.
-            val to = ChartBuckets.windowEnd(now).toInstant().toEpochMilli() - 1
-            tripDao.getByDateRange(from, to).map { ChartBuckets.build(it, p, now) }
-        }
-        .flowOn(Dispatchers.Default)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
-
-    private companion object { const val KEY = "cdrive_chart_period" }
 }

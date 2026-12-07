@@ -2,7 +2,7 @@ package com.bydmate.app.ui.home.graphite
 
 import androidx.compose.ui.graphics.Color
 import com.bydmate.app.data.autoservice.Pm25
-import com.bydmate.app.ui.home.cdrive.ChartPeriod
+import com.bydmate.app.fork.trips.ChartPeriod
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZonedDateTime

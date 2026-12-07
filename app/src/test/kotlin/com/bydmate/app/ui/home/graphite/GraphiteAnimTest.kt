@@ -1,6 +1,6 @@
 package com.bydmate.app.ui.home.graphite
 
-import com.bydmate.app.ui.home.cdrive.ChartPeriod
+import com.bydmate.app.fork.trips.ChartPeriod
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

@@ -8,8 +8,8 @@ import com.bydmate.app.data.autoservice.Pm25
 import com.bydmate.app.data.autoservice.Pm25Reader
 import com.bydmate.app.data.local.dao.TripDao
 import com.bydmate.app.demo.DemoMode
-import com.bydmate.app.ui.home.cdrive.ChartBuckets
-import com.bydmate.app.ui.home.cdrive.ChartPeriod
+import com.bydmate.app.fork.trips.ChartBuckets
+import com.bydmate.app.fork.trips.ChartPeriod
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers

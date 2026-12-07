@@ -30,7 +30,7 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.bydmate.app.R
-import com.bydmate.app.ui.home.cdrive.ChartPeriod
+import com.bydmate.app.fork.trips.ChartPeriod
 import com.bydmate.app.ui.home.common.fs
 import com.bydmate.app.ui.home.common.px
 import kotlin.math.roundToInt

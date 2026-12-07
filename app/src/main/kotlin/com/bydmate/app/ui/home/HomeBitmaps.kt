@@ -18,10 +18,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /*
- * The big retro-home images (the C-Drive backplate, the cassette faces and hubs) decoded once on
- * Dispatchers.IO and kept for the chosen home style only. Nothing here reads their pixels, so they
- * are decoded as HARDWARE bitmaps: no native copy of the 11.8 MB backplate. Until an image has
- * arrived the screen shows a plain frame (see CdHome, CassetteDoor).
+ * The big retro-home images (the cassette faces and hubs) decoded once on Dispatchers.IO and kept for
+ * the chosen home style only. Nothing here reads their pixels, so they are decoded as HARDWARE bitmaps:
+ * no native copy. Until an image has arrived the screen shows a plain frame (see CassetteDoor).
  */
 object HomeBitmaps {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -29,7 +28,6 @@ object HomeBitmaps {
 
     /** The images [style] draws; every other style needs none of these. */
     fun idsFor(style: HomeStyle): Set<Int> = when (style) {
-        HomeStyle.CDRIVE -> setOf(com.bydmate.app.R.drawable.cd_base)
         HomeStyle.KENWOOD, HomeStyle.ONKYO -> cassetteIds(CassetteRotation.current)
         else -> emptySet()
     }

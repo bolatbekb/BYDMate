@@ -3,7 +3,7 @@ package com.bydmate.app.ui.home.graphite
 import android.content.Context
 import com.bydmate.app.data.autoservice.Pm25
 import com.bydmate.app.demo.DemoMode
-import com.bydmate.app.ui.home.cdrive.ChartPeriod
+import com.bydmate.app.fork.trips.ChartPeriod
 
 /** What the last PM2.5 read found: nothing known yet, no sensor, or a reading. */
 internal sealed interface Pm25Memo {

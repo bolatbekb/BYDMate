@@ -15,12 +15,13 @@ class HomeStyleTest {
         assertSame(HomeStyle.STANDARD, HomeStyle.fromId("radio"))
     }
 
-    @Test fun theRemovedRsStackOpensCDrive() {
-        assertSame(HomeStyle.CDRIVE, HomeStyle.fromId("hybrid"))
+    @Test fun theRemovedStacksOpenGraphite() {
+        assertSame(HomeStyle.GRAPHITE, HomeStyle.fromId("hybrid"))
+        assertSame(HomeStyle.GRAPHITE, HomeStyle.fromId("cdrive"))
     }
 
-    @Test fun rsIsGone() {
-        assertEquals(listOf("standard", "kenwood", "onkyo", "cdrive", "graphite", "layers", "bricks"), HomeStyle.entries.map { it.id })
+    @Test fun removedStacksAreGone() {
+        assertEquals(listOf("standard", "kenwood", "onkyo", "graphite", "layers", "bricks"), HomeStyle.entries.map { it.id })
     }
 
     @Test fun bricksKeepsTheBottomBar() = assertFalse(drawsOwnTabs(HomeStyle.BRICKS))

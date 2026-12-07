@@ -13,18 +13,21 @@ enum class HomeStyle(val id: String, val title: String) {
     STANDARD("standard", "Стандартная"),
     KENWOOD("kenwood", "Стойка KX"),
     ONKYO("onkyo", "Стойка Integra"),
-    CDRIVE("cdrive", "Стойка C-Drive"),
     GRAPHITE("graphite", "Graphite"),
     LAYERS("layers", "Две энергии"),
     BRICKS("bricks", "Моя панель"),
     ;
 
     companion object {
-        /** «Стойка RS» (hybrid) was removed in favour of C-Drive; anything unknown is the author's screen. */
+        /**
+         * «Стойка RS» (hybrid) and «Стойка C-Drive» (cdrive) were removed; a profile that still names one
+         * opens Graphite. Anything else unknown is the author's screen.
+         */
         fun fromId(id: String?): HomeStyle =
-            if (id == REMOVED_RS) CDRIVE else entries.firstOrNull { it.id == id } ?: STANDARD
+            if (id in REMOVED) GRAPHITE else entries.firstOrNull { it.id == id } ?: STANDARD
 
         internal const val REMOVED_RS = "hybrid"
+        private val REMOVED = setOf(REMOVED_RS, "cdrive")
     }
 }
 
@@ -40,7 +43,8 @@ object HomeStyleState {
             context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, null)
         }.getOrNull()
         current = HomeStyle.fromId(id)
-        if (id == HomeStyle.REMOVED_RS) select(context, current)
+        // A removed style (hybrid, cdrive) or any stale id resolves to another screen; write the real one back.
+        if (id != null && id != current.id) select(context, current)
         CassetteRotation.init(context)
         HomeBitmaps.preload(context, current)
         DayMileage.init(context)
