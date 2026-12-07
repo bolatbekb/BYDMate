@@ -1,3 +1,5 @@
+@file:Suppress("MatchingDeclarationName") // a file of range helpers; RangeScale is one small data class among them
+
 package com.bydmate.app.ui.home.graphite
 
 import com.bydmate.bricks.TankCurve
