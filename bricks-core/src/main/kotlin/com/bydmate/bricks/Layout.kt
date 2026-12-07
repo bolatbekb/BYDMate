@@ -57,11 +57,8 @@ val BrickSize.shape: SizeShape get() = when (this) {
     BrickSize.S, BrickSize.C4x2, BrickSize.M, BrickSize.C4x4, BrickSize.L, BrickSize.C12x6 -> SizeShape.BOX
 }
 
-/** Whether a graph fits: not at 1x1, 2x1, 5x1, S and 4x2. */
-fun graphRoom(size: BrickSize): Boolean = when (size) {
-    BrickSize.C1x1, BrickSize.C2x1, BrickSize.C5x1, BrickSize.S, BrickSize.C4x2 -> false
-    else -> true
-}
+/** Whether a graph fits (see [SizeProfile.graphRoom]): not at 1x1, 2x1, 5x1, S and 4x2. */
+fun graphRoom(size: BrickSize): Boolean = size.profile.graphRoom
 
 /** Same top-left corner, new size. */
 fun CellRect.withSize(s: BrickSize): CellRect = CellRect(col, row, s.w, s.h)

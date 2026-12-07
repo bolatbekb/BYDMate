@@ -9,11 +9,12 @@ fun enabledKeys(s: BrickSettings, spec: BrickTypeSpec, isPhev: Boolean, cellDiag
 fun groupView(s: BrickSettings, spec: BrickTypeSpec, key: String, size: BrickSize): String {
     val def = Metrics.byKey(key) ?: return VIEW_NUMBER
     val view = s.views[key] ?: spec.defaultViews[key] ?: VIEW_NUMBER
+    val p = size.profile
     return when {
         view !in groupViews(def) -> VIEW_NUMBER
-        size.shape == SizeShape.TINY || size == BrickSize.C2x1 -> VIEW_NUMBER
-        size == BrickSize.C3x1 && !isGraphView(view) -> VIEW_NUMBER
-        !graphRoom(size) && isGraphView(view) -> VIEW_NUMBER
+        p.groupForceNumber -> VIEW_NUMBER
+        p.groupNonGraphToNumber && !isGraphView(view) -> VIEW_NUMBER
+        !p.graphRoom && isGraphView(view) -> VIEW_NUMBER
         else -> view
     }
 }

@@ -70,12 +70,12 @@ fun graphMinutes(view: String): Int = when (view) {
     else -> 0
 }
 
-/** Views of a single-value brick at [size]: 1x1 and 2x1 a number only, 3x1 number + graphs, S and 4x2 no graphs. */
-fun singleViewsFor(def: MetricDef, size: BrickSize): List<String> = when (size) {
-    BrickSize.C1x1, BrickSize.C2x1 -> listOf(VIEW_NUMBER)
-    BrickSize.C3x1 -> listOf(VIEW_NUMBER) + singleViews(def).filter(::isGraphView)
-    BrickSize.S, BrickSize.C4x2 -> singleViews(def).filterNot(::isGraphView)
-    else -> singleViews(def)
+/** Views of a single-value brick at [size] (see [SizeProfile.singleViewScope]). */
+fun singleViewsFor(def: MetricDef, size: BrickSize): List<String> = when (size.profile.singleViewScope) {
+    SingleViewScope.NUMBER_ONLY -> listOf(VIEW_NUMBER)
+    SingleViewScope.NUMBER_PLUS_GRAPHS -> listOf(VIEW_NUMBER) + singleViews(def).filter(::isGraphView)
+    SingleViewScope.NO_GRAPHS -> singleViews(def).filterNot(::isGraphView)
+    SingleViewScope.ALL -> singleViews(def)
 }
 
 object Metrics {
