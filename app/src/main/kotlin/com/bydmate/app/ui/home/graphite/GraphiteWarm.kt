@@ -53,7 +53,7 @@ internal fun nextPmMemo(current: Pm25Memo, read: Pm25?, nullsInARow: Int, linkUp
 /** Key of a warm energy series: its labels depend on the app language. */
 internal data class EnergyKey(val period: ChartPeriod, val lang: GrLang)
 
-/** Pure text codec of [WarmPrefs]: `W3|pm|soh|tank|capacity|trip|E` (W2 = the same with the old trip card, W1 without trip: both decode with no trip); any damage decodes to the empty value. */
+/** Pure text codec of [WarmPrefs]: `W3|pm|_|tank|capacity|trip|E` (index 2 is an unused slot, was sohPercent; W2 = the same with the old trip card, W1 without trip: both decode with no trip); any damage decodes to the empty value. */
 internal object GraphiteWarmCodec {
     private const val HEAD = "W3"
     private const val HEAD_V2 = "W2"
