@@ -8,7 +8,7 @@ import com.bydmate.app.fork.metrics.MetricSources
 import com.bydmate.app.fork.metrics.carRangeKm
 import com.bydmate.app.fork.metrics.frontShare
 import com.bydmate.app.fork.metrics.fuelRangeKm
-import com.bydmate.app.fork.metrics.plausibleTempC
+import com.bydmate.app.fork.metrics.homeLive
 import com.bydmate.app.fork.metrics.totalRangeKm
 import com.bydmate.app.fork.range.RangeInputs
 import com.bydmate.app.ui.dashboard.DashboardUiState
@@ -16,7 +16,6 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
-import kotlin.math.roundToInt
 
 /** A tab the retro homes draw as a key on the deck: the author's bottom-bar items minus Home. */
 @Immutable
@@ -130,6 +129,8 @@ data class HomeData(
             // (SoH-adjusted usable capacity, setting-or-live) — every fork theme reads these, so they cannot diverge.
             val mi = MetricInputs(s, live, null, null, null, 0L, MetricExtras(range = range))
             val e = MetricSources.energy(mi)
+            // The non-energy live readings (cabin, drive, body) come from the one source too (see homeLive).
+            val hl = homeLive(mi)
             // Car-number rules shared with the tiles (one source, no drift): the car's own figures.
             val ev = carRangeKm(mi)
             val fuel = fuelRangeKm(mi)
@@ -170,12 +171,12 @@ data class HomeData(
                 evRangeKm = ev,
                 fuelRangeKm = fuel,
                 totalRangeKm = total,
-                insideTemp = plausibleTempC(s.insideTemp ?: live?.insideTemp),
-                outsideTemp = plausibleTempC(s.exteriorTemp ?: live?.exteriorTemp),
-                batteryTemp = plausibleTempC(s.avgBatTemp ?: live?.avgBatTemp),
-                speedKmh = live?.speed,
-                powerKw = live?.power,
-                odometerKm = (s.odometer ?: live?.mileage)?.roundToInt(),
+                insideTemp = hl.insideTemp,
+                outsideTemp = hl.outsideTemp,
+                batteryTemp = hl.batteryTemp,
+                speedKmh = hl.speedKmh,
+                powerKw = hl.powerKw,
+                odometerKm = hl.odometerKm,
                 driveMode = mode,
                 driveProfile = com.bydmate.app.fork.DriveModeSupport.current(live)?.name,
                 driveProfiles = supported.orEmpty().map { it.name },
@@ -185,19 +186,19 @@ data class HomeData(
                 weekPer100 = week,
                 events = events,
                 currency = s.currencySymbol,
-                engineRpm = s.engineRpm ?: live?.engineRpm,
-                compressorKw = live?.compressorW?.let { it / 1000.0 },
-                acOn = live?.acStatus?.let { it == 1 },
-                acAuto = live?.acCtrlMode?.let { it == 0 },
+                engineRpm = hl.engineRpm,
+                compressorKw = hl.compressorKw,
+                acOn = hl.acOn,
+                acAuto = hl.acAuto,
                 todayKm = todayKm,
-                gear = live?.gear,
-                powerState = live?.powerState,
-                autoPark = live?.autoPark,
-                acTemp = live?.acTemp,
+                gear = hl.gear,
+                powerState = hl.powerState,
+                autoPark = hl.autoPark,
+                acTemp = hl.acTemp,
                 chargingStatus = live?.chargingStatus,
                 batteryPowerKw = live?.batteryPowerW?.let { it / 1000.0 },
-                voltage12v = live?.voltage12v,
-                insulationKohm = live?.insulationKohm,
+                voltage12v = hl.voltage12v,
+                insulationKohm = hl.insulationKohm,
                 forecastEvRangeKm = e.forecast?.evKm,
                 forecastFuelRangeKm = e.forecast?.fuelKm,
                 forecastTotalRangeKm = e.forecast?.totalKm,
