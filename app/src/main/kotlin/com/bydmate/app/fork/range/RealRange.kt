@@ -1,5 +1,7 @@
 package com.bydmate.app.fork.range
 
+import kotlin.math.abs
+import kotlin.math.ceil
 import kotlin.math.roundToInt
 
 /** Honest remaining range, by part and total; null where it cannot be known. Fork-owned. */
@@ -13,10 +15,52 @@ fun usableCapacityKwh(capacityKwh: Double?, sohPct: Double? = null): Double? =
     capacityKwh?.takeIf { it > 0.0 }?.let { c -> sohPct?.takeIf { it in 1.0..100.0 }?.let { c * it / 100.0 } ?: c }
 
 /** Energy in the pack at a given SOC, kWh (null if unknown) — the battery analogue of litres in a tank. */
-fun kwhFromPercent(percent: Int?, capacityKwh: Double?, sohPct: Double? = null): Int? {
+fun energyFromSocKwh(percent: Int?, capacityKwh: Double?, sohPct: Double? = null): Int? {
     if (percent == null) return null
     val usable = usableCapacityKwh(capacityKwh, sohPct) ?: return null
     return (percent / 100.0 * usable).roundToInt()
+}
+
+/**
+ * Energy in the pack, kWh: the BMS figure when it is a real positive reading (capped at the nominal
+ * [capacityKwh]), else [socPercent] % of the SoH-adjusted usable capacity; null without either. The one place
+ * both are reconciled, shared by every theme and the bricks. SoH shrinks only the derived estimate, never the
+ * real BMS figure.
+ */
+fun packEnergyKwh(remainKwh: Double?, socPercent: Int?, capacityKwh: Double?, sohPct: Double? = null): Double? {
+    remainKwh?.takeIf { it.isFinite() && it > 0.0 }?.let { return capacityKwh?.let { c -> it.coerceAtMost(c) } ?: it }
+    val usable = usableCapacityKwh(capacityKwh, sohPct) ?: return null
+    if (socPercent == null) return null
+    return usable * socPercent.coerceIn(0, 100) / 100.0
+}
+
+/**
+ * What is missing to full, never below zero: [packKwh] against the SoH-adjusted usable capacity (the same basis
+ * as [packEnergyKwh]'s estimate), so a worn pack reads 0 at 100 %. No [sohPct] (or a degenerate capacity) keeps
+ * the plain [capacity].
+ */
+fun energyToFullKwh(packKwh: Double?, capacity: Double?, sohPct: Double? = null): Double? {
+    if (packKwh == null || capacity == null) return null
+    val usable = usableCapacityKwh(capacity, sohPct) ?: capacity
+    return (usable - packKwh).coerceAtLeast(0.0)
+}
+
+/**
+ * Minutes to a full charge: (100−[socPercent])% of the SoH-adjusted usable capacity over [powerKw], else null
+ * (not charging, full, no capacity, or negligible power). SOC is relative to the usable pack, so a worn battery's
+ * ETA is shorter, not longer.
+ */
+fun chargeMinutesToFull(
+    charging: Boolean,
+    socPercent: Int?,
+    capacityKwh: Double?,
+    powerKw: Double?,
+    sohPct: Double? = null,
+): Int? {
+    if (!charging || socPercent == null || socPercent >= 100) return null
+    val usable = usableCapacityKwh(capacityKwh, sohPct) ?: return null
+    if (powerKw == null || abs(powerKw) < 0.5) return null
+    return ceil((100 - socPercent) / 100.0 * usable / abs(powerKw) * 60).toInt()
 }
 
 /**

@@ -43,7 +43,8 @@ import androidx.compose.ui.text.withStyle
 import com.bydmate.app.R
 import com.bydmate.app.fork.range.ConsumptionModel
 import com.bydmate.app.fork.range.RealRangePredictor
-import com.bydmate.app.fork.range.kwhFromPercent
+import com.bydmate.app.fork.range.chargeMinutesToFull
+import com.bydmate.app.fork.range.energyFromSocKwh
 import com.bydmate.app.fork.range.usableCapacityKwh
 import com.bydmate.app.ui.home.HomeData
 import com.bydmate.app.ui.home.common.LocalMockupExtra
@@ -124,7 +125,7 @@ fun RangeCard(
                 Modifier.weight(1f), R.drawable.gr_ic_battery, R.drawable.gr_ic_bolt, stringResource(R.string.home_gr_battery),
                 data.socPercent,
                 p.electric,
-                kmLine(real.evKm ?: data.evRangeKm, kwhFromPercent(data.socPercent, capacityKwh, sohPercent?.toDouble())?.let { "($it ${w.kwh})" }, lang),
+                kmLine(real.evKm ?: data.evRangeKm, energyFromSocKwh(data.socPercent, capacityKwh, sohPercent?.toDouble())?.let { "($it ${w.kwh})" }, lang),
                 shimmer = data.chargingStatus == 2,
                 rpmSlot = rpmSlot,
                 carLine = carLine(data.evRangeKm, real.evKm, lang),
@@ -353,7 +354,7 @@ private const val RPM_LINE_H = 19f * 1.2f
 private fun RangeFooter(data: HomeData, sohPercent: Float?, capacityKwh: Double?, padV: Int, modifier: Modifier) {
     val p = LocalGr.current
     val lang = LocalGrLang.current
-    val eta = ChargeEta.minutesToFull(
+    val eta = chargeMinutesToFull(
         data.chargingStatus == 2, data.socPercent, data.liveCapacityKwh ?: capacityKwh, data.batteryPowerKw ?: data.powerKw,
         sohPercent?.toDouble(),
     )

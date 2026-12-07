@@ -11,41 +11,6 @@ import kotlin.math.roundToInt
 
 class LayersModelTest {
     @Test
-    fun `kwh held prefers the BMS figure, else charge times capacity`() {
-        assertEquals(18.8, LayersModel.kwhHeld(18.8, 59, 31.8)!!, 1e-9)
-        assertEquals(31.8 * 0.59, LayersModel.kwhHeld(null, 59, 31.8)!!, 1e-9)
-        assertEquals(31.8 * 0.59, LayersModel.kwhHeld(0.0, 59, 31.8)!!, 1e-9)
-        assertEquals(31.8, LayersModel.kwhHeld(40.0, 59, 31.8)!!, 1e-9)
-        assertNull(LayersModel.kwhHeld(null, 59, null))
-        assertNull(LayersModel.kwhHeld(null, null, 31.8))
-    }
-
-    @Test
-    fun `soh shrinks the derived estimate but never the real BMS figure`() {
-        // derived: 59 % of the worn pack (31.8 × 0.96)
-        assertEquals(31.8 * 0.96 * 0.59, LayersModel.kwhHeld(0.0, 59, 31.8, sohPct = 96.0)!!, 1e-9)
-        // a live BMS figure is real energy already — SoH is not applied on top of it
-        assertEquals(18.8, LayersModel.kwhHeld(18.8, 59, 31.8, sohPct = 96.0)!!, 1e-9)
-    }
-
-    @Test
-    fun `to full never goes below zero`() {
-        assertEquals(13.0, LayersModel.toFull(18.8, 31.8)!!, 1e-9)
-        assertEquals(0.0, LayersModel.toFull(33.0, 31.8)!!, 1e-9)
-        assertNull(LayersModel.toFull(null, 31.8))
-    }
-
-    @Test
-    fun `soh shrinks to full the same way it shrinks held, so a full worn pack reads zero`() {
-        // worn usable = 31.8 × 0.90 = 28.62; to full from 18.8 held = 28.62 − 18.8
-        assertEquals(31.8 * 0.90 - 18.8, LayersModel.toFull(18.8, 31.8, sohPct = 90.0)!!, 1e-9)
-        // a full worn battery (held == usable) → 0, never the old cap × (1 − SoH) = 3.18
-        assertEquals(0.0, LayersModel.toFull(31.8 * 0.90, 31.8, sohPct = 90.0)!!, 1e-9)
-        // no SoH keeps the nominal figure (tank caller path, no wear)
-        assertEquals(13.0, LayersModel.toFull(18.8, 31.8)!!, 1e-9)
-    }
-
-    @Test
     fun `litres follow the tank size`() {
         assertEquals(40.67, LayersModel.litres(49, 83.0)!!, 1e-9)
         assertNull(LayersModel.litres(49, null))

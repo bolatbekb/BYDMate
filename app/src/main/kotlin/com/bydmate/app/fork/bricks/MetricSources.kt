@@ -8,11 +8,11 @@ import com.bydmate.app.fork.cells.motors.denoiseMotorRpm
 import com.bydmate.app.fork.cells.motors.motorTempOrNull
 import com.bydmate.app.fork.range.RangeInputs
 import com.bydmate.app.fork.range.RealRangePredictor
+import com.bydmate.app.fork.range.packEnergyKwh
 import com.bydmate.app.fork.range.usableCapacityKwh
 import com.bydmate.app.service.TrackingService
 import com.bydmate.app.ui.dashboard.DashboardUiState
 import com.bydmate.app.ui.home.HOME_SAMPLE_MS
-import com.bydmate.app.ui.home.layers.LayersModel
 import com.bydmate.app.ui.home.sampleBuild
 import com.bydmate.bricks.MetricValue
 import com.bydmate.bricks.beltSeats
@@ -102,7 +102,7 @@ object MetricSources {
             }
             // the BMS remaining-energy fid reads a flat 0 on hybrids (Leopard 5/8) — derive soc × capacity
             // the way «Слои»/«Graphite» do, so the tile never shows a useless 0 next to a charged pack
-            "bat.remain" -> num(LayersModel.kwhHeld(l?.batteryRemainKwh, s.soc ?: l?.soc, l?.batteryCapacityKwh, s.currentSoh?.toDouble()))
+            "bat.remain" -> num(packEnergyKwh(l?.batteryRemainKwh, s.soc ?: l?.soc, l?.batteryCapacityKwh, s.currentSoh?.toDouble()))
             "bat.soh" -> num(s.currentSoh)
             "bat.cellDelta" -> num(
                 s.cellVoltageDelta?.let { it * 1000.0 }

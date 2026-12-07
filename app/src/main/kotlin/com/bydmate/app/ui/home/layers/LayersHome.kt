@@ -57,6 +57,8 @@ import com.bydmate.app.fork.cells.coolant.CoolantViewModel
 import com.bydmate.app.fork.cells.motors.MotorTempsViewModel // fork: one motor °C source
 import com.bydmate.app.fork.cells.motors.denoiseMotorRpm
 import com.bydmate.app.fork.range.RealRangePredictor
+import com.bydmate.app.fork.range.energyToFullKwh
+import com.bydmate.app.fork.range.packEnergyKwh
 import com.bydmate.app.fork.range.ui.HomeRangeViewModel
 import com.bydmate.app.fork.range.usableCapacityKwh
 import com.bydmate.app.service.TrackingService
@@ -71,6 +73,7 @@ import com.bydmate.app.ui.home.graphite.GraphiteLookState
 import com.bydmate.app.ui.home.graphite.GraphiteViewModel
 import com.bydmate.app.ui.home.graphite.GrPalette
 import com.bydmate.bricks.tankApproxMark
+import com.bydmate.bricks.tankToFull
 import kotlinx.coroutines.delay
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -162,9 +165,9 @@ fun LayersHome(
             usableCapacityKwh(capacity, soh?.toDouble()), tankL, data.evRangeKm, data.fuelRangeKm, reserve,
         )
     }
-    val held = LayersModel.kwhHeld(live?.batteryRemainKwh, data.socPercent, capacity, soh?.toDouble())
-    // «до полного» against the worn usable capacity, the same basis as held — not the nominal
-    val toFull = LayersModel.toFull(held, capacity, soh?.toDouble())
+    val packKwh = packEnergyKwh(live?.batteryRemainKwh, data.socPercent, capacity, soh?.toDouble())
+    // «до полного» against the worn usable capacity, the same basis as packKwh — not the nominal
+    val toFullKwh = energyToFullKwh(packKwh, capacity, soh?.toDouble())
     val hasFuel = data.fuelPercent != null
     val litreUnit = stringResource(R.string.fork_layers_litre)
 
@@ -214,7 +217,7 @@ fun LayersHome(
                 km = real.evKm ?: data.evRangeKm, carKm = data.evRangeKm,
                 lines = listOf(
                     stringResource(R.string.fork_layers_charge, data.socPercent?.let { "$it %" } ?: "—"),
-                    stringResource(R.string.fork_layers_kwh_line, LayersModel.dec1(held), LayersModel.dec1(toFull)),
+                    stringResource(R.string.fork_layers_kwh_line, LayersModel.dec1(packKwh), LayersModel.dec1(toFullKwh)),
                 ),
                 modifier = Modifier.offset(px(760), px(74)),
             )
@@ -230,7 +233,7 @@ fun LayersHome(
                         litres?.let {
                             stringResource(
                                 R.string.fork_layers_litres_line,
-                                approx + LayersModel.dec1(it), approx + LayersModel.dec1(LayersModel.toFull(it, tankL)),
+                                approx + LayersModel.dec1(it), approx + LayersModel.dec1(tankToFull(data.fuelPercent, tankL, tankCurve)),
                             )
                         },
                     ),

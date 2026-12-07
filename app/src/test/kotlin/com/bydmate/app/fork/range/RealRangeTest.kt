@@ -44,12 +44,12 @@ class RealRangeTest {
         assertNull(r.totalKm)
     }
 
-    @Test fun kwhFromPercentValue() {
-        assertEquals(23, kwhFromPercent(72, 31.8))
-        assertNull(kwhFromPercent(null, 31.8))
-        assertNull(kwhFromPercent(72, null))
+    @Test fun energyFromSocValue() {
+        assertEquals(23, energyFromSocKwh(72, 31.8))
+        assertNull(energyFromSocKwh(null, 31.8))
+        assertNull(energyFromSocKwh(72, null))
         // SoH shrinks the usable pack: 72 % of 31.8 × 0.96 ≈ 21.98 → 22
-        assertEquals(22, kwhFromPercent(72, 31.8, sohPct = 96.0))
+        assertEquals(22, energyFromSocKwh(72, 31.8, sohPct = 96.0))
     }
 
     @Test fun usableCapacityAppliesSoh() {
@@ -60,5 +60,41 @@ class RealRangeTest {
         assertEquals(31.8, usableCapacityKwh(31.8, 140.0)!!, 1e-9)
         assertNull(usableCapacityKwh(null, 96.0))
         assertNull(usableCapacityKwh(0.0, 96.0))
+    }
+
+    @Test fun packEnergyPrefersBmsElseChargeTimesCapacity() {
+        assertEquals(18.8, packEnergyKwh(18.8, 59, 31.8)!!, 1e-9)
+        assertEquals(31.8 * 0.59, packEnergyKwh(null, 59, 31.8)!!, 1e-9)
+        assertEquals(31.8 * 0.59, packEnergyKwh(0.0, 59, 31.8)!!, 1e-9)
+        assertEquals(31.8, packEnergyKwh(40.0, 59, 31.8)!!, 1e-9) // BMS figure capped at nominal
+        assertNull(packEnergyKwh(null, 59, null))
+        assertNull(packEnergyKwh(null, null, 31.8))
+    }
+
+    @Test fun packEnergySohShrinksDerivedNotBms() {
+        // derived: 59 % of the worn pack (31.8 × 0.96)
+        assertEquals(31.8 * 0.96 * 0.59, packEnergyKwh(0.0, 59, 31.8, sohPct = 96.0)!!, 1e-9)
+        // a live BMS figure is real energy already — SoH is not applied on top of it
+        assertEquals(18.8, packEnergyKwh(18.8, 59, 31.8, sohPct = 96.0)!!, 1e-9)
+    }
+
+    @Test fun energyToFullNeverBelowZeroAndSohAware() {
+        assertEquals(13.0, energyToFullKwh(18.8, 31.8)!!, 1e-9)
+        assertEquals(0.0, energyToFullKwh(33.0, 31.8)!!, 1e-9)
+        assertNull(energyToFullKwh(null, 31.8))
+        // worn usable = 31.8 × 0.90 = 28.62; to full from 18.8 = 28.62 − 18.8
+        assertEquals(31.8 * 0.90 - 18.8, energyToFullKwh(18.8, 31.8, sohPct = 90.0)!!, 1e-9)
+        // a full worn battery (held == usable) → 0, never cap × (1 − SoH)
+        assertEquals(0.0, energyToFullKwh(31.8 * 0.90, 31.8, sohPct = 90.0)!!, 1e-9)
+    }
+
+    @Test fun chargeEtaSohAware() {
+        assertEquals(53, chargeMinutesToFull(true, 78, 30.0, -7.5))
+        assertNull(chargeMinutesToFull(false, 78, 30.0, 7.5))
+        assertNull(chargeMinutesToFull(true, 100, 30.0, 7.5))
+        assertNull(chargeMinutesToFull(true, 78, 30.0, 0.3))
+        assertNull(chargeMinutesToFull(true, 78, null, 7.5))
+        // worn pack 30 × 0.90 = 27 usable → ceil(0.22 × 27 / 7.5 × 60) = 48, below the 53 at full health
+        assertEquals(48, chargeMinutesToFull(true, 78, 30.0, -7.5, sohPct = 90.0))
     }
 }

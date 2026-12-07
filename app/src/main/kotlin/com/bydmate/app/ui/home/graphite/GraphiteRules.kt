@@ -1,10 +1,7 @@
 package com.bydmate.app.ui.home.graphite
 
-import com.bydmate.app.fork.range.usableCapacityKwh
 import com.bydmate.bricks.TankCurve
 import com.bydmate.bricks.tankCurveFor
-import kotlin.math.abs
-import kotlin.math.ceil
 import kotlin.math.roundToInt
 
 internal data class RangeScale(val ticks: List<Int>)
@@ -76,17 +73,6 @@ internal fun modeChip(driveMode: String?, profile: String?): String? {
     }
     // Profiles read as the car names them: ECO, NORMAL, SPORT, SNOW…
     return if (profile == null) base else "$base · $profile"
-}
-
-internal object ChargeEta {
-    // SOC is relative to the current usable pack, so the energy still to add is (100−soc)% of the
-    // SoH-adjusted capacity, not the nominal — else a worn battery's ETA runs long.
-    fun minutesToFull(charging: Boolean, socPercent: Int?, capacityKwh: Double?, powerKw: Double?, sohPct: Double? = null): Int? {
-        if (!charging || socPercent == null || socPercent >= 100) return null
-        val usable = usableCapacityKwh(capacityKwh, sohPct) ?: return null
-        if (powerKw == null || abs(powerKw) < 0.5) return null
-        return ceil((100 - socPercent) / 100.0 * usable / abs(powerKw) * 60).toInt()
-    }
 }
 
 /** Whole litres in the tank at [percent]: by the learned [curve] for this [tankL], else the linear figure as before. */
