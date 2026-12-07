@@ -4,28 +4,71 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 /**
- * [profileOf] reproduces exactly what the current size-keyed functions return (behaviour-preserving). When a
- * function is migrated to read the profile (T2+), these pin that the profile already carried the same value.
+ * [profileOf] pinned to concrete expected values (NOT to the migrated functions, which now read the profile —
+ * that would be a tautology). This is the durable guard that a future edit to [profileOf] cannot silently
+ * change a tile's layout. Values are the ones the pre-refactor `when`s returned (verified against main).
  */
 class SizeProfileTest {
+    // shape keeps its own `when` (Layout.kt), so cross-checking against it is a real check.
     @Test fun shapeMatchesCurrent() =
         BrickSize.entries.forEach { assertEquals(it.name, it.shape, it.profile.shape) }
 
-    @Test fun graphRoomMatchesCurrent() =
-        BrickSize.entries.forEach { assertEquals(it.name, graphRoom(it), it.profile.graphRoom) }
+    @Test fun graphRoomSetPinned() = assertEquals(
+        setOf(BrickSize.C3x1, BrickSize.C3x3, BrickSize.M, BrickSize.C3x4, BrickSize.C4x4, BrickSize.L, BrickSize.C12x6),
+        BrickSize.entries.filter { it.profile.graphRoom }.toSet())
 
-    @Test fun planMatchesCurrentForBothFlags() = BrickSize.entries.forEach {
-        assertEquals("noGraph ${it.name}", sizePlan(it, false), it.profile.planNoGraph)
-        assertEquals("graph ${it.name}", sizePlan(it, true), it.profile.planGraph)
+    @Test fun graphSlotSetPinned() = assertEquals(
+        setOf(BrickSize.C3x1, BrickSize.C3x4, BrickSize.C4x4, BrickSize.L),
+        BrickSize.entries.filter { it.profile.graphSlot }.toSet())
+
+    @Test fun planNoGraphPinned() = BrickSize.entries.forEach {
+        val e = when (it) {
+            BrickSize.C1x1, BrickSize.C2x1 -> SizePlan(1, 0, false)
+            BrickSize.C3x1, BrickSize.C5x1 -> SizePlan(1, 1, false)
+            BrickSize.S -> SizePlan(2, 1, false)
+            BrickSize.C4x2 -> SizePlan(3, 1, false)
+            BrickSize.C3x3 -> SizePlan(1, 3, false)
+            BrickSize.M -> SizePlan(2, 2, false)
+            BrickSize.C3x4 -> SizePlan(1, 4, false)
+            BrickSize.C4x4 -> SizePlan(2, 3, false)
+            BrickSize.L, BrickSize.C12x6 -> SizePlan(3, 3, false)
+        }
+        assertEquals(it.name, e, it.profile.planNoGraph)
     }
 
-    /** GRAPH_SIZES is private; pin the dedicated-graph-slot set the profile must reproduce. */
-    @Test fun graphSlotIsTheGraphSizes() {
-        val slot = BrickSize.entries.filter { it.profile.graphSlot }.toSet()
-        assertEquals(setOf(BrickSize.C3x1, BrickSize.C3x4, BrickSize.C4x4, BrickSize.L), slot)
+    @Test fun planGraphPinned() = BrickSize.entries.forEach {
+        val e = when (it) {
+            BrickSize.C1x1, BrickSize.C2x1 -> SizePlan(1, 0, false)
+            BrickSize.C3x1, BrickSize.C5x1 -> SizePlan(1, 0, true)
+            BrickSize.S -> SizePlan(2, 1, false)
+            BrickSize.C4x2 -> SizePlan(3, 1, false)
+            BrickSize.C3x3 -> SizePlan(1, 3, false)
+            BrickSize.M -> SizePlan(2, 2, false)
+            BrickSize.C3x4 -> SizePlan(1, 3, true, graphLast = true)
+            BrickSize.C4x4 -> SizePlan(2, 2, true, graphLast = true)
+            BrickSize.L, BrickSize.C12x6 -> SizePlan(3, 2, true)
+        }
+        assertEquals(it.name, e, it.profile.planGraph)
     }
 
-    /** The size-half of singleViewsFor, pinned (verified end-to-end by Metrics/Catalog tests after T2). */
+    @Test fun splitPinned() = BrickSize.entries.forEach {
+        val noGraph = when (it) {
+            BrickSize.C1x1, BrickSize.C2x1, BrickSize.C3x1, BrickSize.C5x1 -> Triple(1f, 0f, 0f)
+            BrickSize.S, BrickSize.C4x2 -> Triple(0.58f, 0f, 0.42f)
+            BrickSize.C3x3 -> Triple(0.34f, 0f, 0.22f)
+            BrickSize.M -> Triple(0.40f, 0f, 0.30f)
+            BrickSize.C3x4 -> Triple(0.24f, 0f, 0.19f)
+            BrickSize.C4x4, BrickSize.L, BrickSize.C12x6 -> Triple(0.28f, 0f, 0.24f)
+        }
+        val graph = when (it) {
+            BrickSize.C3x4 -> Triple(0.26f, 0.20f, 0.18f)
+            BrickSize.C4x4, BrickSize.L, BrickSize.C12x6 -> Triple(0.30f, 0.26f, 0.22f)
+            else -> noGraph
+        }
+        assertEquals("noGraph ${it.name}", noGraph, it.profile.splitNoGraph)
+        assertEquals("graph ${it.name}", graph, it.profile.splitGraph)
+    }
+
     @Test fun singleViewScopePinned() {
         assertEquals(SingleViewScope.NUMBER_ONLY, BrickSize.C1x1.profile.singleViewScope)
         assertEquals(SingleViewScope.NUMBER_ONLY, BrickSize.C2x1.profile.singleViewScope)
@@ -36,7 +79,6 @@ class SizeProfileTest {
             .forEach { assertEquals(it.name, SingleViewScope.ALL, it.profile.singleViewScope) }
     }
 
-    /** The folded inline booleans (today `size == …`), pinned so T5 can wire the sites to them. */
     @Test fun inlineFlagsPinned() {
         assertEquals(setOf(BrickSize.C1x1, BrickSize.C2x1), BrickSize.entries.filter { it.profile.groupForceNumber }.toSet())
         assertEquals(setOf(BrickSize.C3x1), BrickSize.entries.filter { it.profile.groupNonGraphToNumber }.toSet())
