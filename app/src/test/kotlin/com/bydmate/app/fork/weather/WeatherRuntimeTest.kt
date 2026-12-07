@@ -1,4 +1,4 @@
-package com.bydmate.app.fork.bricks.weather
+package com.bydmate.app.fork.weather
 
 import com.bydmate.bricks.WeatherCity
 import com.bydmate.bricks.WeatherCond
@@ -16,7 +16,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.IOException
 
-class BrickWeatherTest {
+class WeatherRuntimeTest {
     private val auto = WeatherQuery(null)
     private val city = WeatherQuery(WeatherCity("Казань", 55.79, 49.12))
     private fun report(t: Double, at: Long) = WeatherReport(WeatherNow(t, WeatherCond.CLEAR, true), emptyList(), emptyList(), 0, at)

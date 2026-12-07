@@ -27,7 +27,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bydmate.app.R
-import com.bydmate.app.fork.bricks.weather.BrickWeather
+import com.bydmate.app.fork.weather.WeatherRuntime
 import com.bydmate.app.ui.home.bricks.wx.WX_MUTED
 import com.bydmate.app.ui.home.bricks.wx.WxArtIcon
 import com.bydmate.app.ui.home.bricks.wx.WxFaceData
@@ -86,10 +86,10 @@ fun WeatherBrick(instance: BrickInstance) {
     }
 }
 
-/** The weather state of the query [key] in [BrickWeather] (the «Погода» brick, the Graphite weather card). */
+/** The weather state of the query [key] in [WeatherRuntime] (the «Погода» brick, the Graphite weather card). */
 @Composable
 internal fun rememberWeatherState(key: String): WeatherState? {
-    val states by BrickWeather.state.collectAsStateWithLifecycle()
+    val states by WeatherRuntime.state.collectAsStateWithLifecycle()
     return states[key]
 }
 

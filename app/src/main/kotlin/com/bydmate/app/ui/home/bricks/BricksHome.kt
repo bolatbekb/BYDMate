@@ -83,7 +83,7 @@ import com.bydmate.app.fork.bricks.data.bricksPsi
 import com.bydmate.app.fork.range.ui.HomeRangeViewModel
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.bydmate.app.fork.bricks.visibleBricks
-import com.bydmate.app.fork.bricks.weather.BrickWeather
+import com.bydmate.app.fork.weather.WeatherRuntime
 import com.bydmate.bricks.weatherQueries
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -243,11 +243,11 @@ fun BricksHome(
     // Weather (ruling 19): the cache once, then the network only while a weather brick is in the saved or
     // the edited layout and the home is started. Templates, the catalog and previews never fetch.
     val appContext = context.applicationContext
-    LaunchedEffect(Unit) { withContext(Dispatchers.IO) { BrickWeather.ensureLoaded(appContext) } }
+    LaunchedEffect(Unit) { withContext(Dispatchers.IO) { WeatherRuntime.ensureLoaded(appContext) } }
     val wxQueries = remember(saved, editLayout) { weatherQueries(saved) + editLayout?.let(::weatherQueries).orEmpty() }
     val lifecycle = lifecycleOwner.lifecycle
     LaunchedEffect(wxQueries, lifecycle) {
-        if (wxQueries.isNotEmpty()) lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { BrickWeather.run(appContext, wxQueries) }
+        if (wxQueries.isNotEmpty()) lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { WeatherRuntime.run(appContext, wxQueries) }
     }
     // The photo slider's leftovers, outside an edit session: the cache dirs of photo bricks no longer saved,
     // and the folder grants no saved brick shows (a folder picked, then «Отмена» or another folder).

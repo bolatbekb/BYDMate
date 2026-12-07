@@ -1,4 +1,4 @@
-package com.bydmate.app.fork.bricks.weather
+package com.bydmate.app.fork.weather
 
 import com.bydmate.bricks.WeatherCity
 import kotlinx.coroutines.runBlocking

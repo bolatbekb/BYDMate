@@ -12,7 +12,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
-import com.bydmate.app.fork.bricks.weather.BrickWeather
+import com.bydmate.app.fork.weather.WeatherRuntime
 import com.bydmate.app.ui.home.bricks.WxEmpty
 import com.bydmate.app.ui.home.bricks.rememberWeatherState
 import com.bydmate.app.ui.home.bricks.rememberWxFaceData
@@ -41,9 +41,9 @@ fun GraphiteWeatherCard(modifier: Modifier) {
     val appContext = LocalContext.current.applicationContext
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val query = WeatherQuery(GraphiteLookState.weatherCity)
-    LaunchedEffect(Unit) { withContext(Dispatchers.IO) { BrickWeather.ensureLoaded(appContext) } }
+    LaunchedEffect(Unit) { withContext(Dispatchers.IO) { WeatherRuntime.ensureLoaded(appContext) } }
     LaunchedEffect(query, lifecycle) {
-        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { BrickWeather.run(appContext, setOf(query)) }
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { WeatherRuntime.run(appContext, setOf(query)) }
     }
     val st = rememberWeatherState(query.key)
     val data = rememberWxFaceData(st)

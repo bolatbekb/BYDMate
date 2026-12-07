@@ -25,8 +25,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bydmate.app.R
-import com.bydmate.app.fork.bricks.weather.BricksWeatherEntryPoint
-import com.bydmate.app.fork.bricks.weather.WeatherPlaces
+import com.bydmate.app.fork.weather.WeatherEntryPoint
+import com.bydmate.app.fork.weather.WeatherPlaces
 import com.bydmate.app.service.TrackingService
 import com.bydmate.app.ui.home.bricks.clockStyleRes
 import com.bydmate.bricks.BrickInstance
@@ -154,7 +154,7 @@ internal fun WeatherCityEditor(city: WeatherCity?, onCity: (WeatherCity?) -> Uni
             EditTextKey(stringResource(R.string.bricks_weather_find), accent = true, enabled = !busy && text.isNotBlank()) {
                 busy = true
                 scope.launch {
-                    val http = EntryPointAccessors.fromApplication(context.applicationContext, BricksWeatherEntryPoint::class.java)
+                    val http = EntryPointAccessors.fromApplication(context.applicationContext, WeatherEntryPoint::class.java)
                         .http()
                     val found = WeatherPlaces(http).find(text, language)
                     busy = false

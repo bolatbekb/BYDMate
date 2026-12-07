@@ -1,4 +1,4 @@
-package com.bydmate.app.fork.bricks.weather
+package com.bydmate.app.fork.weather
 
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
@@ -8,6 +8,6 @@ import okhttp3.OkHttpClient
 /** The author's Hilt singleton the weather brick reads: the shared OkHttp client (forecast and city search). */
 @EntryPoint
 @InstallIn(SingletonComponent::class)
-interface BricksWeatherEntryPoint {
+interface WeatherEntryPoint {
     fun http(): OkHttpClient
 }

@@ -1,4 +1,4 @@
-package com.bydmate.app.fork.bricks.weather
+package com.bydmate.app.fork.weather
 
 import android.content.Context
 import com.bydmate.app.service.TrackingService
@@ -25,7 +25,7 @@ import kotlinx.coroutines.withContext
  * home is on screen. The last reports are cached in [CACHE_PREFS] (not backed up) and shown at start
  * before any network.
  */
-object BrickWeather {
+object WeatherRuntime {
     const val CACHE_PREFS = "bydmate_bricks_weather"
     const val TICK_MS = 60_000L
     private const val CACHE_KEY = "reports"
@@ -49,7 +49,7 @@ object BrickWeather {
     suspend fun run(context: Context, queries: Set<WeatherQuery>): Nothing {
         val app = context.applicationContext
         withContext(Dispatchers.IO) { ensureLoaded(app) }
-        val http = EntryPointAccessors.fromApplication(app, BricksWeatherEntryPoint::class.java).http()
+        val http = EntryPointAccessors.fromApplication(app, WeatherEntryPoint::class.java).http()
         val source = weatherSource(WeatherProvider.OPEN_METEO, http)
         while (true) {
             // Read in the loop, never in composition.
