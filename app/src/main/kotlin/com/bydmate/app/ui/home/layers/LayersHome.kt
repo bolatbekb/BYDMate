@@ -56,11 +56,7 @@ import com.bydmate.app.R
 import com.bydmate.app.fork.cells.coolant.CoolantViewModel
 import com.bydmate.app.fork.cells.motors.MotorTempsViewModel // fork: one motor °C source
 import com.bydmate.app.fork.cells.motors.denoiseMotorRpm
-import com.bydmate.app.fork.range.RealRangePredictor
-import com.bydmate.app.fork.range.energyToFullKwh
-import com.bydmate.app.fork.range.packEnergyKwh
 import com.bydmate.app.fork.range.ui.HomeRangeViewModel
-import com.bydmate.app.fork.range.usableCapacityKwh
 import com.bydmate.app.service.TrackingService
 import com.bydmate.app.ui.home.HomeData
 import com.bydmate.app.ui.home.common.LocalMockupExtra
@@ -70,7 +66,6 @@ import com.bydmate.app.ui.home.common.px
 import com.bydmate.app.ui.home.common.TempKind
 import com.bydmate.app.ui.home.common.tempGradeColor
 import com.bydmate.app.ui.home.graphite.GraphiteLookState
-import com.bydmate.app.ui.home.graphite.GraphiteViewModel
 import com.bydmate.app.ui.home.graphite.GrPalette
 import com.bydmate.bricks.tankApproxMark
 import com.bydmate.bricks.tankToFull
@@ -143,31 +138,16 @@ private val Chrome = Brush.verticalGradient(
 @Composable
 fun LayersHome(
     data: HomeData,
-    gvm: GraphiteViewModel = hiltViewModel(),
     motorsVm: MotorTempsViewModel = hiltViewModel(), // fork: one motor °C source
     coolantVm: CoolantViewModel = hiltViewModel(),
     rng: HomeRangeViewModel = hiltViewModel(), // the one honest-range source every fork home shares
 ) {
-    val soh by gvm.sohPercent.collectAsStateWithLifecycle()
     val tankL by rng.tankL.collectAsStateWithLifecycle()
     val tankCurve by rng.tankCurve.collectAsStateWithLifecycle()
-    val capacitySet by rng.capacityKwh.collectAsStateWithLifecycle()
-    val consumption by rng.consumption.collectAsStateWithLifecycle()
-    val reserve by rng.reservePct.collectAsStateWithLifecycle()
     val motorTemps by motorsVm.temps.collectAsStateWithLifecycle()
     val coolant by coolantVm.tempC.collectAsStateWithLifecycle()
     val live by TrackingService.lastData.collectAsStateWithLifecycle()
 
-    val capacity = capacitySet ?: data.liveCapacityKwh
-    val real = remember(consumption, data.socPercent, data.fuelPercent, capacity, soh, tankL, data.evRangeKm, data.fuelRangeKm, reserve) {
-        RealRangePredictor.compute(
-            consumption, data.socPercent, data.fuelPercent,
-            usableCapacityKwh(capacity, soh?.toDouble()), tankL, data.evRangeKm, data.fuelRangeKm, reserve,
-        )
-    }
-    val packKwh = packEnergyKwh(live?.batteryRemainKwh, data.socPercent, capacity, soh?.toDouble())
-    // «до полного» against the worn usable capacity, the same basis as packKwh — not the nominal
-    val toFullKwh = energyToFullKwh(packKwh, capacity, soh?.toDouble())
     val hasFuel = data.fuelPercent != null
     val litreUnit = stringResource(R.string.fork_layers_litre)
 
@@ -211,13 +191,13 @@ fun LayersHome(
                     }
                 }
             }
-            TotalBlock(real.totalKm ?: data.totalRangeKm, data.totalRangeKm, Modifier.offset(px(80), px(56)))
+            TotalBlock(data.forecastTotalRangeKm ?: data.totalRangeKm, data.totalRangeKm, Modifier.offset(px(80), px(56)))
             EnergyBlock(
                 caption = stringResource(R.string.fork_layers_battery), color = Teal,
-                km = real.evKm ?: data.evRangeKm, carKm = data.evRangeKm,
+                km = data.forecastEvRangeKm ?: data.evRangeKm, carKm = data.evRangeKm,
                 lines = listOf(
                     stringResource(R.string.fork_layers_charge, data.socPercent?.let { "$it %" } ?: "—"),
-                    stringResource(R.string.fork_layers_kwh_line, LayersModel.dec1(packKwh), LayersModel.dec1(toFullKwh)),
+                    stringResource(R.string.fork_layers_kwh_line, LayersModel.dec1(data.heldKwh), LayersModel.dec1(data.toFullKwh)),
                 ),
                 modifier = Modifier.offset(px(760), px(74)),
             )
@@ -227,7 +207,7 @@ fun LayersHome(
                 val approx = data.fuelPercent?.let { tankApproxMark(it, tankL, tankCurve) }.orEmpty()
                 EnergyBlock(
                     caption = stringResource(R.string.fork_layers_fuel), color = Amber,
-                    km = real.fuelKm ?: data.fuelRangeKm, carKm = data.fuelRangeKm,
+                    km = data.forecastFuelRangeKm ?: data.fuelRangeKm, carKm = data.fuelRangeKm,
                     lines = listOfNotNull(
                         stringResource(R.string.fork_layers_tank_pct, "${data.fuelPercent} %"),
                         litres?.let {
@@ -240,7 +220,7 @@ fun LayersHome(
                     modifier = Modifier.offset(px(1290), px(74)),
                 )
             }
-            ClimateBlock(data, soh, Modifier.align(Alignment.TopEnd).padding(top = px(70), end = px(80)))
+            ClimateBlock(data, Modifier.align(Alignment.TopEnd).padding(top = px(70), end = px(80)))
             // fork: the one source picks the car's own fids (Leopard 5: frame 0x4DA)
             val temps = MotorTempsView(motorTemps.motorFront, motorTemps.inverterFront, motorTemps.motorRear, motorTemps.inverterRear)
             EnginesBlock(
@@ -329,7 +309,7 @@ private fun EnergyBlock(caption: String, color: Color, km: Int?, carKm: Int?, li
 }
 
 @Composable
-private fun ClimateBlock(data: HomeData, soh: Float?, modifier: Modifier) {
+private fun ClimateBlock(data: HomeData, modifier: Modifier) {
     Column(modifier, horizontalAlignment = Alignment.End) {
         Row(horizontalArrangement = Arrangement.spacedBy(px(40))) {
             Temp(data.outsideTemp, TempKind.OUTSIDE, stringResource(R.string.fork_layers_outside))
@@ -341,7 +321,7 @@ private fun ClimateBlock(data: HomeData, soh: Float?, modifier: Modifier) {
         Text(
             stringResource(
                 R.string.fork_layers_soh_12v,
-                soh?.let { "${it.roundToInt()} %" } ?: "—",
+                data.sohPercent?.let { "${it.roundToInt()} %" } ?: "—",
                 LayersModel.dec1(data.voltage12v),
             ),
             style = st(25f, 500, Soft), modifier = Modifier.padding(top = px(26)),
