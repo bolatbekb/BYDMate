@@ -30,8 +30,8 @@ android {
         // on DiLink Android 12 (requestLegacyExternalStorage works).
         // targetSdk 30+ would break listFiles() on /storage/emulated/0/energydata/
         targetSdk = 29
-        versionCode = 5324  // fork: author's code * 10 + fork build, never below an official build
-        versionName = "4.7.1.4"  // fork: author's version + fork build number
+        versionCode = 5325  // fork: author's code * 10 + fork build, never below an official build
+        versionName = "4.7.1.5"  // fork: author's version + fork build number
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -53,7 +53,7 @@ android {
         release {
             signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = true
-            isShrinkResources = true  // drop resources no code keeps (nothing looks them up by name); shrinks the APK
+            isShrinkResources = true  // fork: drop resources no code keeps (no getIdentifier anywhere), shrinks the APK
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -137,20 +137,18 @@ android {
             // The BouncyCastle jars (and their transitive jspecify) each ship their own copy
             // of these entries; the packager refuses to merge duplicates and none of them are
             // of any use inside the APK. Everything under META-INF/versions is JPMS/OSGi
-            // metadata that Android ignores outright. The bcpkix post-quantum (Picnic) lookup
-            // tables under org/bouncycastle/pqc are ~1.2 MB of resources the app never touches
-            // (it builds only classic X.509 certificates), so they are dropped from the APK.
+            // metadata that Android ignores outright.
             excludes += setOf(
                 "META-INF/LICENSE.md",
                 "META-INF/NOTICE.md",
                 "META-INF/versions/**",
+                // fork: ~1.2 MB of bcpkix post-quantum (Picnic) lookup tables; the app builds only X.509 certs
                 "org/bouncycastle/pqc/**",
             )
         }
+        // fork: compress native libs in the APK (sherpa-onnx .so ~22 MB) — smaller download,
+        // paid back by a one-time unpack at install and the on-device copy (owner's call).
         jniLibs {
-            // Compress the native libraries in the APK (chiefly the ~22 MB libsherpa-onnx-jni.so):
-            // a smaller download, paid back by a one-time unpack at install and the on-device copy
-            // (owner's call — download size matters most on the head unit).
             useLegacyPackaging = true
         }
     }
