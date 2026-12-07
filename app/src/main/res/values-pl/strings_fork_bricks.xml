@@ -375,4 +375,12 @@
     <string name="bricks_template_full">Najwyżej %1$d własnych szablonów: usuń jeden</string>
     <string name="bricks_template_empty_page">Strona jest pusta — nie ma czego zapisać</string>
     <string name="bricks_template_saved">Szablon zapisany</string>
+    <string name="bricks_catalog_standard">Standardowe</string>
+    <string name="bricks_catalog_custom">Własne</string>
+    <string name="bricks_catalog_needs_empty_page">Wymaga pustej strony: zajmuje ją całą</string>
+    <string name="bricks_catalog_custom_empty">Nie ma jeszcze własnych kafelków</string>
+    <string name="bricks_label_bat_toFull">Do pełna baterii</string>
+    <string name="bricks_label_range_real_ev">Realny zasięg baterii</string>
+    <string name="bricks_label_range_real_fuel">Realny zasięg baku</string>
+    <string name="bricks_title_cluster">Zegary</string>
 </resources>

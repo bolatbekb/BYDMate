@@ -375,4 +375,12 @@
     <string name="bricks_template_full">Не больше %1$d своих шаблонов: удалите один</string>
     <string name="bricks_template_empty_page">Страница пуста — сохранять нечего</string>
     <string name="bricks_template_saved">Шаблон сохранён</string>
+    <string name="bricks_catalog_standard">Стандартные</string>
+    <string name="bricks_catalog_custom">Кастомные</string>
+    <string name="bricks_catalog_needs_empty_page">Нужна пустая страница: она займёт её целиком</string>
+    <string name="bricks_catalog_custom_empty">Кастомных плиток пока нет</string>
+    <string name="bricks_label_bat_toFull">Влезет в ВВБ</string>
+    <string name="bricks_label_range_real_ev">Реальный запас ВВБ</string>
+    <string name="bricks_label_range_real_fuel">Реальный запас бака</string>
+    <string name="bricks_title_cluster">Кластер</string>
 </resources>

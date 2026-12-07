@@ -375,4 +375,12 @@
     <string name="bricks_template_full">At most %1$d templates of your own: delete one</string>
     <string name="bricks_template_empty_page">The page is empty — nothing to save</string>
     <string name="bricks_template_saved">Template saved</string>
+    <string name="bricks_catalog_standard">Standard</string>
+    <string name="bricks_catalog_custom">Custom</string>
+    <string name="bricks_catalog_needs_empty_page">Needs an empty page: it takes the whole of it</string>
+    <string name="bricks_catalog_custom_empty">No custom bricks yet</string>
+    <string name="bricks_label_bat_toFull">Battery to full</string>
+    <string name="bricks_label_range_real_ev">Real battery range</string>
+    <string name="bricks_label_range_real_fuel">Real tank range</string>
+    <string name="bricks_title_cluster">Cluster</string>
 </resources>

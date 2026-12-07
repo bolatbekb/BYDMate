@@ -125,6 +125,9 @@ fun metricLabelRes(key: String): Int = when (key) {
     "phev.coolant" -> R.string.bricks_label_phev_coolant
     "phev.fuelTrip" -> R.string.bricks_label_phev_fuelTrip
     "phev.fuelWeek" -> R.string.bricks_label_phev_fuelWeek
+    "bat.toFull" -> R.string.bricks_label_bat_toFull
+    "range.realEv" -> R.string.bricks_label_range_real_ev
+    "range.realFuel" -> R.string.bricks_label_range_real_fuel
     else -> R.string.bricks_label_unknown
 }
 
@@ -155,6 +158,7 @@ fun brickTitleRes(typeId: String): Int = when (typeId) {
     BrickTypes.MOTORS -> R.string.bricks_title_motors
     BrickTypes.MESSAGES -> R.string.bricks_title_messages
     BrickTypes.CLIMATE_KEYS -> R.string.bricks_title_climate_keys
+    BrickTypes.CLUSTER -> R.string.bricks_title_cluster
     else -> R.string.bricks_label_unknown
 }
 
@@ -266,7 +270,7 @@ private data class Fmt(val unit: String?, val decimals: Int)
 private fun fmtOf(key: String): Fmt = when (key) {
     "bat.soc", "bat.soh", "phev.fuel", "phev.evShare" -> Fmt("unit_pct", if (key == "bat.soh") 1 else 0)
     "bat.power", "bat.maxCharge", "bat.maxDischarge", "climate.compressor" -> Fmt("unit_kw", 1)
-    "bat.remain", "trip.kwh" -> Fmt("unit_kwh", 1)
+    "bat.remain", "bat.toFull", "trip.kwh" -> Fmt("unit_kwh", 1)
     "bat.temp", "climate.inside", "climate.outside", "climate.set" -> Fmt("unit_deg", 0)
     "bat.cellDelta" -> Fmt("unit_mv", 0)
     "bat.voltage" -> Fmt("unit_v", 0)
@@ -285,7 +289,7 @@ private fun fmtOf(key: String): Fmt = when (key) {
 /** Units of the plan 3b keys; seats, trips, errors and alerts print the bare number. */
 @Suppress("CyclomaticComplexMethod") // a flat key to unit table
 private fun fmtOf3b(key: String): Fmt = when {
-    key in setOf("range.real", "range.car", "range.fuel", "range.total", "period.km") -> Fmt("unit_km", 0)
+    key in setOf("range.real", "range.realEv", "range.realFuel", "range.car", "range.fuel", "range.total", "period.km") -> Fmt("unit_km", 0)
     key == "period.todayKm" -> Fmt("unit_km", 1)
     key == "range.consumption" || key == "period.kwh100" -> Fmt("unit_kwh100", 1)
     key == "drive.power" || key == "charge.power" -> Fmt("unit_kw", 1)

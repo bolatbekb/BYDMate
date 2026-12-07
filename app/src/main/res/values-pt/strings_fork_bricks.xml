@@ -375,4 +375,12 @@
     <string name="bricks_template_full">No máximo %1$d modelos próprios: exclua um</string>
     <string name="bricks_template_empty_page">A página está vazia — nada a salvar</string>
     <string name="bricks_template_saved">Modelo salvo</string>
+    <string name="bricks_catalog_standard">Padrão</string>
+    <string name="bricks_catalog_custom">Personalizados</string>
+    <string name="bricks_catalog_needs_empty_page">Precisa de uma página vazia: ocupa-a inteira</string>
+    <string name="bricks_catalog_custom_empty">Ainda não há blocos personalizados</string>
+    <string name="bricks_label_bat_toFull">Cabe na bateria</string>
+    <string name="bricks_label_range_real_ev">Autonomia real da bateria</string>
+    <string name="bricks_label_range_real_fuel">Autonomia real do tanque</string>
+    <string name="bricks_title_cluster">Painel de instrumentos</string>
 </resources>

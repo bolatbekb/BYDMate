@@ -375,4 +375,12 @@
     <string name="bricks_template_full">自定义模板最多 %1$d 个：请删除一个</string>
     <string name="bricks_template_empty_page">页面为空，无可保存</string>
     <string name="bricks_template_saved">模板已保存</string>
+    <string name="bricks_catalog_standard">标准</string>
+    <string name="bricks_catalog_custom">自定义</string>
+    <string name="bricks_catalog_needs_empty_page">需要空白页面：它会占满整页</string>
+    <string name="bricks_catalog_custom_empty">暂无自定义模块</string>
+    <string name="bricks_label_bat_toFull">电池可充入</string>
+    <string name="bricks_label_range_real_ev">电池实际续航</string>
+    <string name="bricks_label_range_real_fuel">油箱实际续航</string>
+    <string name="bricks_title_cluster">仪表组</string>
 </resources>

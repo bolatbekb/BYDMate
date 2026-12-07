@@ -14,6 +14,11 @@ data class BrickTypeSpec(
     val phevOnly: Boolean = false,
     val sizes: List<BrickSize> = BrickSize.COMMON,
     val defaultViews: Map<String, String> = emptyMap(),
+    /**
+     * A brick with its own finished design (the cluster; later a skinned player…), not a set of metrics laid out
+     * by the brick's size: the catalog shows these on their own tab («Кастомные»).
+     */
+    val custom: Boolean = false,
 )
 
 object BrickTypes {
@@ -41,6 +46,19 @@ object BrickTypes {
     const val PHOTOS = "photos"
     const val MESSAGES = "messages"
     const val CLIMATE_KEYS = "climateKeys"
+    const val CLUSTER = "cluster"
+
+    /**
+     * What the cluster draws (owner's mockup 2026-12-06, «Лента»): the three dials (engine, both motors) and
+     * their temperatures, the ranges (ours and the car's), the charge and the tank, the air and the pack, the
+     * pack's health and 12 V (owner 2026-12-07: no tyres, trip or music any more). The weather comes from its own source.
+     */
+    val CLUSTER_METRICS: List<String> = listOf(
+        "phev.rpm", "drive.rpmFront", "drive.rpmRear",
+        "phev.coolant", "drive.motorTempF", "drive.motorTempR", "drive.invTempF", "drive.invTempR",
+        "range.real", "range.realEv", "range.realFuel", "range.car", "range.fuel", "range.total",
+        "bat.soc", "phev.fuel", "bat.toFull", "phev.fuelToFull", "climate.outside", "climate.inside", "bat.temp", "bat.soh", "health.v12",
+    )
 
     /** The slider needs room: from 3x2 (owner). */
     val PHOTO_SIZES: List<BrickSize> = listOf(
@@ -153,6 +171,12 @@ object BrickTypes {
         plain(PHOTOS, CatalogGroup.MEDIA, PHOTO_SIZES),
         plain(MESSAGES, CatalogGroup.CAR),
         plain(CLIMATE_KEYS, CatalogGroup.CAR, CLIMATE_KEYS_SIZES),
+        // the whole page and nothing smaller: the dials go under one another and need the room; PHEV only,
+        // the engine's dial is the centre of it
+        BrickTypeSpec(
+            CLUSTER, CLUSTER_METRICS, CLUSTER_METRICS, standard, CatalogGroup.PHEV, phevOnly = true,
+            sizes = listOf(BrickSize.C12x6), custom = true,
+        ),
     )
 
     private val index = ALL.associateBy { it.id }

@@ -19,8 +19,11 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -56,6 +59,10 @@ import com.bydmate.bricks.STANDARD_DESIGN
 private val PREVIEW_W = 240.dp
 private val PREVIEW_H = 120.dp
 
+/** The custom tab's preview: those bricks are drawn designs, worth seeing bigger. */
+private val BIG_PREVIEW_W = 440.dp
+private val BIG_PREVIEW_H = 200.dp
+
 /** What the home round the grid takes from the screen (status line or bar, tabs, edges), for the preview's cells. */
 private const val CHROME_W_DP = 32f
 private const val CHROME_H_DP = 200f
@@ -66,6 +73,8 @@ private const val MIN_CELL_DP = 40f
  * drawn at the chosen size, scaled to the row; [values] from the page on screen, «—» for the rest),
  * the type's size chips («3×2») under its name and «＋ Добавить». For a gap ([area] not null) only the sizes that fit the gap are on;
  * else only the sizes [Grid.firstFree] finds room for on [page]. The largest size on is chosen first.
+ * Two tabs: «Стандартные» (the metric bricks under their groups) and «Кастомные» (the bricks with their own
+ * design, [BrickTypeSpec.custom], with a bigger preview).
  */
 @Composable
 @Suppress("LongParameterList") // the list, where it goes, the page's values and the home's parts, two callbacks
@@ -80,7 +89,13 @@ internal fun CatalogSheet(
 ) {
     val p = SkinState.palette
     val chosen = remember { mutableStateMapOf<String, BrickSize>() }
-    val groups = remember(types) { types.groupBy { it.type.group }.toSortedMap(compareBy { it.ordinal }) }
+    // the tabs only when there is a custom brick to show (none on an EV, none for a gap smaller than its size)
+    val hasCustom = remember(types) { types.any { it.type.custom } }
+    var customTab by remember { mutableStateOf(false) }
+    val custom = customTab && hasCustom
+    val groups = remember(types, custom) {
+        types.filter { it.type.custom == custom }.groupBy { it.type.group }.toSortedMap(compareBy { it.ordinal })
+    }
     val room = remember(types, area, page) { types.associate { it.type.id to Catalog.roomSizes(it.type, area, page) } }
     val conf = LocalConfiguration.current
     val cell = remember(conf.screenWidthDp, conf.screenHeightDp) {
@@ -103,12 +118,26 @@ internal fun CatalogSheet(
                     )
                     EditTextKey(stringResource(R.string.bricks_edit_cancel), onClick = onClose)
                 }
+                if (hasCustom) {
+                    Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        EditTextKey(stringResource(R.string.bricks_catalog_standard), accent = !custom) { customTab = false }
+                        EditTextKey(stringResource(R.string.bricks_catalog_custom), accent = custom) { customTab = true }
+                    }
+                }
+                if (groups.isEmpty()) {
+                    Text(
+                        stringResource(R.string.bricks_catalog_custom_empty),
+                        style = brickText(p.textMuted, FontWeight.Normal).copy(fontSize = 18.sp),
+                        modifier = Modifier.padding(top = 20.dp),
+                    )
+                }
                 LazyColumn(
                     Modifier.fillMaxWidth().weight(1f).padding(top = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     for ((group, entries) in groups) {
-                        item(key = "h-${group.name}") {
+                        // the custom tab is short: no group headers there
+                        if (!custom) item(key = "h-${group.name}") {
                             Text(
                                 stringResource(groupTitle(group)),
                                 style = brickText(p.textMuted, FontWeight.SemiBold).copy(fontSize = 18.sp),
@@ -119,7 +148,7 @@ internal fun CatalogSheet(
                             val on = room[e.type.id].orEmpty()
                             val size = chosen[e.type.id]?.takeIf { it in on } ?: on.maxByOrNull { it.w * it.h }
                             CatalogRow(
-                                entry = e, on = on, size = size, values = values, deps = deps, cell = cell,
+                                entry = e, on = on, size = size, values = values, deps = deps, cell = cell, big = custom,
                                 onSize = { chosen[e.type.id] = it },
                                 onPick = { if (size != null) onPick(e.type.id, size) },
                             )
@@ -145,18 +174,21 @@ private fun CatalogRow(
     values: Map<String, MetricValue?>,
     deps: BrickDeps,
     cell: Pair<Float, Float>,
+    big: Boolean,
     onSize: (BrickSize) -> Unit,
     onPick: () -> Unit,
 ) {
     val p = SkinState.palette
+    val boxW = if (big) BIG_PREVIEW_W else PREVIEW_W
+    val boxH = if (big) BIG_PREVIEW_H else PREVIEW_H
     Row(
         Modifier.fillMaxWidth().alpha(if (size == null) EDIT_OFF_ALPHA else 1f),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Box(Modifier.size(PREVIEW_W, PREVIEW_H), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(boxW, boxH), contentAlignment = Alignment.Center) {
             val shown = size ?: entry.type.sizes.first()
-            Preview(entry.type.id, shown, values, deps, cell)
+            Preview(entry.type.id, shown, values, deps, cell, boxW.value to boxH.value)
             // The preview's own keys (player, buttons) take no taps here: a tap adds the brick.
             Box(
                 Modifier.matchParentSize().clickable(
@@ -180,19 +212,28 @@ private fun CatalogRow(
                     EditTextKey(s.label, accent = s == size, enabled = s in on) { onSize(s) }
                 }
             }
+            // a whole-page brick (the cluster) with no room: say why it is off
+            if (on.isEmpty() && entry.type.sizes == listOf(BrickSize.C12x6)) {
+                Text(
+                    stringResource(R.string.bricks_catalog_needs_empty_page),
+                    style = brickText(p.textSecondary, FontWeight.Normal).copy(fontSize = 16.sp),
+                )
+            }
         }
         EditTextKey(stringResource(R.string.bricks_edit_add), accent = true, enabled = size != null, onClick = onPick)
     }
 }
 
-/** The brick at [size] on cells of [cell] (w to h, dp), scaled down to fit the preview's place. */
+/** The brick at [size] on cells of [cell] (w to h, dp), scaled down to fit the preview's place [box] (w to h, dp). */
 @Composable
+@Suppress("LongParameterList") // the type and size, what it draws with, the cells and the place it fits
 private fun Preview(
     typeId: String,
     size: BrickSize,
     values: Map<String, MetricValue?>,
     deps: BrickDeps,
     cell: Pair<Float, Float>,
+    box: Pair<Float, Float>,
 ) {
     val rect = CellRect(0, 0, size.w, size.h)
     val instance = remember(typeId, size) {
@@ -200,7 +241,7 @@ private fun Preview(
     }
     val w = size.w * cell.first
     val h = size.h * cell.second
-    val scale = minOf(PREVIEW_W.value / w, PREVIEW_H.value / h)
+    val scale = minOf(box.first / w, box.second / h)
     Box(
         Modifier.requiredSize(w.dp, h.dp).graphicsLayer {
             scaleX = scale
