@@ -31,7 +31,7 @@ class NavTest {
             NavShow(false, false), NavShow(false, false), NavShow(true, false), NavShow(true, false), NavShow(false, false),
             NavShow(true, false), NavShow(true, false), NavShow(true, false), NavShow(true, true), NavShow(true, true), NavShow(true, true),
         ),
-        BrickSize.entries.map(::navShow),
+        BrickSize.COMMON.map(::navShow),
     )
 
     @Test fun activeAndArrival() {

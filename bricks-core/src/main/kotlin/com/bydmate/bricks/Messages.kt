@@ -23,7 +23,7 @@ fun messagesLines(size: BrickSize): Int = when (size) {
     BrickSize.C2x1, BrickSize.C3x1, BrickSize.C5x1 -> 1
     BrickSize.S, BrickSize.C4x2 -> 2
     BrickSize.C3x3, BrickSize.M -> 3
-    BrickSize.C3x4, BrickSize.C4x4, BrickSize.L -> 4
+    BrickSize.C3x4, BrickSize.C4x4, BrickSize.L, BrickSize.C12x6 -> 4
 }
 
 /**

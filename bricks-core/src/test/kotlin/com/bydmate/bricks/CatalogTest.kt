@@ -57,7 +57,7 @@ class CatalogTest {
     }
 
     @Test fun sizesPerType() {
-        val all = BrickSize.entries
+        val all = BrickSize.COMMON
         BrickTypes.ALL.map { it.id }.filter { it != "player" && it != "photos" && it != "climateKeys" }.forEach { assertEquals(it, all, BrickTypes.byId(it)!!.sizes) }
         assertEquals(all - BrickSize.C1x1, BrickTypes.byId("player")!!.sizes)
         assertEquals(listOf(BrickSize.S, BrickSize.C4x2, BrickSize.C3x3, BrickSize.M, BrickSize.C3x4, BrickSize.C4x4, BrickSize.L),
@@ -133,7 +133,7 @@ class CatalogTest {
         val empty = BrickPage("p", emptyList())
         assertEquals(emptyList<BrickSize>(), Catalog.roomSizes(player, CellRect(11, 5, 1, 1), empty))
         assertEquals(listOf(BrickSize.C1x1), Catalog.roomSizes(bat, CellRect(11, 5, 1, 1), empty))
-        assertEquals(BrickSize.entries, Catalog.roomSizes(bat, null, empty))
+        assertEquals(BrickSize.COMMON, Catalog.roomSizes(bat, null, empty))
     }
 
     @Test fun roomSizesOnAFullishPageFollowFirstFree() {

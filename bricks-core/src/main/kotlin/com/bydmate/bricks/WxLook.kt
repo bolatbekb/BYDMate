@@ -123,7 +123,7 @@ enum class WxArrangement { FULL, WIDE, TALL_HOURS, TALL, MAIN_PANEL, COMPACT, RO
 
 /** Brick size to layout. */
 fun wxArrangement(size: BrickSize): WxArrangement = when (size) {
-    BrickSize.L, BrickSize.C4x4, BrickSize.M -> WxArrangement.FULL
+    BrickSize.C12x6, BrickSize.L, BrickSize.C4x4, BrickSize.M -> WxArrangement.FULL
     BrickSize.C3x4 -> WxArrangement.TALL_HOURS
     BrickSize.C3x3 -> WxArrangement.TALL
     BrickSize.C4x2 -> WxArrangement.MAIN_PANEL

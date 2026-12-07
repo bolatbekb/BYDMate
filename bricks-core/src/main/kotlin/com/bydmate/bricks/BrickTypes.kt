@@ -12,7 +12,7 @@ data class BrickTypeSpec(
     val designs: List<DesignSpec>,
     val group: CatalogGroup,
     val phevOnly: Boolean = false,
-    val sizes: List<BrickSize> = BrickSize.entries,
+    val sizes: List<BrickSize> = BrickSize.COMMON,
     val defaultViews: Map<String, String> = emptyMap(),
 )
 
@@ -89,7 +89,7 @@ object BrickTypes {
         designs: List<DesignSpec> = standard,
     ) = BrickTypeSpec(id, metrics, metrics, designs, catalog, phevOnly, defaultViews = views)
 
-    private fun plain(id: String, catalog: CatalogGroup, sizes: List<BrickSize> = BrickSize.entries) =
+    private fun plain(id: String, catalog: CatalogGroup, sizes: List<BrickSize> = BrickSize.COMMON) =
         BrickTypeSpec(id, emptyList(), emptyList(), standard, catalog, sizes = sizes)
 
     val ALL: List<BrickTypeSpec> = listOf(
@@ -111,7 +111,7 @@ object BrickTypes {
             phevOnly = true,
         ),
         plain(SINGLE, CatalogGroup.SINGLE),
-        plain(PLAYER, CatalogGroup.MEDIA, BrickSize.entries - BrickSize.C1x1),
+        plain(PLAYER, CatalogGroup.MEDIA, BrickSize.COMMON - BrickSize.C1x1),
         plain(BUTTONS, CatalogGroup.BUTTONS),
         plain(CLOCK, CatalogGroup.INFO),
         plain(WEATHER, CatalogGroup.INFO),

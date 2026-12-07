@@ -54,7 +54,7 @@ internal fun rowSplit(totalDp: Float, size: BrickSize, graph: Boolean): RowSplit
         BrickSize.C3x3 -> Triple(0.34f, 0f, 0.22f)
         BrickSize.M -> Triple(0.40f, 0f, 0.30f)
         BrickSize.C3x4 -> if (graph) Triple(0.26f, 0.20f, 0.18f) else Triple(0.24f, 0f, 0.19f)
-        BrickSize.C4x4, BrickSize.L -> if (graph) Triple(0.30f, 0.26f, 0.22f) else Triple(0.28f, 0f, 0.24f)
+        BrickSize.C4x4, BrickSize.L, BrickSize.C12x6 -> if (graph) Triple(0.30f, 0.26f, 0.22f) else Triple(0.28f, 0f, 0.24f)
     }
     return RowSplit(h * totalDp, g * totalDp, s * totalDp)
 }
