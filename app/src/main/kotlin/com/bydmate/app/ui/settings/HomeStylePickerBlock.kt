@@ -22,7 +22,6 @@ import com.bydmate.app.ui.home.graphite.GrFont
 import com.bydmate.app.ui.home.graphite.GrRelief
 import com.bydmate.app.ui.home.graphite.GrScheme
 import com.bydmate.app.ui.home.graphite.rememberGrLang
-import com.bydmate.app.ui.home.bricks.edit.WeatherLocationRow
 import com.bydmate.app.ui.theme.CardSurfaceElevated
 import com.bydmate.app.ui.theme.Skin
 import com.bydmate.app.ui.theme.SkinState
@@ -64,10 +63,7 @@ internal fun HomeStylePickerBlock() {
     }
 }
 
-/**
- * With the Graphite home: «Погода вместо фото», and while it is on the one app-wide weather location
- * ([WeatherLocationRow]): a city pins the forecast, cleared follows the car's GPS.
- */
+/** With the Graphite home: «Погода вместо фото» (the one weather location is set in the separate «Погода» block). */
 @Composable
 private fun GraphiteWeatherRows() {
     val context = LocalContext.current
@@ -78,7 +74,6 @@ private fun GraphiteWeatherRows() {
         checked = GraphiteLookState.weatherCard,
         onCheckedChange = { GraphiteLookState.selectWeatherCard(context, it) },
     )
-    if (GraphiteLookState.weatherCard) WeatherLocationRow()
 }
 
 /** With the «Конструктор» home: its page dots and the parts of its status line. */
