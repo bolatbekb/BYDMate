@@ -1,11 +1,13 @@
 package com.bydmate.app.fork.weather
 
 import android.content.Context
+import com.bydmate.app.fork.bricks.BrickLayoutStore
 import com.bydmate.bricks.WeatherCity
 import com.bydmate.bricks.WeatherLocationCodec
 import com.bydmate.bricks.WeatherLocationSetting
 import com.bydmate.bricks.WeatherMode
 import com.bydmate.bricks.cityOf
+import com.bydmate.bricks.firstWeatherCity
 import com.bydmate.bricks.seedLocation
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -45,8 +47,15 @@ object WeatherLocation {
             val setting = if (own != null) {
                 WeatherLocationCodec.decode(own)
             } else {
+                // Seed once (spec §5): the old Graphite city, else the first «Погода» brick's city in the
+                // saved «Моя панель» layout, else GPS.
                 val g = app.getSharedPreferences(GRAPHITE_PREFS, Context.MODE_PRIVATE)
-                seedLocation(cityOf(g.getString(G_NAME, null), g.getString(G_LAT, null), g.getString(G_LON, null)))
+                val graphiteCity = cityOf(g.getString(G_NAME, null), g.getString(G_LAT, null), g.getString(G_LON, null))
+                val panelCity = runCatching {
+                    val bp = app.getSharedPreferences(BrickLayoutStore.PREFS_NAME, Context.MODE_PRIVATE)
+                    firstWeatherCity(BrickLayoutStore(bp).load(isPhev = false))
+                }.getOrNull()
+                seedLocation(graphiteCity ?: panelCity)
                     .also { p.edit().putString(KEY, WeatherLocationCodec.encode(it)).apply() } // persist the seed once
             }
             prefs = p

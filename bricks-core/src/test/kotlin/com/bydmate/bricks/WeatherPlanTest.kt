@@ -46,6 +46,13 @@ class WeatherPlanTest {
     @Test fun templatesHaveNoWeatherQueries() {
         assertTrue(weatherQueries(Templates.default(true)).isEmpty()); assertTrue(weatherQueries(Templates.default(false)).isEmpty())
     }
+    @Test fun firstWeatherCityOfLayout() {
+        val l = BrickLayout(pages = listOf(BrickPage("p", listOf(
+            wx("a"), wx("c", mapOf("city" to "Москва", "lat" to "55.76", "lon" to "37.62"), CellRect(6, 0, 3, 2))))))
+        assertEquals(WeatherCity("Москва", 55.76, 37.62), firstWeatherCity(l))
+        assertNull(firstWeatherCity(BrickLayout(pages = listOf(BrickPage("p", listOf(wx("a")))))))
+        assertNull(firstWeatherCity(Templates.default(false)))
+    }
     @Test fun dueTable() {
         assertTrue(WeatherSchedule.due(null, null, 0)); assertFalse(WeatherSchedule.due(0, 0, 1_799_999))
         assertTrue(WeatherSchedule.due(0, 0, 1_800_000)); assertFalse(WeatherSchedule.due(0, 1_800_000, 1_860_000))

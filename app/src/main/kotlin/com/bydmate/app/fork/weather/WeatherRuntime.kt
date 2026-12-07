@@ -15,12 +15,14 @@ import com.bydmate.bricks.query
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * The weather of the «Конструктор» home (ruling 19): one state per query, refreshed by [run] while the
@@ -65,7 +67,8 @@ object WeatherRuntime {
                 val raw = WeatherCodec.encode(book.reports())
                 withContext(Dispatchers.IO) { prefs(app).edit().putString(CACHE_KEY, raw).apply() }
             }
-            delay(TICK_MS)
+            // Sleep until the next refresh, or wake at once when the location changes (a new city refetches now).
+            withTimeoutOrNull(TICK_MS) { WeatherLocation.state.drop(1).first() }
         }
     }
 

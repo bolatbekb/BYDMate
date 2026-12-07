@@ -71,6 +71,11 @@ fun weatherQueries(layout: BrickLayout): Set<WeatherQuery> =
 fun hasWeatherBrick(layout: BrickLayout): Boolean =
     layout.pages.any { p -> p.bricks.any { it.typeId == BrickTypes.WEATHER } }
 
+/** The first «Погода» brick's city in a layout (a migration seed for the single location); null if none has one. */
+fun firstWeatherCity(layout: BrickLayout): WeatherCity? =
+    layout.pages.flatMap { it.bricks }.filter { it.typeId == BrickTypes.WEATHER }
+        .firstNotNullOfOrNull { WeatherExtra.read(it.settings.extra).city }
+
 enum class WeatherIssue { NO_PLACE, OFFLINE }
 
 data class WeatherState(val report: WeatherReport? = null, val issue: WeatherIssue? = null, val lastTryMs: Long? = null)
