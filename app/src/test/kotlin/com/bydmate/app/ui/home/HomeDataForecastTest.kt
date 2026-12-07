@@ -80,4 +80,16 @@ class HomeDataForecastTest {
         assertEquals(55.0, data.heldKwh!!, 1e-9) // BMS figure (#4)
         assertEquals(72.9, data.usableCapacityKwh!!, 1e-9) // live capacity fallback (#3), no SoH
     }
+
+    /** #7: sentinel temperatures (−10011 / 65535 / out of −60..250) become a dash, never garbage on screen. */
+    @Test fun sentinelTempsAreDashed() {
+        val bad = HomeData.from(DashboardUiState(insideTemp = -10011, exteriorTemp = 65535, avgBatTemp = 300), live = null)
+        assertEquals(null, bad.insideTemp)
+        assertEquals(null, bad.outsideTemp)
+        assertEquals(null, bad.batteryTemp)
+        val ok = HomeData.from(DashboardUiState(insideTemp = 22, exteriorTemp = -5, avgBatTemp = 30), live = null)
+        assertEquals(22, ok.insideTemp)
+        assertEquals(-5, ok.outsideTemp)
+        assertEquals(30, ok.batteryTemp)
+    }
 }

@@ -8,6 +8,7 @@ import com.bydmate.app.fork.metrics.MetricSources
 import com.bydmate.app.fork.metrics.carRangeKm
 import com.bydmate.app.fork.metrics.frontShare
 import com.bydmate.app.fork.metrics.fuelRangeKm
+import com.bydmate.app.fork.metrics.plausibleTempC
 import com.bydmate.app.fork.metrics.totalRangeKm
 import com.bydmate.app.fork.range.RangeInputs
 import com.bydmate.app.ui.dashboard.DashboardUiState
@@ -171,9 +172,9 @@ data class HomeData(
                 evRangeKm = ev,
                 fuelRangeKm = fuel,
                 totalRangeKm = total,
-                insideTemp = s.insideTemp ?: live?.insideTemp,
-                outsideTemp = s.exteriorTemp ?: live?.exteriorTemp,
-                batteryTemp = s.avgBatTemp ?: live?.avgBatTemp,
+                insideTemp = plausibleTempC(s.insideTemp ?: live?.insideTemp),
+                outsideTemp = plausibleTempC(s.exteriorTemp ?: live?.exteriorTemp),
+                batteryTemp = plausibleTempC(s.avgBatTemp ?: live?.avgBatTemp),
                 speedKmh = live?.speed,
                 powerKw = live?.power,
                 odometerKm = (s.odometer ?: live?.mileage)?.roundToInt(),
