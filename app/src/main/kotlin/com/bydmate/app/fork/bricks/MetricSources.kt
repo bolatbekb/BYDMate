@@ -7,7 +7,10 @@ import com.bydmate.app.fork.bricks.data.brickExtrasFlow
 import com.bydmate.app.fork.cells.motors.denoiseMotorRpm
 import com.bydmate.app.fork.cells.motors.motorTempOrNull
 import com.bydmate.app.fork.range.RangeInputs
+import com.bydmate.app.fork.range.RealRange
 import com.bydmate.app.fork.range.RealRangePredictor
+import com.bydmate.app.fork.range.chargeMinutesToFull
+import com.bydmate.app.fork.range.energyToFullKwh
 import com.bydmate.app.fork.range.packEnergyKwh
 import com.bydmate.app.fork.range.usableCapacityKwh
 import com.bydmate.app.service.TrackingService
@@ -131,6 +134,17 @@ object MetricSources {
 
     private fun fuelRangeKm(i: BrickInputs): Int? = i.state.fuelRangeKm ?: i.live?.fuelRangeKm
 
+    /** The honest EV/fuel/total forecast on the SoH-adjusted usable capacity (setting-or-live); null without range inputs. */
+    private fun forecast(i: BrickInputs): RealRange? = i.extras.range?.let { r ->
+        val s = i.state
+        val l = i.live
+        RealRangePredictor.compute(
+            r.model, s.soc ?: l?.soc, s.fuelPercent ?: l?.fuelPercent,
+            usableCapacityKwh(r.capacityKwh ?: l?.batteryCapacityKwh, s.currentSoh?.toDouble()),
+            r.tankL, carRangeKm(i), fuelRangeKm(i), r.reservePct,
+        )
+    }
+
     @Suppress("CyclomaticComplexMethod") // a flat key -> value table
     private fun range(key: String, i: BrickInputs): MetricValue? = when (key) {
         "range.car" -> num(carRangeKm(i))
@@ -141,17 +155,7 @@ object MetricSources {
             if (ev != null || fuel != null) num((ev ?: 0) + (fuel ?: 0)) else null
         }
         "range.consumption" -> num(i.state.consumption)
-        "range.real" -> i.extras.range?.let { r ->
-            val s = i.state
-            val l = i.live
-            num(
-                RealRangePredictor.compute(
-                    r.model, s.soc ?: l?.soc, s.fuelPercent ?: l?.fuelPercent,
-                    usableCapacityKwh(r.capacityKwh ?: l?.batteryCapacityKwh, s.currentSoh?.toDouble()),
-                    r.tankL, carRangeKm(i), fuelRangeKm(i), r.reservePct,
-                ).totalKm,
-            )
-        }
+        "range.real" -> num(forecast(i)?.totalKm)
         else -> null
     }
 
@@ -350,7 +354,43 @@ object MetricSources {
 
     fun snapshot(keys: Set<String>, i: BrickInputs): Map<String, MetricValue?> =
         keys.associateWith { read(it, i) }
+
+    /**
+     * The battery/energy values the themes draw, computed once from the single source: the honest forecast, the
+     * energy held, what is left to full, the usable capacity, SoH and the charge ETA — all on the SoH-adjusted
+     * usable capacity (setting-or-live), the basis that keeps the themes from diverging. Tiles keep their own
+     * per-key reads (live capacity), so their numbers are unchanged.
+     */
+    fun energy(i: BrickInputs): EnergyValues {
+        val s = i.state
+        val l = i.live
+        val soh = s.currentSoh?.toDouble()
+        val soc = s.soc ?: l?.soc
+        val cap = i.extras.range?.capacityKwh ?: l?.batteryCapacityKwh
+        val held = packEnergyKwh(l?.batteryRemainKwh, soc, cap, soh)
+        return EnergyValues(
+            forecast = forecast(i),
+            packKwh = held,
+            toFullKwh = energyToFullKwh(held, cap, soh),
+            usableKwh = usableCapacityKwh(cap, soh),
+            sohPct = s.currentSoh,
+            chargeEtaMin = chargeMinutesToFull(
+                l?.chargingStatus == CHARGING, soc, cap,
+                l?.batteryPowerW?.let { it / 1000.0 } ?: l?.power, soh,
+            ),
+        )
+    }
 }
+
+/** The themes' battery/energy snapshot from the single source ([MetricSources.energy]); a null field is a dash. */
+data class EnergyValues(
+    val forecast: RealRange?,
+    val packKwh: Double?,
+    val toFullKwh: Double?,
+    val usableKwh: Double?,
+    val sohPct: Float?,
+    val chargeEtaMin: Int?,
+)
 
 /**
  * The values of [keys], at most once a second, off Main, emitted only when they changed. Only the extra

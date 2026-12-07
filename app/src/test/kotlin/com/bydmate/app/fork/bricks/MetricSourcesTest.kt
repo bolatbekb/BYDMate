@@ -325,4 +325,33 @@ class MetricSourcesTest {
             assertTrue(it.key, MetricSources.read(it.key, i) is MetricValue.Num)
         }
     }
+
+    @Test fun energySnapshotSohAwareFields() {
+        val state = DashboardUiState(soc = 78, currentSoh = 90.0f)
+        val live = car().copy(soc = 78, batteryRemainKwh = 0.0, batteryCapacityKwh = 30.0, chargingStatus = 2, batteryPowerW = -7500.0)
+        val extras = BrickExtras(range = RangeInputs(ConsumptionModel(), tankL = null, capacityKwh = 30.0, reservePct = 18))
+        val e = MetricSources.energy(inputs(state = state, live = live, extras = extras))
+        assertEquals(27.0, e.usableKwh!!, 1e-9) // 30 × 0.90
+        assertEquals(27.0 * 0.78, e.packKwh!!, 1e-9) // no BMS figure → 78 % of the usable pack
+        assertEquals(27.0 - 27.0 * 0.78, e.toFullKwh!!, 1e-9)
+        assertEquals(48, e.chargeEtaMin) // ceil((100−78)/100 × 27 / 7.5 × 60)
+        assertEquals(90.0f, e.sohPct)
+        assertNotNull(e.forecast)
+    }
+
+    @Test fun energyFullWornPackReadsZeroToFull() {
+        val state = DashboardUiState(currentSoh = 90.0f)
+        val live = car().copy(soc = 100, batteryRemainKwh = 27.0, batteryCapacityKwh = 30.0)
+        val extras = BrickExtras(range = RangeInputs(ConsumptionModel(), tankL = null, capacityKwh = 30.0, reservePct = 18))
+        val e = MetricSources.energy(inputs(state = state, live = live, extras = extras))
+        assertEquals(0.0, e.toFullKwh!!, 1e-9) // held (BMS 27, capped at usable) == usable 27
+    }
+
+    @Test fun energyForecastMatchesRangeRealKey() {
+        val state = DashboardUiState(soc = 72, fuelPercent = 64)
+        val live = car().copy(soc = 72, fuelPercent = 64, evRangeKm = 62, fuelRangeKm = 1118)
+        val i = inputs(state = state, live = live, extras = BrickExtras(range = RangeInputs(ConsumptionModel(), tankL = 60.0, capacityKwh = 31.8, reservePct = 18)))
+        val e = MetricSources.energy(i)
+        assertEquals(MetricValue.Num(e.forecast!!.totalKm!!.toDouble()), MetricSources.read("range.real", i))
+    }
 }
