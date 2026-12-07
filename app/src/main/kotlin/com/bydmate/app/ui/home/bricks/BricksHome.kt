@@ -540,7 +540,10 @@ private fun rememberPageValues(
                 .distinctUntilChanged()
                 .collectLatest { page ->
                     if (out.value.page != page) out.value = PageValues(page, emptyMap())
-                    brickValuesFlow(state, pageKeys(pages[page], isPhev, cellDiag), sources).collect { out.value = PageValues(page, it) }
+                    brickValuesFlow(
+                        state, pageKeys(pages[page], isPhev, cellDiag), sources,
+                        extraKeys = pageExtraKeys(pages[page], isPhev, cellDiag),
+                    ).collect { out.value = PageValues(page, it) }
                 }
         }
     }

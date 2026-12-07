@@ -27,7 +27,12 @@ import com.bydmate.bricks.BrickPage
 import com.bydmate.bricks.BrickTypes
 import com.bydmate.bricks.CellRect
 import com.bydmate.bricks.MetricValue
+import com.bydmate.bricks.SizeShape
 import com.bydmate.bricks.enabledKeys
+import com.bydmate.bricks.groupView
+import com.bydmate.bricks.shape
+import com.bydmate.bricks.sizeOf
+import com.bydmate.bricks.sizedLayout
 
 /**
  * What bricks other than the metric groups need from the home: the music, the app's tabs, and
@@ -41,11 +46,38 @@ data class BrickDeps(
     val launchApp: (String) -> Unit,
 )
 
-/** Every metric the visible bricks of [page] show: the one subscription of the current page. */
+/** Every enabled metric of the visible bricks of [page]: the value snapshot, so a drawn value never dashes. */
 internal fun pageKeys(page: BrickPage?, isPhev: Boolean, cellDiag: Boolean): Set<String> =
     (page?.let { visibleBricks(it, isPhev) }).orEmpty()
         .flatMap { b -> BrickTypes.byId(b.typeId)?.let { enabledKeys(b.settings, it, isPhev, cellDiag) }.orEmpty() }
         .toSet()
+
+/**
+ * Only the metrics the visible bricks actually draw at their size: the page's extra sources follow these
+ * ([pageKeys] stays whole for the value snapshot), so a size-hidden metric (the «+N») never keeps its
+ * source — the coolant poll, the motor temperatures, the cells — running off screen.
+ */
+internal fun pageExtraKeys(page: BrickPage?, isPhev: Boolean, cellDiag: Boolean): Set<String> =
+    (page?.let { visibleBricks(it, isPhev) }).orEmpty()
+        .flatMapTo(HashSet()) { brickShownKeys(it, isPhev, cellDiag) }
+
+/**
+ * The metric keys [b] draws at its size. A standard metric group draws exactly [sizedLayout]'s hero, graph
+ * and small tiles (the runtime width and the sentinel filter only drop more, never add), so that set is a
+ * safe superset of what shows. A dial group ([BrickTypes.SPEEDO]/[BrickTypes.ENGINE]/[BrickTypes.MOTORS])
+ * measures its rest grid at runtime, so only its compact hero-only sizes are reduced; its box sizes keep
+ * the whole set. Every other kind self-gates its own heavy collectors, so it keeps its full enabled set.
+ */
+internal fun brickShownKeys(b: BrickInstance, isPhev: Boolean, cellDiag: Boolean): List<String> {
+    val spec = BrickTypes.byId(b.typeId) ?: return emptyList()
+    val enabled = enabledKeys(b.settings, spec, isPhev, cellDiag)
+    if (brickKind(b.typeId) != BrickKind.GROUP) return enabled
+    val size = sizeOf(b.rect) ?: return enabled
+    val dial = b.typeId == BrickTypes.SPEEDO || b.typeId == BrickTypes.ENGINE || b.typeId == BrickTypes.MOTORS
+    if (dial && size.shape != SizeShape.TINY && size.shape != SizeShape.ROW) return enabled
+    val lay = sizedLayout(enabled, b.settings.hero, size, { groupView(b.settings, spec, it, size) })
+    return listOfNotNull(lay.hero, lay.graph) + lay.small
+}
 
 /** How a brick type is drawn: the metric groups, the panels, the schemas and the bricks with their own design. */
 enum class BrickKind { GROUP, SCHEMA, PERIOD, HEALTH, SINGLE, PLAYER, BUTTONS, CLOCK, WEATHER, NAVIGATOR, PHOTOS, MESSAGES, CLIMATE_KEYS, CLUSTER, UNKNOWN }
