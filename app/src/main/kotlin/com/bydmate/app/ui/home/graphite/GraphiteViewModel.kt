@@ -1,7 +1,6 @@
 package com.bydmate.app.ui.home.graphite
 
 import android.content.Context
-import android.os.SystemClock
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bydmate.app.data.autoservice.AdbOnDeviceClient
@@ -9,7 +8,6 @@ import com.bydmate.app.data.autoservice.Pm25
 import com.bydmate.app.data.autoservice.Pm25Reader
 import com.bydmate.app.data.local.dao.TripDao
 import com.bydmate.app.demo.DemoMode
-import com.bydmate.app.domain.battery.BatteryStateRepository
 import com.bydmate.app.ui.home.cdrive.ChartBuckets
 import com.bydmate.app.ui.home.cdrive.ChartPeriod
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -41,7 +39,6 @@ import javax.inject.Inject
 @Suppress("LongParameterList") // Hilt constructor injection
 class GraphiteViewModel @Inject constructor(
     private val tripDao: TripDao,
-    private val battery: BatteryStateRepository,
     private val pm25Reader: Pm25Reader,
     private val adb: AdbOnDeviceClient,
     @ApplicationContext ctx: Context,
@@ -125,27 +122,6 @@ class GraphiteViewModel @Inject constructor(
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), GraphiteWarm.trip ?: TripCardModel.EMPTY)
 
-    // The last good SOH and when it was read: kept across WhileSubscribed restarts, so returning to
-    // the screen neither re-reads before 10 min nor loses the value to a failed read.
-    @Volatile private var sohLast: Float? = GraphiteWarm.sohPercent
-    @Volatile private var sohReadAt = 0L
-
-    /** Battery SOH, %: read at once, then every 10 min; a failed read keeps the last good value. */
-    val sohPercent: StateFlow<Float?> = flow {
-        while (true) {
-            val now = SystemClock.elapsedRealtime()
-            if (sohReadAt == 0L || now - sohReadAt >= SOH_POLL_MS) {
-                runCatching { battery.refresh().sohPercent }.getOrNull()?.takeIf { it.isFinite() }?.let { sohLast = it }
-                sohReadAt = now
-            }
-            emit(sohLast)
-            delay((SOH_POLL_MS - (SystemClock.elapsedRealtime() - sohReadAt)).coerceAtLeast(1_000L))
-        }
-    }
-        .onEach { v -> v?.let { GraphiteWarm.sohPercent = it } }
-        .flowOn(Dispatchers.IO)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), GraphiteWarm.sohPercent)
-
     /**
      * PM2.5, read at once and every minute; null = no sensor. Demo shows a fixed reading. Starts from the last
      * known reading; a failed read keeps it.
@@ -170,7 +146,6 @@ class GraphiteViewModel @Inject constructor(
 
     private companion object {
         const val KEY = "graphite_chart_period"
-        const val SOH_POLL_MS = 10 * 60_000L
         const val PM25_POLL_MS = 60_000L
         val DEMO_PM25 = Pm25(inside = 12, outside = 35, levelIn = 1, levelOut = 2)
     }
