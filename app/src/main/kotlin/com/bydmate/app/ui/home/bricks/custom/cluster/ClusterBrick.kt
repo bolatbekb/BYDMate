@@ -38,7 +38,6 @@ import com.bydmate.app.ui.home.bricks.LocalBrickSkin
 import com.bydmate.app.ui.home.bricks.metricText
 import com.bydmate.app.ui.skin.family
 import com.bydmate.app.ui.theme.SkinState
-import com.bydmate.bricks.BrickInstance
 import com.bydmate.bricks.MetricValue
 import com.bydmate.bricks.tempText
 import java.util.Locale
@@ -52,7 +51,7 @@ import java.util.Locale
  * nothing moves.
  */
 @Composable
-internal fun ClusterBrick(instance: BrickInstance, values: Map<String, MetricValue?>) {
+internal fun ClusterBrick(values: Map<String, MetricValue?>) {
     val animate = !LocalBrickEditing.current
     BrickCard {
         Box(Modifier.fillMaxSize().padding(horizontal = EDGE_H, vertical = EDGE_V)) {

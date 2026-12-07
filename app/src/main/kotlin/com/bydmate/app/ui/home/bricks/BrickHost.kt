@@ -92,7 +92,7 @@ fun BrickHost(instance: BrickInstance, values: Map<String, MetricValue?>, cells:
         BrickKind.PHOTOS -> PhotoSliderBrick(instance)
         BrickKind.MESSAGES -> MessagesBrick(instance)
         BrickKind.CLIMATE_KEYS -> ClimateKeysBrick(instance)
-        BrickKind.CLUSTER -> ClusterBrick(instance, values)
+        BrickKind.CLUSTER -> ClusterBrick(values)
         BrickKind.UNKNOWN -> PlaceholderBrick(instance)
     }
 }
