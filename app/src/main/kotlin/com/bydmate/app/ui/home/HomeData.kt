@@ -5,6 +5,10 @@ import com.bydmate.app.data.remote.DiParsData
 import com.bydmate.app.fork.metrics.MetricExtras
 import com.bydmate.app.fork.metrics.MetricInputs
 import com.bydmate.app.fork.metrics.MetricSources
+import com.bydmate.app.fork.metrics.carRangeKm
+import com.bydmate.app.fork.metrics.frontShare
+import com.bydmate.app.fork.metrics.fuelRangeKm
+import com.bydmate.app.fork.metrics.totalRangeKm
 import com.bydmate.app.fork.range.RangeInputs
 import com.bydmate.app.ui.dashboard.DashboardUiState
 import java.text.SimpleDateFormat
@@ -121,17 +125,17 @@ data class HomeData(
             todayKm: Double? = null,
             range: RangeInputs = RangeInputs(),
         ): HomeData {
-            val ev = s.evRangeKm ?: live?.evRangeKm ?: s.estimatedRangeKm?.roundToInt()
-            val fuel = s.fuelRangeKm ?: live?.fuelRangeKm
-            val total = if (ev != null || fuel != null) (ev ?: 0) + (fuel ?: 0) else null
             val soc = s.soc ?: live?.soc
             val fuelPct = s.fuelPercent ?: live?.fuelPercent
             // The single source ([MetricSources.energy]) computes the honest forecast and the energy figures once
             // (SoH-adjusted usable capacity, setting-or-live) — every fork theme reads these, so they cannot diverge.
-            val e = MetricSources.energy(MetricInputs(s, live, null, null, null, 0L, MetricExtras(range = range)))
-            val mf = live?.motorCurrentFront?.let { kotlin.math.abs(it) }
-            val mr = live?.motorCurrentRear?.let { kotlin.math.abs(it) }
-            val front = if (mf != null && mr != null && mf + mr > 0.1f) mf / (mf + mr) else null
+            val mi = MetricInputs(s, live, null, null, null, 0L, MetricExtras(range = range))
+            val e = MetricSources.energy(mi)
+            // Car-number rules shared with the tiles (one source, no drift): the car's own figures.
+            val ev = carRangeKm(mi)
+            val fuel = fuelRangeKm(mi)
+            val total = totalRangeKm(mi)
+            val front = frontShare(live)?.toFloat()
             val mode = when (live?.workMode) { 1, 2 -> "EV"; 3 -> "HEV"; else -> null }
 
             val dayStart = Calendar.getInstance().apply {

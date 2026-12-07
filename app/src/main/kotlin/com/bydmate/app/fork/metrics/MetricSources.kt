@@ -1,7 +1,6 @@
 package com.bydmate.app.fork.metrics
 
 import com.bydmate.app.data.nativestack.VehicleKind
-import com.bydmate.app.data.remote.DiParsData
 import com.bydmate.app.fork.cells.motors.denoiseMotorRpm
 import com.bydmate.app.fork.cells.motors.motorTempOrNull
 import com.bydmate.app.fork.range.RangeInputs
@@ -18,14 +17,9 @@ import com.bydmate.bricks.tankApprox
 import com.bydmate.bricks.tankLitres
 import com.bydmate.bricks.tankToFull
 import com.bydmate.bricks.tripCost
-import kotlin.math.abs
-import kotlin.math.roundToInt
 
 /** DiParsData.chargingStatus while a charge runs. */
 private const val CHARGING = 2
-
-/** Below this sum of the two motor currents, A, the split is not shown (HomeData's rule). */
-private const val SPLIT_MIN_A = 0.1f
 
 /** DiParsData: doors 0 closed / 1 open; belts 0 unbuckled / 1 buckled (2 = invalid); occupancy 1 free / 2 taken. */
 private val DOOR_VALUES = 0..1
@@ -118,12 +112,6 @@ object MetricSources {
         }
     }
 
-    /** The car's own range numbers, by HomeData.from's rule. */
-    private fun carRangeKm(i: MetricInputs): Int? =
-        i.state.evRangeKm ?: i.live?.evRangeKm ?: i.state.estimatedRangeKm?.roundToInt()
-
-    private fun fuelRangeKm(i: MetricInputs): Int? = i.state.fuelRangeKm ?: i.live?.fuelRangeKm
-
     /** The honest EV/fuel/total forecast on the SoH-adjusted usable capacity (setting-or-live); null without range inputs. */
     private fun forecast(i: MetricInputs): RealRange? = i.extras.range?.let { r ->
         val s = i.state
@@ -139,11 +127,7 @@ object MetricSources {
     private fun range(key: String, i: MetricInputs): MetricValue? = when (key) {
         "range.car" -> num(carRangeKm(i))
         "range.fuel" -> num(fuelRangeKm(i))
-        "range.total" -> {
-            val ev = carRangeKm(i)
-            val fuel = fuelRangeKm(i)
-            if (ev != null || fuel != null) num((ev ?: 0) + (fuel ?: 0)) else null
-        }
+        "range.total" -> num(totalRangeKm(i))
         "range.consumption" -> num(i.state.consumption)
         "range.real" -> num(forecast(i)?.totalKm)
         else -> null
@@ -186,13 +170,6 @@ object MetricSources {
             "trip.cost" -> money(tripCost(i.tripKwh, i.extras.tripRate, isPhev(i)), i)
             else -> null
         }
-    }
-
-    /** The front motor's share of the drive, 0..1, by HomeData's rule; null when the motors are idle. */
-    private fun frontShare(l: DiParsData?): Double? {
-        val mf = l?.motorCurrentFront?.let { abs(it) } ?: return null
-        val mr = l.motorCurrentRear?.let { abs(it) } ?: return null
-        return if (mf + mr > SPLIT_MIN_A) mf.toDouble() / (mf + mr) else null
     }
 
     private fun temp(raw: Int?): MetricValue? = num(raw?.let(::motorTempOrNull))
