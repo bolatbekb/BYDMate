@@ -57,7 +57,8 @@ class CellsSettingsTest {
     @Test fun `demo uses its own prefs file`() {
         assertNotEquals(CellsSettings.prefsName(true), CellsSettings.prefsName(false))
         val real = settings(false)
-        real.setProfile(CarProfile.LEOPARD5_318)
+        ctx.getSharedPreferences(CellsSettings.prefsName(false), Context.MODE_PRIVATE)
+            .edit().putString("car_profile", CarProfile.LEOPARD5_318.id).commit()
         real.setCollect(true)
         val demo = settings(true)
         assertEquals(CarProfile.NONE, demo.config.value.profile)

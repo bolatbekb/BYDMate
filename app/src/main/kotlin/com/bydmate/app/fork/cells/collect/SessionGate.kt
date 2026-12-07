@@ -36,7 +36,7 @@ internal class SessionGate {
     private var prevOn: Boolean? = null
     private var offSinceMs: Long? = null
 
-    /** [uptimeMs] is uptimeMillis read with the sample; [enabled] = a car profile chosen and collection on. */
+    /** [uptimeMs] is uptimeMillis read with the sample; [enabled] = cell collection on. */
     fun move(s: LiveSample, uptimeMs: Long, enabled: Boolean, active: Boolean): SessionMove {
         val sleep = s.elapsedMs - uptimeMs
         val slept = lastSleepMs?.let { sleep - it > SLEEP_SLACK_MS } == true

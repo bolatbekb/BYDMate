@@ -77,8 +77,8 @@ import com.bydmate.app.fork.bricks.brickValuesFlow
 import com.bydmate.app.fork.bricks.data.BrickExtraSources
 import com.bydmate.app.fork.bricks.data.bricksData
 import com.bydmate.app.fork.bricks.data.bricksExtraSources
-import com.bydmate.app.fork.bricks.data.bricksLeopard5
-import com.bydmate.app.fork.bricks.data.bricksLeopard5Now
+import com.bydmate.app.fork.bricks.data.bricksCellDiag
+import com.bydmate.app.fork.bricks.data.bricksCellDiagNow
 import com.bydmate.app.fork.bricks.data.bricksPsi
 import com.bydmate.app.fork.range.ui.HomeRangeViewModel
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -112,8 +112,8 @@ import kotlinx.coroutines.flow.map
 /** Whether the car is a PHEV, for the bricks that hide what an EV has not got. */
 internal val LocalBricksPhev = staticCompositionLocalOf { false }
 
-/** Whether the battery diagnostics profile is the Leopard 5, for its L5-only metrics (Ruling 3). */
-internal val LocalBricksLeopard5: ProvidableCompositionLocal<Boolean> = staticCompositionLocalOf { false }
+/** Whether battery-cell diagnostics is on, for its cell-only metrics (Ruling 3). */
+internal val LocalBricksCellDiag: ProvidableCompositionLocal<Boolean> = staticCompositionLocalOf { false }
 
 /** Space between neighbouring bricks: the cards of the «Машина» tab (owner, 2026-12-01). */
 private val GAP = 12.dp
@@ -142,9 +142,9 @@ fun BricksHome(
     val sources = remember(context, rng) { bricksExtraSources(context.applicationContext, rng) }
     // The thematic data (Ruling 16): cold flows, collected only by a brick that draws them.
     val brickData = remember(context, state) { bricksData(context.applicationContext, state) }
-    val leopard5Flow = remember(context) { bricksLeopard5(context.applicationContext) }
+    val cellDiagFlow = remember(context) { bricksCellDiag(context.applicationContext) }
     // Seeded with the profile now, so the page's subscription does not restart once at the first frame.
-    val leopard5 by leopard5Flow.collectAsStateWithLifecycle(remember(context) { bricksLeopard5Now(context.applicationContext) })
+    val cellDiag by cellDiagFlow.collectAsStateWithLifecycle(remember(context) { bricksCellDiagNow(context.applicationContext) })
     val psiFlow = remember(context) { bricksPsi(context.applicationContext) }
     val psi by psiFlow.collectAsStateWithLifecycle(false)
     val store = remember(context) {
@@ -237,8 +237,8 @@ fun BricksHome(
     // While editing, the saved layout's graphs keep their history too: an edit, then «Отмена», loses none.
     // After «Готово» or «Отмена» the set narrows to the (new) saved layout.
     val editLayout = session?.current
-    LaunchedEffect(saved, editLayout, isPhev, leopard5) {
-        BrickHistory.track(trackedGraphKeys(saved, editLayout, isPhev, leopard5))
+    LaunchedEffect(saved, editLayout, isPhev, cellDiag) {
+        BrickHistory.track(trackedGraphKeys(saved, editLayout, isPhev, cellDiag))
     }
     // Weather (ruling 19): the cache once, then the network only while a weather brick is in the saved or
     // the edited layout and the home is started. Templates, the catalog and previews never fetch.
@@ -282,7 +282,7 @@ fun BricksHome(
             }
         }
     }
-    val shown = rememberPageValues(state, pager, pages, isPhev, leopard5, sources)
+    val shown = rememberPageValues(state, pager, pages, isPhev, cellDiag, sources)
     val deps by rememberUpdatedState(
         remember(music, controls, tabs, onTab, context) {
             BrickDeps(music, controls, tabs, onTab, appLauncher(context))
@@ -295,7 +295,7 @@ fun BricksHome(
     val brickSkin = remember(skin.kit, skin.isGraphite) { brickSkin(skin.kit, skin.isGraphite) }
     CompositionLocalProvider(
         LocalBricksPhev provides isPhev,
-        LocalBricksLeopard5 provides leopard5,
+        LocalBricksCellDiag provides cellDiag,
         LocalBricksPsi provides psi,
         LocalBrickSkin provides brickSkin,
         LocalGr provides graphitePaletteFor(skin.isGraphite),
@@ -364,7 +364,7 @@ fun BricksHome(
                                 SettingsPanel(
                                     instance = panelBrick,
                                     isPhev = isPhev,
-                                    leopard5 = leopard5,
+                                    cellDiag = cellDiag,
                                     // Read in the panel's preview, so a values update recomposes only it.
                                     values = { shown.value.let { if (it.page == panelSession.page) it.values else emptyMap() } },
                                     deps = deps,
@@ -493,18 +493,18 @@ private fun rememberPageValues(
     pager: PagerState,
     pages: List<BrickPage>,
     isPhev: Boolean,
-    leopard5: Boolean,
+    cellDiag: Boolean,
     sources: BrickExtraSources,
 ): State<PageValues> {
     val out = remember { mutableStateOf(PageValues(-1, emptyMap())) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    LaunchedEffect(state, pager, pages, isPhev, leopard5, sources, lifecycle) {
+    LaunchedEffect(state, pager, pages, isPhev, cellDiag, sources, lifecycle) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             snapshotFlow { pager.currentPage.coerceIn(0, pages.lastIndex) }
                 .distinctUntilChanged()
                 .collectLatest { page ->
                     if (out.value.page != page) out.value = PageValues(page, emptyMap())
-                    brickValuesFlow(state, pageKeys(pages[page], isPhev, leopard5), sources).collect { out.value = PageValues(page, it) }
+                    brickValuesFlow(state, pageKeys(pages[page], isPhev, cellDiag), sources).collect { out.value = PageValues(page, it) }
                 }
         }
     }

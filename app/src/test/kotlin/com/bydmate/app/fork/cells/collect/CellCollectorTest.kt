@@ -1,6 +1,7 @@
 package com.bydmate.app.fork.cells.collect
 
 import android.content.Context
+import android.content.SharedPreferences
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.bydmate.app.data.remote.DiParsData
@@ -104,6 +105,7 @@ class CellCollectorTest {
     private lateinit var db: CellsDatabase
     private lateinit var repo: CellRepository
     private lateinit var settings: CellsSettings
+    private lateinit var prefs: SharedPreferences
     private val live = MutableStateFlow<DiParsData?>(null)
     private val source = FakeSource()
     private val base: DiParsData = DemoCar.snapshot().copy(speed = 0, gear = 1, powerState = 1, chargingStatus = 0)
@@ -122,7 +124,7 @@ class CellCollectorTest {
         db = Room.inMemoryDatabaseBuilder(ctx, CellsDatabase::class.java).allowMainThreadQueries()
             .setQueryExecutor(direct).setTransactionExecutor(direct).build()
         repo = CellRepository(db.dao()) { File("none.db") }
-        val prefs = ctx.getSharedPreferences("cells-collector-test", Context.MODE_PRIVATE)
+        prefs = ctx.getSharedPreferences("cells-collector-test", Context.MODE_PRIVATE)
         prefs.edit().clear().commit()
         settings = CellsSettings(prefs) { WALL0 }
     }
@@ -150,6 +152,12 @@ class CellCollectorTest {
         return c
     }
 
+    /** Sets the (test-only) stored profile and rebuilds settings so its config reflects it — no production setter. */
+    private fun chooseProfile(p: CarProfile) {
+        prefs.edit().putString("car_profile", p.id).commit()
+        settings = CellsSettings(prefs) { WALL0 }
+    }
+
     private fun el(sec: Long) = EL0 + sec * 1000
 
     /** One live sample at [sec] seconds of test time (every sample differs, so the state flow passes it on). */
@@ -165,7 +173,7 @@ class CellCollectorTest {
     }
 
     private fun on() {
-        settings.setProfile(CarProfile.LEOPARD5_318)
+        chooseProfile(CarProfile.LEOPARD5_318)
         settings.setCollect(true)
     }
 
@@ -193,7 +201,7 @@ class CellCollectorTest {
     }
 
     @Test fun `nothing happens with collection off`() = test {
-        settings.setProfile(CarProfile.LEOPARD5_318)
+        chooseProfile(CarProfile.LEOPARD5_318)
         collector()
         for (t in 0L..9L) sample(t)
         assertEquals(0, source.calls)
@@ -435,7 +443,7 @@ class CellCollectorTest {
     }
 
     @Test fun `listens while the window is open even with collection off, stops when closed`() = test {
-        settings.setProfile(CarProfile.LEOPARD5_318)
+        chooseProfile(CarProfile.LEOPARD5_318)
         val c = collector()
         sample(0)
         assertEquals(0, source.calls)
@@ -486,7 +494,7 @@ class CellCollectorTest {
     }
 
     @Test fun `manual snapshot with collection off has unknown rest and lets the listener go`() = test {
-        settings.setProfile(CarProfile.LEOPARD5_318)
+        chooseProfile(CarProfile.LEOPARD5_318)
         val c = collector()
         sample(0)
         val r = c.takeManual() as ManualResult.Stored
@@ -496,7 +504,7 @@ class CellCollectorTest {
     }
 
     @Test fun `manual snapshot without the helper fails at once`() = test {
-        settings.setProfile(CarProfile.LEOPARD5_318)
+        chooseProfile(CarProfile.LEOPARD5_318)
         source.listenReply = SourceReply.HelperMissing
         source.reply = { SourceReply.HelperMissing }
         val c = collector()
@@ -507,7 +515,7 @@ class CellCollectorTest {
     }
 
     @Test fun `manual snapshot gives up after 12 s`() = test {
-        settings.setProfile(CarProfile.LEOPARD5_318)
+        chooseProfile(CarProfile.LEOPARD5_318)
         source.reply = { now -> SourceReply.Ok(pass(now, pagesAt = now - 20_000)) }
         val c = collector()
         assertEquals(ManualResult.Failed(StreamState.CONNECTING), c.takeManual())
@@ -658,7 +666,7 @@ class CellCollectorTest {
     }
 
     @Test fun `switching collection on with the car on is no wake`() = test {
-        settings.setProfile(CarProfile.LEOPARD5_318)
+        chooseProfile(CarProfile.LEOPARD5_318)
         collector()
         for (t in 0L..5L) sample(t)
         settings.setCollect(true)
@@ -669,7 +677,7 @@ class CellCollectorTest {
     }
 
     @Test fun `a manual snapshot with collection off is no anchor`() = test {
-        settings.setProfile(CarProfile.LEOPARD5_318)
+        chooseProfile(CarProfile.LEOPARD5_318)
         val c = collector()
         sample(0)
         val manual = c.takeManual() as ManualResult.Stored

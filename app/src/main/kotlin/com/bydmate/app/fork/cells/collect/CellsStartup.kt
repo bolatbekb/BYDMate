@@ -23,7 +23,7 @@ interface CellsEntryPoint {
     fun settings(): CellsSettings
 }
 
-/** The app start hook of the battery check: the collector stays idle until a car profile is chosen and collection is on. */
+/** The app start hook of the battery check: the collector stays idle until cell collection is on. */
 object CellsStartup {
     private const val TAG = "CellsStartup"
 

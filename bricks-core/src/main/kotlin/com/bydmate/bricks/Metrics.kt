@@ -6,7 +6,7 @@ enum class MetricGroup { BATTERY, RANGE, PHEV, CLIMATE, DRIVE, TYRES, BODY, CABI
 enum class MetricKind { NUMBER, STATE, SPAN, MULTI }
 
 /** EV = shown only when the car is not a PHEV. */
-enum class Availability { ALL, PHEV, EV, LEOPARD5 }
+enum class Availability { ALL, PHEV, EV, CELL_DIAG }
 
 /** The user-enabled function a metric's data depends on; null = polled on every tick. */
 enum class Collect { CELLS, DTC_SCAN }
@@ -98,7 +98,7 @@ object Metrics {
     private val T = MetricGroup.TRIP
     private val P = MetricGroup.PHEV
     private val M = MetricKind.MULTI
-    private val L5 = Availability.LEOPARD5
+    private val DIAG = Availability.CELL_DIAG
     private val RG = MetricGroup.RANGE
     private val D = MetricGroup.DRIVE
     private val Y = MetricGroup.TYRES
@@ -120,8 +120,8 @@ object Metrics {
         m("bat.insulation", B, N),
         m("bat.maxCharge", B, N),
         m("bat.maxDischarge", B, N),
-        m("bat.diagSpread", B, N, false, 0.0, 100.0, L5, Collect.CELLS),
-        m("bat.diagProbes", B, MetricKind.SPAN, false, -20.0, 60.0, L5, Collect.CELLS),
+        m("bat.diagSpread", B, N, false, 0.0, 100.0, DIAG, Collect.CELLS),
+        m("bat.diagProbes", B, MetricKind.SPAN, false, -20.0, 60.0, DIAG, Collect.CELLS),
         m("range.real", RG, N),
         m("range.car", RG, N),
         m("range.consumption", RG, N, false, 0.0, 40.0),
@@ -207,10 +207,10 @@ object Metrics {
 
     fun byKey(key: String): MetricDef? = index[key]
 
-    fun available(def: MetricDef, isPhev: Boolean, leopard5: Boolean): Boolean = when (def.availability) {
+    fun available(def: MetricDef, isPhev: Boolean, cellDiag: Boolean): Boolean = when (def.availability) {
         Availability.ALL -> true
         Availability.PHEV -> isPhev
         Availability.EV -> !isPhev
-        Availability.LEOPARD5 -> leopard5
+        Availability.CELL_DIAG -> cellDiag
     }
 }

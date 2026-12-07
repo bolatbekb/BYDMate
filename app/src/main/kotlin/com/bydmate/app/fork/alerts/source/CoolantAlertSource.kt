@@ -14,8 +14,9 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.scan
 
 /**
- * Engine coolant temperature, Leopard 5 only. When the car is not one the temperature flow is never
- * collected (so the shared poll stays off), the source is silent and reports itself unavailable.
+ * Engine coolant temperature, where the frontier resolver finds the signal (not every car has it). When it is
+ * unsupported the temperature flow is never collected (so the shared poll stays off), the source is silent and
+ * reports itself unavailable.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class CoolantAlertSource(

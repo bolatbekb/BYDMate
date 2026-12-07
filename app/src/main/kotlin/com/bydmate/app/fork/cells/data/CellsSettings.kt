@@ -33,8 +33,6 @@ class CellsSettings(
         get() = prefs.getLong(KEY_CLEARED, 0L)
         set(v) { prefs.edit().putLong(KEY_CLEARED, v).apply() }
 
-    fun setProfile(p: CarProfile) = write { putString(KEY_PROFILE, p.id) }
-
     fun setCollect(on: Boolean) = write {
         putBoolean(KEY_COLLECT, on)
         if (!on) putLong(KEY_CLEARED, clock())

@@ -62,7 +62,7 @@ class MetricSourcesTest {
 
     @Test fun graphableReadFromLiveAlone() {
         val live = DemoCar.snapshot(now).copy(chargingStatus = 2, batteryPowerW = -50_000.0)
-        Metrics.ALL.filter { it.graphable && Metrics.available(it, isPhev = true, leopard5 = true) }.forEach {
+        Metrics.ALL.filter { it.graphable && Metrics.available(it, isPhev = true, cellDiag = true) }.forEach {
             val i = BrickInputs(DashboardUiState(), live, null, null, null, now)
             assertNotNull(it.key, MetricSources.read(it.key, i))
         }

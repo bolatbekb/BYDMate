@@ -63,10 +63,10 @@ internal fun PanelFrame(
     below: @Composable ColumnScope.(PanelSplit) -> Unit,
 ) {
     val isPhev = LocalBricksPhev.current
-    val leopard5 = LocalBricksLeopard5.current
+    val cellDiag = LocalBricksCellDiag.current
     val s = instance.settings
     val size = sizeOf(instance.rect) ?: BrickSize.M
-    val enabled = remember(s, spec, isPhev, leopard5) { enabledKeys(s, spec, isPhev, leopard5) }
+    val enabled = remember(s, spec, isPhev, cellDiag) { enabledKeys(s, spec, isPhev, cellDiag) }
     val shown = remember(enabled, s.hero, show.cells) {
         val hero = s.hero?.takeIf { it in enabled }
         (listOfNotNull(hero) + enabled.filter { it != hero }).take(show.cells)

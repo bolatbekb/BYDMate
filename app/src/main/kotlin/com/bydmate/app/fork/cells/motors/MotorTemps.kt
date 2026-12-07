@@ -99,19 +99,19 @@ class DemoMotorTempsReader(private val live: StateFlow<DiParsData?>) : MotorTemp
 }
 
 /**
- * The «Моторы» card: the temperatures always from [temps] (the one source, a dash while unread). On the Leopard 5
- * every rpm is a magnitude, with the electric motors denoised so the at-rest dither (±1) reads 0 ([denoiseMotorRpm]):
+ * The «Моторы» card: the temperatures always from [temps] (the one source, a dash while unread). When the _DM40
+ * frame resolved every rpm is a magnitude, with the electric motors denoised so the at-rest dither (±1) reads 0 ([denoiseMotorRpm]):
  * there the front motor turns negative forward and the rear negative in reverse (drive log 2026-11-23); the sign
  * says nothing to the driver (owner, 2026-11-23). Other cars keep their rpm as the author shows it.
  */
-internal fun applyMotorsCard(state: TechPanelUiState, temps: MotorTemps?, leopard5: Boolean): TechPanelUiState {
+internal fun applyMotorsCard(state: TechPanelUiState, temps: MotorTemps?, dm40Resolved: Boolean): TechPanelUiState {
     val withTemps = state.copy(
         inverterTempFront = temps?.inverterFront,
         motorTempFront = temps?.motorFront,
         inverterTempRear = temps?.inverterRear,
         motorTempRear = temps?.motorRear,
     )
-    if (!leopard5) return withTemps
+    if (!dm40Resolved) return withTemps
     return withTemps.copy(
         motorRpmFront = denoiseMotorRpm(state.motorRpmFront),
         motorRpmRear = denoiseMotorRpm(state.motorRpmRear),

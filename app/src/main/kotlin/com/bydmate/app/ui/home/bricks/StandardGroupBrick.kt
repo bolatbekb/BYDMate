@@ -162,10 +162,10 @@ fun StandardGroupBrick(instance: BrickInstance, spec: BrickTypeSpec, values: Map
 @Composable
 internal fun GroupBody(instance: BrickInstance, spec: BrickTypeSpec, values: Map<String, MetricValue?>) {
     val isPhev = LocalBricksPhev.current
-    val leopard5 = LocalBricksLeopard5.current
+    val cellDiag = LocalBricksCellDiag.current
     val s = instance.settings
     val size = sizeOf(instance.rect) ?: BrickSize.M
-    val enabled = remember(s, spec, isPhev, leopard5) { enabledKeys(s, spec, isPhev, leopard5) }
+    val enabled = remember(s, spec, isPhev, cellDiag) { enabledKeys(s, spec, isPhev, cellDiag) }
     // A temperature sensor whose fid returned a sentinel (so its value is null) is hidden, not shown as «—».
     val shownKeys = enabled.filter { it == s.hero || tempKindOf(it) == null || values[it] != null }
     // One ticker for every graph of the brick (strip and cells), only when the brick draws a graph.

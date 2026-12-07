@@ -39,7 +39,7 @@ private data class AutoStop(val reason: CellsError?, val armed: Boolean, val col
 
 /**
  * Takes the cell snapshots: driven by the live samples, decided by [CellSchedule], stored through
- * [CellRepository] with their passport. Idle unless a car profile is chosen and collection is on and
+ * [CellRepository] with their passport. Idle unless cell collection is on and
  * the car is on, or the battery-check window is open. Never throws out of a step; only
  * cancellation passes. All state is touched under [lock].
  */

@@ -16,8 +16,8 @@ class CatalogTest {
     @Test fun defaultsAreSubsetOfMetrics() = BrickTypes.ALL.forEach { assertTrue(it.metrics.containsAll(it.defaults)) }
 
     @Test fun phevHiddenOnEv() {
-        assertFalse(Metrics.available(Metrics.byKey("phev.fuel")!!, isPhev = false, leopard5 = false))
-        assertTrue(Metrics.available(Metrics.byKey("phev.fuel")!!, isPhev = true, leopard5 = false))
+        assertFalse(Metrics.available(Metrics.byKey("phev.fuel")!!, isPhev = false, cellDiag = false))
+        assertTrue(Metrics.available(Metrics.byKey("phev.fuel")!!, isPhev = true, cellDiag = false))
     }
 
     @Test fun viewsFollowKind() {
@@ -94,13 +94,13 @@ class CatalogTest {
             "cabin", "health", "messages", "climateKeys", "trip", "period", "clock", "weather", "navigator", "player", "photos", "buttons", "single"), Catalog.types(true).map { it.id })
     }
 
-    @Test fun evOnlyAndLeopard5() {
+    @Test fun evOnlyAndCellDiag() {
         val cost = Metrics.byKey("trip.cost")!!
-        assertTrue(Metrics.available(cost, isPhev = false, leopard5 = false))
-        assertFalse(Metrics.available(cost, isPhev = true, leopard5 = false))
+        assertTrue(Metrics.available(cost, isPhev = false, cellDiag = false))
+        assertFalse(Metrics.available(cost, isPhev = true, cellDiag = false))
         val diag = Metrics.byKey("bat.diagSpread")!!
-        assertFalse(Metrics.available(diag, isPhev = false, leopard5 = false))
-        assertTrue(Metrics.available(diag, isPhev = true, leopard5 = true))
+        assertFalse(Metrics.available(diag, isPhev = false, cellDiag = false))
+        assertTrue(Metrics.available(diag, isPhev = true, cellDiag = true))
     }
 
     @Test fun collectedPinned() = assertEquals(

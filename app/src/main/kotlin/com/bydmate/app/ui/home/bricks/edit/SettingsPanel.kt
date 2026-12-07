@@ -86,7 +86,7 @@ private val ROW_KEY = 44.dp
 internal fun SettingsPanel(
     instance: BrickInstance,
     isPhev: Boolean,
-    leopard5: Boolean,
+    cellDiag: Boolean,
     values: () -> Map<String, MetricValue?>,
     deps: BrickDeps,
     cell: CellSize,
@@ -118,13 +118,13 @@ internal fun SettingsPanel(
                     item(key = "design") { DesignField(instance, spec, onDesign) }
                 }
                 when {
-                    instance.typeId == BrickTypes.SINGLE -> singleMetricItems(instance, isPhev, leopard5, size, onChange)
+                    instance.typeId == BrickTypes.SINGLE -> singleMetricItems(instance, isPhev, cellDiag, size, onChange)
                     instance.typeId == BrickTypes.BUTTONS -> buttonsItems(instance, deps, size, onChange)
                     instance.typeId == BrickTypes.CLOCK -> clockItems(instance, onChange)
                     instance.typeId == BrickTypes.WEATHER -> weatherItems(instance, onChange)
                     instance.typeId == BrickTypes.PHOTOS -> photoItems(instance, others, onChange)
                     spec != null && spec.metrics.isNotEmpty() ->
-                        groupMetricItems(instance, spec, isPhev, leopard5, size, onChange)
+                        groupMetricItems(instance, spec, isPhev, cellDiag, size, onChange)
                 }
             }
             Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.End) {

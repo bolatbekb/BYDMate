@@ -24,8 +24,8 @@ class MotorTempsViewModel @Inject constructor(
     manager: FrontierResolverManager,
     source: MotorTempsSource,
 ) : ViewModel() {
-    /** The _DM40 frame (Leopard 5): its card shows rpm as magnitudes ([applyMotorsCard]). */
-    val leopard5: StateFlow<Boolean> = manager.resolved
+    /** Whether the _DM40 motor-temp frame resolved; its card then shows rpm as magnitudes ([applyMotorsCard]). */
+    val dm40Resolved: StateFlow<Boolean> = manager.resolved
         .map { r -> FrontierRegistry.MOTOR_SIGNALS.any { r[it] is Resolution.Accepted } }
         .distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
@@ -37,7 +37,7 @@ class MotorTempsViewModel @Inject constructor(
 /** The «Моторы» card's state: temperatures from the one source, rpm by [applyMotorsCard]. */
 @Composable
 fun motorsCardState(state: TechPanelUiState, vm: MotorTempsViewModel = hiltViewModel()): TechPanelUiState {
-    val leopard5 by vm.leopard5.collectAsStateWithLifecycle()
+    val dm40Resolved by vm.dm40Resolved.collectAsStateWithLifecycle()
     val temps by vm.temps.collectAsStateWithLifecycle()
-    return applyMotorsCard(state, temps, leopard5)
+    return applyMotorsCard(state, temps, dm40Resolved)
 }

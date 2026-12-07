@@ -267,10 +267,10 @@ fun bricksExtraSources(context: Context, range: HomeRangeViewModel): BrickExtraS
 }
 
 /** Whether the cell-diagnostics metrics are offered now: cell collection is on (the model no longer gates it). */
-fun bricksLeopard5Now(context: Context): Boolean = entryPoint(context).cellsSettings().config.value.collect
+fun bricksCellDiagNow(context: Context): Boolean = entryPoint(context).cellsSettings().config.value.collect
 
-/** Whether the cell-diagnostics metrics are offered (cell collection on). The name is kept for the bricks catalog flag. */
-fun bricksLeopard5(context: Context): Flow<Boolean> =
+/** Whether the cell-diagnostics metrics are offered: cell collection on. */
+fun bricksCellDiag(context: Context): Flow<Boolean> =
     entryPoint(context).cellsSettings().config.map { it.collect }.distinctUntilChanged()
 
 /** Whether tyre pressure is shown in psi (the app's unit setting); bar otherwise. */

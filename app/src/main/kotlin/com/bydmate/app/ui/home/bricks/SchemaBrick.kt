@@ -83,9 +83,9 @@ fun SchemaBrick(instance: BrickInstance, spec: BrickTypeSpec, values: Map<String
         return
     }
     val isPhev = LocalBricksPhev.current
-    val leopard5 = LocalBricksLeopard5.current
+    val cellDiag = LocalBricksCellDiag.current
     val s = instance.settings
-    val enabled = remember(s, spec, isPhev, leopard5) { enabledKeys(s, spec, isPhev, leopard5).toSet() }
+    val enabled = remember(s, spec, isPhev, cellDiag) { enabledKeys(s, spec, isPhev, cellDiag).toSet() }
     val shown = remember(values, enabled) { values.filterKeys { it in enabled } }
     // «Статус» and «Число+сегменты» draw their own header and padding, so they take the whole card.
     if (forkTyres && !gridTyres) {

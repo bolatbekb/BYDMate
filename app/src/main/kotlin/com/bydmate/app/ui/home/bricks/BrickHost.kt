@@ -41,9 +41,9 @@ data class BrickDeps(
 )
 
 /** Every metric the visible bricks of [page] show: the one subscription of the current page. */
-internal fun pageKeys(page: BrickPage?, isPhev: Boolean, leopard5: Boolean): Set<String> =
+internal fun pageKeys(page: BrickPage?, isPhev: Boolean, cellDiag: Boolean): Set<String> =
     (page?.let { visibleBricks(it, isPhev) }).orEmpty()
-        .flatMap { b -> BrickTypes.byId(b.typeId)?.let { enabledKeys(b.settings, it, isPhev, leopard5) }.orEmpty() }
+        .flatMap { b -> BrickTypes.byId(b.typeId)?.let { enabledKeys(b.settings, it, isPhev, cellDiag) }.orEmpty() }
         .toSet()
 
 /** How a brick type is drawn: the metric groups, the panels, the schemas and the bricks with their own design. */

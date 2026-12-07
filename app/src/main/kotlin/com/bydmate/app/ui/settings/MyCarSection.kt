@@ -24,8 +24,8 @@ import com.bydmate.app.ui.skin.RoundedCornerShape
 import com.bydmate.app.ui.theme.CardSurfaceElevated
 
 /**
- * Settings › «Мой автомобиль»: name, auto-detected drive type (read-only), car model (for the
- * Leopard-5 temperatures), battery size and — for a hybrid — tank size and, with a tank size, the tank curve;
+ * Settings › «Мой автомобиль»: name, auto-detected drive type (read-only), battery size and — for a hybrid —
+ * tank size and, with a tank size, the tank curve;
  * below it the range forecast comparison (Variant A / Variant B / the car).
  * Writes the same keys the other screens use; the drive type is never set here. fork-local.
  */

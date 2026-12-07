@@ -58,8 +58,8 @@ fun SingleValueBrick(instance: BrickInstance, values: Map<String, MetricValue?>)
     val isPhev = LocalBricksPhev.current
     val s = instance.settings
     val key = s.metrics.firstOrNull()
-    val leopard5 = LocalBricksLeopard5.current
-    val def = key?.let(Metrics::byKey)?.takeIf { Metrics.available(it, isPhev, leopard5) }
+    val cellDiag = LocalBricksCellDiag.current
+    val def = key?.let(Metrics::byKey)?.takeIf { Metrics.available(it, isPhev, cellDiag) }
     val size = sizeOf(instance.rect) ?: BrickSize.M
     val label = s.title ?: stringResource(if (def != null) metricLabelRes(def.key) else R.string.bricks_title_single)
     BrickCard {
