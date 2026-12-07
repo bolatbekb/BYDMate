@@ -364,4 +364,15 @@
     <string name="bricks_tyre_fr_s">ПП</string>
     <string name="bricks_tyre_rl_s">ЗЛ</string>
     <string name="bricks_tyre_rr_s">ЗП</string>
+    <string name="bricks_template_mine">Мои шаблоны</string>
+    <string name="bricks_template_mine_empty">Пока нет: сохраните эту страницу кнопкой ниже</string>
+    <string name="bricks_template_save_page">Сохранить эту страницу</string>
+    <string name="bricks_template_save">Сохранить</string>
+    <string name="bricks_template_my_n">Моя страница %1$d</string>
+    <string name="bricks_template_name">Название</string>
+    <string name="bricks_template_delete">Удалить</string>
+    <string name="bricks_template_delete_confirm">Удалить этот шаблон? Страницы, где он уже стоит, не изменятся.</string>
+    <string name="bricks_template_full">Не больше %1$d своих шаблонов: удалите один</string>
+    <string name="bricks_template_empty_page">Страница пуста — сохранять нечего</string>
+    <string name="bricks_template_saved">Шаблон сохранён</string>
 </resources>

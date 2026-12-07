@@ -364,4 +364,15 @@
     <string name="bricks_tyre_fr_s">FR</string>
     <string name="bricks_tyre_rl_s">RL</string>
     <string name="bricks_tyre_rr_s">RR</string>
+    <string name="bricks_template_mine">My templates</string>
+    <string name="bricks_template_mine_empty">None yet: save this page with the button below</string>
+    <string name="bricks_template_save_page">Save this page</string>
+    <string name="bricks_template_save">Save</string>
+    <string name="bricks_template_my_n">My page %1$d</string>
+    <string name="bricks_template_name">Name</string>
+    <string name="bricks_template_delete">Delete</string>
+    <string name="bricks_template_delete_confirm">Delete this template? Pages already using it stay as they are.</string>
+    <string name="bricks_template_full">At most %1$d templates of your own: delete one</string>
+    <string name="bricks_template_empty_page">The page is empty — nothing to save</string>
+    <string name="bricks_template_saved">Template saved</string>
 </resources>

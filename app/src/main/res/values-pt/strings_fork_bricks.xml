@@ -364,4 +364,15 @@
     <string name="bricks_tyre_fr_s">DD</string>
     <string name="bricks_tyre_rl_s">TE</string>
     <string name="bricks_tyre_rr_s">TD</string>
+    <string name="bricks_template_mine">Meus modelos</string>
+    <string name="bricks_template_mine_empty">Nenhum ainda: salve esta página com o botão abaixo</string>
+    <string name="bricks_template_save_page">Salvar esta página</string>
+    <string name="bricks_template_save">Salvar</string>
+    <string name="bricks_template_my_n">Minha página %1$d</string>
+    <string name="bricks_template_name">Nome</string>
+    <string name="bricks_template_delete">Excluir</string>
+    <string name="bricks_template_delete_confirm">Excluir este modelo? As páginas que já o usam não mudam.</string>
+    <string name="bricks_template_full">No máximo %1$d modelos próprios: exclua um</string>
+    <string name="bricks_template_empty_page">A página está vazia — nada a salvar</string>
+    <string name="bricks_template_saved">Modelo salvo</string>
 </resources>

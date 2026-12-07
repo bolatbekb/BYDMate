@@ -58,6 +58,8 @@ import com.bydmate.bricks.CatalogEntry
 import com.bydmate.bricks.CellRect
 import com.bydmate.bricks.EditOps
 import com.bydmate.bricks.Gaps
+import com.bydmate.bricks.PageTemplate
+import com.bydmate.bricks.PageTemplates
 import com.bydmate.bricks.Pages
 import com.bydmate.app.ui.home.bricks.edit.EditGrid
 import com.bydmate.app.ui.home.bricks.edit.SETTINGS_MIN_W
@@ -73,6 +75,7 @@ import com.bydmate.app.data.nativestack.VehicleKind
 import com.bydmate.app.fork.bricks.BrickHistory
 import com.bydmate.app.fork.bricks.BrickLayoutStore
 import com.bydmate.app.fork.bricks.BricksHomeSettings
+import com.bydmate.app.fork.bricks.visibleBricks
 import com.bydmate.app.fork.bricks.brickValuesFlow
 import com.bydmate.app.fork.bricks.data.BrickExtraSources
 import com.bydmate.app.fork.bricks.data.bricksData
@@ -151,6 +154,8 @@ fun BricksHome(
         BrickLayoutStore(context.getSharedPreferences(BrickLayoutStore.PREFS_NAME, Context.MODE_PRIVATE))
     }
     var saved by remember(isPhev) { mutableStateOf(store.load(isPhev)) }
+    // The owner's page templates ([PageTemplates]); saved at once to the layout's prefs (so a backup carries them).
+    var mine by remember(store) { mutableStateOf(store.loadTemplates()) }
     // The edit session (null: not editing); while it runs, the home shows its layout.
     var session by remember { mutableStateOf<EditSession?>(null) }
     val layout = session?.current ?: saved
@@ -402,6 +407,7 @@ fun BricksHome(
                     isPhev = isPhev,
                     catalog = catalog,
                     templates = templates,
+                    mine = mine,
                     values = shown,
                     deps = deps,
                     onSession = { session = it },
@@ -409,6 +415,16 @@ fun BricksHome(
                     onAsk = { ask = it },
                     onCloseCatalog = { catalog = null },
                     onCloseTemplates = { templates = false },
+                    onSaveTemplate = { name ->
+                        val pg = session?.let { it.current.pages.getOrNull(it.page) }
+                        val next = pg?.let { PageTemplates.add(mine, name, it) }
+                        if (next != null) { mine = next; store.saveTemplates(next); showHint(R.string.bricks_template_saved) }
+                    },
+                    onDeleteTemplate = { t ->
+                        val next = mine.filterNot { it === t }
+                        mine = next
+                        store.saveTemplates(next)
+                    },
                 )
             }
             ask?.let { a -> if (overSession != null) ConfirmCard(a) { ask = null } }
@@ -425,12 +441,13 @@ private class CatalogFor(val area: CellRect?)
  * [onHint]; a template asks first ([onAsk]) and then replaces the page or the whole layout.
  */
 @Composable
-@Suppress("LongParameterList") // the session and what is open, what the catalog draws with, five callbacks
+@Suppress("LongParameterList") // the session and what is open, the owner's templates, the catalog's data, callbacks
 private fun EditOverlays(
     session: EditSession,
     isPhev: Boolean,
     catalog: CatalogFor?,
     templates: Boolean,
+    mine: List<PageTemplate>,
     values: State<PageValues>,
     deps: BrickDeps,
     onSession: (EditSession) -> Unit,
@@ -438,6 +455,8 @@ private fun EditOverlays(
     onAsk: (EditAsk) -> Unit,
     onCloseCatalog: () -> Unit,
     onCloseTemplates: () -> Unit,
+    onSaveTemplate: (name: String) -> Unit,
+    onDeleteTemplate: (PageTemplate) -> Unit,
 ) {
     val page = session.current.pages.getOrNull(session.page) ?: return
     if (catalog != null) {
@@ -460,21 +479,38 @@ private fun EditOverlays(
         }, onClose = onCloseCatalog)
     }
     if (templates) {
-        TemplatesSheet(isPhev, onPick = { template, whole ->
-            onAsk(
-                EditAsk(
-                    R.string.bricks_edit_template_confirm,
-                    no = R.string.bricks_edit_cancel, yes = R.string.bricks_edit_replace,
-                    onNo = {},
-                    onYes = {
-                        val next = session.apply(Pages.applyTemplate(session.current, session.page, template, whole))
-                        // After the whole layout the page may be past the template's last one.
-                        onSession(next.onPage(next.page))
-                        onCloseTemplates()
-                    },
-                ),
-            )
-        }, onClose = onCloseTemplates)
+        TemplatesSheet(
+            isPhev = isPhev,
+            mine = mine,
+            pageHasBricks = visibleBricks(page, isPhev).isNotEmpty(),
+            onPick = { template, whole ->
+                onAsk(
+                    EditAsk(
+                        R.string.bricks_edit_template_confirm,
+                        no = R.string.bricks_edit_cancel, yes = R.string.bricks_edit_replace,
+                        onNo = {},
+                        onYes = {
+                            val next = session.apply(Pages.applyTemplate(session.current, session.page, template, whole))
+                            // After the whole layout the page may be past the template's last one.
+                            onSession(next.onPage(next.page))
+                            onCloseTemplates()
+                        },
+                    ),
+                )
+            },
+            onSave = onSaveTemplate,
+            onDelete = { t ->
+                onAsk(
+                    EditAsk(
+                        R.string.bricks_template_delete_confirm,
+                        no = R.string.bricks_edit_cancel, yes = R.string.bricks_template_delete,
+                        onNo = {},
+                        onYes = { onDeleteTemplate(t) },
+                    ),
+                )
+            },
+            onClose = onCloseTemplates,
+        )
     }
 }
 

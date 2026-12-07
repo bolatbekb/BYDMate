@@ -364,4 +364,15 @@
     <string name="bricks_tyre_fr_s">右前</string>
     <string name="bricks_tyre_rl_s">左后</string>
     <string name="bricks_tyre_rr_s">右后</string>
+    <string name="bricks_template_mine">我的模板</string>
+    <string name="bricks_template_mine_empty">暂无：用下方按钮保存此页</string>
+    <string name="bricks_template_save_page">保存此页</string>
+    <string name="bricks_template_save">保存</string>
+    <string name="bricks_template_my_n">我的页面 %1$d</string>
+    <string name="bricks_template_name">名称</string>
+    <string name="bricks_template_delete">删除</string>
+    <string name="bricks_template_delete_confirm">删除此模板？已使用它的页面不会改变。</string>
+    <string name="bricks_template_full">自定义模板最多 %1$d 个：请删除一个</string>
+    <string name="bricks_template_empty_page">页面为空，无可保存</string>
+    <string name="bricks_template_saved">模板已保存</string>
 </resources>

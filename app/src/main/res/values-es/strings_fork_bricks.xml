@@ -364,4 +364,15 @@
     <string name="bricks_tyre_fr_s">DD</string>
     <string name="bricks_tyre_rl_s">TI</string>
     <string name="bricks_tyre_rr_s">TD</string>
+    <string name="bricks_template_mine">Mis plantillas</string>
+    <string name="bricks_template_mine_empty">Aún no hay: guarda esta página con el botón de abajo</string>
+    <string name="bricks_template_save_page">Guardar esta página</string>
+    <string name="bricks_template_save">Guardar</string>
+    <string name="bricks_template_my_n">Mi página %1$d</string>
+    <string name="bricks_template_name">Nombre</string>
+    <string name="bricks_template_delete">Eliminar</string>
+    <string name="bricks_template_delete_confirm">¿Eliminar esta plantilla? Las páginas que ya la usan no cambian.</string>
+    <string name="bricks_template_full">Como máximo %1$d plantillas propias: elimina una</string>
+    <string name="bricks_template_empty_page">La página está vacía: no hay nada que guardar</string>
+    <string name="bricks_template_saved">Plantilla guardada</string>
 </resources>

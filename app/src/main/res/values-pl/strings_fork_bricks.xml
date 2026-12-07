@@ -364,4 +364,15 @@
     <string name="bricks_tyre_fr_s">PP</string>
     <string name="bricks_tyre_rl_s">TL</string>
     <string name="bricks_tyre_rr_s">TP</string>
+    <string name="bricks_template_mine">Moje szablony</string>
+    <string name="bricks_template_mine_empty">Jeszcze brak: zapisz tę stronę przyciskiem poniżej</string>
+    <string name="bricks_template_save_page">Zapisz tę stronę</string>
+    <string name="bricks_template_save">Zapisz</string>
+    <string name="bricks_template_my_n">Moja strona %1$d</string>
+    <string name="bricks_template_name">Nazwa</string>
+    <string name="bricks_template_delete">Usuń</string>
+    <string name="bricks_template_delete_confirm">Usunąć ten szablon? Strony, które go już używają, się nie zmienią.</string>
+    <string name="bricks_template_full">Najwyżej %1$d własnych szablonów: usuń jeden</string>
+    <string name="bricks_template_empty_page">Strona jest pusta — nie ma czego zapisać</string>
+    <string name="bricks_template_saved">Szablon zapisany</string>
 </resources>
