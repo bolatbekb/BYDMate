@@ -81,7 +81,6 @@ fun GraphiteHome(
     val alerts by alertsVm.active.collectAsStateWithLifecycle()
     val energy by vm.energy.collectAsStateWithLifecycle()
     val trip by vm.trip.collectAsStateWithLifecycle()
-    val soh by vm.sohPercent.collectAsStateWithLifecycle()
     val pm25 by vm.pm25.collectAsStateWithLifecycle()
     val lang = rememberGrLang()
     // The week chart's day labels are built in the view model, in this language.
@@ -90,9 +89,6 @@ fun GraphiteHome(
     val online = rememberOnline()
     val tankL by rng.tankL.collectAsStateWithLifecycle()
     val tankCurve by rng.tankCurve.collectAsStateWithLifecycle()
-    val capacityKwh by rng.capacityKwh.collectAsStateWithLifecycle()
-    val consumption by rng.consumption.collectAsStateWithLifecycle()
-    val batteryReserve by rng.reservePct.collectAsStateWithLifecycle()
 
     CompositionLocalProvider(
         LocalGr provides GraphiteLookState.scheme.palette,
@@ -118,7 +114,7 @@ fun GraphiteHome(
                     @Composable
                     fun TopCard(card: SideCard, modifier: Modifier) = when (card) {
                         SideCard.RANGE ->
-                            RangeCard(data, soh, tankL, capacityKwh, consumption, batteryReserve, compact = pmSides != null, modifier = modifier, tankCurve = tankCurve)
+                            RangeCard(data, tankL, compact = pmSides != null, modifier = modifier, tankCurve = tankCurve)
                         SideCard.MEDIA -> MediaCard(music, controls, compact = pmSides != null, modifier)
                     }
                     Column(Modifier.width(px(SIDE_COLUMN)).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(px(20))) {

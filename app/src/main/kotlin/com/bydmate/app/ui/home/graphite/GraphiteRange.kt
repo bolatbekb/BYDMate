@@ -41,11 +41,6 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import com.bydmate.app.R
-import com.bydmate.app.fork.range.ConsumptionModel
-import com.bydmate.app.fork.range.RealRangePredictor
-import com.bydmate.app.fork.range.chargeMinutesToFull
-import com.bydmate.app.fork.range.energyFromSocKwh
-import com.bydmate.app.fork.range.usableCapacityKwh
 import com.bydmate.app.ui.home.HomeData
 import com.bydmate.app.ui.home.common.LocalMockupExtra
 import com.bydmate.app.ui.home.common.fs
@@ -54,6 +49,7 @@ import com.bydmate.bricks.TankCurve
 import com.bydmate.bricks.tankApproxMark
 import kotlin.math.PI
 import kotlin.math.cos
+import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /* ---------------------------------------------------------------- «Общий запас хода» */
@@ -61,11 +57,7 @@ import kotlin.math.sin
 @Composable
 fun RangeCard(
     data: HomeData,
-    sohPercent: Float?,
     tankL: Double?,
-    capacityKwh: Double?,
-    consumption: ConsumptionModel,
-    floorSoc: Int,
     compact: Boolean,
     modifier: Modifier,
     tankCurve: TankCurve? = null,
@@ -74,11 +66,6 @@ fun RangeCard(
     val lang = LocalGrLang.current
     val w = lang.words
     val total = data.totalRangeKm?.takeIf { it > 0 }
-    val real = RealRangePredictor.compute(
-        consumption, data.socPercent, data.fuelPercent,
-        usableCapacityKwh(capacityKwh, sohPercent?.toDouble()), tankL,
-        data.evRangeKm, data.fuelRangeKm, floorSoc,
-    )
     // Compact: the card is 76 shorter (the PM2.5 line below); only the gaps shrink.
     val g = (if (compact) RangeGaps.Compact else RangeGaps.Regular).stretched(LocalMockupExtra.current)
     CardBody(modifier, bottom = g.bottom) {
@@ -92,8 +79,8 @@ fun RangeCard(
         }
         // Our forecast is the big number; the car's own figure sits beside it, smaller and dimmer.
         // No forecast yet → the car's number is the big one and there is no second line.
-        val main = real.totalKm ?: total
-        val carSide = total.takeIf { real.totalKm != null }
+        val main = data.forecastTotalRangeKm ?: total
+        val carSide = total.takeIf { data.forecastTotalRangeKm != null }
         Row(Modifier.padding(top = px(g.number)).height(px(148))) {
             Text(
                 main?.let { grInt(it, lang) } ?: "—", maxLines = 1, softWrap = false,
@@ -125,10 +112,10 @@ fun RangeCard(
                 Modifier.weight(1f), R.drawable.gr_ic_battery, R.drawable.gr_ic_bolt, stringResource(R.string.home_gr_battery),
                 data.socPercent,
                 p.electric,
-                kmLine(real.evKm ?: data.evRangeKm, energyFromSocKwh(data.socPercent, capacityKwh, sohPercent?.toDouble())?.let { "($it ${w.kwh})" }, lang),
+                kmLine(data.forecastEvRangeKm ?: data.evRangeKm, data.heldKwh?.let { "(${it.roundToInt()} ${w.kwh})" }, lang),
                 shimmer = data.chargingStatus == 2,
                 rpmSlot = rpmSlot,
-                carLine = carLine(data.evRangeKm, real.evKm, lang),
+                carLine = carLine(data.evRangeKm, data.forecastEvRangeKm, lang),
             )
             Box(Modifier.width(px(26)))
             Box(Modifier.width(px(1)).fillMaxHeight().background(p.divider))
@@ -138,7 +125,7 @@ fun RangeCard(
                 data.fuelPercent,
                 p.fuel,
                 kmLine(
-                    real.fuelKm ?: data.fuelRangeKm,
+                    data.forecastFuelRangeKm ?: data.fuelRangeKm,
                     data.fuelPercent?.let { pct ->
                         // «≈» while the tank curve is not confident at this level (or there is none yet)
                         litresFromPercent(pct, tankL, tankCurve)?.let { "(${tankApproxMark(pct, tankL, tankCurve)}$it ${w.litre})" }
@@ -147,10 +134,10 @@ fun RangeCard(
                 ),
                 rpm = data.engineRpm,
                 rpmSlot = rpmSlot,
-                carLine = carLine(data.fuelRangeKm, real.fuelKm, lang),
+                carLine = carLine(data.fuelRangeKm, data.forecastFuelRangeKm, lang),
             )
         }
-        RangeFooter(data, sohPercent, capacityKwh, g.footerPad, Modifier.padding(top = px(g.footer)))
+        RangeFooter(data, g.footerPad, Modifier.padding(top = px(g.footer)))
     }
 }
 
@@ -351,18 +338,15 @@ private const val SHIMMER_MS = 2_400
 private const val RPM_LINE_H = 19f * 1.2f
 
 @Composable
-private fun RangeFooter(data: HomeData, sohPercent: Float?, capacityKwh: Double?, padV: Int, modifier: Modifier) {
+private fun RangeFooter(data: HomeData, padV: Int, modifier: Modifier) {
     val p = LocalGr.current
     val lang = LocalGrLang.current
-    val eta = chargeMinutesToFull(
-        data.chargingStatus == 2, data.socPercent, data.liveCapacityKwh ?: capacityKwh, data.batteryPowerKw ?: data.powerKw,
-        sohPercent?.toDouble(),
-    )
+    val eta = data.chargeEtaMin
     val volts = stringResource(R.string.home_gr_footer_12v) + " "
     val insulation = stringResource(R.string.home_gr_footer_insulation) + " "
     val toFull = stringResource(R.string.home_gr_footer_to_full) + " "
     val cells = buildList<Triple<Int, String, String>> {
-        sohPercent?.takeIf { it.isFinite() }?.let { add(Triple(R.drawable.gr_ic_battery, "SOH ", sohText(it))) }
+        data.sohPercent?.takeIf { it.isFinite() }?.let { add(Triple(R.drawable.gr_ic_battery, "SOH ", sohText(it))) }
         data.voltage12v?.takeIf { it.isFinite() }?.let { add(Triple(R.drawable.gr_ic_bolt, volts, voltageText(it, lang))) }
         data.insulationKohm?.let { add(Triple(R.drawable.gr_ic_power, insulation, insulationText(it, lang))) }
         if (eta != null) add(Triple(R.drawable.gr_ic_plug, toFull, grDuration(eta, lang)))
