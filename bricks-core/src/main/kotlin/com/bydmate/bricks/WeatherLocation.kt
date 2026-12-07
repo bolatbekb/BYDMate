@@ -17,6 +17,14 @@ fun WeatherLocationSetting.query(): WeatherQuery =
 fun WeatherLocationSetting.fixFor(fix: Pair<Double, Double>?): Pair<Double, Double>? =
     if (mode == WeatherMode.GPS) fix else null
 
+/** A city from saved text parts: null if a part is missing, blank, not a number, or out of range. */
+fun cityOf(name: String?, lat: String?, lon: String?): WeatherCity? {
+    val n = name?.takeIf { it.isNotBlank() } ?: return null
+    val la = lat?.toDoubleOrNull() ?: return null
+    val lo = lon?.toDoubleOrNull() ?: return null
+    return if (validPlace(la, lo)) WeatherCity(n, la, lo) else null
+}
+
 /** Migration seed: a saved city becomes CITY mode, nothing becomes GPS. */
 fun seedLocation(savedCity: WeatherCity?): WeatherLocationSetting =
     if (savedCity != null) WeatherLocationSetting(WeatherMode.CITY, savedCity)

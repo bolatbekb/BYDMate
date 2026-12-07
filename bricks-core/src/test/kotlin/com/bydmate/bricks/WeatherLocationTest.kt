@@ -35,6 +35,14 @@ class WeatherLocationTest {
         assertEquals(city, WeatherLocationCodec.decode(WeatherLocationCodec.encode(city)))
     }
 
+    @Test fun cityOfParsesOrNull() {
+        assertEquals(kazan, cityOf("Казань", "55.79", "49.12"))
+        assertNull(cityOf(null, "55.79", "49.12"))
+        assertNull(cityOf(" ", "55.79", "49.12"))
+        assertNull(cityOf("X", "nope", "49.12"))
+        assertNull(cityOf("X", "999", "0")) // out of range
+    }
+
     @Test fun codecDecodesGarbageToGps() {
         assertEquals(gps, WeatherLocationCodec.decode(null))
         assertEquals(gps, WeatherLocationCodec.decode(""))
