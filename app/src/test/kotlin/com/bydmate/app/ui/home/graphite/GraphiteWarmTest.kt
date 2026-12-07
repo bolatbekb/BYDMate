@@ -6,25 +6,25 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class GraphiteWarmTest {
-    private val empty = WarmPrefs(Pm25Memo.Unknown, null, null, null)
+    private val empty = WarmPrefs(Pm25Memo.Unknown, null, null)
 
     @Test fun codecRoundTrip() {
-        val x = WarmPrefs(Pm25Memo.Reading(Pm25(12, 35, 1, 2)), 99.0f, 52.0, 34.5)
+        val x = WarmPrefs(Pm25Memo.Reading(Pm25(12, 35, 1, 2)), 52.0, 34.5)
         assertEquals(x, GraphiteWarmCodec.decode(GraphiteWarmCodec.encode(x)))
     }
 
     @Test fun codecNoneAndUnknown() {
-        val none = WarmPrefs(Pm25Memo.None, 98.5f, null, 60.0)
+        val none = WarmPrefs(Pm25Memo.None, null, 60.0)
         assertEquals(none, GraphiteWarmCodec.decode(GraphiteWarmCodec.encode(none)))
         assertEquals(empty, GraphiteWarmCodec.decode(null))
         assertEquals(empty, GraphiteWarmCodec.decode(""))
         assertEquals(empty, GraphiteWarmCodec.decode("garbage"))
-        val x = WarmPrefs(Pm25Memo.Reading(Pm25(12, 35, 1, 2)), 99.0f, 52.0, 34.5)
+        val x = WarmPrefs(Pm25Memo.Reading(Pm25(12, 35, 1, 2)), 52.0, 34.5)
         assertEquals(empty, GraphiteWarmCodec.decode(GraphiteWarmCodec.encode(x).dropLast(2)))
     }
 
     @Test fun pmPartialReadingRoundTrips() {
-        val x = WarmPrefs(Pm25Memo.Reading(Pm25(12, null, 1, null)), null, null, null)
+        val x = WarmPrefs(Pm25Memo.Reading(Pm25(12, null, 1, null)), null, null)
         assertEquals(x, GraphiteWarmCodec.decode(GraphiteWarmCodec.encode(x)))
     }
 
@@ -64,10 +64,10 @@ class GraphiteWarmTest {
     private val day = "2026-11-17"
 
     @Test fun tripCodecRoundTrip() {
-        val x = WarmPrefs(Pm25Memo.None, 99.0f, null, 34.5, StoredTrip(day, card))
+        val x = WarmPrefs(Pm25Memo.None, null, 34.5, StoredTrip(day, card))
         assertEquals(x, GraphiteWarmCodec.decode(GraphiteWarmCodec.encode(x)))
         val partial = StoredTrip(day, card.copy(km = null, driveL = null, parkMinutes = null, parkKwh = null))
-        val y = WarmPrefs(Pm25Memo.Unknown, null, null, null, partial)
+        val y = WarmPrefs(Pm25Memo.Unknown, null, null, partial)
         assertEquals(y, GraphiteWarmCodec.decode(GraphiteWarmCodec.encode(y)))
     }
 
@@ -100,23 +100,23 @@ class GraphiteWarmTest {
     @Test fun currentTripIsReadAsLast() {
         val cur = StoredTrip(day, card.copy(mode = TripCardMode.CURRENT))
         assertEquals(card, tripForToday(cur, day))
-        val back = GraphiteWarmCodec.decode(GraphiteWarmCodec.encode(WarmPrefs(Pm25Memo.Unknown, null, null, null, cur)))
+        val back = GraphiteWarmCodec.decode(GraphiteWarmCodec.encode(WarmPrefs(Pm25Memo.Unknown, null, null, cur)))
         assertEquals(card, tripForToday(back.trip, day))
     }
 
     @Test fun emptyCardIsNotStored() {
-        val w = WarmPrefs(Pm25Memo.Unknown, null, null, null, StoredTrip(day, TripCardModel.EMPTY))
+        val w = WarmPrefs(Pm25Memo.Unknown, null, null, StoredTrip(day, TripCardModel.EMPTY))
         assertNull(GraphiteWarmCodec.decode(GraphiteWarmCodec.encode(w)).trip)
     }
 
     @Test fun previousFormatDecodesWithoutTrip() {
         val v1 = "W1|12,35,1,2|99.0|52.0|34.5|E"
-        assertEquals(WarmPrefs(Pm25Memo.Reading(pm), 99.0f, 52.0, 34.5), GraphiteWarmCodec.decode(v1))
+        assertEquals(WarmPrefs(Pm25Memo.Reading(pm), 52.0, 34.5), GraphiteWarmCodec.decode(v1))
     }
 
     @Test fun oldTripCardFormatDecodesWithoutTrip() {
         val v2 = "W2|12,35,1,2|99.0|52.0|34.5|2026-11-17;LAST;12.4;25;30;80;2.15;0.5|E"
-        assertEquals(WarmPrefs(Pm25Memo.Reading(pm), 99.0f, 52.0, 34.5), GraphiteWarmCodec.decode(v2))
+        assertEquals(WarmPrefs(Pm25Memo.Reading(pm), 52.0, 34.5), GraphiteWarmCodec.decode(v2))
     }
 
     @Test fun garbageTripDecodesEmpty() {

@@ -15,7 +15,6 @@ internal sealed interface Pm25Memo {
 /** The values [GraphiteWarm] keeps across a process restart. */
 internal data class WarmPrefs(
     val pm25: Pm25Memo,
-    val sohPercent: Float?,
     val tankL: Double?,
     val capacityKwh: Double?,
     val trip: StoredTrip? = null,
@@ -74,7 +73,8 @@ internal object GraphiteWarmCodec {
             is Pm25Memo.Reading -> listOf(m.pm.inside, m.pm.outside, m.pm.levelIn, m.pm.levelOut)
                 .joinToString(",") { it?.toString() ?: "" }
         }
-        return listOf(HEAD, pm, w.sohPercent ?: "", w.tankL ?: "", w.capacityKwh ?: "", trip(w.trip), TAIL).joinToString("|")
+        // index 2 kept empty for warm-cache format stability (was sohPercent, now sourced from currentSoh)
+        return listOf(HEAD, pm, "", w.tankL ?: "", w.capacityKwh ?: "", trip(w.trip), TAIL).joinToString("|")
     }
 
     fun decode(raw: String?): WarmPrefs = try {
@@ -86,7 +86,7 @@ internal object GraphiteWarmCodec {
         require(p.last() == TAIL)
         WarmPrefs(
             pm25 = pm(p[1]),
-            sohPercent = p[2].takeIf { it.isNotEmpty() }?.toFloat()?.takeIf { it.isFinite() },
+            // p[2] (was sohPercent) is ignored — kept as a slot for format stability
             tankL = p[3].takeIf { it.isNotEmpty() }?.toDouble()?.takeIf { it.isFinite() },
             capacityKwh = p[4].takeIf { it.isNotEmpty() }?.toDouble()?.takeIf { it.isFinite() },
             trip = if (v1 || v2) null else tripOrNull(p[5]),
@@ -149,8 +149,6 @@ object GraphiteWarm {
 
     @Volatile internal var pm25: Pm25Memo = Pm25Memo.Unknown
         set(value) = change { if (field != value) { field = value; true } else false }
-    @Volatile var sohPercent: Float? = null
-        set(value) = change { if (field != value) { field = value; true } else false }
     @Volatile var tankL: Double? = null
         set(value) = change { if (field != value) { field = value; true } else false }
     @Volatile var capacityKwh: Double? = null
@@ -199,7 +197,6 @@ object GraphiteWarm {
         // prefs is still null here, so the assignments do not write; one save at the end.
         // Values already recorded before init win over the stored ones.
         if (pm25 == Pm25Memo.Unknown) pm25 = w.pm25
-        if (sohPercent == null) sohPercent = w.sohPercent
         if (tankL == null) tankL = w.tankL
         if (capacityKwh == null) capacityKwh = w.capacityKwh
         if (storedTrip == null) storedTrip = w.trip
@@ -212,7 +209,7 @@ object GraphiteWarm {
 
     private fun save(): Unit = synchronized(lock) {
         val p = prefs ?: return
-        val text = GraphiteWarmCodec.encode(WarmPrefs(pm25, sohPercent, tankL, capacityKwh, storedTrip))
+        val text = GraphiteWarmCodec.encode(WarmPrefs(pm25, tankL, capacityKwh, storedTrip))
         if (text == saved) return
         saved = text
         runCatching { p.edit().putString(KEY, text).apply() }
