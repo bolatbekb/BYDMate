@@ -10,6 +10,8 @@ import com.bydmate.bricks.WeatherReport
 import com.bydmate.bricks.WeatherSchedule
 import com.bydmate.bricks.WeatherState
 import com.bydmate.bricks.WeatherStep
+import com.bydmate.bricks.fixFor
+import com.bydmate.bricks.query
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -35,26 +37,31 @@ object WeatherRuntime {
 
     @Volatile private var loaded = false
 
-    /** Reads the cache once per process (call it off the main thread). */
+    /** Reads the cache and the saved location once per process (call it off the main thread). */
     fun ensureLoaded(context: Context) {
         if (loaded) return
         synchronized(this) {
             if (loaded) return
             book.load(WeatherCodec.decode(prefs(context).getString(CACHE_KEY, null)))
+            WeatherLocation.init(context)
             loaded = true
         }
     }
 
-    /** Fetches what is due every [TICK_MS] until cancelled; a success is written to the cache. */
-    suspend fun run(context: Context, queries: Set<WeatherQuery>): Nothing {
+    /**
+     * Fetches the one app-wide location ([WeatherLocation]) every [TICK_MS] until cancelled; a success is
+     * written to the cache. The point is re-read each tick, so a setting change takes effect without a restart.
+     */
+    suspend fun run(context: Context): Nothing {
         val app = context.applicationContext
         withContext(Dispatchers.IO) { ensureLoaded(app) }
         val http = EntryPointAccessors.fromApplication(app, WeatherEntryPoint::class.java).http()
         val source = weatherSource(WeatherProvider.OPEN_METEO, http)
         while (true) {
             // Read in the loop, never in composition.
-            val gps = TrackingService.lastLocation.value?.let { it.latitude to it.longitude }
-            if (book.tick(queries, gps, System.currentTimeMillis(), source)) {
+            val setting = WeatherLocation.state.value
+            val gps = setting.fixFor(TrackingService.lastLocation.value?.let { it.latitude to it.longitude })
+            if (book.tick(setOf(setting.query()), gps, System.currentTimeMillis(), source)) {
                 val raw = WeatherCodec.encode(book.reports())
                 withContext(Dispatchers.IO) { prefs(app).edit().putString(CACHE_KEY, raw).apply() }
             }

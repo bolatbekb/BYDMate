@@ -67,6 +67,10 @@ fun weatherQueries(layout: BrickLayout): Set<WeatherQuery> =
     layout.pages.flatMap { it.bricks }.filter { it.typeId == BrickTypes.WEATHER }
         .map { WeatherQuery(WeatherExtra.read(it.settings.extra).city) }.toSet()
 
+/** Whether a layout has any «Погода» brick (the fetch gate — the single location is fetched only if one is shown). */
+fun hasWeatherBrick(layout: BrickLayout): Boolean =
+    layout.pages.any { p -> p.bricks.any { it.typeId == BrickTypes.WEATHER } }
+
 enum class WeatherIssue { NO_PLACE, OFFLINE }
 
 data class WeatherState(val report: WeatherReport? = null, val issue: WeatherIssue? = null, val lastTryMs: Long? = null)

@@ -6,12 +6,15 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
+import com.bydmate.app.fork.weather.WeatherLocation
 import com.bydmate.app.fork.weather.WeatherRuntime
 import com.bydmate.app.ui.home.bricks.WxEmpty
 import com.bydmate.app.ui.home.bricks.rememberWeatherState
@@ -20,9 +23,9 @@ import com.bydmate.app.ui.home.bricks.wx.WxGlowLayer
 import com.bydmate.app.ui.home.bricks.wx.WxMockFace
 import com.bydmate.app.ui.home.common.px
 import com.bydmate.bricks.SizeShape
-import com.bydmate.bricks.WeatherQuery
 import com.bydmate.bricks.WxArrangement
 import com.bydmate.bricks.graphiteArrangement
+import com.bydmate.bricks.query
 import com.bydmate.bricks.wxMood
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -31,7 +34,7 @@ import kotlinx.coroutines.withContext
  * The weather in the photo carousel's place («Погода вместо фото», [GraphiteLookState.weatherCard]): the
  * «Погода» brick's face ([WxMockFace]) over its glow, laid out by the slot's shape ([graphiteArrangement]: the
  * centre slot is always 846 × 404 design px, 2.09:1, so FULL — WIDE's one row needs 2.43:1), in the home's font
- * and no text under the home's 19 px ([GR_WX_MIN_TEXT]). The place is GPS, else the card's own city.
+ * and no text under the home's 19 px ([GR_WX_MIN_TEXT]). The place is the app-wide location ([WeatherLocation]).
  * Fetches only while it is composed and the home is started (the carousel shows when the setting is off,
  * and then nothing here runs). Without a report: the grey cloud and the issue, or «—».
  */
@@ -40,12 +43,12 @@ fun GraphiteWeatherCard(modifier: Modifier) {
     val p = LocalGr.current
     val appContext = LocalContext.current.applicationContext
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    val query = WeatherQuery(GraphiteLookState.weatherCity)
+    val setting by WeatherLocation.state.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { withContext(Dispatchers.IO) { WeatherRuntime.ensureLoaded(appContext) } }
-    LaunchedEffect(query, lifecycle) {
-        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { WeatherRuntime.run(appContext, setOf(query)) }
+    LaunchedEffect(lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { WeatherRuntime.run(appContext) }
     }
-    val st = rememberWeatherState(query.key)
+    val st = rememberWeatherState(setting.query().key)
     val data = rememberWxFaceData(st)
     val font = grTextFont(GraphiteLookState.font)
     BoxWithConstraints(modifier.grCard(p)) {

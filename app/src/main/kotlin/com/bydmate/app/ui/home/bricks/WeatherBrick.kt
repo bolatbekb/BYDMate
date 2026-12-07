@@ -27,6 +27,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bydmate.app.R
+import com.bydmate.app.fork.weather.WeatherLocation
 import com.bydmate.app.fork.weather.WeatherRuntime
 import com.bydmate.app.ui.home.bricks.wx.WX_MUTED
 import com.bydmate.app.ui.home.bricks.wx.WxArtIcon
@@ -43,7 +44,7 @@ import com.bydmate.bricks.WeatherCond
 import com.bydmate.bricks.WeatherExtra
 import com.bydmate.bricks.WeatherIcons
 import com.bydmate.bricks.WeatherIssue
-import com.bydmate.bricks.WeatherQuery
+import com.bydmate.bricks.query
 import com.bydmate.bricks.WeatherSchedule
 import com.bydmate.bricks.WeatherState
 import com.bydmate.bricks.WxArt
@@ -65,8 +66,8 @@ import java.time.ZoneId
 fun WeatherBrick(instance: BrickInstance) {
     val size = sizeOf(instance.rect) ?: BrickSize.M
     val settings = remember(instance.settings.extra) { WeatherExtra.read(instance.settings.extra) }
-    val key = remember(settings.city) { WeatherQuery(settings.city).key }
-    val st = rememberWeatherState(key)
+    val setting by WeatherLocation.state.collectAsStateWithLifecycle()
+    val st = rememberWeatherState(setting.query().key)
     val data = rememberWxFaceData(st)
     val font = LocalBrickSkin.current.text.family()
     BrickCard {
