@@ -66,6 +66,7 @@ import com.bydmate.app.ui.home.livePosition
 import com.bydmate.app.ui.theme.SkinState
 import com.bydmate.bricks.BrickInstance
 import com.bydmate.bricks.BrickSize
+import com.bydmate.bricks.profile
 import com.bydmate.bricks.sizeOf
 import java.util.Locale
 
@@ -110,7 +111,7 @@ fun PlayerBrick(instance: BrickInstance, deps: BrickDeps) {
     val connected = np.hasTrack || np.sourceLabel != null
     BrickCard {
         when (playerLayout(size)) {
-            PlayerLayout.MINI -> MiniPlayer(np, deps, connected, open, wide = size == BrickSize.C3x1)
+            PlayerLayout.MINI -> MiniPlayer(np, deps, connected, open, wide = size.profile.playerWide)
             PlayerLayout.COMPACT -> CompactPlayer(np, deps, connected, open, coverRight = false) // 3×2 and 4×2: cover left (owner)
             PlayerLayout.FULL -> FullPlayer(np, deps, playerParts(size), connected, open)
         }

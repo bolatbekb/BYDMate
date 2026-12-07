@@ -33,6 +33,7 @@ import com.bydmate.app.ui.home.graphite.FitText
 import com.bydmate.app.ui.theme.SkinState
 import com.bydmate.bricks.BrickInstance
 import com.bydmate.bricks.BrickSize
+import com.bydmate.bricks.profile
 import com.bydmate.bricks.MetricDef
 import com.bydmate.bricks.MetricValue
 import com.bydmate.bricks.Metrics
@@ -90,7 +91,7 @@ fun SingleValueBrick(instance: BrickInstance, values: Map<String, MetricValue?>)
                     maxSize = 26f, minSize = 14f, modifier = Modifier.weight(ROW_LABEL_WEIGHT),
                 )
                 Spacer(Modifier.width(10.dp))
-                Box(Modifier.weight(if (size == BrickSize.C3x1) 2f else 1f).fillMaxHeight()) {
+                Box(Modifier.weight(if (size.profile.singleWideValue) 2f else 1f).fillMaxHeight()) {
                     if (key == null || def == null) {
                         BigValue(DASH, null, p.textMuted, Modifier.fillMaxSize())
                     } else {
@@ -147,7 +148,7 @@ private fun SingleView(
         } else {
             Graph(
                 key, graphMinutes(view), text, fitTo, valueColor, alert,
-                showRange = size == BrickSize.L || size == BrickSize.C4x4,
+                showRange = size.profile.singleShowRange,
             )
         }
         VIEW_GAUGE, VIEW_RING -> {

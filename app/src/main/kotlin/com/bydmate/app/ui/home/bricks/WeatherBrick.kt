@@ -39,6 +39,7 @@ import com.bydmate.app.ui.home.graphite.FitText
 import com.bydmate.app.ui.skin.family
 import com.bydmate.bricks.BrickInstance
 import com.bydmate.bricks.BrickSize
+import com.bydmate.bricks.profile
 import com.bydmate.bricks.SizeShape
 import com.bydmate.bricks.WeatherCond
 import com.bydmate.bricks.WeatherExtra
@@ -79,7 +80,7 @@ fun WeatherBrick(instance: BrickInstance) {
             Box(Modifier.fillMaxSize()) {
                 WxGlowLayer(wxMood(data.now.cond, data.now.isDay), Modifier.matchParentSize(), arrangement)
                 WxMockFace(
-                    data, arrangement, font, Modifier.fillMaxSize(), rowCondition = size == BrickSize.C3x1,
+                    data, arrangement, font, Modifier.fillMaxSize(), rowCondition = size.profile.weatherRowCondition,
                     icons = settings.icons,
                 )
             }

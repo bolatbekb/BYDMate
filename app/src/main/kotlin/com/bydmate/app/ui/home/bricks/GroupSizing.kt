@@ -2,6 +2,7 @@ package com.bydmate.app.ui.home.bricks
 
 import com.bydmate.app.ui.home.common.K
 import com.bydmate.bricks.BrickSize
+import com.bydmate.bricks.profile
 import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
@@ -47,15 +48,7 @@ internal fun graphCellFonts(heightDp: Float, hero: Boolean): CellFonts {
 internal data class RowSplit(val hero: Float, val graph: Float, val small: Float)
 
 internal fun rowSplit(totalDp: Float, size: BrickSize, graph: Boolean): RowSplit {
-    val (h, g, s) = when (size) {
-        // One line: the whole height is the line; there are no rows.
-        BrickSize.C1x1, BrickSize.C2x1, BrickSize.C3x1, BrickSize.C5x1 -> Triple(1f, 0f, 0f)
-        BrickSize.S, BrickSize.C4x2 -> Triple(0.58f, 0f, 0.42f)
-        BrickSize.C3x3 -> Triple(0.34f, 0f, 0.22f)
-        BrickSize.M -> Triple(0.40f, 0f, 0.30f)
-        BrickSize.C3x4 -> if (graph) Triple(0.26f, 0.20f, 0.18f) else Triple(0.24f, 0f, 0.19f)
-        BrickSize.C4x4, BrickSize.L, BrickSize.C12x6 -> if (graph) Triple(0.30f, 0.26f, 0.22f) else Triple(0.28f, 0f, 0.24f)
-    }
+    val (h, g, s) = if (graph) size.profile.splitGraph else size.profile.splitNoGraph
     return RowSplit(h * totalDp, g * totalDp, s * totalDp)
 }
 
