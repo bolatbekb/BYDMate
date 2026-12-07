@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fork: «Кластер» brick of «Моя панель» (owner's mockup 2026-12-06) -->
+<resources>
+    <string name="bricks_cluster_range">autonomía · previsión</string>
+    <string name="bricks_cluster_range_car">%1$s · coche %2$s</string>
+    <string name="bricks_cluster_pack">batería</string>
+    <string name="bricks_cluster_tank">depósito</string>
+    <string name="bricks_cluster_outside">exterior</string>
+    <string name="bricks_cluster_inside">cabina</string>
+    <string name="bricks_cluster_health_line">SOH %1$s · 12 V %2$s</string>
+    <string name="bricks_cluster_engine">combustión</string>
+    <string name="bricks_cluster_front">motor delantero</string>
+    <string name="bricks_cluster_rear">motor trasero</string>
+    <string name="bricks_cluster_rpm_unit">rpm</string>
+    <string name="bricks_cluster_rpm_x1000">× 1000 rpm</string>
+    <string name="bricks_cluster_coolant">refrigerante %1$s</string>
+    <string name="bricks_cluster_motor_t">motor %1$s</string>
+    <string name="bricks_cluster_inverter_t">inversor %1$s</string>
+    <string name="bricks_cluster_today">hoy %1$s…%2$s</string>
+    <string name="bricks_cluster_feels">sensación %1$s</string>
+</resources>

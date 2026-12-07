@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fork: «Кластер» brick of «Моя панель» (owner's mockup 2026-12-06) -->
+<resources>
+    <string name="bricks_cluster_range">续航 · 预测</string>
+    <string name="bricks_cluster_range_car">%1$s · 车辆 %2$s</string>
+    <string name="bricks_cluster_pack">电池</string>
+    <string name="bricks_cluster_tank">油箱</string>
+    <string name="bricks_cluster_outside">室外</string>
+    <string name="bricks_cluster_inside">车内</string>
+    <string name="bricks_cluster_health_line">SOH %1$s · 12 V %2$s</string>
+    <string name="bricks_cluster_engine">发动机</string>
+    <string name="bricks_cluster_front">前电机</string>
+    <string name="bricks_cluster_rear">后电机</string>
+    <string name="bricks_cluster_rpm_unit">转/分</string>
+    <string name="bricks_cluster_rpm_x1000">× 1000 转/分</string>
+    <string name="bricks_cluster_coolant">冷却液 %1$s</string>
+    <string name="bricks_cluster_motor_t">电机 %1$s</string>
+    <string name="bricks_cluster_inverter_t">逆变器 %1$s</string>
+    <string name="bricks_cluster_today">今天 %1$s…%2$s</string>
+    <string name="bricks_cluster_feels">体感 %1$s</string>
+</resources>

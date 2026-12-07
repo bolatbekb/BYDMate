@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fork: «Кластер» brick of «Моя панель» (owner's mockup 2026-12-06) -->
+<resources>
+    <string name="bricks_cluster_range">запас ходу · прагноз</string>
+    <string name="bricks_cluster_range_car">%1$s · машына %2$s</string>
+    <string name="bricks_cluster_pack">ВВБ</string>
+    <string name="bricks_cluster_tank">бак</string>
+    <string name="bricks_cluster_outside">вуліца</string>
+    <string name="bricks_cluster_inside">салон</string>
+    <string name="bricks_cluster_health_line">SOH %1$s · 12 В %2$s</string>
+    <string name="bricks_cluster_engine">ДУЗ</string>
+    <string name="bricks_cluster_front">пярэдні матор</string>
+    <string name="bricks_cluster_rear">задні матор</string>
+    <string name="bricks_cluster_rpm_unit">аб/мін</string>
+    <string name="bricks_cluster_rpm_x1000">× 1000 аб/мін</string>
+    <string name="bricks_cluster_coolant">АЖ %1$s</string>
+    <string name="bricks_cluster_motor_t">матор %1$s</string>
+    <string name="bricks_cluster_inverter_t">інвертар %1$s</string>
+    <string name="bricks_cluster_today">сёння %1$s…%2$s</string>
+    <string name="bricks_cluster_feels">адчув. %1$s</string>
+</resources>
