@@ -3,12 +3,8 @@ package com.bydmate.app.ui.home.graphite
 import android.content.Context
 import androidx.compose.ui.text.font.FontFamily
 import androidx.test.core.app.ApplicationProvider
-import com.bydmate.bricks.WeatherCity
-import com.bydmate.bricks.WeatherQuery
 import org.junit.After
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -17,7 +13,10 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-/** «Погода вместо фото» and the card's city: defaults, the saved prefs and their codec. */
+/**
+ * «Погода вместо фото»: the default and the saved toggle. The weather location itself moved to the one
+ * app-wide source (`WeatherLocation`); its model/codec is covered by `WeatherLocationTest`.
+ */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [29])
 class GraphiteWeatherPrefsTest {
@@ -34,11 +33,8 @@ class GraphiteWeatherPrefsTest {
         GraphiteLookState.init(ctx)
     }
 
-    @Test fun offAndNoCityByDefault() {
+    @Test fun offByDefault() {
         assertFalse(GraphiteLookState.weatherCard)
-        assertNull(GraphiteLookState.weatherCity)
-        // No city: the card asks for the GPS place, the brick's «auto» query.
-        assertEquals(WeatherQuery(null).key, WeatherQuery(GraphiteLookState.weatherCity).key)
     }
 
     @Test fun toggleIsSavedAndReloaded() {
@@ -50,35 +46,6 @@ class GraphiteWeatherPrefsTest {
         GraphiteLookState.selectWeatherCard(ctx, false)
         GraphiteLookState.init(ctx)
         assertFalse(GraphiteLookState.weatherCard)
-    }
-
-    @Test fun cityRoundTripsAndClears() {
-        val kazan = WeatherCity("Казань", 55.7887, 49.1221)
-        GraphiteLookState.selectWeatherCity(ctx, kazan)
-        assertEquals(kazan, GraphiteLookState.weatherCity)
-        assertEquals("Казань", prefs.getString("weather_city_name", null))
-        GraphiteLookState.init(ctx)
-        assertEquals(kazan, GraphiteLookState.weatherCity)
-
-        GraphiteLookState.selectWeatherCity(ctx, null)
-        assertNull(GraphiteLookState.weatherCity)
-        assertFalse(prefs.contains("weather_city_name"))
-        assertFalse(prefs.contains("weather_city_lat"))
-        assertFalse(prefs.contains("weather_city_lon"))
-        GraphiteLookState.init(ctx)
-        assertNull(GraphiteLookState.weatherCity)
-    }
-
-    @Test fun codecDropsBrokenCities() {
-        assertEquals(WeatherCity("Минск", 53.9, 27.5667), weatherCityOf("Минск", "53.9", "27.5667"))
-        assertEquals(WeatherCity("S", -33.87, 151.21), weatherCityOf("S", "-33.87", "151.21"))
-        assertNull(weatherCityOf(null, "53.9", "27.5"))
-        assertNull(weatherCityOf(" ", "53.9", "27.5"))
-        assertNull(weatherCityOf("Минск", null, "27.5"))
-        assertNull(weatherCityOf("Минск", "53.9", "east"))
-        assertNull(weatherCityOf("Минск", "91", "27.5"))
-        assertNull(weatherCityOf("Минск", "53.9", "181"))
-        assertNull(weatherCityOf("Минск", "NaN", "27.5"))
     }
 
     @Test fun cardTextIsInTheHomesFont() {

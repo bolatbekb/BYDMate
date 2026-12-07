@@ -9,8 +9,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bydmate.app.R
 import com.bydmate.app.fork.weather.WeatherEntryPoint
+import com.bydmate.app.fork.weather.WeatherLocation
 import com.bydmate.app.fork.weather.WeatherPlaces
 import com.bydmate.app.service.TrackingService
 import com.bydmate.app.ui.home.bricks.clockStyleRes
@@ -37,9 +38,11 @@ import com.bydmate.bricks.WeatherExtra
 import com.bydmate.bricks.WeatherIcons
 import com.bydmate.bricks.validPlace
 import dagger.hilt.android.EntryPointAccessors
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** «Стиль» of a «Дата и время» brick: one item, the styles as chips. */
 internal fun LazyListScope.clockItems(instance: BrickInstance, onChange: (BrickSettings) -> Unit) {
@@ -69,12 +72,11 @@ private fun ClockStyleRow(instance: BrickInstance, onChange: (BrickSettings) -> 
 }
 
 /**
- * The settings of a «Погода» brick (Open-Meteo only, no keys): the city for when there is no GPS
- * («Найти» geocodes it), where the brick takes its weather from now, the network note and the icons.
+ * The settings of a «Погода» brick (Open-Meteo only, no keys): the one app-wide weather location
+ * ([WeatherLocationRow]: a city pins it, cleared follows GPS), the network note and the icons.
  */
 internal fun LazyListScope.weatherItems(instance: BrickInstance, onChange: (BrickSettings) -> Unit) {
-    item(key = "weatherCity") { WeatherCityRow(instance, onChange) }
-    item(key = "weatherPlace") { WeatherPlaceLine(instance) }
+    item(key = "weatherLocation") { WeatherLocationRow() }
     item(key = "weatherNote") { RowNote(stringResource(R.string.bricks_weather_net_note)) }
     item(key = "weatherIcons") { WeatherIconsRow(instance, onChange) }
 }
@@ -109,23 +111,26 @@ private sealed interface FindResult {
     data object Offline : FindResult
 }
 
-/** «Город (если нет GPS)» of a brick: [WeatherCityEditor] writing the brick's `extra`. */
+/**
+ * The one app-wide weather location (decision A): [WeatherCityEditor] bound to [WeatherLocation] — a found
+ * city pins the forecast (GPS ignored), «Очистить» follows the car's GPS. Shared by the «Погода» brick and
+ * the Graphite weather card, so both themes show the same place.
+ */
 @Composable
-private fun WeatherCityRow(instance: BrickInstance, onChange: (BrickSettings) -> Unit) {
-    val latest by rememberUpdatedState(instance)
-    val change by rememberUpdatedState(onChange)
-    key(instance.id) {
-        WeatherCityEditor(WeatherExtra.read(instance.settings.extra).city) { c ->
-            val s = latest.settings
-            change(s.copy(extra = WeatherExtra.withCity(s.extra, c)))
-        }
+internal fun WeatherLocationRow() {
+    val context = LocalContext.current
+    LaunchedEffect(Unit) { withContext(Dispatchers.IO) { WeatherLocation.init(context) } }
+    val setting by WeatherLocation.state.collectAsStateWithLifecycle()
+    WeatherCityEditor(setting.city) { city ->
+        if (city != null) WeatherLocation.selectCity(context, city) else WeatherLocation.useGps(context)
     }
+    WeatherPlaceLine(setting.city)
 }
 
 /**
- * «Город (если нет GPS)»: a field, «Очистить» while a city is set, and «Найти». Only the key asks the
+ * «Город погоды»: a field, «Очистить» while a city is set, and «Найти». Only the key asks the
  * network (geocoding through [WeatherPlaces]); typing never does. A found city goes to [onCity] at once,
- * «Очистить» sends null. Shared by the «Погода» brick and the Graphite weather card.
+ * «Очистить» sends null (follow GPS). Shared by the «Погода» brick and the Graphite weather card.
  */
 @Composable
 internal fun WeatherCityEditor(city: WeatherCity?, onCity: (WeatherCity?) -> Unit) {
@@ -178,20 +183,14 @@ internal fun WeatherCityEditor(city: WeatherCity?, onCity: (WeatherCity?) -> Uni
     }
 }
 
-/** «Сейчас: по GPS машины», «Сейчас: Казань», or «Нет места: укажите город» for a brick. */
-@Composable
-private fun WeatherPlaceLine(instance: BrickInstance) {
-    WeatherPlaceLine(WeatherExtra.read(instance.settings.extra).city)
-}
-
-/** «Сейчас: по GPS машины», «Сейчас: [city]», or «Нет места: укажите город». */
+/** «Сейчас: [city]» (a pinned city wins), «Сейчас: по GPS машины», or «Нет места: укажите город». */
 @Composable
 internal fun WeatherPlaceLine(city: WeatherCity?) {
     val gps by remember { TrackingService.lastLocation.map { it != null && validPlace(it.latitude, it.longitude) }.distinctUntilChanged() }
         .collectAsStateWithLifecycle(false)
     val text = when {
+        city != null -> stringResource(R.string.bricks_weather_place_city, city.name) // decision A: a city ignores GPS
         gps -> stringResource(R.string.bricks_weather_place_gps)
-        city != null -> stringResource(R.string.bricks_weather_place_city, city.name)
         else -> stringResource(R.string.bricks_weather_no_place)
     }
     RowLabel(text)

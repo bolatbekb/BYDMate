@@ -5,8 +5,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
-import com.bydmate.bricks.WeatherCity
-import com.bydmate.bricks.validPlace
 
 /*
  * The Graphite home's own look, chosen in Settings › Приложение › «Главный экран» › Graphite:
@@ -110,17 +108,6 @@ fun schemeFromLegacySkin(skinId: String?): GrScheme? = when (skinId) {
 }
 
 /**
- * The Graphite weather card's city as saved: a name and its coordinates as text; null when a part is
- * missing, blank, not a number or out of range.
- */
-internal fun weatherCityOf(name: String?, lat: String?, lon: String?): WeatherCity? {
-    val n = name?.takeIf { it.isNotBlank() } ?: return null
-    val la = lat?.toDoubleOrNull() ?: return null
-    val lo = lon?.toDoubleOrNull() ?: return null
-    return if (validPlace(la, lo)) WeatherCity(n, la, lo) else null
-}
-
-/**
  * The saved Graphite look. Snapshot state, so the home redraws live when a setting changes.
  * Stored in `bydmate_home` next to the home style.
  */
@@ -133,9 +120,6 @@ object GraphiteLookState {
     private const val KEY_FONT = "graphite_font"
     private const val KEY_MEDIA_LEFT = "graphite_media_left"
     private const val KEY_WEATHER = "weather_card"
-    private const val KEY_CITY_NAME = "weather_city_name"
-    private const val KEY_CITY_LAT = "weather_city_lat"
-    private const val KEY_CITY_LON = "weather_city_lon"
 
     // The app skin's file (SkinState): read once here to move a Graphite skin over.
     private const val SKIN_PREFS = "bydmate_skin"
@@ -161,10 +145,6 @@ object GraphiteLookState {
     var weatherCard: Boolean by mutableStateOf(false)
         private set
 
-    /** The weather card's city for when there is no GPS. */
-    var weatherCity: WeatherCity? by mutableStateOf(null)
-        private set
-
     val look: GrLook get() = GrLook(material, relief, edges25d)
 
     /**
@@ -186,9 +166,6 @@ object GraphiteLookState {
             font = GrFont.fromId(prefs.getString(KEY_FONT, null))
             mediaLeft = prefs.getBoolean(KEY_MEDIA_LEFT, false)
             weatherCard = prefs.getBoolean(KEY_WEATHER, false)
-            weatherCity = weatherCityOf(
-                prefs.getString(KEY_CITY_NAME, null), prefs.getString(KEY_CITY_LAT, null), prefs.getString(KEY_CITY_LON, null),
-            )
         }
     }
 
@@ -220,18 +197,6 @@ object GraphiteLookState {
     fun selectWeatherCard(context: Context, on: Boolean) {
         weatherCard = on
         prefs(context).edit().putBoolean(KEY_WEATHER, on).apply()
-    }
-
-    fun selectWeatherCity(context: Context, city: WeatherCity?) {
-        weatherCity = city
-        val edit = prefs(context).edit()
-        if (city == null) {
-            edit.remove(KEY_CITY_NAME).remove(KEY_CITY_LAT).remove(KEY_CITY_LON)
-        } else {
-            edit.putString(KEY_CITY_NAME, city.name).putString(KEY_CITY_LAT, city.lat.toString())
-                .putString(KEY_CITY_LON, city.lon.toString())
-        }
-        edit.apply()
     }
 
     fun selectFont(context: Context, value: GrFont) {
