@@ -1,5 +1,6 @@
 package com.bydmate.app.ui.home
 
+import com.bydmate.app.demo.DemoCar
 import com.bydmate.app.fork.range.ConsumptionModel
 import com.bydmate.app.fork.range.RangeInputs
 import com.bydmate.app.ui.dashboard.DashboardUiState
@@ -50,5 +51,33 @@ class HomeDataForecastTest {
         val data = HomeData.from(DashboardUiState(), live = null)
         assertEquals(null, data.forecastEvRangeKm)
         assertEquals(null, data.shownEvRangeKm)
+    }
+
+    /** HomeData carries the single source's energy figures, SoH-adjusted, so every theme reads one value. */
+    @Test fun carriesEnergyFieldsFromTheSingleSource() {
+        val live = DemoCar.snapshot().copy(
+            soc = 78, batteryRemainKwh = 0.0, batteryCapacityKwh = 30.0, chargingStatus = 2, batteryPowerW = -7500.0,
+        )
+        val data = HomeData.from(
+            s = DashboardUiState(soc = 78, currentSoh = 90.0f),
+            live = live,
+            range = RangeInputs(model = ConsumptionModel(), capacityKwh = 30.0, reservePct = 18),
+        )
+        assertEquals(27.0, data.usableCapacityKwh!!, 1e-9) // 30 × 0.90
+        assertEquals(27.0 * 0.78, data.heldKwh!!, 1e-9) // no BMS figure → 78 % of the usable pack
+        assertEquals(90.0f, data.sohPercent)
+        assertEquals(48, data.chargeEtaMin) // ceil((100−78)/100 × 27 / 7.5 × 60)
+    }
+
+    /** #4: a real BMS remaining figure is used as-is; #3: capacity falls back to the car's when unset in settings. */
+    @Test fun heldPrefersBmsAndCapacityFallsBackToLive() {
+        val live = DemoCar.snapshot().copy(soc = 80, batteryRemainKwh = 55.0, batteryCapacityKwh = 72.9)
+        val data = HomeData.from(
+            s = DashboardUiState(soc = 80),
+            live = live,
+            range = RangeInputs(model = ConsumptionModel(), capacityKwh = null, reservePct = 0),
+        )
+        assertEquals(55.0, data.heldKwh!!, 1e-9) // BMS figure (#4)
+        assertEquals(72.9, data.usableCapacityKwh!!, 1e-9) // live capacity fallback (#3), no SoH
     }
 }

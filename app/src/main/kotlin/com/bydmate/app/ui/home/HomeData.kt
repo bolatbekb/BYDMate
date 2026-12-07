@@ -2,9 +2,10 @@ package com.bydmate.app.ui.home
 
 import androidx.compose.runtime.Immutable
 import com.bydmate.app.data.remote.DiParsData
+import com.bydmate.app.fork.bricks.BrickExtras
+import com.bydmate.app.fork.bricks.BrickInputs
+import com.bydmate.app.fork.bricks.MetricSources
 import com.bydmate.app.fork.range.RangeInputs
-import com.bydmate.app.fork.range.RealRangePredictor
-import com.bydmate.app.fork.range.usableCapacityKwh
 import com.bydmate.app.ui.dashboard.DashboardUiState
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -92,6 +93,16 @@ data class HomeData(
     val forecastEvRangeKm: Int? = null,
     val forecastFuelRangeKm: Int? = null,
     val forecastTotalRangeKm: Int? = null,
+    /** Energy held in the pack, kWh (BMS figure or soc×usable), SoH-adjusted — the one source's figure. */
+    val heldKwh: Double? = null,
+    /** kWh to a full charge, SoH-adjusted; 0 at full. */
+    val toFullKwh: Double? = null,
+    /** Usable pack capacity after wear (SoH), kWh. */
+    val usableCapacityKwh: Double? = null,
+    /** Battery state of health, %. */
+    val sohPercent: Float? = null,
+    /** Minutes to a full charge while charging, else null. */
+    val chargeEtaMin: Int? = null,
 ) {
     /** The range a fork theme shows: our forecast, falling back to the car's own number (null only if both are). */
     val shownEvRangeKm: Int? get() = forecastEvRangeKm ?: evRangeKm
@@ -115,13 +126,9 @@ data class HomeData(
             val total = if (ev != null || fuel != null) (ev ?: 0) + (fuel ?: 0) else null
             val soc = s.soc ?: live?.soc
             val fuelPct = s.fuelPercent ?: live?.fuelPercent
-            // Our honest forecast, blended with the car's own figure (ev/fuel): no history → the car's number.
-            // SoH shrinks the usable pack, so every fork theme's forecast is for the worn capacity, not the nominal.
-            val forecast = RealRangePredictor.compute(
-                range.model, soc, fuelPct,
-                usableCapacityKwh(range.capacityKwh ?: live?.batteryCapacityKwh, s.currentSoh?.toDouble()),
-                range.tankL, ev, fuel, range.reservePct,
-            )
+            // The single source ([MetricSources.energy]) computes the honest forecast and the energy figures once
+            // (SoH-adjusted usable capacity, setting-or-live) — every fork theme reads these, so they cannot diverge.
+            val e = MetricSources.energy(BrickInputs(s, live, null, null, null, 0L, BrickExtras(range = range)))
             val mf = live?.motorCurrentFront?.let { kotlin.math.abs(it) }
             val mr = live?.motorCurrentRear?.let { kotlin.math.abs(it) }
             val front = if (mf != null && mr != null && mf + mr > 0.1f) mf / (mf + mr) else null
@@ -189,9 +196,14 @@ data class HomeData(
                 liveCapacityKwh = live?.batteryCapacityKwh,
                 voltage12v = live?.voltage12v,
                 insulationKohm = live?.insulationKohm,
-                forecastEvRangeKm = forecast.evKm,
-                forecastFuelRangeKm = forecast.fuelKm,
-                forecastTotalRangeKm = forecast.totalKm,
+                forecastEvRangeKm = e.forecast?.evKm,
+                forecastFuelRangeKm = e.forecast?.fuelKm,
+                forecastTotalRangeKm = e.forecast?.totalKm,
+                heldKwh = e.packKwh,
+                toFullKwh = e.toFullKwh,
+                usableCapacityKwh = e.usableKwh,
+                sohPercent = e.sohPct,
+                chargeEtaMin = e.chargeEtaMin,
             )
         }
     }
