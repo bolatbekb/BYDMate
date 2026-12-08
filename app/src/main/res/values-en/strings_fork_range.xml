@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="range_forecast_title">Range forecast</string>
-    <string name="range_forecast_hint">A — fuel is divided by the km the engine ran. B — energy balance: counts how much the battery gained or gave during the trip.</string>
-    <string name="range_forecast_hint_ev">Range from your consumption in the trip history, next to the car\'s figure.</string>
+    <string name="range_forecast_hint">A — fuel is divided by the km the engine ran. B — energy balance: counts how much the battery gained or gave during the trip. C — the consumption the car itself measured over the last 50 km, mixed with A\'s history (70/30).</string>
+    <string name="range_forecast_hint_ev">A — range from your consumption in the trip history. C — from the consumption the car itself measured over the last 50 km (mixed with the history 70/30). The car\'s figure is next to them.</string>
     <string name="range_forecast_col_ev">Electric</string>
     <string name="range_forecast_col_fuel">Fuel</string>
     <string name="range_forecast_col_total">Total</string>
     <string name="range_forecast_col_rate">Consumption</string>
     <string name="range_forecast_row_a">Variant A</string>
     <string name="range_forecast_row_b">Variant B</string>
+    <string name="range_forecast_row_c">Variant C</string>
+    <string name="range_forecast_recent_rate">Car over 50 km: %1$s</string>
+    <string name="range_forecast_recent_pending">The car has not given its 50-km consumption yet — C counts as A.</string>
     <string name="range_forecast_row_car">Car</string>
     <string name="range_forecast_divergence">Difference from the car</string>
-    <string name="range_forecast_row_between">Between A and B</string>
-    <string name="range_forecast_row_recent">Recent (50 km)</string>
-    <string name="range_forecast_hint_recent">Recent — from the consumption the car itself measured over the last 50 km, with our capacity. The home blends it into the chosen variant.</string>
     <string name="range_forecast_history">History: %1$s km electric · %2$s km with the engine (A) · %3$s km on fuel by balance (B) · over 90 days</string>
     <string name="range_forecast_history_ev">History: %1$s km electric · over 90 days</string>
     <string name="range_forecast_show_on_home">Show on the home screen</string>

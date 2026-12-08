@@ -25,20 +25,25 @@ import com.bydmate.app.fork.range.RangeDelta
 import com.bydmate.app.fork.range.RangeTableText
 import com.bydmate.app.fork.range.RangeVariant
 import com.bydmate.app.fork.range.RealRange
+import com.bydmate.app.fork.range.RecentBlend
+import com.bydmate.app.fork.range.RecentConsumption
+import com.bydmate.app.fork.range.forVariant
 import com.bydmate.app.ui.settings.SettingChipRow
 import com.bydmate.app.ui.settings.SettingInfoRow
 import com.bydmate.app.ui.skin.Text
 import com.bydmate.app.ui.theme.TextMuted
 import com.bydmate.app.ui.theme.TextPrimary
 import com.bydmate.app.ui.theme.TextSecondary
+import java.util.Locale
 
 private const val LABEL_W = 1.4f
 private const val NUM_W = 1f
 private const val RATE_W = 2.6f
 
 /**
- * «Мой автомобиль» › «Прогноз запаса хода»: Variant A and Variant B side by side with the car, their divergence,
- * the history behind them and the home's choice. [hasFuelCar] false → only the electric column, no selector.
+ * «Мой автомобиль» › «Прогноз запаса хода»: variants A, B and C side by side with the car, each one's divergence
+ * from the car's forecast, the history behind them, the car's own 50-km consumption C uses, and the home's choice.
+ * [hasFuelCar] false → only the electric column, and only A and C to choose from (B is a fuel method).
  * fork-local.
  */
 @Composable
@@ -67,51 +72,57 @@ fun RangeForecastBlock(
             stringResource(R.string.range_forecast_col_ev), stringResource(R.string.range_forecast_col_fuel),
             stringResource(R.string.range_forecast_col_total), stringResource(R.string.range_forecast_col_rate),
         )
+        val recent = table?.recent ?: RecentConsumption.NONE
+        // C as the home uses it: the car's recent 50-km consumption mixed into A's history
+        val modelC = raw?.let { RecentBlend.forHome(it.forVariant(RangeVariant.C), recent, RangeVariant.C) }
         RangeRow(stringResource(R.string.range_forecast_row_a), c?.a, fuel, rate(kwh, RangeTableText.per100(raw?.lPerKm, locale), fuel))
         if (fuel) {
             RangeRow(stringResource(R.string.range_forecast_row_b), c?.b, fuel, rate(kwh, RangeTableText.per100(raw?.lPerKmB, locale), fuel))
         }
+        RangeRow(
+            stringResource(R.string.range_forecast_row_c), c?.c, fuel,
+            rate(RangeTableText.per100(modelC?.kwhPerKm, locale), RangeTableText.per100(modelC?.lPerKm, locale), fuel),
+        )
         RangeRow(stringResource(R.string.range_forecast_row_car), c?.car, fuel, "")
-        val recent = table?.recent
-        c?.recent?.let { row ->
-            RangeRow(
-                stringResource(R.string.range_forecast_row_recent), row, fuel,
-                rate(
-                    RangeTableText.per100(recent?.electricKwh100?.div(PER_100), locale),
-                    RangeTableText.per100(recent?.fuelL100?.div(PER_100), locale), fuel,
-                ),
-            )
-        }
         Text(
             stringResource(R.string.range_forecast_divergence), color = TextMuted, fontSize = 12.sp,
             fontWeight = FontWeight.Medium, modifier = Modifier.padding(top = 6.dp),
         )
-        DeltaRow(stringResource(R.string.range_forecast_row_a), c?.aVsCar, fuel, withPct = true)
+        // every variant against the car's own forecast (owner: no A-vs-B line)
+        DeltaRow(stringResource(R.string.range_forecast_row_a), c?.aVsCar, fuel)
         if (fuel) {
-            DeltaRow(stringResource(R.string.range_forecast_row_b), c?.bVsCar, fuel, withPct = true)
-            DeltaRow(stringResource(R.string.range_forecast_row_between), c?.bVsA, fuel, withPct = false)
+            DeltaRow(stringResource(R.string.range_forecast_row_b), c?.bVsCar, fuel)
         }
-        c?.recentVsCar?.let { DeltaRow(stringResource(R.string.range_forecast_row_recent), it, fuel, withPct = true) }
+        DeltaRow(stringResource(R.string.range_forecast_row_c), c?.cVsCar, fuel)
         Text(
             history(raw?.evKmSeen, raw?.iceKmSeen, raw?.iceKmSeenB, fuel),
             color = TextMuted, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(top = 6.dp),
         )
-        if (c?.recent != null) {
-            Text(
-                stringResource(R.string.range_forecast_hint_recent),
-                color = TextMuted, fontSize = 12.sp, lineHeight = 16.sp,
-            )
-        }
-        if (fuel) {
-            val options = RangeVariant.entries
-            SettingChipRow(
-                title = stringResource(R.string.range_forecast_show_on_home),
-                options = options.map { stringResource(if (it == RangeVariant.A) R.string.range_forecast_row_a else R.string.range_forecast_row_b) },
-                selectedIndex = options.indexOf(variant),
-                onSelect = { vm.select(options[it]) },
-            )
-        }
+        Text(recentLine(recent, fuel, locale), color = TextMuted, fontSize = 12.sp, lineHeight = 16.sp)
+        // B is a fuel method: a car without fuel chooses between A and C only
+        val options = if (fuel) RangeVariant.entries else listOf(RangeVariant.A, RangeVariant.C)
+        SettingChipRow(
+            title = stringResource(R.string.range_forecast_show_on_home),
+            options = options.map { stringResource(variantLabel(it)) },
+            selectedIndex = options.indexOf(variant),
+            onSelect = { vm.select(options[it]) },
+        )
     }
+}
+
+private fun variantLabel(v: RangeVariant): Int = when (v) {
+    RangeVariant.A -> R.string.range_forecast_row_a
+    RangeVariant.B -> R.string.range_forecast_row_b
+    RangeVariant.C -> R.string.range_forecast_row_c
+}
+
+/** «Машина за 50 км: …» — the car's own recent consumption C uses; while the car gives none, C counts as A. */
+@Composable
+private fun recentLine(recent: RecentConsumption, fuel: Boolean, locale: Locale): String {
+    val ev = RangeTableText.per100(recent.electricKwh100?.takeIf { it > 0.0 }?.div(PER_100), locale)
+    val litres = RangeTableText.per100(recent.fuelL100?.takeIf { it > 0.0 }?.div(PER_100), locale)
+    if (ev == null && litres == null) return stringResource(R.string.range_forecast_recent_pending)
+    return stringResource(R.string.range_forecast_recent_rate, rate(ev, litres, fuel))
 }
 
 @Composable
@@ -151,8 +162,8 @@ private fun RangeRow(label: String, r: RealRange?, fuel: Boolean, rate: String) 
 }
 
 @Composable
-private fun DeltaRow(label: String, d: RangeDelta?, fuel: Boolean, withPct: Boolean) {
-    val pct = if (withPct && d?.pct != null) stringResource(R.string.range_forecast_percent, RangeTableText.signed(d.pct)) else ""
+private fun DeltaRow(label: String, d: RangeDelta?, fuel: Boolean) {
+    val pct = if (d?.pct != null) stringResource(R.string.range_forecast_percent, RangeTableText.signed(d.pct)) else ""
     TableRow(
         label, fuel, TextSecondary,
         km(RangeTableText.signed(d?.evKm)), km(RangeTableText.signed(d?.fuelKm)), km(RangeTableText.signed(d?.totalKm)), pct,

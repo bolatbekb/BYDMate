@@ -17,6 +17,14 @@ class RecentBlendTest {
         assertNull(RecentBlend.rate(learned = null, recent = null))
     }
 
+    @Test fun onlyVariantCMixesTheRecentInOnTheHome() {
+        val m = ConsumptionModel(kwhPerKm = 0.22, lPerKm = 0.07, evKmSeen = 120.0, iceKmSeen = 40.0)
+        val recent = RecentConsumption(electricKwh100 = 30.5, fuelL100 = 9.0)
+        assertEquals(m, RecentBlend.forHome(m, recent, RangeVariant.A)) // А и Б — чистая история
+        assertEquals(m, RecentBlend.forHome(m, recent, RangeVariant.B))
+        assertEquals(RecentBlend.apply(m, recent), RecentBlend.forHome(m, recent, RangeVariant.C))
+    }
+
     @Test fun noRecentLeavesTheModelExactlyAsItWas() {
         val m = ConsumptionModel(kwhPerKm = 0.22, lPerKm = 0.07, evKmSeen = 120.0, iceKmSeen = 40.0)
         assertEquals(m, RecentBlend.apply(m, RecentConsumption.NONE))

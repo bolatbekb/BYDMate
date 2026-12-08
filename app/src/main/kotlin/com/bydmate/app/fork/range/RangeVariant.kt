@@ -1,20 +1,24 @@
 package com.bydmate.app.fork.range
 
 /**
- * Which fuel consumption the home forecasts use: A = litres per engine km (the EWMA), B = the energy balance.
+ * Which consumption the home forecasts use: A = litres per engine km (the EWMA), B = the energy balance,
+ * C = the car's own recent 50-km consumption mixed into A's history ([RecentBlend]).
  * Chosen in «Мой автомобиль»; A by default. Fork-owned.
  */
 enum class RangeVariant {
-    A, B;
+    A, B, C;
 
     companion object {
         fun parse(raw: String?): RangeVariant = entries.firstOrNull { it.name == raw } ?: A
     }
 }
 
-/** The model a consumer sees: the chosen variant's litres per km and its confidence in [ConsumptionModel.lPerKm]. */
+/**
+ * The history part of the chosen variant: its litres per km and confidence in [ConsumptionModel.lPerKm]. C's
+ * history is A's; the car's recent consumption is mixed in on top by [RecentBlend.forHome].
+ */
 fun ConsumptionModel.forVariant(v: RangeVariant): ConsumptionModel = when (v) {
-    RangeVariant.A -> this
+    RangeVariant.A, RangeVariant.C -> this
     RangeVariant.B -> copy(lPerKm = lPerKmB, iceKmSeen = iceKmSeenB)
 }
 

@@ -1,20 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="range_forecast_title">Прагноз запасу ходу</string>
-    <string name="range_forecast_hint">А — бензін дзеліцца на км працы рухавіка. Б — баланс энергіі: улічваецца, колькі батарэя набрала або аддала за паездку.</string>
-    <string name="range_forecast_hint_ev">Запас ходу па вашым расходзе з гісторыі паездак побач з лічбай машыны.</string>
+    <string name="range_forecast_hint">A — бензін дзеліцца на км працы рухавіка. B — баланс энергіі: улічваецца, колькі батарэя набрала або аддала за паездку. C — расход, які машына сама намерала за апошнія 50 км, змяшаны з гісторыяй A (70/30).</string>
+    <string name="range_forecast_hint_ev">A — запас па вашым расходзе з гісторыі паездак. C — па расходзе, які машына сама намерала за апошнія 50 км (змяшаны з гісторыяй 70/30). Побач — лічба машыны.</string>
     <string name="range_forecast_col_ev">Электра</string>
     <string name="range_forecast_col_fuel">Бензін</string>
     <string name="range_forecast_col_total">Усяго</string>
     <string name="range_forecast_col_rate">Расход</string>
-    <string name="range_forecast_row_a">Варыянт А</string>
-    <string name="range_forecast_row_b">Варыянт Б</string>
+    <string name="range_forecast_row_a">Варыянт A</string>
+    <string name="range_forecast_row_b">Варыянт B</string>
+    <string name="range_forecast_row_c">Варыянт C</string>
+    <string name="range_forecast_recent_rate">Машына за 50 км: %1$s</string>
+    <string name="range_forecast_recent_pending">Машына пакуль не аддала расход за 50 км — C лічыцца як A.</string>
     <string name="range_forecast_row_car">Машына</string>
     <string name="range_forecast_divergence">Разыходжанне з машынай</string>
-    <string name="range_forecast_row_between">Паміж А і Б</string>
-    <string name="range_forecast_row_recent">Нядаўні (50 км)</string>
-    <string name="range_forecast_hint_recent">Нядаўні — па расходзе, які машына сама намерала за апошнія 50 км, і нашай ёмістасці. Галоўная падмешвае яго да абранага варыянта.</string>
-    <string name="range_forecast_history">Гісторыя: %1$s км электра · %2$s км з рухавіком (А) · %3$s км бензіну па балансе (Б) · за 90 дзён</string>
+    <string name="range_forecast_history">Гісторыя: %1$s км электра · %2$s км з рухавіком (A) · %3$s км бензіну па балансе (B) · за 90 дзён</string>
     <string name="range_forecast_history_ev">Гісторыя: %1$s км электра · за 90 дзён</string>
     <string name="range_forecast_show_on_home">Паказваць на галоўнай</string>
     <string name="range_forecast_km">%1$s км</string>

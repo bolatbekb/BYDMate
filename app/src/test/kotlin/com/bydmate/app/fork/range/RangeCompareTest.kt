@@ -40,9 +40,10 @@ class RangeCompareTest {
         assertEquals(RealRange(100, 300, 400), c.a)
         assertEquals(RealRange(100, 600, 700), c.b)
         assertEquals(RealRange(200, 1000, 1200), c.car)
-        assertEquals(RangeDelta(0, 300, 300, null), c.bVsA.copy(pct = null))
-        assertNull(c.recent) // машина не дала недавнего расхода — строки нет
-        assertNull(c.recentVsCar)
+        assertEquals(RangeDelta(-100, -700, -800, -67), c.aVsCar) // каждый вариант — против машины
+        assertEquals(RangeDelta(-100, -400, -500, -42), c.bVsCar)
+        assertEquals(c.a, c.c) // машина не дала расход за 50 км — «В» считается как А
+        assertEquals(c.aVsCar, c.cVsCar)
     }
 
     private val history = ConsumptionModel(kwhPerKm = 0.2, lPerKm = 0.10, evKmSeen = 1000.0, iceKmSeen = 1000.0)
@@ -52,16 +53,17 @@ class RangeCompareTest {
         floorSoc = 0, recent = recent,
     )
 
-    @Test fun recentRowIsTheCarsOwnRateAloneAndLeavesAAndBAlone() {
+    @Test fun variantCMixesTheCarsRecentIntoAsHistoryAndLeavesAAndBAlone() {
         val c = withRecent(RecentConsumption(electricKwh100 = 25.0, fuelL100 = 12.0))
-        assertEquals(RealRange(80, 250, 330), c.recent) // 50% × 40 / 0.25 ; 50% × 60 / 0.12
-        assertEquals(RealRange(100, 300, 400), c.a)     // история не тронута
-        assertEquals(RangeDelta(-120, -750, -870, -72), c.recentVsCar) // −870/1200 = −72.5 → −72
+        // электро 0.7·0.25 + 0.3·0.2 = 0.235 → 20 / 0.235 = 85; бензин 0.7·0.12 + 0.3·0.10 = 0.114 → 30 / 0.114 = 263
+        assertEquals(RealRange(85, 263, 348), c.c)
+        assertEquals(RealRange(100, 300, 400), c.a) // А — чистая история
+        assertEquals(RangeDelta(-115, -737, -852, -71), c.cVsCar)
     }
 
-    @Test fun recentPartTheCarDoesNotGiveStaysUnknown() {
+    @Test fun variantCWithoutTheCarsFuelKeepsAsFuel() {
         val c = withRecent(RecentConsumption(electricKwh100 = 25.0, fuelL100 = null))
-        assertEquals(RealRange(80, null, 80), c.recent) // бензин не выдумываем машинным числом
+        assertEquals(RealRange(85, 300, 385), c.c) // бензин — как в А
     }
 
     @Test fun tripLogFields() {

@@ -12,6 +12,7 @@ import com.bydmate.app.fork.range.ConsumptionStore
 import com.bydmate.app.fork.range.RangeCapacity
 import com.bydmate.app.fork.range.RangeLive
 import com.bydmate.app.fork.range.RangeProducer
+import com.bydmate.app.fork.range.RangeVariant
 import com.bydmate.app.fork.range.RecentBlend
 import com.bydmate.app.fork.range.RecentConsumptionSource
 import com.bydmate.app.fork.range.forVariant
@@ -22,10 +23,12 @@ import com.bydmate.bricks.TankCurve
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
@@ -108,12 +111,20 @@ class HomeRangeViewModel @Inject constructor(
         )
 
     /**
-     * What every fork home's forecast uses: the learned model with the car's own recent 50-km consumption mixed in
-     * ([RecentBlend]). With no recent value (unresolved / not ready) it is exactly the learned model.
+     * What every fork home's forecast uses: the chosen variant. C ([RangeVariant.C]) mixes the car's own recent
+     * 50-km consumption into A's history ([RecentBlend]); A and Б are pure history. The car's recent consumption is
+     * polled only while C is chosen (nothing runs for a value no one shows); with no recent value C equals A.
      */
-    val consumption: StateFlow<ConsumptionModel> =
-        combine(learned, recentConsumption.rate) { model, recent -> RecentBlend.apply(model, recent) }
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), learned.value)
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val consumption: StateFlow<ConsumptionModel> = myCar.rangeVariant
+        .flatMapLatest { variant ->
+            if (variant == RangeVariant.C) {
+                combine(learned, recentConsumption.rate) { model, recent -> RecentBlend.forHome(model, recent, variant) }
+            } else {
+                learned
+            }
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), learned.value)
 
     private companion object {
         const val CONSUMPTION_WINDOW_DAYS = 90L

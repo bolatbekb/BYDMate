@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="range_forecast_title">Previsão de autonomia</string>
-    <string name="range_forecast_hint">A — o combustível é dividido pelos km em que o motor funcionou. B — balanço de energia: conta quanto a bateria ganhou ou cedeu na viagem.</string>
-    <string name="range_forecast_hint_ev">Autonomia pelo seu consumo no histórico de viagens, ao lado do valor do carro.</string>
+    <string name="range_forecast_hint">A — o combustível é dividido pelos km em que o motor funcionou. B — balanço de energia: conta quanto a bateria ganhou ou cedeu na viagem. C — o consumo que o próprio carro mediu nos últimos 50 km, misturado com o histórico de A (70/30).</string>
+    <string name="range_forecast_hint_ev">A — autonomia pelo seu consumo no histórico de viagens. C — pelo consumo que o próprio carro mediu nos últimos 50 km (misturado com o histórico 70/30). Ao lado, o valor do carro.</string>
     <string name="range_forecast_col_ev">Elétrico</string>
     <string name="range_forecast_col_fuel">Combustível</string>
     <string name="range_forecast_col_total">Total</string>
     <string name="range_forecast_col_rate">Consumo</string>
     <string name="range_forecast_row_a">Variante A</string>
     <string name="range_forecast_row_b">Variante B</string>
+    <string name="range_forecast_row_c">Variante C</string>
+    <string name="range_forecast_recent_rate">Carro nos últimos 50 km: %1$s</string>
+    <string name="range_forecast_recent_pending">O carro ainda não deu o consumo dos 50 km — C conta como A.</string>
     <string name="range_forecast_row_car">Carro</string>
     <string name="range_forecast_divergence">Diferença para o carro</string>
-    <string name="range_forecast_row_between">Entre A e B</string>
-    <string name="range_forecast_row_recent">Recente (50 km)</string>
-    <string name="range_forecast_hint_recent">Recente — pelo consumo que o próprio carro mediu nos últimos 50 km, com a nossa capacidade. O ecrã inicial mistura-o com a variante escolhida.</string>
     <string name="range_forecast_history">Histórico: %1$s km elétricos · %2$s km com o motor (A) · %3$s km a combustível pelo balanço (B) · em 90 dias</string>
     <string name="range_forecast_history_ev">Histórico: %1$s km elétricos · em 90 dias</string>
     <string name="range_forecast_show_on_home">Mostrar na tela inicial</string>

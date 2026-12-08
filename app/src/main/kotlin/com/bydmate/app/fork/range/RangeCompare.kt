@@ -6,14 +6,14 @@ import kotlin.math.roundToInt
 data class RangeDelta(val evKm: Int?, val fuelKm: Int?, val totalKm: Int?, val pct: Int?)
 
 /**
- * Both variants' forecasts and the car's own numbers, with the divergences the table shows. [recent] = the forecast
- * by the car's own recent 50-km consumption alone (our capacity, ≤ the car); null when the car gives none.
+ * The variants' forecasts and the car's own numbers, with the divergences the table shows. [c] = variant C: the
+ * car's own recent 50-km consumption mixed into A's history (equals A while the car gives none); null only where a
+ * comparison is rebuilt from an older record that has no C.
  */
-data class RangeComparison(val a: RealRange, val b: RealRange, val car: RealRange, val recent: RealRange? = null) {
+data class RangeComparison(val a: RealRange, val b: RealRange, val car: RealRange, val c: RealRange? = null) {
     val aVsCar: RangeDelta get() = RangeCompare.delta(a, car)
     val bVsCar: RangeDelta get() = RangeCompare.delta(b, car)
-    val bVsA: RangeDelta get() = RangeCompare.delta(b, a)
-    val recentVsCar: RangeDelta? get() = recent?.let { RangeCompare.delta(it, car) }
+    val cVsCar: RangeDelta? get() = c?.let { RangeCompare.delta(it, car) }
 }
 
 /** The «Прогноз запаса хода» comparison: [RealRangePredictor] run with A's and with B's values. Pure, fork-owned. */
@@ -38,23 +38,9 @@ object RangeCompare {
             a = run(raw.forVariant(RangeVariant.A)),
             b = run(raw.forVariant(RangeVariant.B)),
             car = car(carEvKm, carFuelKm),
-            recent = recentRow(recent) { run(it) },
+            // exactly what the home shows with C chosen
+            c = run(RecentBlend.forHome(raw.forVariant(RangeVariant.C), recent, RangeVariant.C)),
         )
-    }
-
-    /**
-     * The row of the car's own recent consumption alone: [RecentBlend] on an empty history (so the rate is the car's
-     * and the confidence full), run through the same predictor. A part the car gives no recent value for stays null
-     * (not the car's projection), so the row never pretends to know it. Null when neither part is known.
-     */
-    private fun recentRow(recent: RecentConsumption, run: (ConsumptionModel) -> RealRange): RealRange? {
-        val evKnown = (recent.electricKwh100 ?: 0.0) > 0.0
-        val fuelKnown = (recent.fuelL100 ?: 0.0) > 0.0
-        if (!evKnown && !fuelKnown) return null
-        val r = run(RecentBlend.apply(ConsumptionModel(), recent))
-        val ev = r.evKm?.takeIf { evKnown }
-        val fuel = r.fuelKm?.takeIf { fuelKnown }
-        return RealRange(ev, fuel, if (ev != null || fuel != null) (ev ?: 0) + (fuel ?: 0) else null)
     }
 
     /** The car's own numbers as a row (total = the known parts). */

@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="range_forecast_title">Prognoza zasięgu</string>
-    <string name="range_forecast_hint">A — paliwo dzielone przez km pracy silnika. B — bilans energii: uwzględnia, ile bateria zyskała lub oddała w trakcie jazdy.</string>
-    <string name="range_forecast_hint_ev">Zasięg według Twojego zużycia z historii jazd, obok wartości samochodu.</string>
+    <string name="range_forecast_hint">A — paliwo dzielone przez km pracy silnika. B — bilans energii: uwzględnia, ile bateria zyskała lub oddała w trakcie jazdy. C — zużycie zmierzone przez sam samochód na ostatnich 50 km, zmieszane z historią A (70/30).</string>
+    <string name="range_forecast_hint_ev">A — zasięg według Twojego zużycia z historii jazd. C — według zużycia zmierzonego przez samochód na ostatnich 50 km (zmieszanego z historią 70/30). Obok wartość samochodu.</string>
     <string name="range_forecast_col_ev">Elektryczny</string>
     <string name="range_forecast_col_fuel">Paliwo</string>
     <string name="range_forecast_col_total">Razem</string>
     <string name="range_forecast_col_rate">Zużycie</string>
     <string name="range_forecast_row_a">Wariant A</string>
     <string name="range_forecast_row_b">Wariant B</string>
+    <string name="range_forecast_row_c">Wariant C</string>
+    <string name="range_forecast_recent_rate">Samochód na 50 km: %1$s</string>
+    <string name="range_forecast_recent_pending">Samochód nie podał jeszcze zużycia z 50 km — C liczy się jak A.</string>
     <string name="range_forecast_row_car">Samochód</string>
     <string name="range_forecast_divergence">Różnica względem samochodu</string>
-    <string name="range_forecast_row_between">Między A i B</string>
-    <string name="range_forecast_row_recent">Ostatnie (50 km)</string>
-    <string name="range_forecast_hint_recent">Ostatnie — według zużycia zmierzonego przez samochód na ostatnich 50 km i naszej pojemności. Ekran główny miesza je z wybranym wariantem.</string>
     <string name="range_forecast_history">Historia: %1$s km na prądzie · %2$s km z silnikiem (A) · %3$s km na paliwie według bilansu (B) · za 90 dni</string>
     <string name="range_forecast_history_ev">Historia: %1$s km na prądzie · za 90 dni</string>
     <string name="range_forecast_show_on_home">Pokazuj na ekranie głównym</string>

@@ -26,6 +26,12 @@ class RangeVariantTest {
         assertEquals(RangeVariant.A, RangeVariant.parse(null))
         assertEquals(RangeVariant.A, RangeVariant.parse("x"))
         assertEquals(RangeVariant.B, RangeVariant.parse("B"))
+        assertEquals(RangeVariant.C, RangeVariant.parse("C"))
+    }
+
+    /** C's history is A's; the car's recent consumption is mixed in on top by RecentBlend.forHome. */
+    @Test fun variantCUsesAsHistory() {
+        assertSame(raw, raw.forVariant(RangeVariant.C))
     }
 
     /** The producer folds the trips once and hands consumers the chosen variant. */
