@@ -14,6 +14,11 @@ data class ConsumptionModel(
     val lPerKmB: Double? = null,
     /** Variant B's km on fuel behind [lPerKmB] (its confidence). */
     val iceKmSeenB: Double = 0.0,
+    /**
+     * Share of engine km over the newest ~50 km of trips ([RangeEstimator.engineShare50]); null while unknown. The
+     * car counts its own «last 50 km» consumption over all those km, so variant C turns it per mode by this share.
+     */
+    val engineShare50: Double? = null,
 )
 
 /** One trip's consumption inputs — a subset of the persisted trip row (TripEntity). */
@@ -72,6 +77,33 @@ object RangeEstimator {
     fun fromTrips(trips: List<TripConsumption>, capacityKwh: Double? = null): ConsumptionModel {
         val a = trips.fold(ConsumptionModel()) { m, t -> foldTrip(m, t) }
         val b = EnergyBalance.estimate(trips, capacityKwh, a.kwhPerKm)
-        return a.copy(lPerKmB = b.lPerKm, iceKmSeenB = b.kmFuel)
+        return a.copy(lPerKmB = b.lPerKm, iceKmSeenB = b.kmFuel, engineShare50 = engineShare50(trips))
+    }
+
+    /** The car's own «last 50 km» window, km. */
+    const val RECENT_WINDOW_KM = 50.0
+
+    /** Fewer km of our own trips than this cannot stand for the car's 50 km. */
+    const val RECENT_MIN_KM = 25.0
+
+    /**
+     * Engine km ÷ km over the newest trips (oldest→newest [trips]) until [RECENT_WINDOW_KM] is reached; trips without
+     * the split are skipped, engine km rounded above the trip's own km count as the whole trip. Null below
+     * [RECENT_MIN_KM]. The trip in progress is not in the history yet, so this is the car's window only roughly.
+     */
+    fun engineShare50(trips: List<TripConsumption>): Double? {
+        val split = trips.asReversed().asSequence().mapNotNull { t ->
+            val d = t.distanceKm?.takeIf { it > 0.0 }
+            val h = t.hevKm
+            if (d != null && h != null) d to h.coerceIn(0.0, d) else null
+        }
+        var km = 0.0
+        var engine = 0.0
+        for ((d, h) in split) {
+            if (km >= RECENT_WINDOW_KM) break
+            km += d
+            engine += h
+        }
+        return if (km >= RECENT_MIN_KM) (engine / km).coerceIn(0.0, 1.0) else null
     }
 }

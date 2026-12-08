@@ -31,4 +31,13 @@ class ConsumptionCodecTest {
     @Test fun oldFourFieldStringDecodes() {
         assertEquals(ConsumptionModel(0.4, 0.12, 800.0, 150.0), ConsumptionCodec.decode("0.4;0.12;800.0;150.0"))
     }
+
+    @Test fun roundTripWithEngineShare() {
+        val m = ConsumptionModel(kwhPerKm = 0.359, lPerKm = 0.156, evKmSeen = 628.0, iceKmSeen = 223.0, engineShare50 = 0.919)
+        assertEquals(m, ConsumptionCodec.decode(ConsumptionCodec.encode(m)))
+    }
+
+    @Test fun olderStringReadsTheShareAsUnknown() {
+        assertEquals(null, ConsumptionCodec.decode("0.2;0.1;10.0;20.0;0.08;30.0").engineShare50)
+    }
 }

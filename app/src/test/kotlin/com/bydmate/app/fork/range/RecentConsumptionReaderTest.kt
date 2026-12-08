@@ -42,4 +42,10 @@ class RecentConsumptionReaderTest {
         assertNull(r.electricKwh100)
         assertNull(r.fuelL100)
     }
+
+    /** Электро за 50 км у машины нетто: в HEV бывает минус (двигатель зарядил батарею) — это настоящее значение. */
+    @Test fun negativeNetElectricIsRead() = runBlocking {
+        val r = reader(mapOf(10 to (0 to bits(-5.8f))), elec = accepted(10, -60..80), fuel = Resolution.Unsupported).read()
+        assertEquals(-5.8, r.electricKwh100!!, 1e-4)
+    }
 }

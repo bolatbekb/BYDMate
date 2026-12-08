@@ -68,9 +68,11 @@ object FrontierRegistry {
     private const val LEOPARD5 = 153
     private val TEMP_C = -39..150
 
-    // Недавний расход: tx=7 (getFloat), физический envelope для f.toInt() при подборе.
+    // Недавний расход: tx=7 (getFloat), физический envelope для f.toInt() при подборе. Электро машина считает нетто
+    // на весь пробег: в HEV двигатель заряжает батарею и значение уходит в минус (L5 2026-12-08: −5,8) — живой fid,
+    // не мусор. Годится ли значение для прогноза, решает RecentBlend, не подбор.
     private const val TX_FLOAT = 7
-    private val KWH100 = 3..80
+    private val KWH100 = -80..80
     private val L100 = 0..40
 
     val specs: List<FrontierSignalSpec> = listOf(

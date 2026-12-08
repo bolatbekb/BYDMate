@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="range_forecast_title">Range forecast</string>
-    <string name="range_forecast_hint">A — fuel is divided by the km the engine ran. B — energy balance: counts how much the battery gained or gave during the trip. C — the consumption the car itself measured over the last 50 km, mixed with A\'s history (70/30).</string>
+    <string name="range_forecast_hint">A — fuel is divided by the km the engine ran. B — energy balance: counts how much the battery gained or gave during the trip. C — the consumption the car itself measured over the last 50 km, mixed with A\'s history (70/30). The car counts it over all the km, so we turn the fuel into litres per engine km and take the electric figure only when those 50 km went almost without the engine.</string>
     <string name="range_forecast_hint_ev">A — range from your consumption in the trip history. C — from the consumption the car itself measured over the last 50 km (mixed with the history 70/30). The car\'s figure is next to them.</string>
     <string name="range_forecast_col_ev">Electric</string>
     <string name="range_forecast_col_fuel">Fuel</string>

@@ -10,6 +10,7 @@ object ConsumptionCodec {
     fun encode(m: ConsumptionModel): String =
         listOf(
             f(m.kwhPerKm), f(m.lPerKm), m.evKmSeen.toString(), m.iceKmSeen.toString(), f(m.lPerKmB), m.iceKmSeenB.toString(),
+            f(m.engineShare50),
         ).joinToString(";")
 
     fun decode(raw: String?): ConsumptionModel {
@@ -23,6 +24,8 @@ object ConsumptionCodec {
             // Variant B came later: a four-field string from an older version reads as B unknown.
             lPerKmB = p.getOrNull(4)?.let(::d),
             iceKmSeenB = p.getOrNull(5)?.let(::d) ?: 0.0,
+            // the engine share came with variant C's fix: an older string reads as unknown
+            engineShare50 = p.getOrNull(6)?.let(::d),
         )
     }
 }

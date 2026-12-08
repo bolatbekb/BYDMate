@@ -48,22 +48,23 @@ class RangeCompareTest {
 
     private val history = ConsumptionModel(kwhPerKm = 0.2, lPerKm = 0.10, evKmSeen = 1000.0, iceKmSeen = 1000.0)
 
-    private fun withRecent(recent: RecentConsumption) = RangeCompare.compute(
-        history, soc = 50, fuelPercent = 50, capacityKwh = 40.0, tankL = 60.0, carEvKm = 200, carFuelKm = 1000,
-        floorSoc = 0, recent = recent,
+    private fun withRecent(recent: RecentConsumption, share: Double) = RangeCompare.compute(
+        history.copy(engineShare50 = share), soc = 50, fuelPercent = 50, capacityKwh = 40.0, tankL = 60.0, carEvKm = 200,
+        carFuelKm = 1000, floorSoc = 0, recent = recent,
     )
 
-    @Test fun variantCMixesTheCarsRecentIntoAsHistoryAndLeavesAAndBAlone() {
-        val c = withRecent(RecentConsumption(electricKwh100 = 25.0, fuelL100 = 12.0))
-        // электро 0.7·0.25 + 0.3·0.2 = 0.235 → 20 / 0.235 = 85; бензин 0.7·0.12 + 0.3·0.10 = 0.114 → 30 / 0.114 = 263
-        assertEquals(RealRange(85, 263, 348), c.c)
+    @Test fun variantCMixesTheCarsRecentFuelIntoAsHistoryAndLeavesAAlone() {
+        // последние 50 км — всё с двигателем: бензин 0.7·0.12 + 0.3·0.10 = 0.114 → 30 / 0.114 = 263; электро — история
+        val c = withRecent(RecentConsumption(electricKwh100 = 25.0, fuelL100 = 12.0), share = 1.0)
+        assertEquals(RealRange(100, 263, 363), c.c)
         assertEquals(RealRange(100, 300, 400), c.a) // А — чистая история
-        assertEquals(RangeDelta(-115, -737, -852, -71), c.cVsCar)
+        assertEquals(RangeDelta(-100, -737, -837, -70), c.cVsCar)
     }
 
-    @Test fun variantCWithoutTheCarsFuelKeepsAsFuel() {
-        val c = withRecent(RecentConsumption(electricKwh100 = 25.0, fuelL100 = null))
-        assertEquals(RealRange(85, 300, 385), c.c) // бензин — как в А
+    @Test fun variantCTakesTheElectricOnlyAfterAnElectricFiftyKm() {
+        // последние 50 км — без двигателя: электро 0.7·0.25 + 0.3·0.2 = 0.235 → 20 / 0.235 = 85; бензин — как в А
+        val c = withRecent(RecentConsumption(electricKwh100 = 25.0, fuelL100 = 12.0), share = 0.0)
+        assertEquals(RealRange(85, 300, 385), c.c)
     }
 
     @Test fun tripLogFields() {

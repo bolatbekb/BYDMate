@@ -23,4 +23,13 @@ class RangeTableTextTest {
         assertEquals("412", RangeTableText.km(411.6))
         assertEquals("0", RangeTableText.km(Double.NaN))
     }
+
+    /** The car's own 50-km figures as it shows them, minus included (the engine charged the pack). */
+    @Test fun carsOwnPer100KeepsTheSign() {
+        val ru = Locale.forLanguageTag("ru")
+        assertEquals("−5,8", RangeTableText.carPer100(-5.8, ru))
+        assertEquals("12,4", RangeTableText.carPer100(12.4, ru))
+        assertNull(RangeTableText.carPer100(null, ru))
+        assertNull(RangeTableText.carPer100(Double.NaN, ru))
+    }
 }

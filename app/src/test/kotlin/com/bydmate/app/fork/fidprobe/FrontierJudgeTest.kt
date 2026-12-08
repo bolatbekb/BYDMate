@@ -68,4 +68,17 @@ class FrontierJudgeTest {
         val r = FrontierJudge.judge(aecElec, java.lang.Float.floatToRawIntBits(120.0f))
         assertEquals("out of range", (r as FrontierJudge.JudgeResult.Reject).reason)
     }
+
+    /**
+     * Машина считает электро за 50 км на ВЕСЬ пробег, нетто: в HEV двигатель заряжает батарею и значение уходит
+     * в минус (Leopard 5, 2026-12-08: −5,8). Живой fid не должен отбраковываться при подборе.
+     */
+    @Test
+    fun `electric 50-km AEC of the registry accepts a negative net value`() {
+        val spec = FrontierRegistry.specs.first { it.id == FrontierSignal.ELEC_AEC_50KM }
+        for (c in spec.candidates) {
+            val r = FrontierJudge.judge(c, java.lang.Float.floatToRawIntBits(-5.8f))
+            assertEquals(-5, (r as FrontierJudge.JudgeResult.Pass).decoded)
+        }
+    }
 }

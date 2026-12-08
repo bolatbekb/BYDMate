@@ -116,11 +116,14 @@ private fun variantLabel(v: RangeVariant): Int = when (v) {
     RangeVariant.C -> R.string.range_forecast_row_c
 }
 
-/** «Машина за 50 км: …» — the car's own recent consumption C uses; while the car gives none, C counts as A. */
+/**
+ * «Машина за 50 км: …» — the car's own recent figures as its cluster shows them, minus included (the engine charged
+ * the pack); C takes from them what fits ([RecentBlend]). While the car gives none, C counts as A.
+ */
 @Composable
 private fun recentLine(recent: RecentConsumption, fuel: Boolean, locale: Locale): String {
-    val ev = RangeTableText.per100(recent.electricKwh100?.takeIf { it > 0.0 }?.div(PER_100), locale)
-    val litres = RangeTableText.per100(recent.fuelL100?.takeIf { it > 0.0 }?.div(PER_100), locale)
+    val ev = RangeTableText.carPer100(recent.electricKwh100, locale)
+    val litres = RangeTableText.carPer100(recent.fuelL100, locale)
     if (ev == null && litres == null) return stringResource(R.string.range_forecast_recent_pending)
     return stringResource(R.string.range_forecast_recent_rate, rate(ev, litres, fuel))
 }
@@ -145,9 +148,6 @@ private fun history(evKm: Double?, iceKm: Double?, iceKmB: Double?, fuel: Boolea
         stringResource(R.string.range_forecast_history_ev, ev)
     }
 }
-
-/** The car gives its recent consumption per 100 km; the table's formatter takes per km. */
-private const val PER_100 = 100.0
 
 @Composable
 private fun km(text: String): String =

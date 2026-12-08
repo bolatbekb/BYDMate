@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="range_forecast_title">续航预测</string>
-    <string name="range_forecast_hint">A — 燃油按发动机运行的公里数分摊。B — 能量平衡：计入行程中电池充入或放出的电量。 C — 车辆自己测得的最近 50 公里能耗，与 A 的历史按 70/30 混合。</string>
+    <string name="range_forecast_hint">A — 燃油按发动机运行的公里数分摊。B — 能量平衡：计入行程中电池充入或放出的电量。C — 车辆自己测得的最近 50 公里能耗，与 A 的历史按 70/30 混合。车辆按全部里程计算该能耗，因此燃油按发动机运行里程折算，电耗仅在这 50 公里几乎未启动发动机时才采用。</string>
     <string name="range_forecast_hint_ev">A — 根据行程历史中的实际能耗计算的续航。C — 根据车辆自己测得的最近 50 公里能耗（与历史按 70/30 混合）。旁边是车辆显示的数值。</string>
     <string name="range_forecast_col_ev">纯电</string>
     <string name="range_forecast_col_fuel">燃油</string>

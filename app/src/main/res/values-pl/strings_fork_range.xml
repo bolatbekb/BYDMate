@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="range_forecast_title">Prognoza zasięgu</string>
-    <string name="range_forecast_hint">A — paliwo dzielone przez km pracy silnika. B — bilans energii: uwzględnia, ile bateria zyskała lub oddała w trakcie jazdy. C — zużycie zmierzone przez sam samochód na ostatnich 50 km, zmieszane z historią A (70/30).</string>
+    <string name="range_forecast_hint">A — paliwo dzielone przez km pracy silnika. B — bilans energii: uwzględnia, ile bateria zyskała lub oddała w trakcie jazdy. C — zużycie zmierzone przez sam samochód na ostatnich 50 km, zmieszane z historią A (70/30). Samochód liczy je na cały przebieg, dlatego paliwo przeliczamy na km pracy silnika, a zużycie prądu bierzemy tylko wtedy, gdy te 50 km przejechano prawie bez silnika.</string>
     <string name="range_forecast_hint_ev">A — zasięg według Twojego zużycia z historii jazd. C — według zużycia zmierzonego przez samochód na ostatnich 50 km (zmieszanego z historią 70/30). Obok wartość samochodu.</string>
     <string name="range_forecast_col_ev">Elektryczny</string>
     <string name="range_forecast_col_fuel">Paliwo</string>

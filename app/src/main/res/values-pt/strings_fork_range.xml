@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="range_forecast_title">Previsão de autonomia</string>
-    <string name="range_forecast_hint">A — o combustível é dividido pelos km em que o motor funcionou. B — balanço de energia: conta quanto a bateria ganhou ou cedeu na viagem. C — o consumo que o próprio carro mediu nos últimos 50 km, misturado com o histórico de A (70/30).</string>
+    <string name="range_forecast_hint">A — o combustível é dividido pelos km em que o motor funcionou. B — balanço de energia: conta quanto a bateria ganhou ou cedeu na viagem. C — o consumo que o próprio carro mediu nos últimos 50 km, misturado com o histórico de A (70/30). O carro conta-o sobre todos os km, por isso passamos o combustível para litros por km com o motor e só usamos o valor elétrico quando esses 50 km foram quase sem motor.</string>
     <string name="range_forecast_hint_ev">A — autonomia pelo seu consumo no histórico de viagens. C — pelo consumo que o próprio carro mediu nos últimos 50 km (misturado com o histórico 70/30). Ao lado, o valor do carro.</string>
     <string name="range_forecast_col_ev">Elétrico</string>
     <string name="range_forecast_col_fuel">Combustível</string>
