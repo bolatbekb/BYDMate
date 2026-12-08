@@ -39,7 +39,6 @@ import com.bydmate.app.ui.home.bricks.brickText
 import com.bydmate.app.ui.theme.SkinState
 import com.bydmate.bricks.BrickInstance
 import com.bydmate.bricks.NavMapShown
-import com.bydmate.bricks.navMapAuto
 
 /** Whether the page this brick is on is the one on screen (the home's pager settled on it, no edit session). */
 internal val LocalBrickPageActive: ProvidableCompositionLocal<Boolean> = compositionLocalOf { false }
@@ -58,7 +57,7 @@ internal fun NavMapBrick(instance: BrickInstance) {
     val live = !LocalBrickEditing.current && LocalBrickPageActive.current && LocalNavMapLiveId.current == instance.id
     BrickCard {
         if (live) {
-            NavMapLive(navMapAuto(instance.settings.extra))
+            NavMapLive()
         } else {
             NavMapNote(stringResource(R.string.navtile_preview), null) {}
         }
@@ -66,12 +65,12 @@ internal fun NavMapBrick(instance: BrickInstance) {
 }
 
 @Composable
-private fun NavMapLive(auto: Boolean) {
+private fun NavMapLive() {
     val app = LocalContext.current.applicationContext
     val state by NavTileSession.state.collectAsStateWithLifecycle()
-    DisposableEffect(auto) {
-        NavTileSession.onVisible(app, auto)
-        onDispose { NavTileSession.onHidden() }
+    DisposableEffect(Unit) {
+        NavTileSession.onVisible(app)
+        onDispose { NavTileSession.onHidden(app) }
     }
     Box(Modifier.fillMaxSize()) {
         AndroidView(factory = { navTexture(it, app) }, modifier = Modifier.fillMaxSize())
@@ -84,21 +83,39 @@ private fun NavMapLive(auto: Boolean) {
                 NavMapShown.FAILED -> R.string.navtile_failed to R.string.navtile_retry
                 NavMapShown.LIVE -> R.string.navtile_preview to null
             }
-            NavMapNote(stringResource(text), button?.let { stringResource(it) }) { NavTileSession.open(app) }
+            NavMapNote(stringResource(text), button?.let { stringResource(it) }) { NavTileSession.open() }
         }
     }
 }
 
-/** The TextureView that shows the session's kept texture; its own first texture becomes the kept one. */
+/**
+ * The TextureView showing the session's texture, sized to the view once it is laid out (before its first draw, so the
+ * view never makes a texture of its own). Its touches all go to the navigator while the map is live: the page does not
+ * swipe and the editor's long press does not fire over the map (owner 2026-12-08).
+ */
+@android.annotation.SuppressLint("ClickableViewAccessibility") // the touches are the navigator's, not a click
 private fun navTexture(context: Context, app: Context): TextureView = TextureView(context).apply {
-    NavTileSession.keptTexture()?.let { setSurfaceTexture(it) }
     surfaceTextureListener = object : TextureView.SurfaceTextureListener {
-        override fun onSurfaceTextureAvailable(st: SurfaceTexture, w: Int, h: Int) = NavTileSession.adopt(app, st, w, h)
-        override fun onSurfaceTextureSizeChanged(st: SurfaceTexture, w: Int, h: Int) = NavTileSession.adopt(app, st, w, h)
+        override fun onSurfaceTextureAvailable(st: SurfaceTexture, w: Int, h: Int) = Unit
+        override fun onSurfaceTextureSizeChanged(st: SurfaceTexture, w: Int, h: Int) = Unit
 
-        // ours is kept for the next view: the navigator keeps drawing into it while the tile is away
+        // ours is kept for the next view
         override fun onSurfaceTextureDestroyed(st: SurfaceTexture): Boolean = !NavTileSession.keeps(st)
         override fun onSurfaceTextureUpdated(st: SurfaceTexture) = Unit
+    }
+    addOnLayoutChangeListener { v, l, t, r, b, _, _, _, _ ->
+        val w = r - l
+        val h = b - t
+        if (w > 0 && h > 0) {
+            val st = NavTileSession.texture(app, w, h)
+            val view = v as TextureView
+            if (view.surfaceTexture !== st) view.setSurfaceTexture(st)
+        }
+    }
+    setOnTouchListener { v, ev ->
+        if (ev.actionMasked == android.view.MotionEvent.ACTION_DOWN) v.parent?.requestDisallowInterceptTouchEvent(true)
+        NavTileSession.touch(ev)
+        true
     }
 }
 
@@ -131,11 +148,4 @@ private fun NavMapNote(text: String, button: String?, onButton: () -> Unit) {
             }
         }
     }
-}
-
-/** The activity behind [this] context, as the lifecycle the navigator's map watches; null outside one. */
-internal tailrec fun Context.navMapActivity(): androidx.activity.ComponentActivity? = when (this) {
-    is androidx.activity.ComponentActivity -> this
-    is android.content.ContextWrapper -> baseContext.navMapActivity()
-    else -> null
 }

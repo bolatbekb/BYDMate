@@ -13,4 +13,6 @@
     <string name="navtile_auto_title">Запускать навигатор сам</string>
     <string name="navtile_auto_desc">Если навигатор не запущен, плитка откроет его сама. Иначе — кнопка «Открыть навигатор».</string>
     <string name="navtile_needs_half_page">Нужна свободная половина страницы (6×6)</string>
+    <string name="navtile_always_title">Всегда забирать навигатор</string>
+    <string name="navtile_always_desc">Навигатор держится в плитке, даже когда BYDMate не на экране, — кроме приборки и разделённого экрана. Если открыть навигатор вручную, он останется во весь экран до возвращения в BYDMate.</string>
 </resources>

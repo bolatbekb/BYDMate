@@ -744,6 +744,11 @@ object HelperBinderProtocol {
      */
     val TX_OFF_WIPER_ARM: Int = IBinder.FIRST_CALL_TRANSACTION + 74  // 75
 
+    // fork: navigator map tile — its display's surface (none = the picture paused) and touches into it (NavTileDaemon);
+    // the fork's verbs live from 1001 on, clear of the author's next sequential numbers
+    val TX_NAVTILE_SET_SURFACE: Int = IBinder.FIRST_CALL_TRANSACTION + 1000  // 1001 // fork: navigator map tile
+    val TX_NAVTILE_TOUCH: Int = IBinder.FIRST_CALL_TRANSACTION + 1001  // 1002 // fork: navigator map tile
+
     const val COVER_OP_CLEAR = 0
     const val COVER_OP_SET = 1
     const val COVER_OP_REASSERT = 2

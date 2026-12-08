@@ -1,6 +1,7 @@
 package com.bydmate.app.fork.navtile
 
 import android.content.Context
+import android.view.MotionEvent
 import android.view.Surface
 import com.bydmate.app.cluster.ClusterEntryPoint
 import com.bydmate.app.cluster.ClusterProjectionManager
@@ -24,6 +25,10 @@ internal interface NavTileAuthor {
     suspend fun releaseDisplay(id: Int): Boolean
     suspend fun take(pkg: String, displayId: Int, width: Int, height: Int): Boolean
     suspend fun giveBack(taskId: Int): Boolean
+    /** The display's surface; null pauses the picture (the navigator keeps running, draws nothing). */
+    suspend fun setSurface(displayId: Int, surface: Surface?): Boolean
+    /** One touch into the display, one-way (call off the main thread). */
+    fun touch(displayId: Int, event: MotionEvent): Boolean
 }
 
 internal class AuthorNavTile(context: Context) : NavTileAuthor {
@@ -52,6 +57,10 @@ internal class AuthorNavTile(context: Context) : NavTileAuthor {
         io { helper.launchAndForce(pkg, displayId, width, height) }
 
     override suspend fun giveBack(taskId: Int): Boolean = io { helper.moveTaskToDisplay(taskId, 0) }
+
+    override suspend fun setSurface(displayId: Int, surface: Surface?): Boolean = io { helper.navTileSetSurface(displayId, surface) }
+
+    override fun touch(displayId: Int, event: MotionEvent): Boolean = helper.navTileTouch(displayId, event)
 
     private suspend fun <T> io(block: suspend () -> T): T = withContext(Dispatchers.IO) { block() }
 

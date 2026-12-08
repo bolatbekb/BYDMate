@@ -63,7 +63,6 @@ import com.bydmate.bricks.BrickTypeSpec
 import com.bydmate.bricks.BrickTypes
 import com.bydmate.bricks.MetricValue
 import com.bydmate.bricks.NavMap
-import com.bydmate.bricks.navMapAuto
 import com.bydmate.bricks.Metrics
 import com.bydmate.bricks.SettingsOps
 import com.bydmate.bricks.sizeOf
@@ -133,7 +132,10 @@ internal fun SettingsPanel(
                     instance.typeId == BrickTypes.CLOCK -> clockItems(instance, onChange)
                     instance.typeId == BrickTypes.WEATHER -> weatherItems(instance, onChange)
                     instance.typeId == BrickTypes.PHOTOS -> photoItems(instance, others, onChange)
-                    instance.typeId == BrickTypes.NAV_MAP -> item(key = "navAuto") { NavMapAutoRow(instance, onChange) }
+                    instance.typeId == BrickTypes.NAV_MAP -> {
+                        item(key = "navAlways") { NavMapSwitchRow(instance, NavMap.KEY_ALWAYS, R.string.navtile_always_title, R.string.navtile_always_desc, onChange) }
+                        item(key = "navAuto") { NavMapSwitchRow(instance, NavMap.KEY_AUTO, R.string.navtile_auto_title, R.string.navtile_auto_desc, onChange) }
+                    }
                     spec != null && spec.metrics.isNotEmpty() ->
                         groupMetricItems(instance, spec, isPhev, cellDiag, size, onChange)
                 }
@@ -317,22 +319,18 @@ internal fun RowKey(
     }
 }
 
-/** «Запускать навигатор сам»: the navigator's map may start the navigator itself (`extra[auto]`, off by default). */
+/** A switch of the navigator's map (`extra[key]` = «1», off by default): «Всегда забирать», «Запускать навигатор сам». */
 @Composable
-private fun NavMapAutoRow(instance: BrickInstance, onChange: (BrickSettings) -> Unit) {
+private fun NavMapSwitchRow(instance: BrickInstance, key: String, title: Int, desc: Int, onChange: (BrickSettings) -> Unit) {
     val s = instance.settings
-    val on = navMapAuto(s.extra)
+    val on = s.extra[key] == "1"
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            RowKey(
-                if (on) Icons.Filled.CheckBox else Icons.Filled.CheckBoxOutlineBlank,
-                stringResource(R.string.navtile_auto_title), on = on,
-            ) {
-                val extra = if (on) s.extra - NavMap.KEY_AUTO else s.extra + (NavMap.KEY_AUTO to "1")
-                onChange(s.copy(extra = extra))
+            RowKey(if (on) Icons.Filled.CheckBox else Icons.Filled.CheckBoxOutlineBlank, stringResource(title), on = on) {
+                onChange(s.copy(extra = if (on) s.extra - key else s.extra + (key to "1")))
             }
-            RowLabel(stringResource(R.string.navtile_auto_title), Modifier.weight(1f))
+            RowLabel(stringResource(title), Modifier.weight(1f))
         }
-        RowNote(stringResource(R.string.navtile_auto_desc))
+        RowNote(stringResource(desc))
     }
 }

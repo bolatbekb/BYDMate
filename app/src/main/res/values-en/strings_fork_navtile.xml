@@ -13,4 +13,6 @@
     <string name="navtile_auto_title">Start the navigator myself</string>
     <string name="navtile_auto_desc">If the navigator is not running, the tile opens it itself. Otherwise there is an «Open the navigator» button.</string>
     <string name="navtile_needs_half_page">Needs a free half of the page (6×6)</string>
+    <string name="navtile_always_title">Always hold the navigator</string>
+    <string name="navtile_always_desc">The navigator stays in the tile even when BYDMate is not on screen, except on the cluster and in split screen. If you open the navigator yourself, it stays full screen until you come back to BYDMate.</string>
 </resources>

@@ -48,7 +48,6 @@ import com.bydmate.app.R
 import com.bydmate.app.fork.navtile.NavTileSession
 import com.bydmate.app.ui.home.bricks.custom.navmap.LocalBrickPageActive
 import com.bydmate.app.ui.home.bricks.custom.navmap.LocalNavMapLiveId
-import com.bydmate.app.ui.home.bricks.custom.navmap.navMapActivity
 import com.bydmate.bricks.NavMap
 import com.bydmate.app.service.TrackingService
 import com.bydmate.app.ui.home.bricks.edit.BricksHint
@@ -255,9 +254,8 @@ fun BricksHome(
     val appContext = context.applicationContext
     LaunchedEffect(Unit) { withContext(Dispatchers.IO) { WeatherRuntime.ensureLoaded(appContext) } }
     val showWeather = remember(saved, editLayout) { hasWeatherBrick(saved) || editLayout?.let(::hasWeatherBrick) == true }
-    // The navigator's map (trial): BYDMate's own window is watched (leaving it gives the navigator back), the saved
-    // layout tells whether a live map is still there, and only its first copy is live.
-    LaunchedEffect(context) { context.navMapActivity()?.let { NavTileSession.attach(it, appContext) } }
+    // The navigator's map: the saved layout tells the session whether a map tile is there (and its settings), and only
+    // its first copy is live. BYDMate's windows are watched by the session itself (from the app's start).
     LaunchedEffect(saved) { NavTileSession.onLayout(appContext, saved) }
     val navMapLive = remember(saved) { NavMap.liveBrickId(saved) }
     val lifecycle = lifecycleOwner.lifecycle

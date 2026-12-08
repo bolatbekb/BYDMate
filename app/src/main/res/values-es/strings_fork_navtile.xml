@@ -13,4 +13,6 @@
     <string name="navtile_auto_title">Abrir el navegador automáticamente</string>
     <string name="navtile_auto_desc">Si el navegador no está abierto, el bloque lo abre solo. Si no, aparece el botón «Abrir el navegador».</string>
     <string name="navtile_needs_half_page">Necesita libre la mitad de la página (6×6)</string>
+    <string name="navtile_always_title">Retener siempre el navegador</string>
+    <string name="navtile_always_desc">El navegador se queda en el bloque aunque BYDMate no esté en pantalla, salvo en el cuadro de instrumentos y en pantalla dividida. Si abres el navegador tú mismo, se queda en pantalla completa hasta que vuelvas a BYDMate.</string>
 </resources>
