@@ -77,7 +77,7 @@ private val ROW_KEY = 44.dp
  * The settings of one brick (ruling 18), a skin card filling [modifier]'s place on the right of the
  * grid: a live preview (the brick at its real cell size, [cell] and [gap] as on the grid, scaled to the
  * panel's width; [values] from the page on screen, read by the preview alone so their updates recompose
- * only it), the caption, then by type the metrics of a group,
+ * only it), the caption, then by type the metrics of a group (none for a brick with fixed parts, only a note),
  * the one metric of a single brick, or the keys of a buttons brick, and «Закрыть» ([onClose]).
  * Every change goes to [onChange] at once, so the brick on the grid changes with the preview.
  */
@@ -109,8 +109,10 @@ internal fun SettingsPanel(
         Column(Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 16.dp)) {
             LazyColumn(Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 item(key = "preview") { SettingsPreview(instance, values, deps, cell, gap) }
-                // The clock and the weather draw no caption, so they have no caption field.
-                if (instance.typeId != BrickTypes.CLOCK && instance.typeId != BrickTypes.WEATHER) {
+                // The clock, the weather and the cluster draw no caption, so they have no caption field.
+                if (instance.typeId != BrickTypes.CLOCK && instance.typeId != BrickTypes.WEATHER &&
+                    instance.typeId != BrickTypes.CLUSTER
+                ) {
                     item(key = "title") { TitleField(instance, onChange) }
                 }
                 // The dial faces: only the tacho bricks offer more than one design (ruling: owner wants variants).
@@ -118,6 +120,8 @@ internal fun SettingsPanel(
                     item(key = "design") { DesignField(instance, spec, onDesign) }
                 }
                 when {
+                    // a custom brick whose parts are its design (the cluster): nothing to switch, only why
+                    spec?.fixedParts == true -> item(key = "fixed") { RowNote(stringResource(R.string.bricks_cluster_fixed_parts)) }
                     instance.typeId == BrickTypes.SINGLE -> singleMetricItems(instance, isPhev, cellDiag, size, onChange)
                     instance.typeId == BrickTypes.BUTTONS -> buttonsItems(instance, deps, size, onChange)
                     instance.typeId == BrickTypes.CLOCK -> clockItems(instance, onChange)

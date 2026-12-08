@@ -1,8 +1,11 @@
 package com.bydmate.bricks
 
-/** The metrics a brick shows: its own choice, else the type's defaults, minus those this car has not got. */
+/**
+ * The metrics a brick shows: its own choice, else the type's defaults, minus those this car has not got. A brick
+ * with [BrickTypeSpec.fixedParts] always shows its defaults.
+ */
 fun enabledKeys(s: BrickSettings, spec: BrickTypeSpec, isPhev: Boolean, cellDiag: Boolean = false): List<String> =
-    s.metrics.ifEmpty { spec.defaults }
+    (if (spec.fixedParts) spec.defaults else s.metrics.ifEmpty { spec.defaults })
         .filter { key -> Metrics.byKey(key)?.let { Metrics.available(it, isPhev, cellDiag) } == true }
 
 /** View of a metric inside a group brick: the chosen one, else the type's default, else a number. */

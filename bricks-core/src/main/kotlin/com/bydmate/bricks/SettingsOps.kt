@@ -7,6 +7,7 @@ object SettingsOps {
     private fun base(s: BrickSettings, spec: BrickTypeSpec): List<String> = s.metrics.ifEmpty { spec.defaults }
 
     fun toggle(s: BrickSettings, spec: BrickTypeSpec, key: String): BrickSettings {
+        if (spec.fixedParts) return s
         val cur = base(s, spec)
         if (key !in cur) return s.copy(metrics = cur + key)
         if (cur.size <= 1) return s // ruling 17: the last enabled metric stays
@@ -14,6 +15,7 @@ object SettingsOps {
     }
 
     fun move(s: BrickSettings, spec: BrickTypeSpec, key: String, delta: Int): BrickSettings {
+        if (spec.fixedParts) return s
         val cur = base(s, spec)
         val i = cur.indexOf(key)
         val j = i + delta

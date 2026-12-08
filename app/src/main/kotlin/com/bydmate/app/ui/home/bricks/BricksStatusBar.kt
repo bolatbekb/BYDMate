@@ -149,10 +149,10 @@ private fun everydayIcon(mode: DriveMode): Int = when (mode) {
 }
 
 @DrawableRes
-private fun terrainIcon(mode: DriveMode): Int = if (mode == DriveMode.SNOW) R.drawable.gr_ic_snow else R.drawable.gr_ic_wheel
+internal fun terrainIcon(mode: DriveMode): Int = if (mode == DriveMode.SNOW) R.drawable.gr_ic_snow else R.drawable.gr_ic_wheel
 
 @StringRes
-private fun terrainName(mode: DriveMode): Int = when (mode) {
+internal fun terrainName(mode: DriveMode): Int = when (mode) {
     DriveMode.SNOW -> R.string.bricks_terrain_snow
     DriveMode.SAND -> R.string.bricks_terrain_sand
     DriveMode.MUD -> R.string.bricks_terrain_mud

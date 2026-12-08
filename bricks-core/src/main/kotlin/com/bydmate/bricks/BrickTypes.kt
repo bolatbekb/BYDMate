@@ -19,6 +19,12 @@ data class BrickTypeSpec(
      * by the brick's size: the catalog shows these on their own tab («Кастомные»).
      */
     val custom: Boolean = false,
+    /**
+     * The parts are the design (the cluster, owner 2026-12-08): the driver cannot switch or reorder them, and the
+     * brick always draws all of [metrics] — a choice stored by an older build is ignored. Each custom brick sets
+     * its own rules; this one only fixes the parts.
+     */
+    val fixedParts: Boolean = false,
 )
 
 object BrickTypes {
@@ -51,13 +57,15 @@ object BrickTypes {
     /**
      * What the cluster draws (owner's mockup 2026-12-06, «Лента»): the three dials (engine, both motors) and
      * their temperatures, the ranges (ours and the car's), the charge and the tank, the air and the pack, the
-     * pack's health and 12 V (owner 2026-12-07: no tyres, trip or music any more). The weather comes from its own source.
+     * pack's health and 12 V (owner 2026-12-07: no tyres, trip or music any more), and in the top line the energy
+     * mode, EV or HEV (owner 2026-12-08). The weather and the off-road mode come from their own sources.
      */
     val CLUSTER_METRICS: List<String> = listOf(
         "phev.rpm", "drive.rpmFront", "drive.rpmRear",
         "phev.coolant", "drive.motorTempF", "drive.motorTempR", "drive.invTempF", "drive.invTempR",
         "range.real", "range.realEv", "range.realFuel", "range.car", "range.fuel", "range.total",
         "bat.soc", "phev.fuel", "bat.toFull", "phev.fuelToFull", "climate.outside", "climate.inside", "bat.temp", "bat.soh", "health.v12",
+        "phev.mode",
     )
 
     /** The slider needs room: from 3x2 (owner). */
@@ -175,7 +183,7 @@ object BrickTypes {
         // the engine's dial is the centre of it
         BrickTypeSpec(
             CLUSTER, CLUSTER_METRICS, CLUSTER_METRICS, standard, CatalogGroup.PHEV, phevOnly = true,
-            sizes = listOf(BrickSize.C12x6), custom = true,
+            sizes = listOf(BrickSize.C12x6), custom = true, fixedParts = true,
         ),
     )
 

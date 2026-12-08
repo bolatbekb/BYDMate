@@ -18,4 +18,5 @@
     <string name="bricks_cluster_inverter_t">逆变器 %1$s</string>
     <string name="bricks_cluster_today">今天 %1$s…%2$s</string>
     <string name="bricks_cluster_feels">体感 %1$s</string>
+    <string name="bricks_cluster_fixed_parts">此卡片的内容由其设计决定：各元素不能单独开启或关闭。</string>
 </resources>
