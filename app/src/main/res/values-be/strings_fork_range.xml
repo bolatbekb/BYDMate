@@ -12,6 +12,8 @@
     <string name="range_forecast_row_car">Машына</string>
     <string name="range_forecast_divergence">Разыходжанне з машынай</string>
     <string name="range_forecast_row_between">Паміж А і Б</string>
+    <string name="range_forecast_row_recent">Нядаўні (50 км)</string>
+    <string name="range_forecast_hint_recent">Нядаўні — па расходзе, які машына сама намерала за апошнія 50 км, і нашай ёмістасці. Галоўная падмешвае яго да абранага варыянта.</string>
     <string name="range_forecast_history">Гісторыя: %1$s км электра · %2$s км з рухавіком (А) · %3$s км бензіну па балансе (Б) · за 90 дзён</string>
     <string name="range_forecast_history_ev">Гісторыя: %1$s км электра · за 90 дзён</string>
     <string name="range_forecast_show_on_home">Паказваць на галоўнай</string>

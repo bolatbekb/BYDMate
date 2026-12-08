@@ -72,6 +72,16 @@ fun RangeForecastBlock(
             RangeRow(stringResource(R.string.range_forecast_row_b), c?.b, fuel, rate(kwh, RangeTableText.per100(raw?.lPerKmB, locale), fuel))
         }
         RangeRow(stringResource(R.string.range_forecast_row_car), c?.car, fuel, "")
+        val recent = table?.recent
+        c?.recent?.let { row ->
+            RangeRow(
+                stringResource(R.string.range_forecast_row_recent), row, fuel,
+                rate(
+                    RangeTableText.per100(recent?.electricKwh100?.div(PER_100), locale),
+                    RangeTableText.per100(recent?.fuelL100?.div(PER_100), locale), fuel,
+                ),
+            )
+        }
         Text(
             stringResource(R.string.range_forecast_divergence), color = TextMuted, fontSize = 12.sp,
             fontWeight = FontWeight.Medium, modifier = Modifier.padding(top = 6.dp),
@@ -81,10 +91,17 @@ fun RangeForecastBlock(
             DeltaRow(stringResource(R.string.range_forecast_row_b), c?.bVsCar, fuel, withPct = true)
             DeltaRow(stringResource(R.string.range_forecast_row_between), c?.bVsA, fuel, withPct = false)
         }
+        c?.recentVsCar?.let { DeltaRow(stringResource(R.string.range_forecast_row_recent), it, fuel, withPct = true) }
         Text(
             history(raw?.evKmSeen, raw?.iceKmSeen, raw?.iceKmSeenB, fuel),
             color = TextMuted, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(top = 6.dp),
         )
+        if (c?.recent != null) {
+            Text(
+                stringResource(R.string.range_forecast_hint_recent),
+                color = TextMuted, fontSize = 12.sp, lineHeight = 16.sp,
+            )
+        }
         if (fuel) {
             val options = RangeVariant.entries
             SettingChipRow(
@@ -117,6 +134,9 @@ private fun history(evKm: Double?, iceKm: Double?, iceKmB: Double?, fuel: Boolea
         stringResource(R.string.range_forecast_history_ev, ev)
     }
 }
+
+/** The car gives its recent consumption per 100 km; the table's formatter takes per km. */
+private const val PER_100 = 100.0
 
 @Composable
 private fun km(text: String): String =

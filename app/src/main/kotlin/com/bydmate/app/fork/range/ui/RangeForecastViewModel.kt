@@ -13,6 +13,8 @@ import com.bydmate.app.fork.range.RangeComparison
 import com.bydmate.app.fork.range.RangeEstimator
 import com.bydmate.app.fork.range.RangeLive
 import com.bydmate.app.fork.range.RangeVariant
+import com.bydmate.app.fork.range.RecentConsumption
+import com.bydmate.app.fork.range.RecentConsumptionSource
 import com.bydmate.app.fork.range.parseReservePct
 import com.bydmate.app.fork.range.toConsumption
 import com.bydmate.app.service.TrackingService
@@ -35,8 +37,16 @@ import java.time.ZoneId
 import java.time.ZonedDateTime
 import javax.inject.Inject
 
-/** What the «Прогноз запаса хода» table shows: both forecasts, the car, and the raw model (rates, history). */
-data class RangeTable(val comparison: RangeComparison, val raw: ConsumptionModel, val liveFuelPercent: Int?)
+/**
+ * What the «Прогноз запаса хода» table shows: both forecasts, the car, the raw model (rates, history) and the car's
+ * own recent 50-km consumption ([recent], for its row's rate column).
+ */
+data class RangeTable(
+    val comparison: RangeComparison,
+    val raw: ConsumptionModel,
+    val liveFuelPercent: Int?,
+    val recent: RecentConsumption = RecentConsumption.NONE,
+)
 
 /**
  * «Мой автомобиль» › «Прогноз запаса хода»: folds the last 90 days of trips into both variants (as the home does),
@@ -49,6 +59,7 @@ class RangeForecastViewModel @Inject constructor(
     tripDao: TripDao,
     settings: SettingsRepository,
     private val myCar: MyCarSettings,
+    recentConsumption: RecentConsumptionSource,
 ) : ViewModel() {
 
     /** The «Мой автомобиль» fields as typed (reserve %, tank L). */
@@ -85,13 +96,19 @@ class RangeForecastViewModel @Inject constructor(
         capacity,
     ) { trips, cap -> RangeEstimator.fromTrips(trips.asReversed().map { it.toConsumption() }, cap) } // newest-first → oldest-first
 
-    val table: StateFlow<RangeTable?> = combine(raw, inputs.filterNotNull(), live, capacity) { m, i, l, cap ->
+    val table: StateFlow<RangeTable?> = combine(
+        raw, inputs.filterNotNull(), live, capacity, recentConsumption.rate,
+    ) { m, i, l, cap, recent ->
         val tank = i.tankText.replace(',', '.').toDoubleOrNull()?.takeIf { it.isFinite() && it > 0.0 }
         val t: RangeTable? = RangeTable(
             // the EV column as the home shows it: the setting, else the live reading's capacity
-            RangeCompare.compute(m, l.soc, l.fuelPercent, cap ?: l.capacityKwh, tank, l.evKm, l.fuelKm, parseReservePct(i.reserveText)),
+            RangeCompare.compute(
+                m, l.soc, l.fuelPercent, cap ?: l.capacityKwh, tank, l.evKm, l.fuelKm, parseReservePct(i.reserveText),
+                recent,
+            ),
             m,
             l.fuelPercent,
+            recent,
         )
         t
     }

@@ -12,6 +12,8 @@
     <string name="range_forecast_row_car">Coche</string>
     <string name="range_forecast_divergence">Diferencia con el coche</string>
     <string name="range_forecast_row_between">Entre A y B</string>
+    <string name="range_forecast_row_recent">Reciente (50 km)</string>
+    <string name="range_forecast_hint_recent">Reciente — según el consumo que el propio coche midió en los últimos 50 km, con nuestra capacidad. La pantalla principal lo mezcla con la variante elegida.</string>
     <string name="range_forecast_history">Historial: %1$s km eléctricos · %2$s km con el motor (A) · %3$s km con combustible por balance (B) · en 90 días</string>
     <string name="range_forecast_history_ev">Historial: %1$s km eléctricos · en 90 días</string>
     <string name="range_forecast_show_on_home">Mostrar en la pantalla de inicio</string>

@@ -41,6 +41,27 @@ class RangeCompareTest {
         assertEquals(RealRange(100, 600, 700), c.b)
         assertEquals(RealRange(200, 1000, 1200), c.car)
         assertEquals(RangeDelta(0, 300, 300, null), c.bVsA.copy(pct = null))
+        assertNull(c.recent) // машина не дала недавнего расхода — строки нет
+        assertNull(c.recentVsCar)
+    }
+
+    private val history = ConsumptionModel(kwhPerKm = 0.2, lPerKm = 0.10, evKmSeen = 1000.0, iceKmSeen = 1000.0)
+
+    private fun withRecent(recent: RecentConsumption) = RangeCompare.compute(
+        history, soc = 50, fuelPercent = 50, capacityKwh = 40.0, tankL = 60.0, carEvKm = 200, carFuelKm = 1000,
+        floorSoc = 0, recent = recent,
+    )
+
+    @Test fun recentRowIsTheCarsOwnRateAloneAndLeavesAAndBAlone() {
+        val c = withRecent(RecentConsumption(electricKwh100 = 25.0, fuelL100 = 12.0))
+        assertEquals(RealRange(80, 250, 330), c.recent) // 50% × 40 / 0.25 ; 50% × 60 / 0.12
+        assertEquals(RealRange(100, 300, 400), c.a)     // история не тронута
+        assertEquals(RangeDelta(-120, -750, -870, -72), c.recentVsCar) // −870/1200 = −72.5 → −72
+    }
+
+    @Test fun recentPartTheCarDoesNotGiveStaysUnknown() {
+        val c = withRecent(RecentConsumption(electricKwh100 = 25.0, fuelL100 = null))
+        assertEquals(RealRange(80, null, 80), c.recent) // бензин не выдумываем машинным числом
     }
 
     @Test fun tripLogFields() {

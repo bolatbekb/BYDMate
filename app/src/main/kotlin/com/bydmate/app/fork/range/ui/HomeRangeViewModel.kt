@@ -12,6 +12,8 @@ import com.bydmate.app.fork.range.ConsumptionStore
 import com.bydmate.app.fork.range.RangeCapacity
 import com.bydmate.app.fork.range.RangeLive
 import com.bydmate.app.fork.range.RangeProducer
+import com.bydmate.app.fork.range.RecentBlend
+import com.bydmate.app.fork.range.RecentConsumptionSource
 import com.bydmate.app.fork.range.forVariant
 import com.bydmate.app.fork.range.toConsumption
 import com.bydmate.app.fork.tank.TankCurveSource
@@ -47,6 +49,7 @@ class HomeRangeViewModel @Inject constructor(
     ledger: LedgerRepository,
     myCar: MyCarSettings,
     tankCurveSource: TankCurveSource,
+    recentConsumption: RecentConsumptionSource,
     @ApplicationContext ctx: Context,
 ) : ViewModel() {
     private val prefs = ctx.getSharedPreferences(ConsumptionStore.PREFS, Context.MODE_PRIVATE)
@@ -78,8 +81,9 @@ class HomeRangeViewModel @Inject constructor(
     /**
      * The driver's learned consumption from ~90 days of trips; persisted (both variants) so it's ready on the first
      * frame. The one place the «Мой автомобиль» variant applies: every consumer gets the chosen variant's L/km.
+     * The A/B comparison in «Мой автомобиль» reads the pure history ([RangeLive.raw]), never this blend.
      */
-    val consumption: StateFlow<ConsumptionModel> = combine(
+    private val learned: StateFlow<ConsumptionModel> = combine(
         tripDao.getByDateRange(
             ZonedDateTime.now(ZoneId.systemDefault()).minusDays(CONSUMPTION_WINDOW_DAYS).toInstant().toEpochMilli(),
             Long.MAX_VALUE,
@@ -102,6 +106,14 @@ class HomeRangeViewModel @Inject constructor(
             viewModelScope, SharingStarted.WhileSubscribed(5_000),
             consumptionStore.model.forVariant(myCar.rangeVariant.value),
         )
+
+    /**
+     * What every fork home's forecast uses: the learned model with the car's own recent 50-km consumption mixed in
+     * ([RecentBlend]). With no recent value (unresolved / not ready) it is exactly the learned model.
+     */
+    val consumption: StateFlow<ConsumptionModel> =
+        combine(learned, recentConsumption.rate) { model, recent -> RecentBlend.apply(model, recent) }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), learned.value)
 
     private companion object {
         const val CONSUMPTION_WINDOW_DAYS = 90L

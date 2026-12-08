@@ -12,6 +12,8 @@
     <string name="range_forecast_row_car">Samochód</string>
     <string name="range_forecast_divergence">Różnica względem samochodu</string>
     <string name="range_forecast_row_between">Między A i B</string>
+    <string name="range_forecast_row_recent">Ostatnie (50 km)</string>
+    <string name="range_forecast_hint_recent">Ostatnie — według zużycia zmierzonego przez samochód na ostatnich 50 km i naszej pojemności. Ekran główny miesza je z wybranym wariantem.</string>
     <string name="range_forecast_history">Historia: %1$s km na prądzie · %2$s km z silnikiem (A) · %3$s km na paliwie według bilansu (B) · za 90 dni</string>
     <string name="range_forecast_history_ev">Historia: %1$s km na prądzie · za 90 dni</string>
     <string name="range_forecast_show_on_home">Pokazuj na ekranie głównym</string>

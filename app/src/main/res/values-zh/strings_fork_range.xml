@@ -12,6 +12,8 @@
     <string name="range_forecast_row_car">车辆</string>
     <string name="range_forecast_divergence">与车辆的差异</string>
     <string name="range_forecast_row_between">A 与 B 之差</string>
+    <string name="range_forecast_row_recent">近50公里</string>
+    <string name="range_forecast_hint_recent">近50公里——按车辆自己测得的最近 50 公里能耗与我们的容量计算。主屏会把它融合进所选方案。</string>
     <string name="range_forecast_history">历史：纯电 %1$s 公里 · 发动机运行 %2$s 公里 (A) · 按平衡计燃油 %3$s 公里 (B) · 近 90 天</string>
     <string name="range_forecast_history_ev">历史：纯电 %1$s 公里 · 近 90 天</string>
     <string name="range_forecast_show_on_home">在主页显示</string>
