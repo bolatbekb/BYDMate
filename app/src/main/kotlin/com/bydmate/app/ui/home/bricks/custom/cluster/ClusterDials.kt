@@ -35,6 +35,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
@@ -56,11 +57,14 @@ import kotlin.math.sin
 /**
  * The three dials, drawn in the mockup's box ([DW] × [DH] units, fitted and centred): the engine's in front —
  * a solid band and a needle on 0..6000 with its red zone — and the two motors' rings of [SEGS] blades on
- * 0..16000 that go under its rim. Inside each: its name, the revs, «об/мин»
- * and its temperatures. [animate] off (editing, the catalog): the needle jumps.
+ * 0..16000, each on a dark disc with the engine's shadow ([motorDisc]), that go under its rim. Inside each: its
+ * name, the revs, «об/мин» and its temperatures; under each, «× 1000 об/мин» in its colour. Over the engine's
+ * name, a little to its right, the energy mode (owner 2026-12-08): «EV» in the pack's colour or «PHEV» in the
+ * tank's, italic; [terrain] (the off-road mode's name while one is on) mirrors it on the left in green.
+ * [animate] off (editing, the catalog): the needle jumps.
  */
 @Composable
-internal fun ClusterDials(values: Map<String, MetricValue?>, animate: Boolean, modifier: Modifier) {
+internal fun ClusterDials(values: Map<String, MetricValue?>, animate: Boolean, modifier: Modifier, terrain: String? = null) {
     val p = SkinState.palette
     val skin = LocalBrickSkin.current
     val textFont = skin.text.family()
@@ -102,6 +106,8 @@ internal fun ClusterDials(values: Map<String, MetricValue?>, animate: Boolean, m
         iceRpm = clusterRpmText(ice, locale),
         frontRpm = clusterRpmText(front, locale),
         rearRpm = clusterRpmText(rear, locale),
+        mode = clusterEnergyMode(values["phev.mode"]),
+        terrain = terrain?.uppercase(locale),
     )
     val redFrac = iceScale.redFrom?.let { Tacho.fraction(iceScale, it) }
     // the light wave over the rings' echo arcs: only while it may move (not editing, not in the catalog); it changes
@@ -113,17 +119,22 @@ internal fun ClusterDials(values: Map<String, MetricValue?>, animate: Boolean, m
     } else {
         null
     }
-    // the layers: the glow, the echo arcs (one layer each), the motors' rings, then the engine over them;
-    // clipped: the glow and the disc's shadow must not paint over the top line and the strip
-    Box(modifier.clipToBounds()) {
-        Canvas(Modifier.fillMaxSize()) { dialBox()?.let { glows(it, p) } }
-        for (k in 1..ECHO_ARCS) {
-            Canvas(Modifier.fillMaxSize().graphicsLayer { alpha = clusterEchoAlpha(k, ECHO_ARCS, wave?.value) }) {
-                dialBox()?.let { echoArc(it, k, p) }
+    // the layers: the glow, the echo arcs (one layer each), the motors' rings, then the engine over them. Only the glow
+    // and the echo arcs are clipped to the dials' place (they reach far past it); the discs' shadows are not — cut at
+    // the place's top and bottom they showed a straight edge (owner 2026-12-08); they end in the brick's padding
+    Box(modifier) {
+        Box(Modifier.fillMaxSize().clipToBounds()) {
+            Canvas(Modifier.fillMaxSize()) { dialBox()?.let { glows(it, p) } }
+            for (k in 1..ECHO_ARCS) {
+                Canvas(Modifier.fillMaxSize().graphicsLayer { alpha = clusterEchoAlpha(k, ECHO_ARCS, wave?.value) }) {
+                    dialBox()?.let { echoArc(it, k, p) }
+                }
             }
         }
         Canvas(Modifier.fillMaxSize()) {
             val box = dialBox() ?: return@Canvas
+            motorDisc(box, MF, p)
+            motorDisc(box, MR, p)
             ring(box, MF, FRONT_FROM, RING_SWEEP, frontFrac, p)
             ring(box, MR, REAR_FROM, -RING_SWEEP, rearFrac, p)
         }
@@ -151,6 +162,7 @@ private data class DialWords(
     val engine: String, val front: String, val rear: String, val unit: String, val x1000: String,
     val iceTemps: List<DialTemp>, val frontTemps: List<DialTemp>, val rearTemps: List<DialTemp>,
     val iceRpm: String, val frontRpm: String, val rearRpm: String,
+    val mode: EnergyMode?, val terrain: String?,
 )
 
 /** The mockup's box on the canvas: [k] px per unit, [o] its top-left corner. */
@@ -180,6 +192,25 @@ private fun DrawScope.echoArc(b: DialBox, k: Int, p: SkinPalette) {
             style = Stroke(w, pathEffect = dots),
         )
     }
+}
+
+/**
+ * A motor's disc under its ring (owner's pick 2026-12-08, mockup №7 «Диск как у ДВС, без края»): the engine disc's
+ * shadow round it and a dark face lit from above, without a rim — the blades are its edge.
+ */
+private fun DrawScope.motorDisc(b: DialBox, c0: Offset, p: SkinPalette) {
+    val c = b.at(c0)
+    val r = b.px(RING_OUT)
+    val shadow = r + b.px(SHADOW)
+    drawCircle(
+        Brush.radialGradient(
+            0f to Color.Black.copy(alpha = SHADOW_ALPHA), r / shadow to Color.Black.copy(alpha = SHADOW_ALPHA),
+            1f to Color.Transparent, center = c, radius = shadow,
+        ),
+        shadow, c,
+    )
+    val face = lerp(p.cardSurface, Color.Black, FACE_DARK)
+    drawCircle(Brush.radialGradient(listOf(p.cardSurfaceElevated, face), b.at(c0.x, c0.y - MOTOR_FACE_LIGHT_DY), r), r, c)
 }
 
 /** The soft light behind the dials: warm behind the engine, cool behind the motors. */
@@ -325,12 +356,14 @@ private fun DrawScope.dialText(b: DialBox, ink: DialInk, w: DialWords) {
     val motorName = style(NAME_TEXT, p.accentTeal, weight = FontWeight.SemiBold, spacing = NAME_SPACING)
     val small = style(SMALL_TEXT, p.textSecondary)
     val note = style(NOTE_TEXT, p.textMuted, weight = FontWeight.SemiBold, spacing = NAME_SPACING)
+    val motorNote = style(NOTE_TEXT, p.accentTeal, weight = FontWeight.Bold, spacing = NAME_SPACING)
     // the engine
     centred(ink.m, w.engine, iceName, b.at(ICE.x, ICE.y - ICE_NAME_DY), b.px(ICE_TEXT_W))
     centred(ink.m, w.iceRpm, style(ICE_NUM, p.textPrimary, num = true, weight = FontWeight.Light), b.at(ICE.x, ICE.y - ICE_NUM_DY))
     centred(ink.m, w.unit, small, b.at(ICE.x, ICE.y + ICE_UNIT_DY))
     w.iceTemps.forEachIndexed { i, t -> centred(ink.m, t.styled(), small, b.at(ICE.x, ICE.y + ICE_TEMP_DY + i * LINE), b.px(ICE_TEXT_W)) }
     centred(ink.m, w.x1000, style(NOTE_TEXT, p.accentOrange, weight = FontWeight.Bold, spacing = NAME_SPACING), b.at(ICE.x, ICE.y + X1000_DY))
+    modeMarks(b, ink, w, iceName)
     // the motors
     for (m in listOf(Motor(MF, w.front, w.frontRpm, w.frontTemps), Motor(MR, w.rear, w.rearRpm, w.rearTemps))) {
         val c = m.c
@@ -338,6 +371,8 @@ private fun DrawScope.dialText(b: DialBox, ink: DialInk, w: DialWords) {
         centred(ink.m, m.rpm, style(MOTOR_NUM, p.textPrimary, num = true, weight = FontWeight.Light), b.at(c.x, c.y - MOTOR_NUM_DY))
         centred(ink.m, w.unit, small, b.at(c.x, c.y + MOTOR_UNIT_DY))
         m.temps.forEachIndexed { i, t -> centred(ink.m, t.styled(), small, b.at(c.x, c.y + MOTOR_TEMP_DY + i * LINE), b.px(MOTOR_TEXT_W)) }
+        // «× 1000 об/мин» as the engine's, in the motors' colour, in the ring's gap between «0» and «16» (owner 2026-12-08)
+        centred(ink.m, w.x1000, motorNote, b.at(c.x, c.y + ENDS_DY), b.px(MOTOR_NOTE_W))
     }
     // «0» where a ring starts and «16» where it ends
     val top = Tacho.scale("drive.rpmFront")?.let { (it.max / it.labelDiv).toInt().toString() } ?: "16"
@@ -345,6 +380,33 @@ private fun DrawScope.dialText(b: DialBox, ink: DialInk, w: DialWords) {
         centred(ink.m, left, note.copy(color = p.accentTeal), b.at(c.x - ENDS_DX, c.y + ENDS_DY))
         centred(ink.m, right, note.copy(color = p.accentTeal), b.at(c.x + ENDS_DX, c.y + ENDS_DY))
     }
+}
+
+/**
+ * The energy mode a little above the engine's name and to its right, like a superscript, and the off-road mode
+ * mirrored on its left; both italic. Each kept clear of the scale's numbers by a width cap.
+ */
+private fun DrawScope.modeMarks(b: DialBox, ink: DialInk, w: DialWords, iceName: TextStyle) {
+    if (w.mode == null && w.terrain == null) return
+    val name = ink.m.measure(w.engine, iceName, maxLines = 1, softWrap = false)
+    val nameAt = b.at(ICE.x, ICE.y - ICE_NAME_DY)
+    // the marks sit on the name's top edge, overlapping it a little, and start where it ends
+    val base = nameAt.y - name.size.height / 2f + b.px(MODE_DROP)
+    val half = name.size.width / 2f - b.px(MODE_TUCK)
+    fun mark(text: String, color: Color, size: Float, left: Boolean) {
+        val style = TextStyle(
+            color = color, fontSize = b.px(size).toSp(), fontWeight = FontWeight.Bold, fontStyle = FontStyle.Italic,
+            fontFamily = ink.text, letterSpacing = b.px(MODE_SPACING).toSp(),
+        )
+        val r = ink.m.measure(
+            text, style, overflow = TextOverflow.Ellipsis, softWrap = false, maxLines = 1,
+            constraints = Constraints(maxWidth = b.px(MODE_MAX_W).toInt().coerceAtLeast(1)),
+        )
+        val x = if (left) nameAt.x - half - r.size.width else nameAt.x + half
+        drawText(r, topLeft = Offset(x, base - r.size.height))
+    }
+    w.mode?.let { mark(if (it == EnergyMode.EV) EV_MARK else PHEV_MARK, if (it == EnergyMode.EV) ink.p.accentTeal else ink.p.accentOrange, MODE_TEXT, left = false) }
+    w.terrain?.let { mark(it, ink.p.accentGreen, TERRAIN_TEXT, left = true) }
 }
 
 private data class Motor(val c: Offset, val name: String, val rpm: String, val temps: List<DialTemp>)
@@ -400,6 +462,7 @@ private const val SHADOW = 26f
 private const val SHADOW_ALPHA = 0.65f
 private const val FACE_DARK = 0.45f
 private const val FACE_LIGHT_DY = 30f
+private const val MOTOR_FACE_LIGHT_DY = 20f
 private const val RIM_ALPHA = 0.22f
 private const val RIM_W = 1.5f
 private const val MINOR_PER_MAJOR = 4
@@ -445,7 +508,20 @@ private const val MOTOR_UNIT_DY = 12f
 private const val MOTOR_TEMP_DY = 34f
 private const val ENDS_DX = 86f
 private const val ENDS_DY = 96f
+
+/** The motors' «× 1000 об/мин» fits between the ring's «0» and «16». */
+private const val MOTOR_NOTE_W = 150f
 private const val TEXT_CACHE = 32
+private const val MODE_TEXT = 15f
+private const val TERRAIN_TEXT = 11f
+private const val MODE_SPACING = 0.6f
+private const val MODE_DROP = 3f
+private const val MODE_TUCK = 4f
+private const val MODE_MAX_W = 50f
+
+/** The marks are the same in every language (owner: «EV» / «PHEV»). */
+private const val EV_MARK = "EV"
+private const val PHEV_MARK = "PHEV"
 private const val ECHO_ARCS = 6
 private const val ECHO_GROW = 5f
 private const val ECHO_STEP = 14f

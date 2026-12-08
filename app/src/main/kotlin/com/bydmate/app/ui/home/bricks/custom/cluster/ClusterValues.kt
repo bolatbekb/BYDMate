@@ -79,4 +79,14 @@ private const val ECHO_WAVE_TAIL = 2f
 private const val ECHO_WAVE_LEAD = 0.5f
 
 internal const val CLUSTER_DASH = "—"
+
+/** The energy mode the cluster marks on the engine's dial. */
+internal enum class EnergyMode { EV, PHEV }
+
+/** «phev.mode» (1, 2 = EV, 3 = the engine may run) as the cluster's mark; anything else, nothing. */
+internal fun clusterEnergyMode(v: MetricValue?): EnergyMode? = when ((v as? MetricValue.Code)?.v) {
+    1, 2 -> EnergyMode.EV
+    3 -> EnergyMode.PHEV
+    else -> null
+}
 private const val RPM_STEP = 10.0
