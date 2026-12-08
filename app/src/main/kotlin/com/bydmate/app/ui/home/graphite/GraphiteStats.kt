@@ -26,14 +26,24 @@ data class EnergySeries(
 
 private fun TripRow.drivenKm(): Double? = km?.takeIf { it.isFinite() && it > 0.0 }
 
-/** Share of km driven on electricity, 0..100; null when no trip carries an engine-km figure. */
-private fun electricShare(trips: List<TripRow>): Int? {
-    // km and engine km of the trips that have both
-    val pairs = trips.mapNotNull { t -> t.drivenKm()?.let { km -> t.hevKm?.takeIf { it.isFinite() }?.let { km to it } } }
+/**
+ * The km split of the trips that carry an engine-km figure: the electric share (0..100) and the km on
+ * each source. The per-100 figures and the share all read from this one split, so a hybrid's numbers
+ * reconcile — the energy goes over electric km, the fuel over engine km.
+ */
+private data class EnergySplit(val electricPct: Int, val evKm: Double, val hevKm: Double)
+
+private fun energySplit(trips: List<TripRow>): EnergySplit? {
+    // km and engine km of the trips that have both (engine km clamped into the trip's distance)
+    val pairs = trips.mapNotNull { t ->
+        t.drivenKm()?.let { km -> t.hevKm?.takeIf { it.isFinite() }?.let { km to it.coerceIn(0.0, km) } }
+    }
     if (pairs.isEmpty()) return null
     val dist = pairs.sumOf { it.first }
     val hev = pairs.sumOf { it.second }
-    return (100.0 * (1.0 - hev / dist)).roundToInt().coerceIn(0, 100)
+    val ev = (dist - hev).coerceAtLeast(0.0)
+    val pct = if (dist > 0.0) (100.0 * ev / dist).roundToInt().coerceIn(0, 100) else 0
+    return EnergySplit(pct, ev, hev)
 }
 
 object EnergyBuckets {
@@ -76,7 +86,6 @@ private class EnergyTally(n: Int) {
     private val kwh = DoubleArray(n)
     private val litres = DoubleArray(n)
     private var kwhSum = 0.0
-    private var kwhKm = 0.0
     private var litSum = 0.0
     private var litKm = 0.0
     private var anyFuel = false
@@ -86,25 +95,32 @@ private class EnergyTally(n: Int) {
     fun add(t: TripRow, km: Double, i: Int) {
         used += t
         totalKm += km
-        t.kwh?.takeIf { it.isFinite() }?.let { kwh[i] += it; kwhSum += it; kwhKm += km }
+        t.kwh?.takeIf { it.isFinite() }?.let { kwh[i] += it; kwhSum += it }
         t.litres?.takeIf { it.isFinite() }?.let {
             litres[i] += it; litSum += it; litKm += km; anyFuel = true
         }
     }
 
-    fun series(labels: List<String>, current: Int, period: ChartPeriod) = EnergySeries(
-        labels = labels,
-        // A net-regen bucket plots as zero; the totals keep the raw sums.
-        kwh = kwh.map { it.coerceAtLeast(0.0) },
-        litres = if (anyFuel) litres.map { it.coerceAtLeast(0.0) } else null,
-        current = current,
-        totalKwh = kwhSum.coerceAtLeast(0.0),
-        totalLitres = if (anyFuel) litSum else null,
-        totalKm = totalKm,
-        kwhPer100 = if (kwhKm > 0.0) (kwhSum / kwhKm * 100.0).coerceAtLeast(0.0) else null,
-        litresPer100 = if (anyFuel && litKm > 0.0) litSum / litKm * 100.0 else null,
-        electricShare = if (anyFuel) electricShare(used) else null,
-        empty = used.isEmpty(),
-        period = period,
-    )
+    fun series(labels: List<String>, current: Int, period: ChartPeriod): EnergySeries {
+        val split = energySplit(used)
+        // kWh over the electric distance, litres over the engine distance; with no engine-km figure fall
+        // back to total km (energy) and to the fuel trips' km (litres), as the author's dashboard does.
+        val kwhKm = split?.evKm?.takeIf { it > 0.0 } ?: totalKm
+        val litKmDen = split?.hevKm?.takeIf { it > 0.0 } ?: litKm
+        return EnergySeries(
+            labels = labels,
+            // A net-regen bucket plots as zero; the totals keep the raw sums.
+            kwh = kwh.map { it.coerceAtLeast(0.0) },
+            litres = if (anyFuel) litres.map { it.coerceAtLeast(0.0) } else null,
+            current = current,
+            totalKwh = kwhSum.coerceAtLeast(0.0),
+            totalLitres = if (anyFuel) litSum else null,
+            totalKm = totalKm,
+            kwhPer100 = if (kwhKm > 0.0) (kwhSum / kwhKm * 100.0).coerceAtLeast(0.0) else null,
+            litresPer100 = if (anyFuel && litKmDen > 0.0) litSum / litKmDen * 100.0 else null,
+            electricShare = if (anyFuel) split?.electricPct else null,
+            empty = used.isEmpty(),
+            period = period,
+        )
+    }
 }

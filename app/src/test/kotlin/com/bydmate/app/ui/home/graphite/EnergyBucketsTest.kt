@@ -117,4 +117,26 @@ class EnergyBucketsTest {
         assertEquals(0.8, s.totalLitres!!, 1e-9)
         assertEquals(60, s.electricShare)
     }
+
+    /**
+     * On a hybrid the per-100 figures go over the distance driven ON that source (electric km for kWh,
+     * engine km for litres), so they reconcile with the electric share next to them — not over total km
+     * and not over "km of trips that happened to carry a reading".
+     */
+    @Test fun per100OverSourceDistanceNotTotal() {
+        val s = EnergyBuckets.build(
+            listOf(trip(ts(9), 100.0, kwh = 28.0, l = 2.0, hev = 24.0)), ChartPeriod.DAY, now)
+        assertEquals(76, s.electricShare)                       // ev km = 100 - 24
+        assertEquals(28.0 / 76.0 * 100.0, s.kwhPer100!!, 1e-3)  // over 76 ev km, not over 100
+        assertEquals(2.0 / 24.0 * 100.0, s.litresPer100!!, 1e-3) // over 24 engine km, not over 100
+    }
+
+    @Test fun unrecordedKwhDoesNotShrinkTheElectricDenominator() {
+        // Both trips ran on electricity (hev = 0); the second one has no recorded kWh — its distance must
+        // still count, so a recording gap can no longer inflate the rate.
+        val s = EnergyBuckets.build(
+            listOf(trip(ts(9), 100.0, kwh = 20.0, hev = 0.0), trip(ts(10), 100.0, hev = 0.0)),
+            ChartPeriod.DAY, now)
+        assertEquals(20.0 / 200.0 * 100.0, s.kwhPer100!!, 1e-9)  // 10, not 20 (old: over the single recorded trip)
+    }
 }
