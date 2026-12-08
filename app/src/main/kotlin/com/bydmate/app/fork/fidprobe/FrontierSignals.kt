@@ -15,6 +15,11 @@ enum class FrontierSignal {
     MOTOR_T_REAR,
     INVERTER_T_FRONT,
     INVERTER_T_REAR,
+
+    /** Недавний средний расход за последние 50 км, который машина считает сама: электро кВт·ч/100 и бензин
+     *  л/100. Float-кандидаты (tx=7). Нужны честному прогнозу запаса (реальный недавний расход, не CLTC). */
+    ELEC_AEC_50KM,
+    FUEL_AEC_50KM,
 }
 
 /**
@@ -63,6 +68,11 @@ object FrontierRegistry {
     private const val LEOPARD5 = 153
     private val TEMP_C = -39..150
 
+    // Недавний расход: tx=7 (getFloat), физический envelope для f.toInt() при подборе.
+    private const val TX_FLOAT = 7
+    private val KWH100 = 3..80
+    private val L100 = 0..40
+
     val specs: List<FrontierSignalSpec> = listOf(
         FrontierSignalSpec(
             id = FrontierSignal.COOLANT_C,
@@ -80,6 +90,27 @@ object FrontierRegistry {
         motorSpec(FrontierSignal.MOTOR_T_REAR, dm40 = 1302331756, what = "rear motor"),
         motorSpec(FrontierSignal.INVERTER_T_FRONT, dm40 = 1302331648, what = "front inverter"),
         motorSpec(FrontierSignal.INVERTER_T_REAR, dm40 = 1302331748, what = "rear inverter"),
+        // Недавний расход за 50 км (float, tx=7). Коды совпали на L5 и L8 — без привязки к модели: резолвер
+        // пробует кандидаты живыми и кэширует рабочий. Envelope — f.toInt() попадает в диапазон (отсекает
+        // сентинелы и абсурд). Имена символов по каталогам разные, ориентир — код.
+        FrontierSignalSpec(
+            id = FrontierSignal.ELEC_AEC_50KM,
+            important = false,
+            candidates = listOf(
+                FidCandidate(device = 1007, fid = 1246777376, transact = TX_FLOAT, range = KWH100, source = "LAST_50KM_POWER_CONSUME (DD)"),
+                FidCandidate(device = 1014, fid = 1032863794, transact = TX_FLOAT, range = KWH100, source = "LAST_50KM_POWER_CONSUME (2IN1)"),
+            ),
+        ),
+        FrontierSignalSpec(
+            id = FrontierSignal.FUEL_AEC_50KM,
+            important = false,
+            candidates = listOf(
+                FidCandidate(
+                    device = 1014, fid = 1246785562, transact = TX_FLOAT, range = L100,
+                    requires = VehicleKind.HYBRID, source = "LAST_50KM_AVERAGE_FUEL_CON",
+                ),
+            ),
+        ),
     )
 
     /** Моторы/инверторы: детектор проверяет только _DM40-кадр (dev 1039), подтверждённый на L5. Если _DM40 нет —

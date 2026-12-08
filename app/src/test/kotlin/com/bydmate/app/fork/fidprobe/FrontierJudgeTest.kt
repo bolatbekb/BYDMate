@@ -54,4 +54,18 @@ class FrontierJudgeTest {
             assertTrue("spec for $id", FrontierRegistry.spec(id).candidates.isNotEmpty())
         }
     }
+
+    private val aecElec = FidCandidate(device = 1007, fid = 1246777376, transact = 7, range = 3..80, source = "test aec")
+
+    @Test
+    fun `float AEC word in envelope passes with truncated value`() {
+        val r = FrontierJudge.judge(aecElec, java.lang.Float.floatToRawIntBits(30.5f))
+        assertEquals(30, (r as FrontierJudge.JudgeResult.Pass).decoded) // 30.5 -> toInt() = 30, in 3..80
+    }
+
+    @Test
+    fun `float AEC word out of envelope is rejected`() {
+        val r = FrontierJudge.judge(aecElec, java.lang.Float.floatToRawIntBits(120.0f))
+        assertEquals("out of range", (r as FrontierJudge.JudgeResult.Reject).reason)
+    }
 }
