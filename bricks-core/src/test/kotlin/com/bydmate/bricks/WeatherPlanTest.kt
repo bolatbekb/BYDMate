@@ -100,4 +100,15 @@ class WeatherPlanTest {
         assertEquals(LocalDate.of(2026, 12, 1), WeatherPick.today(report(0), msk(1, 23, 30))!!.date)
         assertEquals(listOf(LocalDate.of(2026, 12, 2)), WeatherPick.days(report(0), msk(2, 1), 5).map { it.date })
     }
+
+    /**
+     * The cluster draws the weather too: a page with the cluster and no «Погода» brick must still fetch it
+     * (owner 2026-12-08: the cluster's forecast went missing, on the car and on a fresh install).
+     */
+    @Test fun theClusterNeedsTheWeatherToo() {
+        val cluster = BrickInstance("c", BrickTypes.CLUSTER, STANDARD_DESIGN, CellRect(0, 0, 12, 6))
+        val bat = BrickInstance("b", BrickTypes.BATTERY, STANDARD_DESIGN, CellRect(0, 0, 3, 2))
+        assertTrue(hasWeatherBrick(BrickLayout(pages = listOf(BrickPage("p", listOf(cluster))))))
+        assertFalse(hasWeatherBrick(BrickLayout(pages = listOf(BrickPage("p", listOf(bat))))))
+    }
 }
