@@ -1,5 +1,6 @@
 package com.bydmate.app.ui.settings
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -112,6 +113,8 @@ internal fun FidScanBlock() {
         Modifier
             .padding(vertical = 10.dp)
             .fillMaxWidth()
+            // fork: заливка под рамкой — иначе на части скинов тонкая граница сливается с фоном секции
+            .background(CardSurfaceElevated, RoundedCornerShape(12.dp))
             .border(1.dp, CardBorder, RoundedCornerShape(12.dp))
             .padding(horizontal = 12.dp, vertical = 2.dp),
     ) {
