@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fork_trips_export_title">Выгрузить поездки</string>
+    <string name="fork_trips_export_desc">Обезличенный CSV без координат GPS: расстояние, энергия, бензин, SOC, температуры (в т.ч. уличные), одометр, стоимость.</string>
+    <string name="fork_trips_export_button">Сохранить</string>
+    <string name="fork_trips_export_empty">Пока нет поездок для выгрузки</string>
+    <string name="fork_trips_export_failed">Не удалось выгрузить: %1$s</string>
+</resources>

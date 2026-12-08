@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fork_trips_export_title">Export trips</string>
+    <string name="fork_trips_export_desc">Anonymized CSV without GPS coordinates: distance, energy, fuel, SOC, temperatures (incl. outside), odometer, cost.</string>
+    <string name="fork_trips_export_button">Save</string>
+    <string name="fork_trips_export_empty">No trips to export yet</string>
+    <string name="fork_trips_export_failed">Export failed: %1$s</string>
+</resources>

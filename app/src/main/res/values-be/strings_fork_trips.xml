@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fork_trips_export_title">Экспартаваць паездкі</string>
+    <string name="fork_trips_export_desc">Абязлічаны CSV без GPS-каардынат: адлегласць, энергія, паліва, SOC, тэмпературы (у т.л. вонкавая), адометр, кошт.</string>
+    <string name="fork_trips_export_button">Захаваць</string>
+    <string name="fork_trips_export_empty">Пакуль няма паездак для экспарту</string>
+    <string name="fork_trips_export_failed">Не ўдалося экспартаваць: %1$s</string>
+</resources>

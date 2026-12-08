@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fork_trips_export_title">Eksportuj przejazdy</string>
+    <string name="fork_trips_export_desc">Anonimowy CSV bez współrzędnych GPS: dystans, energia, paliwo, SOC, temperatury (w tym na zewnątrz), licznik, koszt.</string>
+    <string name="fork_trips_export_button">Zapisz</string>
+    <string name="fork_trips_export_empty">Brak przejazdów do eksportu</string>
+    <string name="fork_trips_export_failed">Nie udało się wyeksportować: %1$s</string>
+</resources>

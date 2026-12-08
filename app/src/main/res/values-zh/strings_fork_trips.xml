@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fork_trips_export_title">导出行程</string>
+    <string name="fork_trips_export_desc">匿名 CSV（无 GPS 坐标）：里程、电量、油耗、SOC、温度（含车外）、里程表、费用。</string>
+    <string name="fork_trips_export_button">保存</string>
+    <string name="fork_trips_export_empty">暂无可导出的行程</string>
+    <string name="fork_trips_export_failed">导出失败：%1$s</string>
+</resources>

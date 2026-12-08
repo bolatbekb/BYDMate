@@ -64,6 +64,7 @@ internal fun AppSection(state: SettingsUiState, viewModel: SettingsViewModel) {
     // fork: home screen and app colours moved to AppearanceSection («Внешний вид»)
     DemoModeBlock()
     ScreenshotBlock()
+    TripExportBlock() // fork: выгрузка поездок (обезличенный CSV без GPS)
 
     var showDonate by remember { mutableStateOf(false) }
     if (showDonate) {

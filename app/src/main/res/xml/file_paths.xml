@@ -5,4 +5,6 @@
     <external-files-path name="fid_dumps_external" path="." />
     <!-- fork: background update keeps the single ready APK in cache/update for install (ForkUpdateGate) -->
     <cache-path name="update_apks" path="update/" />
+    <!-- fork: trip CSV export shared from cache/export via the save/share sheet (TripExportViewModel) -->
+    <cache-path name="trip_export" path="export/" />
 </paths>
