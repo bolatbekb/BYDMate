@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fork: navigator map tile (trial) -->
+<resources>
+    <string name="bricks_title_navmap">Mapa nawigacji</string>
+    <string name="navtile_preview">Tu będzie nawigacja</string>
+    <string name="navtile_not_running">Nawigacja nie jest uruchomiona</string>
+    <string name="navtile_open">Otwórz nawigację</string>
+    <string name="navtile_opening">Otwieram nawigację…</string>
+    <string name="navtile_on_cluster">Nawigacja jest na zegarach</string>
+    <string name="navtile_in_split">Nawigacja jest na podzielonym ekranie</string>
+    <string name="navtile_failed">Nie udało się otworzyć nawigacji</string>
+    <string name="navtile_retry">Powtórz</string>
+    <string name="navtile_auto_title">Uruchamiaj nawigację sam</string>
+    <string name="navtile_auto_desc">Jeśli nawigacja nie jest uruchomiona, kafelek otworzy ją sam. W przeciwnym razie — przycisk „Otwórz nawigację”.</string>
+    <string name="navtile_needs_half_page">Potrzebna wolna połowa strony (6×6)</string>
+</resources>

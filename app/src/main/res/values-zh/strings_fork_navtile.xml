@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fork: navigator map tile (trial) -->
+<resources>
+    <string name="bricks_title_navmap">导航地图</string>
+    <string name="navtile_preview">导航将显示在这里</string>
+    <string name="navtile_not_running">导航未运行</string>
+    <string name="navtile_open">打开导航</string>
+    <string name="navtile_opening">正在打开导航…</string>
+    <string name="navtile_on_cluster">导航显示在仪表盘上</string>
+    <string name="navtile_in_split">导航处于分屏中</string>
+    <string name="navtile_failed">无法打开导航</string>
+    <string name="navtile_retry">重试</string>
+    <string name="navtile_auto_title">自动启动导航</string>
+    <string name="navtile_auto_desc">如果导航未运行，卡片会自动打开它；否则显示“打开导航”按钮。</string>
+    <string name="navtile_needs_half_page">需要页面上空出一半的位置（6×6）</string>
+</resources>

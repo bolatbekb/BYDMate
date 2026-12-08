@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fork: navigator map tile (trial) -->
+<resources>
+    <string name="bricks_title_navmap">Карта навігатара</string>
+    <string name="navtile_preview">Тут будзе навігатар</string>
+    <string name="navtile_not_running">Навігатар не запушчаны</string>
+    <string name="navtile_open">Адкрыць навігатар</string>
+    <string name="navtile_opening">Адкрываю навігатар…</string>
+    <string name="navtile_on_cluster">Навігатар на прыборнай панэлі</string>
+    <string name="navtile_in_split">Навігатар у падзеленым экране</string>
+    <string name="navtile_failed">Не ўдалося адкрыць навігатар</string>
+    <string name="navtile_retry">Паўтарыць</string>
+    <string name="navtile_auto_title">Запускаць навігатар самой</string>
+    <string name="navtile_auto_desc">Калі навігатар не запушчаны, плітка адкрые яго сама. Інакш — кнопка «Адкрыць навігатар».</string>
+    <string name="navtile_needs_half_page">Патрэбна вольная палова старонкі (6×6)</string>
+</resources>

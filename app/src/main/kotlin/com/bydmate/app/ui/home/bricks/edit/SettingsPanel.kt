@@ -20,6 +20,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckBox
+import androidx.compose.material.icons.filled.CheckBoxOutlineBlank
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -59,9 +62,14 @@ import com.bydmate.bricks.BrickSize
 import com.bydmate.bricks.BrickTypeSpec
 import com.bydmate.bricks.BrickTypes
 import com.bydmate.bricks.MetricValue
+import com.bydmate.bricks.NavMap
+import com.bydmate.bricks.navMapAuto
 import com.bydmate.bricks.Metrics
 import com.bydmate.bricks.SettingsOps
 import com.bydmate.bricks.sizeOf
+
+/** The brick types that draw no caption, so their panel has no caption field. */
+private val NO_CAPTION = setOf(BrickTypes.CLOCK, BrickTypes.WEATHER, BrickTypes.CLUSTER, BrickTypes.NAV_MAP)
 
 /** The settings panel takes 5/12 of the grid's width, never less than this (ruling 18). */
 internal val SETTINGS_MIN_W = 360.dp
@@ -109,10 +117,8 @@ internal fun SettingsPanel(
         Column(Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 16.dp)) {
             LazyColumn(Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 item(key = "preview") { SettingsPreview(instance, values, deps, cell, gap) }
-                // The clock, the weather and the cluster draw no caption, so they have no caption field.
-                if (instance.typeId != BrickTypes.CLOCK && instance.typeId != BrickTypes.WEATHER &&
-                    instance.typeId != BrickTypes.CLUSTER
-                ) {
+                // The clock, the weather, the cluster and the navigator's map draw no caption: no caption field.
+                if (instance.typeId !in NO_CAPTION) {
                     item(key = "title") { TitleField(instance, onChange) }
                 }
                 // The dial faces: only the tacho bricks offer more than one design (ruling: owner wants variants).
@@ -127,6 +133,7 @@ internal fun SettingsPanel(
                     instance.typeId == BrickTypes.CLOCK -> clockItems(instance, onChange)
                     instance.typeId == BrickTypes.WEATHER -> weatherItems(instance, onChange)
                     instance.typeId == BrickTypes.PHOTOS -> photoItems(instance, others, onChange)
+                    instance.typeId == BrickTypes.NAV_MAP -> item(key = "navAuto") { NavMapAutoRow(instance, onChange) }
                     spec != null && spec.metrics.isNotEmpty() ->
                         groupMetricItems(instance, spec, isPhev, cellDiag, size, onChange)
                 }
@@ -307,5 +314,25 @@ internal fun RowKey(
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Icon(icon, contentDescription = label, tint = color, modifier = Modifier.size(24.dp))
         }
+    }
+}
+
+/** «Запускать навигатор сам»: the navigator's map may start the navigator itself (`extra[auto]`, off by default). */
+@Composable
+private fun NavMapAutoRow(instance: BrickInstance, onChange: (BrickSettings) -> Unit) {
+    val s = instance.settings
+    val on = navMapAuto(s.extra)
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            RowKey(
+                if (on) Icons.Filled.CheckBox else Icons.Filled.CheckBoxOutlineBlank,
+                stringResource(R.string.navtile_auto_title), on = on,
+            ) {
+                val extra = if (on) s.extra - NavMap.KEY_AUTO else s.extra + (NavMap.KEY_AUTO to "1")
+                onChange(s.copy(extra = extra))
+            }
+            RowLabel(stringResource(R.string.navtile_auto_title), Modifier.weight(1f))
+        }
+        RowNote(stringResource(R.string.navtile_auto_desc))
     }
 }

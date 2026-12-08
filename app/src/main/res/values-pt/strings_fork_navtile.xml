@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fork: navigator map tile (trial) -->
+<resources>
+    <string name="bricks_title_navmap">Mapa do navegador</string>
+    <string name="navtile_preview">Aqui ficará o navegador</string>
+    <string name="navtile_not_running">O navegador não está aberto</string>
+    <string name="navtile_open">Abrir o navegador</string>
+    <string name="navtile_opening">A abrir o navegador…</string>
+    <string name="navtile_on_cluster">O navegador está no painel de instrumentos</string>
+    <string name="navtile_in_split">O navegador está em ecrã dividido</string>
+    <string name="navtile_failed">Não foi possível abrir o navegador</string>
+    <string name="navtile_retry">Repetir</string>
+    <string name="navtile_auto_title">Abrir o navegador sozinho</string>
+    <string name="navtile_auto_desc">Se o navegador não estiver aberto, o bloco abre-o sozinho. Caso contrário, aparece o botão «Abrir o navegador».</string>
+    <string name="navtile_needs_half_page">Precisa de metade da página livre (6×6)</string>
+</resources>

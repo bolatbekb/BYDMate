@@ -45,6 +45,11 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.compose.ui.res.stringResource
 import com.bydmate.app.R
+import com.bydmate.app.fork.navtile.NavTileSession
+import com.bydmate.app.ui.home.bricks.custom.navmap.LocalBrickPageActive
+import com.bydmate.app.ui.home.bricks.custom.navmap.LocalNavMapLiveId
+import com.bydmate.app.ui.home.bricks.custom.navmap.navMapActivity
+import com.bydmate.bricks.NavMap
 import com.bydmate.app.service.TrackingService
 import com.bydmate.app.ui.home.bricks.edit.BricksHint
 import com.bydmate.app.ui.home.bricks.edit.CatalogSheet
@@ -250,6 +255,11 @@ fun BricksHome(
     val appContext = context.applicationContext
     LaunchedEffect(Unit) { withContext(Dispatchers.IO) { WeatherRuntime.ensureLoaded(appContext) } }
     val showWeather = remember(saved, editLayout) { hasWeatherBrick(saved) || editLayout?.let(::hasWeatherBrick) == true }
+    // The navigator's map (trial): BYDMate's own window is watched (leaving it gives the navigator back), the saved
+    // layout tells whether a live map is still there, and only its first copy is live.
+    LaunchedEffect(context) { context.navMapActivity()?.let { NavTileSession.attach(it, appContext) } }
+    LaunchedEffect(saved) { NavTileSession.onLayout(appContext, saved) }
+    val navMapLive = remember(saved) { NavMap.liveBrickId(saved) }
     val lifecycle = lifecycleOwner.lifecycle
     LaunchedEffect(showWeather, lifecycle) {
         if (showWeather) lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { WeatherRuntime.run(appContext) }
@@ -354,7 +364,12 @@ fun BricksHome(
                                 )
                             } else {
                                 val bricks = remember(page, isPhev) { visibleBricks(page, isPhev) }
-                                BrickGrid(bricks, values, deps)
+                                CompositionLocalProvider(
+                                    LocalBrickPageActive provides (pager.settledPage == index && session == null),
+                                    LocalNavMapLiveId provides navMapLive,
+                                ) {
+                                    BrickGrid(bricks, values, deps)
+                                }
                             }
                         }
                         val panelSession = session

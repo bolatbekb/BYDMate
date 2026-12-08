@@ -54,6 +54,9 @@ object BrickTypes {
     const val CLIMATE_KEYS = "climateKeys"
     const val CLUSTER = "cluster"
 
+    /** The navigator's live map on a virtual display (trial, owner 2026-12-08): half the page, picture only. */
+    const val NAV_MAP = "navMap"
+
     /**
      * What the cluster draws (owner's mockup 2026-12-06, «Лента»): the three dials (engine, both motors) and
      * their temperatures, the ranges (ours and the car's), the charge and the tank, the air and the pack, the
@@ -185,6 +188,8 @@ object BrickTypes {
             CLUSTER, CLUSTER_METRICS, CLUSTER_METRICS, standard, CatalogGroup.PHEV, phevOnly = true,
             sizes = listOf(BrickSize.C12x6), custom = true, fixedParts = true,
         ),
+        // the navigator itself in half the page; for every car
+        BrickTypeSpec(NAV_MAP, emptyList(), emptyList(), standard, CatalogGroup.INFO, sizes = listOf(BrickSize.C6x6), custom = true),
     )
 
     private val index = ALL.associateBy { it.id }
