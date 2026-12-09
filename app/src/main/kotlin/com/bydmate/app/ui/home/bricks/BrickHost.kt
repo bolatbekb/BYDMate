@@ -19,6 +19,7 @@ import com.bydmate.app.ui.home.MusicControls
 import com.bydmate.app.ui.home.NowPlaying
 import com.bydmate.app.ui.home.RetroTab
 import com.bydmate.app.ui.home.bricks.custom.cluster.ClusterBrick
+import com.bydmate.app.ui.home.bricks.custom.twoenergies.TwoEnergiesBrick
 import com.bydmate.app.ui.home.graphite.FitText
 import com.bydmate.app.ui.skin.Card
 import com.bydmate.app.ui.theme.SkinState
@@ -80,7 +81,10 @@ internal fun brickShownKeys(b: BrickInstance, isPhev: Boolean, cellDiag: Boolean
 }
 
 /** How a brick type is drawn: the metric groups, the panels, the schemas and the bricks with their own design. */
-enum class BrickKind { GROUP, SCHEMA, PERIOD, HEALTH, SINGLE, PLAYER, BUTTONS, CLOCK, WEATHER, NAVIGATOR, PHOTOS, MESSAGES, CLIMATE_KEYS, CLUSTER, UNKNOWN }
+enum class BrickKind {
+    GROUP, SCHEMA, PERIOD, HEALTH, SINGLE, PLAYER, BUTTONS, CLOCK, WEATHER, NAVIGATOR, PHOTOS, MESSAGES, CLIMATE_KEYS, CLUSTER, TWO_ENERGIES,
+    UNKNOWN,
+}
 
 /** The kind of [typeId]; a type this build does not know is [BrickKind.UNKNOWN]. */
 @Suppress("CyclomaticComplexMethod") // a flat type to kind table
@@ -102,6 +106,7 @@ internal fun brickKind(typeId: String): BrickKind = when (typeId) {
     BrickTypes.MESSAGES -> BrickKind.MESSAGES
     BrickTypes.CLIMATE_KEYS -> BrickKind.CLIMATE_KEYS
     BrickTypes.CLUSTER -> BrickKind.CLUSTER
+    BrickTypes.TWO_ENERGIES -> BrickKind.TWO_ENERGIES
     else -> BrickKind.UNKNOWN
 }
 
@@ -125,6 +130,7 @@ fun BrickHost(instance: BrickInstance, values: Map<String, MetricValue?>, cells:
         BrickKind.MESSAGES -> MessagesBrick(instance)
         BrickKind.CLIMATE_KEYS -> ClimateKeysBrick(instance)
         BrickKind.CLUSTER -> ClusterBrick(values)
+        BrickKind.TWO_ENERGIES -> TwoEnergiesBrick()
         BrickKind.UNKNOWN -> PlaceholderBrick(instance)
     }
 }

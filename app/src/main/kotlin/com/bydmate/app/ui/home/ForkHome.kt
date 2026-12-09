@@ -122,7 +122,7 @@ internal fun buildsHomeData(style: HomeStyle): Boolean = style != HomeStyle.BRIC
  * built from the current snapshot, so the home never opens blank.
  */
 @Composable
-private fun rememberHomeData(viewModel: DashboardViewModel, rng: HomeRangeViewModel): State<HomeData> {
+internal fun rememberHomeData(viewModel: DashboardViewModel, rng: HomeRangeViewModel): State<HomeData> {
     val dataFlow = remember(viewModel, rng) {
         homeDataFlow(
             viewModel.uiState, TrackingService.lastData,

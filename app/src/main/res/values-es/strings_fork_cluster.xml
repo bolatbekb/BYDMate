@@ -19,4 +19,5 @@
     <string name="bricks_cluster_today">hoy %1$s…%2$s</string>
     <string name="bricks_cluster_feels">sensación %1$s</string>
     <string name="bricks_cluster_fixed_parts">Los elementos del bloque forman parte de su diseño: no se pueden activar ni desactivar.</string>
+    <string name="bricks_title_two_energies">Dos energías</string>
 </resources>
