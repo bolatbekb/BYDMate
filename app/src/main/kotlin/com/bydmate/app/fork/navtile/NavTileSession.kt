@@ -3,9 +3,13 @@ package com.bydmate.app.fork.navtile
 import android.app.Activity
 import android.app.Application
 import android.content.Context
+import android.graphics.PixelFormat
 import android.graphics.SurfaceTexture
+import android.media.ImageReader
 import android.hardware.display.DisplayManager
 import android.os.Bundle
+import android.os.Handler
+import android.os.HandlerThread
 import android.os.PowerManager
 import android.util.Log
 import android.view.MotionEvent
@@ -15,6 +19,7 @@ import com.bydmate.bricks.NavHoldInput
 import com.bydmate.bricks.NavMap
 import com.bydmate.bricks.NavMapAction
 import com.bydmate.bricks.NavMapShown
+import com.bydmate.bricks.NavSurface
 import com.bydmate.bricks.NavTask
 import com.bydmate.bricks.navMapAlways
 import com.bydmate.bricks.navMapAuto
@@ -37,7 +42,9 @@ import kotlinx.coroutines.sync.withLock
  * [SurfaceTexture] (the tile's TextureView only borrows it), the virtual display drawn into it, and the navigator's
  * moves, decided by [NavMap.decide]: held while a map tile is in the layout and BYDMate is on screen (any tab) — or
  * always, with the tile's «Всегда забирать» — never against the cluster or a split; given back when BYDMate leaves.
- * While the tile is away the display's surface is cleared (the navigator keeps running, draws nothing). Touches on the
+ * While the tile is away the display draws into a small drained sink instead of the tile — never into nothing: a display
+ * without a surface is off and Android puts the navigator on it to sleep (car test 2026-12-09: the HUD lost its arrows
+ * and the voice went quiet with «Всегда забирать»). Touches on the
  * live tile go to the display one-way. Everything runs on the main thread under one lock; helper calls go to IO.
  */
 @Suppress("TooManyFunctions", "LargeClass") // the tile's lifecycle hooks, one small function each
@@ -55,6 +62,10 @@ object NavTileSession {
     private const val STARTUP_TRIES = 6
     private const val STARTUP_RETRY_MS = 5_000L
 
+    /** The sink's size: the navigator keeps drawing at its display's size, the sink takes a tiny scaled copy. */
+    private const val SINK_W = 64
+    private const val SINK_H = 36
+
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val lock = Mutex()
     private var author: NavTileAuthor? = null
@@ -69,6 +80,13 @@ object NavTileSession {
     private var width = 0
     private var height = 0
     @Volatile private var displayId: Int? = null
+
+    /** Every display this process made and has not seen released: an older one still holding the navigator is ours. */
+    private val ourDisplays = mutableSetOf<Int>()
+
+    // the sink a hidden tile's display draws into (see the class note); made on first use, drained on its own thread
+    private var sinkThread: HandlerThread? = null
+    private var sink: ImageReader? = null
 
     // the world
     private var tileInLayout = false
@@ -208,12 +226,38 @@ object NavTileSession {
         kick()
     }
 
-    /** The tile left the screen: the picture pauses (the navigator keeps running), nothing moves. */
+    /** The tile left the screen: the display draws into the sink (the navigator keeps running awake), nothing moves. */
     fun onHidden(context: Context) {
         tileVisible = false
         scope.launch {
-            lock.withLock { displayId?.let { vd -> runCatching { author(context).setSurface(vd, null) } } }
+            lock.withLock { displayId?.let { vd -> runCatching { author(context).setSurface(vd, pictureSurface()) } } }
         }
+    }
+
+    /** What the display draws into now ([NavMap.surfaceFor]): the tile's surface, or the sink. */
+    private fun pictureSurface(): Surface? = when (NavMap.surfaceFor(tileVisible)) {
+        NavSurface.TILE -> surface
+        NavSurface.SINK -> sinkSurface()
+    }
+
+    /** The sink's surface: a tiny ImageReader whose every frame is dropped at once, so the navigator never waits. */
+    private fun sinkSurface(): Surface? {
+        sink?.let { return it.surface }
+        return runCatching {
+            val thread = HandlerThread("NavTileSink").apply { start() }
+            val reader = ImageReader.newInstance(SINK_W, SINK_H, PixelFormat.RGBA_8888, 2)
+            reader.setOnImageAvailableListener({ r -> runCatching { r.acquireLatestImage()?.close() } }, Handler(thread.looper))
+            sinkThread = thread
+            sink = reader
+            reader.surface
+        }.onFailure { Log.w(TAG, "sink: ${it.message}") }.getOrNull()
+    }
+
+    private fun closeSink() {
+        runCatching { sink?.close() }
+        sink = null
+        sinkThread?.quitSafely()
+        sinkThread = null
     }
 
     /** «Открыть навигатор» / «Повторить». */
@@ -268,6 +312,7 @@ object NavTileSession {
             NavHoldInput(
                 tileInLayout, bydmateActive, always, paused, tileVisible, projection, task, prevTask, prevProjection,
                 displayId, autoLaunch, launchAsked, NavMap.mayTry(failures, lastFailMs, now), busy,
+                ourDisplays.filterTo(HashSet()) { it != displayId },
             ),
         )
         if (d.paused != paused) Log.i(TAG, if (d.paused) "opened by the driver: «always» waits for BYDMate" else "pause over")
@@ -303,8 +348,10 @@ object NavTileSession {
         if (ok && placed) {
             failures = 0
             _state.value = NavMapShown.LIVE
-            // made or taken while the tile is away: the picture waits
-            if (!tileVisible) runCatching { a.setSurface(vd, null) }
+            // made or taken while the tile is away: the display draws into the sink, the navigator stays awake
+            if (!tileVisible) runCatching { a.setSurface(vd, pictureSurface()) }
+            // an older display of ours it was taken from is empty now
+            ourDisplays.filter { it != vd }.forEach { old -> release(context, old) }
         } else {
             fail()
         }
@@ -328,6 +375,7 @@ object NavTileSession {
             return
         }
         displayId = id
+        ourDisplays += id
         prefs(context).edit().putInt(KEY_VD, id).apply()
         Log.i(TAG, "virtual display $id ${width}x$height@$density")
     }
@@ -343,10 +391,13 @@ object NavTileSession {
     }
 
     private suspend fun release(context: Context, id: Int) {
-        runCatching { author(context).releaseDisplay(id) }
+        val ok = runCatching { author(context).releaseDisplay(id) }.getOrDefault(false)
+        // a display that would not go stays known: the navigator left on it is still ours, never «on the cluster»
+        if (ok) ourDisplays -= id
         if (displayId == id) displayId = null
-        prefs(context).edit().remove(KEY_VD).apply()
-        Log.i(TAG, "virtual display $id released")
+        if (displayId == null) prefs(context).edit().remove(KEY_VD).apply()
+        if (ourDisplays.isEmpty()) closeSink()
+        Log.i(TAG, "virtual display $id released=$ok")
     }
 
     /**
@@ -369,7 +420,13 @@ object NavTileSession {
             return true
         }
         val ok = runCatching { author(context).releaseDisplay(id) }.getOrDefault(false)
-        if (ok) staleId = null
+        // not released yet: still ours by name — the navigator left on it is taken or given back, not «on the cluster»
+        if (ok) {
+            staleId = null
+            ourDisplays -= id
+        } else {
+            ourDisplays += id
+        }
         Log.i(TAG, "stale virtual display $id from an earlier run: released=$ok")
         return ok
     }

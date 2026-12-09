@@ -17,8 +17,9 @@ class NavMapTest {
         task: NavTask? = onMain, prev: NavTask? = onMain, active: Boolean = true, always: Boolean = false,
         paused: Boolean = false, visible: Boolean = true, projection: Boolean = false, prevProjection: Boolean = false,
         inLayout: Boolean = true, auto: Boolean = false, asked: Boolean = false, mayTry: Boolean = true, busy: Boolean = false,
+        ourDisplay: Int? = ours, ourStale: Set<Int> = emptySet(),
     ) = NavMap.decide(
-        NavHoldInput(inLayout, active, always, paused, visible, projection, task, prev, prevProjection, ours, auto, asked, mayTry, busy),
+        NavHoldInput(inLayout, active, always, paused, visible, projection, task, prev, prevProjection, ourDisplay, auto, asked, mayTry, busy, ourStale),
     )
 
     private fun NavHoldDecision.pair() = action to shown
@@ -139,5 +140,26 @@ class NavMapTest {
         assertFalse(navMapAlways(emptyMap()))
         assertTrue(navMapAuto(mapOf(NavMap.KEY_AUTO to "1")))
         assertTrue(navMapAlways(mapOf(NavMap.KEY_ALWAYS to "1")))
+    }
+
+    // car test 2026-12-09: «Навигатор на приборке» once while it was not on the cluster
+    @Test fun ourOwnOldDisplayIsNeverTheCluster() {
+        val onOld = NavTask(7, 1, 41)
+        // the tile made a new display (a new size) or the old one's release failed: the navigator is still on 41
+        assertEquals(NavMapAction.TAKE to NavMapShown.OPENING, look(onOld, ourStale = setOf(41)).pair())
+        assertEquals(NavMapAction.TAKE to NavMapShown.OPENING, look(onOld, ourDisplay = null, ourStale = setOf(41)).pair())
+        // nothing holds it now: back to the main screen, not left on a display nobody sees
+        assertEquals(NavMapAction.GIVE_BACK to NavMapShown.OPENING, look(onOld, active = false, ourStale = setOf(41)).pair())
+        // a display that is not ours is the cluster's (or another app's): shown as such, never touched
+        assertEquals(NavMapAction.NONE to NavMapShown.ON_CLUSTER, look(onOld).pair())
+        // while the projection runs nothing is moved, even from our old display
+        assertEquals(NavMapAction.NONE to NavMapShown.ON_CLUSTER, look(onOld, projection = true, ourStale = setOf(41)).pair())
+    }
+
+    // car test 2026-12-09: the HUD lost the arrows with the map in the tile — a display without a surface is off and
+    // Android puts the navigator on it to sleep (no picture, no voice, no guidance to read)
+    @Test fun theTilesDisplayIsNeverLeftWithoutASurface() {
+        assertEquals(NavSurface.TILE, NavMap.surfaceFor(tileVisible = true))
+        assertEquals(NavSurface.SINK, NavMap.surfaceFor(tileVisible = false))
     }
 }

@@ -20,7 +20,8 @@ data class NavTask(val taskId: Int, val windowingMode: Int, val displayId: Int) 
  * where the navigator is now and was at the last look (null: the helper did not answer); [prevProjection] — the
  * projection ran at the last look; [ourDisplay] — the tile's virtual display; [autoLaunch] — the tile may start the
  * navigator; [launchAsked] — «Открыть навигатор» / «Повторить» pressed; [mayTry] — the retry pacing allows a take;
- * [busy] — a take is under way.
+ * [busy] — a take is under way; [ourStale] — our own older displays still alive (a new size made a new display, or a
+ * release failed): the navigator on one of them is ours to take back or give back, never «on the cluster».
  */
 data class NavHoldInput(
     val tileInLayout: Boolean,
@@ -37,7 +38,11 @@ data class NavHoldInput(
     val launchAsked: Boolean = false,
     val mayTry: Boolean = true,
     val busy: Boolean = false,
+    val ourStale: Set<Int> = emptySet(),
 )
+
+/** Where the tile's display draws: the tile's own picture, or a small drained sink while the tile is off screen. */
+enum class NavSurface { TILE, SINK }
 
 /** The decision: [action], what the tile shows, and the «always» pause after it. */
 data class NavHoldDecision(val action: NavMapAction, val shown: NavMapShown, val paused: Boolean)
@@ -84,9 +89,16 @@ object NavMap {
             if (prev == null || !prev.running || (i.ourDisplay != null && prev.displayId == i.ourDisplay)) paused = true
         }
         val hold = i.tileInLayout && !i.projectionActive && (i.bydmateActive || (i.always && !paused))
+        val onStale = t.running && t.displayId != 0 && !onOurs && t.displayId in i.ourStale
         return when {
             onOurs -> if (hold || i.projectionActive) d(NavMapAction.NONE, NavMapShown.LIVE) else d(NavMapAction.GIVE_BACK, NavMapShown.OPENING)
             i.projectionActive -> d(NavMapAction.NONE, NavMapShown.ON_CLUSTER)
+            // our own older display (car test 2026-12-09: it read as «на приборке»): take it to the current one or give it back
+            onStale -> when {
+                !hold -> d(NavMapAction.GIVE_BACK, NavMapShown.OPENING)
+                i.mayTry || i.launchAsked -> d(NavMapAction.TAKE, NavMapShown.OPENING)
+                else -> d(NavMapAction.NONE, NavMapShown.FAILED)
+            }
             t.running && t.displayId != 0 -> d(NavMapAction.NONE, NavMapShown.ON_CLUSTER)
             t.running && t.windowingMode in SPLIT_MODES -> d(NavMapAction.NONE, NavMapShown.IN_SPLIT)
             t.running -> when {
@@ -100,6 +112,13 @@ object NavMap {
             else -> d(NavMapAction.NONE, NavMapShown.NOT_RUNNING)
         }
     }
+
+    /**
+     * Where the display draws: the tile's picture while it is on screen, else the sink — never no surface. A virtual
+     * display without a surface is off, and Android puts the apps on it to sleep: the navigator held in a hidden tile
+     * stopped (car test 2026-12-09: no HUD arrows, no picture after BYDMate left with «Всегда забирать»).
+     */
+    fun surfaceFor(tileVisible: Boolean): NavSurface = if (tileVisible) NavSurface.TILE else NavSurface.SINK
 
     /** May a take be tried now: none failed yet, or the last failure is [RETRY_MS] old and fewer than [MAX_FAILURES]. */
     fun mayTry(failures: Int, lastFailMs: Long, nowMs: Long): Boolean =
