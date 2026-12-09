@@ -99,6 +99,9 @@ internal fun BricksStatusBar(
             shown.everyday?.let { ModeChip(it.name, everydayIcon(it), graphite) }
             shown.terrain?.let { ModeChip(stringResource(terrainName(it)), terrainIcon(it), graphite) }
         }
+        // the far right: the car link, «Онлайн» / «Нет связи» (owner 2026-12-09, as on the classic home)
+        Spacer(Modifier.weight(1f))
+        OnlineChip(graphite)
     }
 }
 

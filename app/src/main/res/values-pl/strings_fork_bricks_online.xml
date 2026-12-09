@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fork: «Моя панель» status line — the car link sign (owner 2026-12-09) -->
+<resources>
+    <string name="bricks_status_online">Online</string>
+    <string name="bricks_status_offline">Brak połączenia</string>
+</resources>
