@@ -7,12 +7,13 @@ import androidx.compose.ui.graphics.luminance
 import com.bydmate.app.fork.cells.verdict.CellClass
 import com.bydmate.app.ui.home.graphite.GrFont
 import com.bydmate.app.ui.home.graphite.GrScheme
-import com.bydmate.app.ui.home.graphite.GraphiteLookState
 import com.bydmate.app.ui.theme.AccentOrange
 import com.bydmate.app.ui.theme.CardBorder
 import com.bydmate.app.ui.theme.CardSurface
 import com.bydmate.app.ui.theme.ConsumptionGood
 import com.bydmate.app.ui.theme.Skin
+import com.bydmate.app.ui.skin.AppLook
+import com.bydmate.app.ui.skin.graphiteSkinId
 import com.bydmate.app.ui.theme.SkinState
 import com.bydmate.app.ui.theme.Skins
 import com.bydmate.app.ui.theme.SocRed
@@ -34,26 +35,18 @@ class NormalTileColorTest {
 
     @After fun reset() {
         SkinState.select(ctx, Skins.CLASSIC)
-        GraphiteLookState.selectScheme(ctx, GrScheme.DARK)
-        GraphiteLookState.selectFont(ctx, GrFont.INTER)
+        AppLook.selectFont(ctx, GrFont.SKIN)
     }
 
     /** Sum of per-channel differences, 0 (same) … 3 (opposite). */
     private fun dist(a: Color, b: Color): Float =
         kotlin.math.abs(a.red - b.red) + kotlin.math.abs(a.green - b.green) + kotlin.math.abs(a.blue - b.blue)
 
-    /** Runs [body] once per visible appearance of every skin (each Graphite scheme counts). */
+    /** Runs [body] once per skin; the Graphite schemes are skins of their own (2026-12-09). */
     private fun eachSkin(body: (label: String) -> Unit) {
         Skins.ALL.forEach { skin ->
             SkinState.select(ctx, skin)
-            if (skin.isGraphite) {
-                GrScheme.entries.forEach { s ->
-                    GraphiteLookState.selectScheme(ctx, s)
-                    body("${skin.id}/${s.name}")
-                }
-            } else {
-                body(skin.id)
-            }
+            body(skin.id)
         }
     }
 
@@ -87,8 +80,7 @@ class NormalTileColorTest {
     }
 
     @Test fun `on Graphite the old grey vanished while the green reads`() {
-        SkinState.select(ctx, Skins.GRAPHITE_HOME)
-        GraphiteLookState.selectScheme(ctx, GrScheme.DARK)
+        SkinState.select(ctx, Skins.ALL.first { it.id == graphiteSkinId(GrScheme.DARK) })
         // the old grid tile: the card border at 0.55 — on Graphite the border is almost the card, so
         // it barely shifted it (a faint, near-neutral grey); the green is a far clearer, coloured tile
         val oldGrey = CardBorder.copy(alpha = 0.55f).compositeOver(CardSurface)

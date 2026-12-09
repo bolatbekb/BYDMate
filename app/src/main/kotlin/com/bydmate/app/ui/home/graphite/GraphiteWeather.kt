@@ -1,5 +1,6 @@
 package com.bydmate.app.ui.home.graphite
 
+import com.bydmate.app.ui.skin.AppLook
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
@@ -54,7 +55,7 @@ fun GraphiteWeatherCard(modifier: Modifier, fetch: Boolean = true, arrangement: 
     }
     val st = rememberWeatherState(setting.query().key)
     val data = rememberWxFaceData(st)
-    val font = grTextFont(GraphiteLookState.font)
+    val font = grTextFont(AppLook.font)
     BoxWithConstraints(modifier.grCard(p)) {
         val arrangement = arrangement ?: graphiteArrangement(maxWidth.value, maxHeight.value)
         if (data == null) {

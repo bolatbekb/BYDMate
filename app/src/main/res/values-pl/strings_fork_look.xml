@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fork: «Оформление» — the type and card look for any colour scheme (owner 2026-12-09) -->
+<resources>
+    <string name="fork_look_title">Wykończenie</string>
+    <string name="fork_look_font_skin">Jak w schemacie</string>
+    <string name="fork_look_material_desc">Powierzchnia kart dla każdego schematu kolorów: materiał, relief i krawędzie 2.5D kładą się na jego własnych kartach</string>
+</resources>

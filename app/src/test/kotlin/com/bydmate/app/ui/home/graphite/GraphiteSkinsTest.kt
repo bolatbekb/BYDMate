@@ -14,19 +14,19 @@ class GraphiteSkinsTest {
         assertEquals(Color(0xB8121316), GrSoft.photoShade)
     }
 
-    /**
-     * The Graphite schemes are not app skins: «Оформление» lists the app skins, one of them
-     * («Graphite», last) follows the Graphite home's scheme instead of listing each one.
-     */
-    @Test fun appSkinsWithoutGraphiteSchemes() {
-        assertEquals(listOf("classic", "cockpit", "graphite", "volt", "telemetry", "oled", "graphite_home"), Skins.ALL.map { it.id })
+    /** The Graphite schemes are app skins of their own (owner 2026-12-09), after the six, under their old ids. */
+    @Test fun theGraphiteSchemesAreAppSkins() {
+        assertEquals(
+            listOf("classic", "cockpit", "graphite", "volt", "telemetry", "oled", "graphite_soft", "graphite_dark", "graphite_edge",
+                "graphite_mocha", "graphite_hub", "graphite_one", "graphite_code", "graphite_dilink"),
+            Skins.ALL.map { it.id },
+        )
         assertEquals("Graphite Pro", Skins.byId("graphite").title)
-        assertEquals("Graphite", Skins.byId("graphite_home").title)
+        assertEquals("DiLink", Skins.byId("graphite_dilink").title)
+        assertEquals("Mocha", Skins.byId("graphite_mocha").title)
     }
 
-    @Test fun aRemovedGraphiteSkinFallsBackToClassic() {
-        for (id in listOf("graphite_soft", "graphite_dark", "graphite_edge", "graphite_mocha", "graphite_hub", "graphite_one", "graphite_code")) {
-            assertSame(Skins.CLASSIC, Skins.byId(id))
-        }
+    @Test fun anUnknownSkinFallsBackToClassic() {
+        for (id in listOf("graphite_home", "graphite_neon", "nope", null)) assertSame(Skins.CLASSIC, Skins.byId(id))
     }
 }

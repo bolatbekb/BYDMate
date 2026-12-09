@@ -12,6 +12,11 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.addOutline
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -47,6 +52,30 @@ fun Modifier.grCard(p: GrPalette, radius: Float = GR_CARD_RADIUS, photo: Boolean
 private fun cardModifier(p: GrPalette, radius: Float, look: GrLook, photo: Boolean): Modifier =
     cardShadow(p, radius).clip(RoundedCornerShape(px(radius))).then(cardSurface(p, radius, look, photo))
 
+/**
+ * «Оформление» as a layer over any colour scheme's card (owner 2026-12-09): the card's own [fill] with [look]'s material,
+ * relief and 2.5D edges, clipped to [shape]; under the content the fill, tone, texture, sheen and relief, over it the
+ * glass glare and rim, the relief's rim and the bevel. None of the Graphite card's shadow, contour or glow: the scheme's
+ * card keeps its own border, brackets and stripe. A plain look adds nothing. [p] gives the light colours (cardEdgeTop).
+ */
+@Composable
+fun Modifier.surfaceLook(look: GrLook, fill: Color, p: GrPalette, shape: Shape): Modifier {
+    if (look.plain) return this
+    return this then remember(look, fill, p, shape) { surfaceModifier(look, fill, p, shape) }
+}
+
+private fun surfaceModifier(look: GrLook, fill: Color, p: GrPalette, shape: Shape): Modifier = Modifier.drawWithCache {
+    val outline = shape.createOutline(size, layoutDirection, this)
+    val clip = Path().apply { addOutline(outline) }
+    val r = (outline as? Outline.Rounded)?.roundRect?.topLeftCornerRadius?.x ?: 0f
+    val layers = CardLayers(p.copy(cardTop = fill, cardBottom = fill), look, false, size, r, px(1).toPx(), surface = true)
+    onDrawWithContent {
+        clipPath(clip) { layers.drawUnder(this) }
+        drawContent()
+        clipPath(clip) { layers.drawOver(this) }
+    }
+}
+
 /** Edge's CardOuterGlow glow around the card; elsewhere its `0 24 48 −12` shadow. */
 private fun cardShadow(p: GrPalette, radius: Float): Modifier = Modifier.drawWithCache {
     val u = px(1).toPx()
@@ -74,7 +103,11 @@ private fun cardSurface(p: GrPalette, radius: Float, look: GrLook, photo: Boolea
     }
 }
 
-/** What [cardSurface] draws for one [size], built once: [r] the radius and [u] one mockup px, in canvas px. */
+/**
+ * What [cardSurface] draws for one [size], built once: [r] the radius and [u] one mockup px, in canvas px. As a
+ * [surface] (surfaceLook, over another scheme's card) it has no contour or inner glow, and the top rim only with relief.
+ */
+@Suppress("LongParameterList") // the palette, the look, and the card's geometry
 private class CardLayers(
     private val p: GrPalette,
     look: GrLook,
@@ -82,6 +115,7 @@ private class CardLayers(
     size: Size,
     private val r: Float,
     private val u: Float,
+    private val surface: Boolean = false,
 ) {
     private val fill = Brush.verticalGradient(reliefFill(p, look.relief))
     private val tone = if (photo) null else materialTone(look.material, p, size)
@@ -90,10 +124,14 @@ private class CardLayers(
     private val relief = reliefShade(look.relief)
     private val glare = materialGlare(look.material, size)
     private val rim = materialRimAlpha(look.material)?.let { glassRim(size, it) }
-    private val topRim = if (look.relief == GrRelief.CONCAVE) null else topHighlightPath(size, r, u)
+    private val topRim = when {
+        look.relief == GrRelief.CONCAVE -> null
+        surface && look.relief == GrRelief.FLAT -> null
+        else -> topHighlightPath(size, r, u)
+    }
     private val bottomRim = if (look.relief == GrRelief.CONCAVE) bottomHighlightPath(size, r, u) else null
     private val bevel = if (look.edges25d) bevelBrushes(size) else null
-    private val inner = if (p.edgeStyle && p.cardInnerGlow.alpha > 0f) {
+    private val inner = if (!surface && p.edgeStyle && p.cardInnerGlow.alpha > 0f) {
         insetShadowPath(size, r, 0f, 80 * u) to blurPaint(p.cardInnerGlow, 40 * u)
     } else null
 
@@ -111,10 +149,12 @@ private class CardLayers(
         if (photo) relief?.let { drawRect(it) }
         glare?.let { drawRect(it) }
         inner?.let { (path, paint) -> drawNativePath(path, paint) }
-        drawRoundRect(
-            p.cardEdge, topLeft = Offset(u / 2, u / 2), size = Size(size.width - u, size.height - u),
-            cornerRadius = CornerRadius(r - u / 2), style = Stroke(u),
-        )
+        if (!surface) {
+            drawRoundRect(
+                p.cardEdge, topLeft = Offset(u / 2, u / 2), size = Size(size.width - u, size.height - u),
+                cornerRadius = CornerRadius(r - u / 2), style = Stroke(u),
+            )
+        }
         topRim?.let { drawPath(it, p.cardEdgeTop) }
         bottomRim?.let { drawPath(it, p.cardEdgeTop.copy(alpha = p.cardEdgeTop.alpha * 0.6f)) }
         rim?.let { drawRim(it, 1.5f * u, r) }

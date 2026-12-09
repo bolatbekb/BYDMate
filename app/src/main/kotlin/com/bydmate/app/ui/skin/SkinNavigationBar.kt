@@ -291,7 +291,7 @@ private fun Modifier.indicator(look: NavLook): Modifier = drawWithCache {
  */
 @Composable
 private fun Modifier.graphiteSkinDock(background: Color, insets: WindowInsets, dock: NavDock): Modifier {
-    val p = GraphiteLookState.scheme.palette
+    val p = SkinState.grPalette
     val dividers = remember(p, dock) { Modifier.dockDividers(p, dock) }
     return this
         .background(background)

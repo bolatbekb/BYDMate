@@ -1,5 +1,6 @@
 package com.bydmate.app.ui.home.graphite
 
+import com.bydmate.app.ui.skin.AppLook
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
@@ -62,7 +63,7 @@ internal fun EnergyChart(series: EnergySeries?, hasFuelTank: Boolean) {
         if (grow.value < total) grow.animateTo(total.toFloat(), tween(total, easing = LinearEasing))
     }
     // The labels are measured when the cache builds (new series, size, scheme or language), not per frame.
-    val font = GraphiteLookState.font
+    val font = AppLook.font
     val chart = remember(series, hasFuelTank, p, lang, font, measurer, grow) {
         Modifier.drawWithCache {
             if (series == null) return@drawWithCache onDrawBehind {}

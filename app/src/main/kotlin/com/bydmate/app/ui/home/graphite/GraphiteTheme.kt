@@ -1,5 +1,6 @@
 package com.bydmate.app.ui.home.graphite
 
+import com.bydmate.app.ui.skin.AppLook
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -77,7 +78,7 @@ private const val NUMERAL_MIN_SIZE = 46f
  */
 fun grStyle(size: Float, weight: Int, tracking: Float = 0f, color: Color, tnum: Boolean = true): TextStyle {
     // DiLink: big tabular numbers in Rajdhani (as the cluster's speed), all other text in Roboto.
-    val dilink = GraphiteLookState.font == GrFont.DILINK
+    val dilink = AppLook.font == GrFont.DILINK
     val numeral = dilink && tnum && size >= NUMERAL_MIN_SIZE
     return TextStyle(
         color = color,

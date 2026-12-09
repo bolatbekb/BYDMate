@@ -1,5 +1,6 @@
 package com.bydmate.app.ui.theme
 
+import com.bydmate.app.ui.skin.AppLook
 import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -7,8 +8,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import com.bydmate.app.ui.home.graphite.GrFont
+import com.bydmate.app.ui.home.graphite.GrPalette
 import com.bydmate.app.ui.home.graphite.GrScheme
-import com.bydmate.app.ui.home.graphite.GraphiteLookState
 import com.bydmate.app.ui.skin.BackgroundStyle
 import com.bydmate.app.ui.skin.CardStyle
 import com.bydmate.app.ui.skin.CheckStyle
@@ -18,12 +19,14 @@ import com.bydmate.app.ui.skin.SkinCorners
 import com.bydmate.app.ui.skin.SkinFont
 import com.bydmate.app.ui.skin.SkinFonts
 import com.bydmate.app.ui.skin.SkinKit
-import com.bydmate.app.ui.skin.GRAPHITE_SKIN_ID
+import com.bydmate.app.ui.skin.LEGACY_GRAPHITE_SKIN_ID
 import com.bydmate.app.ui.skin.NavStyle
 import com.bydmate.app.ui.skin.SliderStyle
 import com.bydmate.app.ui.skin.SwitchStyle
-import com.bydmate.app.ui.skin.graphitePalette
+import com.bydmate.app.ui.skin.graphiteFonts
 import com.bydmate.app.ui.skin.graphiteSkin
+import com.bydmate.app.ui.skin.graphiteSkinId
+import com.bydmate.app.ui.skin.skinToGrPalette
 
 /**
  * Every color token the app reads through Color.kt. A skin swaps the whole set at once;
@@ -59,13 +62,22 @@ data class SkinPalette(
     val socRed: Color = Color(0xFFEF4444),
 )
 
-/** A selectable skin: stable [id] for storage, [title] shown as is (proper names, not translated). */
-data class Skin(val id: String, val title: String, val palette: SkinPalette, val kit: SkinKit = SkinKit()) {
-    /**
-     * The «Graphite» skin, in any scheme and font. Set once here: SkinState.palette asks it for
-     * every colour token, so that read is a field, not a string compare.
-     */
-    val isGraphite: Boolean = id == GRAPHITE_SKIN_ID
+/**
+ * A selectable skin: stable [id] for storage, [title] shown as is (proper names, not translated). [gr] — a Graphite
+ * scheme's own palette (Soft, Dark, …); any other skin derives one from its colours ([grPalette]).
+ */
+data class Skin(
+    val id: String,
+    val title: String,
+    val palette: SkinPalette,
+    val kit: SkinKit = SkinKit(),
+    val gr: GrPalette? = null,
+) {
+    /** One of the Graphite schemes (owner 2026-12-09: app colour schemes like any other). Set once: a field read. */
+    val isGraphite: Boolean = gr != null
+
+    /** The palette of the Graphite homes, the «Graphite» brick and Graphite cards in this skin's colours. */
+    val grPalette: GrPalette by lazy { gr ?: skinToGrPalette(palette) }
 }
 
 object Skins {
@@ -93,11 +105,10 @@ object Skins {
     )
 
     /**
-     * «Graphite»: the look the owner set for the Graphite home (scheme, card material, relief,
-     * 2.5D edges, font), see ui/skin/GraphiteSkin.kt. This entry is the default look (Dark,
-     * Inter); what shows is [live], which follows GraphiteLookState.
+     * The Graphite schemes as app colour schemes (owner 2026-12-09): Soft, Dark, Edge, Mocha, Hub, One, Code, DiLink,
+     * each with the Graphite kit (card, switch, bottom menu, background); its type follows «Оформление» ([live]).
      */
-    val GRAPHITE_HOME: Skin = graphiteSkin(GrScheme.DARK, GrFont.INTER)
+    val GRAPHITE_SCHEMES: List<Skin> = GrScheme.entries.map { graphiteSkin(it, GrFont.SKIN) }
 
     /** 1 · Cockpit: near-black instrument panel, cyan accent. */
     val COCKPIT = Skin(
@@ -215,21 +226,35 @@ object Skins {
         SkinKit(SkinFonts(SkinFont.INTER, 0.97f), SkinCorners(CornerStyle.ROUNDED, 1f), SkinControls(SwitchStyle.OUTLINE, CardStyle.BORDER_ONLY, SliderStyle.MATERIAL, NavStyle.OUTLINE), BackgroundStyle.AUTHOR),
     )
 
-    /**
-     * «Цвета приложения»: the app-wide skins. The Graphite home has its own schemes
-     * (GraphiteLookState); the «Graphite» skin, last (owner, 2026-11-19), takes whichever is set there.
-     */
-    val ALL = listOf(CLASSIC, COCKPIT, GRAPHITE, VOLT, TELEMETRY, OLED, GRAPHITE_HOME)
+    /** «Цвета приложения»: the app-wide colour schemes; the Graphite ones last (owner, 2026-12-09). */
+    val ALL = listOf(CLASSIC, COCKPIT, GRAPHITE, VOLT, TELEMETRY, OLED) + GRAPHITE_SCHEMES
 
     fun byId(id: String?): Skin = ALL.firstOrNull { it.id == id } ?: CLASSIC
 }
 
 /**
- * This skin as it shows now. The «Graphite» skin takes the Graphite home's scheme and font, so
- * for it this reads GraphiteLookState (snapshot state): a change there recomposes the readers.
- * Every other skin is itself. No allocation: the Graphite skins are built once (graphiteSkin).
+ * This skin as it shows now, in the type of «Оформление» (owner 2026-12-09, any scheme). A Graphite scheme is its kit
+ * in that type; any other skin keeps its own kit with the type swapped — the material, relief and 2.5D edges are a
+ * layer over its own cards (SkinCard, surfaceLook), never a different card. Reads AppLook (snapshot state).
  */
-fun Skin.live(): Skin = if (isGraphite) graphiteSkin(GraphiteLookState.scheme, GraphiteLookState.font) else this
+fun Skin.live(): Skin = SkinLooks.of(this, AppLook.font)
+
+/** The skins in the chosen type, one instance per (skin, type). */
+internal object SkinLooks {
+    private val cache = java.util.concurrent.ConcurrentHashMap<Pair<String, GrFont>, Skin>()
+
+    fun of(skin: Skin, font: GrFont): Skin {
+        if (skin.isGraphite) {
+            val scheme = GrScheme.entries.first { graphiteSkinId(it) == skin.id }
+            return graphiteSkin(scheme, font)
+        }
+        if (font == GrFont.SKIN) return skin
+        return cache.getOrPut(skin.id to font) { skin.copy(kit = skin.kit.copy(fonts = graphiteFonts(font))) }
+    }
+}
+
+/** What [SkinState.schemeMove] gives: the skin to keep or set, and whether the type becomes DiLink. */
+internal data class SchemeMove(val skinId: String?, val dilinkFont: Boolean)
 
 /**
  * The skin in effect. Snapshot state: any composable that reads a color token
@@ -239,23 +264,58 @@ object SkinState {
     private const val PREFS = "bydmate_skin"
     private const val KEY = "skin_id"
 
+    /** The once-only move of [init] is done (stored next to the skin). */
+    private const val KEY_MOVED = "schemes_as_skins"
+    private const val HOME_PREFS = "bydmate_home"
+    private const val HOME_STYLE_KEY = "home_style"
+    private const val GRAPHITE_HOME_STYLE = "graphite"
+    private const val BRICKS_PREFS = "bydmate_bricks"
+    private const val BRICKS_LAYOUT_KEY = "layout_json"
+
+    /** A «Graphite» brick in the saved layout's JSON (LayoutJson writes the type so). */
+    private const val GRAPHITE_BRICK_JSON = "\"type\":\"graphite\""
+
     /** The skin chosen in settings, as listed in [Skins.ALL]. */
     var selected: Skin by mutableStateOf(Skins.CLASSIC)
         private set
 
-    /** The skin in effect: [selected] in its [live] form, so «Graphite» follows the Graphite home. */
+    /** The skin in effect: [selected] in its [live] form, with «Оформление». */
     val current: Skin get() = selected.live()
 
-    /** The palette in effect; for «Graphite» the Graphite home's scheme (it reads the scheme only, not the font). */
-    val palette: SkinPalette
-        get() = selected.let { if (it.isGraphite) graphitePalette(GraphiteLookState.scheme) else it.palette }
+    /** The palette in effect. */
+    val palette: SkinPalette get() = selected.palette
 
-    /** Loads the saved skin. Call once from Application.onCreate, before any UI. */
+    /** The Graphite palette in effect: the Graphite homes, the «Graphite» brick and every Graphite card read it. */
+    val grPalette: GrPalette get() = selected.grPalette
+
+    /**
+     * Loads the saved skin. Call once from Application.onCreate, before any UI. Once, the move to the schemes as app
+     * skins ([schemeMove]); its DiLink type is written through AppLook, whichever of the two loads first.
+     */
     fun init(context: Context) {
-        val id = runCatching {
-            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, null)
-        }.getOrNull()
-        selected = Skins.byId(id)
+        runCatching {
+            val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            var id = prefs.getString(KEY, null)
+            if (!prefs.getBoolean(KEY_MOVED, false)) {
+                val home = context.getSharedPreferences(HOME_PREFS, Context.MODE_PRIVATE).getString(HOME_STYLE_KEY, null)
+                val layout = context.getSharedPreferences(BRICKS_PREFS, Context.MODE_PRIVATE).getString(BRICKS_LAYOUT_KEY, null)
+                val move = schemeMove(id, home, layout?.contains(GRAPHITE_BRICK_JSON) == true)
+                id = move.skinId
+                prefs.edit().putString(KEY, id).putBoolean(KEY_MOVED, true).apply()
+                if (move.dilinkFont) AppLook.selectFont(context, GrFont.DILINK)
+            }
+            selected = Skins.byId(id)
+        }
+    }
+
+    /**
+     * The once-only move to the schemes as app skins (owner, 2026-12-09): whoever used the Graphite home ([homeStyle]),
+     * the «Graphite» brick ([graphiteBrick]) or the old single «Graphite» skin ([saved]) gets DiLink in the DiLink type —
+     * the material, relief and 2.5D edges chosen before stay; everyone else keeps the skin.
+     */
+    internal fun schemeMove(saved: String?, homeStyle: String?, graphiteBrick: Boolean): SchemeMove {
+        val graphiteUser = saved == LEGACY_GRAPHITE_SKIN_ID || homeStyle == GRAPHITE_HOME_STYLE || graphiteBrick
+        return if (graphiteUser) SchemeMove(graphiteSkinId(GrScheme.DILINK), dilinkFont = true) else SchemeMove(saved, dilinkFont = false)
     }
 
     fun select(context: Context, skin: Skin) {

@@ -2,6 +2,7 @@
 
 package com.bydmate.app.ui.home.layers
 
+import com.bydmate.app.ui.theme.SkinState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -65,7 +66,6 @@ import com.bydmate.app.ui.home.common.fs
 import com.bydmate.app.ui.home.common.px
 import com.bydmate.app.ui.home.common.TempKind
 import com.bydmate.app.ui.home.common.tempGradeColor
-import com.bydmate.app.ui.home.graphite.GraphiteLookState
 import com.bydmate.app.ui.home.graphite.GrPalette
 import com.bydmate.bricks.tankApproxMark
 import com.bydmate.bricks.tankToFull
@@ -123,8 +123,8 @@ internal fun layersCompact(w: Float, h: Float): Boolean = w > 0f && h / w < COMP
 /** Redraws of the 3D scenes: ~40 fps is smooth enough for slow motion and spares the head unit. */
 private const val FRAME_PAUSE_MS = 16L
 
-/* The colours follow the Graphite colour scheme (owner, 2026-11-30); snapshot state, so a new scheme redraws live. */
-private val Pal: GrPalette get() = GraphiteLookState.scheme.palette
+/* The colours follow the app's colour scheme (owner, 2026-12-09; SkinState.grPalette); snapshot state, so a new scheme redraws live. */
+private val Pal: GrPalette get() = SkinState.grPalette
 private val Bg: Color get() = Pal.bg
 private val Label: Color get() = Pal.textTertiary
 private val Soft: Color get() = Pal.textSecondary
@@ -179,12 +179,12 @@ fun LayersHome(
     val fuel = animateFloatAsState((data.fuelPercent ?: 0).toFloat(), tween(1600), label = "fuel")
     val time = rememberSceneTime()
     val ctx = LocalContext.current
-    val scheme = GraphiteLookState.scheme
-    val fonts = remember(scheme) {
+    val pal = SkinState.grPalette
+    val fonts = remember(pal) {
         SceneFonts(
             runCatching { ResourcesCompat.getFont(ctx, R.font.skin_exo2) }.getOrNull(),
             runCatching { ResourcesCompat.getFont(ctx, R.font.skin_manrope) }.getOrNull(),
-            SceneColors(scheme.palette.electric, scheme.palette.fuel, scheme.palette.textTertiary),
+            SceneColors(pal.electric, pal.fuel, pal.textTertiary),
         )
     }
     val battery = BatteryLook(

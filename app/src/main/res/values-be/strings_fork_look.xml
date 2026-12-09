@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fork: «Оформление» — the type and card look for any colour scheme (owner 2026-12-09) -->
+<resources>
+    <string name="fork_look_title">Афармленне</string>
+    <string name="fork_look_font_skin">Па схеме</string>
+    <string name="fork_look_material_desc">Фактура картак для любой каляровай схемы: матэрыял, рэльеф і 2.5D краі кладуцца па-над яе ўласнымі карткамі</string>
+</resources>

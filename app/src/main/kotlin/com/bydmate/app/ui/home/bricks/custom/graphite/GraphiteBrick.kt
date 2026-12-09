@@ -1,5 +1,7 @@
 package com.bydmate.app.ui.home.bricks.custom.graphite
 
+import com.bydmate.app.ui.skin.AppLook
+import com.bydmate.app.ui.theme.SkinState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -29,7 +31,6 @@ import com.bydmate.app.ui.home.common.LocalMockupExtra
 import com.bydmate.app.ui.home.common.px
 import com.bydmate.app.ui.home.graphite.EnergyCard
 import com.bydmate.app.ui.home.graphite.GalleryCard
-import com.bydmate.app.ui.home.graphite.GraphiteLookState
 import com.bydmate.app.ui.home.graphite.GraphiteViewModel
 import com.bydmate.app.ui.home.graphite.GraphiteWeatherCard
 import com.bydmate.app.ui.home.graphite.LocalGr
@@ -149,8 +150,8 @@ internal fun GraphiteBrick(
     val hasFuelTank = data.fuelPercent != null || tankL != null
 
     CompositionLocalProvider(
-        LocalGr provides GraphiteLookState.scheme.palette,
-        LocalGrLook provides GraphiteLookState.look,
+        LocalGr provides SkinState.grPalette,
+        LocalGrLook provides AppLook.look,
         LocalGrLang provides lang,
     ) {
         BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {

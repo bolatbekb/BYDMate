@@ -1,5 +1,7 @@
 package com.bydmate.app.ui.home.graphite
 
+import com.bydmate.app.ui.skin.AppLook
+import com.bydmate.app.ui.theme.SkinState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -65,7 +67,8 @@ internal const val GRAPHITE_DESIGN_H = 1080
 
 /**
  * The Graphite home (tools/graphite/design): top bar and six cards on the SPEC §2 grid; the app's
- * bottom bar sits below it. The palette and the card look follow GraphiteLookState (Settings);
+ * bottom bar sits below it. The palette is the app's colour scheme (SkinState.grPalette), the card look «Оформление»
+ * (GraphiteLookState);
  * live values redraw at most once a second (RetroHome samples).
  */
 @Composable
@@ -91,8 +94,8 @@ fun GraphiteHome(
     val tankCurve by rng.tankCurve.collectAsStateWithLifecycle()
 
     CompositionLocalProvider(
-        LocalGr provides GraphiteLookState.scheme.palette,
-        LocalGrLook provides GraphiteLookState.look,
+        LocalGr provides SkinState.grPalette,
+        LocalGrLook provides AppLook.look,
         LocalGrLang provides lang,
     ) {
         // The bands (only where the window is taller than the car's) take the scheme's background,

@@ -156,7 +156,7 @@ class SkinNavLookTest {
         assertEquals(NavStyle.UNDERLINE, Skins.TELEMETRY.kit.controls.nav)
         assertEquals(NavStyle.OUTLINE, Skins.OLED.kit.controls.nav)
         GrFont.entries.forEach { assertEquals(it.name, NavStyle.GRAPHITE, graphiteKit(it).controls.nav) }
-        assertEquals(NavStyle.GRAPHITE, Skins.GRAPHITE_HOME.kit.controls.nav)
+        Skins.ALL.filter { it.isGraphite }.forEach { assertEquals(it.id, NavStyle.GRAPHITE, it.kit.controls.nav) }
     }
 
     private fun key(left: Float, lit: Boolean = false) = NavKeySpan(left, left + 100f, lit)

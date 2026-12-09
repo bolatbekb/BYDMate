@@ -1,5 +1,6 @@
 package com.bydmate.app.ui.home
 
+import com.bydmate.app.ui.skin.AppLook
 import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -51,6 +52,7 @@ object HomeStyleState {
         LiveTrip.init(context)
         GraphiteWarm.init(context)
         GraphiteLookState.init(context)
+        AppLook.init(context)
         com.bydmate.app.fork.bricks.BricksHomeSettings.init(context)
     }
 

@@ -70,7 +70,7 @@ fun Button(
         M3Button(
             onClick = onClick,
             modifier = when {
-                look.pill -> modifier.skinPill(touch, fill, GraphiteLookState.scheme.palette.tabActiveEdge, face)
+                look.pill -> modifier.skinPill(touch, fill, SkinState.grPalette.tabActiveEdge, face)
                 look.gradient -> modifier.skinGlow(
                     touch, if (enabled) look.glow else Color.Unspecified, look.glowSpread, face,
                     look.gradientStart.fade(fill.alpha), look.gradientEnd.fade(fill.alpha),

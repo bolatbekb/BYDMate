@@ -1,8 +1,11 @@
 package com.bydmate.app.ui.home.graphite
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
+import com.bydmate.app.ui.skin.graphiteSkinId
+import com.bydmate.app.ui.theme.Skins
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class GraphiteLookTest {
@@ -65,26 +68,27 @@ class GraphiteLookTest {
         assertEquals(GrLook(GrMaterial.NONE, GrRelief.FLAT, false), GrLook())
     }
 
-    @Test fun graphiteSkinsMigrateToTheirScheme() {
-        assertSame(GrScheme.SOFT, schemeFromLegacySkin("graphite_soft"))
-        assertSame(GrScheme.DARK, schemeFromLegacySkin("graphite_dark"))
-        assertSame(GrScheme.EDGE, schemeFromLegacySkin("graphite_edge"))
-        assertSame(GrScheme.MOCHA, schemeFromLegacySkin("graphite_mocha"))
-        assertSame(GrScheme.HUB, schemeFromLegacySkin("graphite_hub"))
-        assertSame(GrScheme.ONE, schemeFromLegacySkin("graphite_one"))
-        assertSame(GrScheme.CODE, schemeFromLegacySkin("graphite_code"))
+    @Test fun theGraphiteSchemesAreAppSkinsUnderTheirOldIds() {
+        // the seven ids the Graphite skins had in 4.4.1.7–4.4.1.8, plus DiLink (owner 2026-12-09)
+        assertEquals(
+            listOf("graphite_soft", "graphite_dark", "graphite_edge", "graphite_mocha", "graphite_hub", "graphite_one", "graphite_code", "graphite_dilink"),
+            GrScheme.entries.map { graphiteSkinId(it) },
+        )
+        GrScheme.entries.forEach { s -> assertTrue(s.name, Skins.ALL.any { it.id == graphiteSkinId(s) && it.isGraphite }) }
+        assertFalse(Skins.byId("graphite").isGraphite) // Graphite Pro stays the app skin it was
     }
 
-    @Test fun otherSkinsDoNotMigrate() {
-        assertNull(schemeFromLegacySkin(null))
-        assertNull(schemeFromLegacySkin("classic"))
-        assertNull(schemeFromLegacySkin("graphite")) // Graphite Pro stays an app skin
-        assertNull(schemeFromLegacySkin("graphite_neon"))
+    @Test fun thePlainLookKeepsASchemesOwnCards() {
+        assertTrue(GrLook().plain)
+        assertFalse(GrLook(material = GrMaterial.GLASS).plain)
+        assertFalse(GrLook(relief = GrRelief.CONVEX).plain)
+        assertFalse(GrLook(edges25d = true).plain)
     }
 
-    @Test fun fontIdsRoundTripAndDefaultIsInter() {
+    @Test fun fontIdsRoundTripAndDefaultIsTheSchemesOwn() {
         for (f in GrFont.entries) assertSame(f, GrFont.fromId(f.id))
-        assertSame(GrFont.INTER, GrFont.fromId(null))
-        assertSame(GrFont.INTER, GrFont.fromId("nope"))
+        assertSame(GrFont.SKIN, GrFont.fromId(null))
+        assertSame(GrFont.SKIN, GrFont.fromId("nope"))
+        assertSame(GrFont.INTER, GrFont.fromId("inter")) // a type chosen before stays
     }
 }

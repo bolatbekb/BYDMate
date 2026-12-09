@@ -100,6 +100,7 @@ import com.bydmate.app.ui.home.NowPlaying
 import com.bydmate.app.ui.home.RetroTab
 import com.bydmate.app.ui.home.graphite.LocalGr
 import com.bydmate.app.ui.home.graphite.LocalGrLook
+import com.bydmate.app.ui.skin.CardStyle
 import com.bydmate.app.ui.skin.graphiteLookFor
 import com.bydmate.app.ui.skin.graphitePaletteFor
 import com.bydmate.app.ui.theme.SkinState
@@ -302,17 +303,19 @@ fun BricksHome(
         },
     )
 
-    // The skin, read here once for every brick: its fonts and corners, and for «Graphite» the Graphite
-    // home's palette and card look (material, relief, 2.5D edges), live, as the skinned parts provide them.
+    // The skin, read here once for every brick: its fonts and corners, and where its cards are Graphite cards (a Graphite
+    // scheme, or any scheme with a material, relief or 2.5D edges — owner 2026-12-09) the scheme's Graphite palette and
+    // the card look, live, as the skinned parts provide them.
     val skin = SkinState.current
-    val brickSkin = remember(skin.kit, skin.isGraphite) { brickSkin(skin.kit, skin.isGraphite) }
+    val graphiteCards = skin.kit.controls.card == CardStyle.GRAPHITE
+    val brickSkin = remember(skin.kit, graphiteCards) { brickSkin(skin.kit, graphiteCards) }
     CompositionLocalProvider(
         LocalBricksPhev provides isPhev,
         LocalBricksCellDiag provides cellDiag,
         LocalBricksPsi provides psi,
         LocalBrickSkin provides brickSkin,
-        LocalGr provides graphitePaletteFor(skin.isGraphite),
-        LocalGrLook provides graphiteLookFor(skin.isGraphite),
+        LocalGr provides graphitePaletteFor(graphiteCards),
+        LocalGrLook provides graphiteLookFor(graphiteCards),
     ) {
         // A long press anywhere, over the player's and the buttons' own taps, opens the editor when parked.
         Box(Modifier.fillMaxSize().longPressAnywhere(session == null, onLongPress)) {
@@ -335,7 +338,7 @@ fun BricksHome(
                         )
                     }
                 } else if (statusShown()) {
-                    BricksStatusBar(skin.isGraphite, Modifier.padding(horizontal = GAP / 2), brickData.alertsStatus)
+                    BricksStatusBar(graphiteCards, Modifier.padding(horizontal = GAP / 2), brickData.alertsStatus)
                 }
                 // A composed page is not recomposed when only the captures of the page lambda change, so the
                 // pages read what changes from state ([shownLayout], [session], [shown], [deps]); the pager
