@@ -64,7 +64,7 @@ import com.bydmate.bricks.SettingsOps
 import com.bydmate.bricks.sizeOf
 
 /** The brick types that draw no caption, so their panel has no caption field. */
-private val NO_CAPTION = setOf(BrickTypes.CLOCK, BrickTypes.WEATHER, BrickTypes.CLUSTER, BrickTypes.TWO_ENERGIES)
+private val NO_CAPTION = setOf(BrickTypes.CLOCK, BrickTypes.WEATHER, BrickTypes.CLUSTER, BrickTypes.TWO_ENERGIES, BrickTypes.GRAPHITE)
 
 /** The settings panel takes 5/12 of the grid's width, never less than this (ruling 18). */
 internal val SETTINGS_MIN_W = 360.dp
@@ -112,7 +112,7 @@ internal fun SettingsPanel(
         Column(Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 16.dp)) {
             LazyColumn(Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 item(key = "preview") { SettingsPreview(instance, values, deps, cell, gap) }
-                // The clock, the weather, the cluster and «Две энергии» draw no caption, so they have no caption field.
+                // The clock, the weather, the cluster, «Две энергии» and «Graphite» draw no caption, so they have no caption field.
                 if (instance.typeId !in NO_CAPTION) {
                     item(key = "title") { TitleField(instance, onChange) }
                 }
@@ -128,6 +128,7 @@ internal fun SettingsPanel(
                     instance.typeId == BrickTypes.CLOCK -> clockItems(instance, onChange)
                     instance.typeId == BrickTypes.WEATHER -> weatherItems(instance, onChange)
                     instance.typeId == BrickTypes.PHOTOS -> photoItems(instance, others, onChange)
+                    instance.typeId == BrickTypes.GRAPHITE -> graphiteTileItems(instance, onChange)
                     spec != null && spec.metrics.isNotEmpty() ->
                         groupMetricItems(instance, spec, isPhev, cellDiag, size, onChange)
                 }

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fork: the «Graphite» brick (the Graphite home as a brick) -->
+<resources>
+    <string name="bricks_title_graphite">Graphite</string>
+    <string name="bricks_gr_row_top">Top row</string>
+    <string name="bricks_gr_row_bottom">Bottom row</string>
+    <string name="bricks_gr_left">Left</string>
+    <string name="bricks_gr_centre">Centre</string>
+    <string name="bricks_gr_right">Right</string>
+    <string name="bricks_gr_block_range">Range</string>
+    <string name="bricks_gr_block_trips">Trips</string>
+    <string name="bricks_gr_block_player">Player</string>
+    <string name="bricks_gr_block_climate">Climate</string>
+    <string name="bricks_gr_block_gallery">Gallery</string>
+    <string name="bricks_gr_block_weather">Weather</string>
+    <string name="bricks_gr_block_trip">Current trip</string>
+    <string name="bricks_gr_swap_note">A block already shown in another place swaps places with this one. Colours, font and material: Settings › Appearance › Graphite.</string>
+</resources>

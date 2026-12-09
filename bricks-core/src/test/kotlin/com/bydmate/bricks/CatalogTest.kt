@@ -58,10 +58,11 @@ class CatalogTest {
 
     @Test fun sizesPerType() {
         val all = BrickSize.COMMON
-        BrickTypes.ALL.map { it.id }.filter { it != "player" && it != "photos" && it != "climateKeys" && it != "cluster" && it != "twoEnergies" }
+        BrickTypes.ALL.map { it.id }.filter { it != "player" && it != "photos" && it != "climateKeys" && it != "cluster" && it != "twoEnergies" && it != "graphite" }
             .forEach { assertEquals(it, all, BrickTypes.byId(it)!!.sizes) }
         assertEquals(listOf(BrickSize.C12x6), BrickTypes.byId("cluster")!!.sizes)
         assertEquals(listOf(BrickSize.C12x6), BrickTypes.byId("twoEnergies")!!.sizes)
+        assertEquals(listOf(BrickSize.C12x6), BrickTypes.byId("graphite")!!.sizes)
         assertEquals(all - BrickSize.C1x1, BrickTypes.byId("player")!!.sizes)
         assertEquals(listOf(BrickSize.S, BrickSize.C4x2, BrickSize.C3x3, BrickSize.M, BrickSize.C3x4, BrickSize.C4x4, BrickSize.L),
             BrickTypes.byId("photos")!!.sizes)
@@ -75,7 +76,7 @@ class CatalogTest {
 
     @Test fun typeTablePinned() {
         assertEquals(listOf("battery", "climate", "trip", "phev", "single", "player", "buttons", "clock", "weather",
-            "range", "charging", "drive", "speedo", "engine", "motors", "tyres", "body", "cabin", "health", "period", "navigator", "photos", "messages", "climateKeys", "cluster", "twoEnergies"),
+            "range", "charging", "drive", "speedo", "engine", "motors", "tyres", "body", "cabin", "health", "period", "navigator", "photos", "messages", "climateKeys", "cluster", "twoEnergies", "graphite"),
             BrickTypes.ALL.map { it.id })
         sizesPerType()
         assertEquals(listOf("phev", "engine", "cluster"), BrickTypes.ALL.filter { it.phevOnly }.map { it.id })
@@ -92,13 +93,13 @@ class CatalogTest {
 
     @Test fun catalogOrderAndPhev() {
         assertEquals(listOf("battery", "range", "charging", "twoEnergies", "climate", "drive", "speedo", "motors", "tyres", "body", "cabin",
-            "health", "messages", "climateKeys", "trip", "period", "clock", "weather", "navigator", "player", "photos", "buttons", "single"), Catalog.types(false).map { it.id })
+            "health", "messages", "climateKeys", "trip", "period", "clock", "weather", "navigator", "graphite", "player", "photos", "buttons", "single"), Catalog.types(false).map { it.id })
         assertEquals(listOf("battery", "range", "charging", "twoEnergies", "phev", "engine", "cluster", "climate", "drive", "speedo", "motors", "tyres", "body",
-            "cabin", "health", "messages", "climateKeys", "trip", "period", "clock", "weather", "navigator", "player", "photos", "buttons", "single"), Catalog.types(true).map { it.id })
+            "cabin", "health", "messages", "climateKeys", "trip", "period", "clock", "weather", "navigator", "graphite", "player", "photos", "buttons", "single"), Catalog.types(true).map { it.id })
     }
 
     @Test fun onlyTheClusterIsCustom() =
-        assertEquals(listOf("cluster", "twoEnergies"), BrickTypes.ALL.filter { it.custom }.map { it.id })
+        assertEquals(listOf("cluster", "twoEnergies", "graphite"), BrickTypes.ALL.filter { it.custom }.map { it.id })
 
     @Test fun evOnlyAndCellDiag() {
         val cost = Metrics.byKey("trip.cost")!!

@@ -68,11 +68,15 @@ fun weatherQueries(layout: BrickLayout): Set<WeatherQuery> =
         .map { WeatherQuery(WeatherExtra.read(it.settings.extra).city) }.toSet()
 
 /**
- * Whether a layout has a brick that draws the weather — «Погода» or the cluster (the fetch gate: the single location is
- * fetched only if one is shown).
+ * Whether a layout has a brick that draws the weather — «Погода», the cluster, or a «Graphite» brick showing its
+ * weather block (the fetch gate: the single location is fetched only if one is shown).
  */
 fun hasWeatherBrick(layout: BrickLayout): Boolean =
-    layout.pages.any { p -> p.bricks.any { it.typeId in WEATHER_DRAWERS } }
+    layout.pages.any { p ->
+        p.bricks.any {
+            it.typeId in WEATHER_DRAWERS || (it.typeId == BrickTypes.GRAPHITE && GraphiteTile.read(it.settings.extra).showsWeather)
+        }
+    }
 
 /** The bricks that draw the weather: the «Погода» brick and the cluster (its forecast under the temperatures). */
 private val WEATHER_DRAWERS = setOf(BrickTypes.WEATHER, BrickTypes.CLUSTER)

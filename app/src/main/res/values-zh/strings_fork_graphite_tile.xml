@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fork: the «Graphite» brick (the Graphite home as a brick) -->
+<resources>
+    <string name="bricks_title_graphite">Graphite</string>
+    <string name="bricks_gr_row_top">上排</string>
+    <string name="bricks_gr_row_bottom">下排</string>
+    <string name="bricks_gr_left">左</string>
+    <string name="bricks_gr_centre">中</string>
+    <string name="bricks_gr_right">右</string>
+    <string name="bricks_gr_block_range">续航</string>
+    <string name="bricks_gr_block_trips">行程</string>
+    <string name="bricks_gr_block_player">播放器</string>
+    <string name="bricks_gr_block_climate">空调</string>
+    <string name="bricks_gr_block_gallery">图库</string>
+    <string name="bricks_gr_block_weather">天气</string>
+    <string name="bricks_gr_block_trip">当前行程</string>
+    <string name="bricks_gr_swap_note">已在其他位置显示的模块会与此处互换位置。颜色、字体和材质：设置 › 外观 › Graphite。</string>
+</resources>

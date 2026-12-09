@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fork: the «Graphite» brick (the Graphite home as a brick) -->
+<resources>
+    <string name="bricks_title_graphite">Graphite</string>
+    <string name="bricks_gr_row_top">Верхні рад</string>
+    <string name="bricks_gr_row_bottom">Ніжні рад</string>
+    <string name="bricks_gr_left">Злева</string>
+    <string name="bricks_gr_centre">У цэнтры</string>
+    <string name="bricks_gr_right">Справа</string>
+    <string name="bricks_gr_block_range">Запас ходу</string>
+    <string name="bricks_gr_block_trips">Паездкі</string>
+    <string name="bricks_gr_block_player">Плэер</string>
+    <string name="bricks_gr_block_climate">Клімат</string>
+    <string name="bricks_gr_block_gallery">Галерэя</string>
+    <string name="bricks_gr_block_weather">Надвор\'е</string>
+    <string name="bricks_gr_block_trip">Бягучая паездка</string>
+    <string name="bricks_gr_swap_note">Блок, які ўжо стаіць у іншым месцы, мяняецца з гэтым месцамі. Колеры, шрыфт і матэрыял — у «Налады › Знешні выгляд › Graphite».</string>
+</resources>

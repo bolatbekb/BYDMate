@@ -36,6 +36,21 @@ class GraphiteLookRowsTest {
         assertEquals(R.string.fork_layers_scheme_desc, schemeHint(Skins.ALL.first { !it.isGraphite }, HomeStyle.LAYERS))
     }
 
+    @Test fun theMyPanelShowsTheLookForItsGraphiteOrTwoEnergiesBrick() {
+        val plain = Skins.ALL.first { !it.isGraphite }
+        // a «Graphite» brick takes the whole look, a «Две энергии» brick the scheme alone; none: nothing
+        Skins.ALL.forEach { assertTrue(it.id, graphiteLookShown(HomeStyle.BRICKS, it, setOf("graphite"))) }
+        Skins.ALL.forEach { assertTrue(it.id, graphiteLookShown(HomeStyle.BRICKS, it, setOf("twoEnergies"))) }
+        assertFalse(graphiteLookShown(HomeStyle.BRICKS, plain, setOf("battery", "cluster")))
+        assertTrue(schemeOnly(HomeStyle.BRICKS, plain, setOf("twoEnergies")))
+        assertFalse(schemeOnly(HomeStyle.BRICKS, plain, setOf("twoEnergies", "graphite")))
+        assertFalse(schemeOnly(HomeStyle.BRICKS, Skins.GRAPHITE_HOME, setOf("twoEnergies")))
+        assertEquals(R.string.fork_layers_scheme_desc, schemeHint(plain, HomeStyle.BRICKS, setOf("twoEnergies")))
+        assertEquals(R.string.home_gr_set_scheme_desc, schemeHint(plain, HomeStyle.BRICKS, setOf("graphite")))
+        // another home never reads the panel's bricks
+        assertFalse(graphiteLookShown(HomeStyle.STANDARD, plain, setOf("graphite")))
+    }
+
     @Test fun mediaLeftShowsWithTheGraphiteHomeOnly() {
         assertEquals(setOf(HomeStyle.GRAPHITE), HomeStyle.entries.filter { mediaLeftShown(it) }.toSet())
     }

@@ -39,20 +39,24 @@ import kotlinx.coroutines.withContext
  * and then nothing here runs). Without a report: the grey cloud and the issue, or «—».
  */
 @Composable
-fun GraphiteWeatherCard(modifier: Modifier) {
+fun GraphiteWeatherCard(modifier: Modifier, fetch: Boolean = true, arrangement: WxArrangement? = null) {
     val p = LocalGr.current
     val appContext = LocalContext.current.applicationContext
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val setting by WeatherLocation.state.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { withContext(Dispatchers.IO) { WeatherRuntime.ensureLoaded(appContext) } }
-    LaunchedEffect(lifecycle) {
-        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { WeatherRuntime.run(appContext) }
+    // [fetch] off and a fixed [arrangement]: the «Graphite» brick, whose home (BricksHome, hasWeatherBrick) runs the
+    // one fetch loop and whose widened row must not change the face the place has on the home
+    if (fetch) {
+        LaunchedEffect(lifecycle) {
+            lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { WeatherRuntime.run(appContext) }
+        }
     }
     val st = rememberWeatherState(setting.query().key)
     val data = rememberWxFaceData(st)
     val font = grTextFont(GraphiteLookState.font)
     BoxWithConstraints(modifier.grCard(p)) {
-        val arrangement = graphiteArrangement(maxWidth.value, maxHeight.value)
+        val arrangement = arrangement ?: graphiteArrangement(maxWidth.value, maxHeight.value)
         if (data == null) {
             val shape = if (arrangement == WxArrangement.WIDE) SizeShape.ROW else SizeShape.BOX
             Box(Modifier.fillMaxSize().padding(horizontal = px(34), vertical = px(30))) { WxEmpty(shape, st?.issue, font, GR_WX_MIN_TEXT) }

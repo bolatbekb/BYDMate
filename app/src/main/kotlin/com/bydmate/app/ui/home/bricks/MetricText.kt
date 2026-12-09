@@ -160,6 +160,7 @@ fun brickTitleRes(typeId: String): Int = when (typeId) {
     BrickTypes.CLIMATE_KEYS -> R.string.bricks_title_climate_keys
     BrickTypes.CLUSTER -> R.string.bricks_title_cluster
     BrickTypes.TWO_ENERGIES -> R.string.bricks_title_two_energies
+    BrickTypes.GRAPHITE -> R.string.bricks_title_graphite
     else -> R.string.bricks_label_unknown
 }
 

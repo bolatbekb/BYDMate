@@ -1,16 +1,19 @@
 package com.bydmate.app.ui.settings
 
+import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.CardDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.bydmate.app.R
+import com.bydmate.app.fork.bricks.BrickLayoutStore
 import com.bydmate.app.fork.bricks.BricksHomeSettings
 import com.bydmate.app.ui.skin.Card
 import com.bydmate.app.ui.skin.RoundedCornerShape
@@ -25,6 +28,7 @@ import com.bydmate.app.ui.home.graphite.rememberGrLang
 import com.bydmate.app.ui.theme.CardSurfaceElevated
 import com.bydmate.app.ui.theme.Skin
 import com.bydmate.app.ui.theme.SkinState
+import com.bydmate.bricks.BrickTypes
 
 /**
  * Settings › Appearance: which home screen the first tab shows; «Плеер слева» and «Погода вместо фото»
@@ -121,8 +125,11 @@ private fun BricksHomeRows() {
 internal fun GraphiteLookBlock() {
     val home = HomeStyleState.current
     val skin = SkinState.selected
-    if (!graphiteLookShown(home, skin)) return
-    val only = schemeOnly(home, skin)
+    val context = LocalContext.current
+    // «Моя панель»: the brick types of the saved layout (read once per visit; the editor is not open here)
+    val tiles = remember(home) { if (home == HomeStyle.BRICKS) savedBrickTypes(context) else emptySet() }
+    if (!graphiteLookShown(home, skin, tiles)) return
+    val only = schemeOnly(home, skin, tiles)
     // A name: the same in every language.
     SectionHeader(text = if (only) HomeStyle.LAYERS.title else "Graphite")
     Card(
@@ -131,7 +138,7 @@ internal fun GraphiteLookBlock() {
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            GraphiteLookRows(only)
+            GraphiteLookRows(only, tiles)
         }
     }
 }
@@ -140,19 +147,32 @@ internal fun GraphiteLookBlock() {
  * The Graphite look rows show with the Graphite home or the «Graphite» skin, which follows them, and with
  * the «Две энергии» home, which takes its colours from the scheme (owner, 2026-11-30).
  */
-internal fun graphiteLookShown(home: HomeStyle, skin: Skin): Boolean =
-    home == HomeStyle.GRAPHITE || home == HomeStyle.LAYERS || skin.isGraphite
+internal fun graphiteLookShown(home: HomeStyle, skin: Skin, tiles: Set<String> = emptySet()): Boolean =
+    home == HomeStyle.GRAPHITE || home == HomeStyle.LAYERS || skin.isGraphite ||
+        (home == HomeStyle.BRICKS && (BrickTypes.GRAPHITE in tiles || BrickTypes.TWO_ENERGIES in tiles))
 
-/** With the «Две энергии» home and a non-Graphite skin only the scheme applies there: that row alone. */
-internal fun schemeOnly(home: HomeStyle, skin: Skin): Boolean = home == HomeStyle.LAYERS && !skin.isGraphite
+/**
+ * With the «Две энергии» home and a non-Graphite skin only the scheme applies there: that row alone. «Моя панель»
+ * likewise when its only Graphite-coloured brick is «Две энергии» ([tiles]: the saved layout's brick types); a
+ * «Graphite» brick takes the whole look (owner 2026-12-09).
+ */
+internal fun schemeOnly(home: HomeStyle, skin: Skin, tiles: Set<String> = emptySet()): Boolean = !skin.isGraphite && (
+    home == HomeStyle.LAYERS ||
+        (home == HomeStyle.BRICKS && BrickTypes.TWO_ENERGIES in tiles && BrickTypes.GRAPHITE !in tiles)
+    )
+
+/** The brick types of «Моя панель»'s saved layout (the template's when none is saved). */
+private fun savedBrickTypes(context: Context): Set<String> =
+    BrickLayoutStore(context.getSharedPreferences(BrickLayoutStore.PREFS_NAME, Context.MODE_PRIVATE))
+        .load(isPhev = false).pages.flatMapTo(HashSet()) { p -> p.bricks.map { it.typeId } }
 
 /**
  * The hint under «Цветовая схема»: the scheme colours the Graphite home and, with the «Graphite»
  * skin, the whole app; with any other skin the app follows «Цвета приложения».
  */
-internal fun schemeHint(skin: Skin, home: HomeStyle = HomeStyle.GRAPHITE): Int = when {
+internal fun schemeHint(skin: Skin, home: HomeStyle = HomeStyle.GRAPHITE, tiles: Set<String> = emptySet()): Int = when {
     skin.isGraphite -> R.string.home_gr_set_scheme_desc_app
-    home == HomeStyle.LAYERS -> R.string.fork_layers_scheme_desc
+    schemeOnly(home, skin, tiles) -> R.string.fork_layers_scheme_desc
     else -> R.string.home_gr_set_scheme_desc
 }
 
@@ -164,7 +184,7 @@ internal fun mediaLeftShown(home: HomeStyle): Boolean = home == HomeStyle.GRAPHI
  * unless that skin is «Graphite»: then the app follows this look too.
  */
 @Composable
-private fun GraphiteLookRows(schemeOnly: Boolean) {
+private fun GraphiteLookRows(schemeOnly: Boolean, tiles: Set<String>) {
     val context = LocalContext.current
     val lang = rememberGrLang()
     val schemes = GrScheme.entries
@@ -172,7 +192,7 @@ private fun GraphiteLookRows(schemeOnly: Boolean) {
     val reliefs = GrRelief.entries
     SettingChipColumn(
         title = stringResource(R.string.home_gr_set_scheme),
-        description = stringResource(schemeHint(SkinState.selected, HomeStyleState.current)),
+        description = stringResource(schemeHint(SkinState.selected, HomeStyleState.current, tiles)),
         // Scheme names are names: the same in every language.
         options = schemes.map { it.title },
         selectedIndex = schemes.indexOf(GraphiteLookState.scheme),

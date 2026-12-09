@@ -57,6 +57,9 @@ object BrickTypes {
     /** «Две энергии» (the «Слои» home as a brick, owner 2026-12-09): the whole page, for every car. */
     const val TWO_ENERGIES = "twoEnergies"
 
+    /** «Graphite» (the Graphite home as a brick, owner 2026-12-09): six blocks chosen in the panel ([GraphiteTile]). */
+    const val GRAPHITE = "graphite"
+
     /**
      * What the cluster draws (owner's mockup 2026-12-06, «Лента»): the three dials (engine, both motors) and
      * their temperatures, the ranges (ours and the car's), the charge and the tank, the air and the pack, the
@@ -190,6 +193,8 @@ object BrickTypes {
         ),
         // the «Две энергии» home in a brick: its own finished design, nothing to switch; EV and PHEV
         BrickTypeSpec(TWO_ENERGIES, emptyList(), emptyList(), standard, CatalogGroup.ENERGY, sizes = listOf(BrickSize.C12x6), custom = true, fixedParts = true),
+        // the Graphite home in a brick: its blocks are chosen and swapped in the panel; EV and PHEV
+        BrickTypeSpec(GRAPHITE, emptyList(), emptyList(), standard, CatalogGroup.INFO, sizes = listOf(BrickSize.C12x6), custom = true),
     )
 
     private val index = ALL.associateBy { it.id }
