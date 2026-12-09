@@ -14,7 +14,7 @@ class SizeProfileTest {
         BrickSize.entries.forEach { assertEquals(it.name, it.shape, it.profile.shape) }
 
     @Test fun graphRoomSetPinned() = assertEquals(
-        setOf(BrickSize.C3x1, BrickSize.C3x3, BrickSize.M, BrickSize.C3x4, BrickSize.C4x4, BrickSize.L, BrickSize.C12x6),
+        setOf(BrickSize.C3x1, BrickSize.C3x3, BrickSize.M, BrickSize.C3x4, BrickSize.C4x4, BrickSize.L, BrickSize.C12x6, BrickSize.C6x6),
         BrickSize.entries.filter { it.profile.graphRoom }.toSet())
 
     @Test fun graphSlotSetPinned() = assertEquals(
@@ -31,7 +31,7 @@ class SizeProfileTest {
             BrickSize.M -> SizePlan(2, 2, false)
             BrickSize.C3x4 -> SizePlan(1, 4, false)
             BrickSize.C4x4 -> SizePlan(2, 3, false)
-            BrickSize.L, BrickSize.C12x6 -> SizePlan(3, 3, false)
+            BrickSize.L, BrickSize.C12x6, BrickSize.C6x6 -> SizePlan(3, 3, false)
         }
         assertEquals(it.name, e, it.profile.planNoGraph)
     }
@@ -46,7 +46,7 @@ class SizeProfileTest {
             BrickSize.M -> SizePlan(2, 2, false)
             BrickSize.C3x4 -> SizePlan(1, 3, true, graphLast = true)
             BrickSize.C4x4 -> SizePlan(2, 2, true, graphLast = true)
-            BrickSize.L, BrickSize.C12x6 -> SizePlan(3, 2, true)
+            BrickSize.L, BrickSize.C12x6, BrickSize.C6x6 -> SizePlan(3, 2, true)
         }
         assertEquals(it.name, e, it.profile.planGraph)
     }
@@ -58,11 +58,11 @@ class SizeProfileTest {
             BrickSize.C3x3 -> Triple(0.34f, 0f, 0.22f)
             BrickSize.M -> Triple(0.40f, 0f, 0.30f)
             BrickSize.C3x4 -> Triple(0.24f, 0f, 0.19f)
-            BrickSize.C4x4, BrickSize.L, BrickSize.C12x6 -> Triple(0.28f, 0f, 0.24f)
+            BrickSize.C4x4, BrickSize.L, BrickSize.C12x6, BrickSize.C6x6 -> Triple(0.28f, 0f, 0.24f)
         }
         val graph = when (it) {
             BrickSize.C3x4 -> Triple(0.26f, 0.20f, 0.18f)
-            BrickSize.C4x4, BrickSize.L, BrickSize.C12x6 -> Triple(0.30f, 0.26f, 0.22f)
+            BrickSize.C4x4, BrickSize.L, BrickSize.C12x6, BrickSize.C6x6 -> Triple(0.30f, 0.26f, 0.22f)
             else -> noGraph
         }
         assertEquals("noGraph ${it.name}", noGraph, it.profile.splitNoGraph)

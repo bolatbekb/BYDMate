@@ -21,6 +21,7 @@ import com.bydmate.app.ui.home.RetroTab
 import com.bydmate.app.ui.home.bricks.custom.cluster.ClusterBrick
 import com.bydmate.app.ui.home.bricks.custom.graphite.GraphiteBrick
 import com.bydmate.app.ui.home.bricks.custom.twoenergies.TwoEnergiesBrick
+import com.bydmate.app.ui.home.bricks.custom.navmap.NavMapBrick
 import com.bydmate.app.ui.home.graphite.FitText
 import com.bydmate.app.ui.skin.Card
 import com.bydmate.app.ui.theme.SkinState
@@ -83,7 +84,7 @@ internal fun brickShownKeys(b: BrickInstance, isPhev: Boolean, cellDiag: Boolean
 
 /** How a brick type is drawn: the metric groups, the panels, the schemas and the bricks with their own design. */
 enum class BrickKind {
-    GROUP, SCHEMA, PERIOD, HEALTH, SINGLE, PLAYER, BUTTONS, CLOCK, WEATHER, NAVIGATOR, PHOTOS, MESSAGES, CLIMATE_KEYS, CLUSTER, TWO_ENERGIES, GRAPHITE,
+    GROUP, SCHEMA, PERIOD, HEALTH, SINGLE, PLAYER, BUTTONS, CLOCK, WEATHER, NAVIGATOR, PHOTOS, MESSAGES, CLIMATE_KEYS, CLUSTER, TWO_ENERGIES, GRAPHITE, NAV_MAP,
     UNKNOWN,
 }
 
@@ -109,6 +110,7 @@ internal fun brickKind(typeId: String): BrickKind = when (typeId) {
     BrickTypes.CLUSTER -> BrickKind.CLUSTER
     BrickTypes.TWO_ENERGIES -> BrickKind.TWO_ENERGIES
     BrickTypes.GRAPHITE -> BrickKind.GRAPHITE
+    BrickTypes.NAV_MAP -> BrickKind.NAV_MAP
     else -> BrickKind.UNKNOWN
 }
 
@@ -134,6 +136,7 @@ fun BrickHost(instance: BrickInstance, values: Map<String, MetricValue?>, cells:
         BrickKind.CLUSTER -> ClusterBrick(values)
         BrickKind.TWO_ENERGIES -> TwoEnergiesBrick()
         BrickKind.GRAPHITE -> GraphiteBrick(instance, deps)
+        BrickKind.NAV_MAP -> NavMapBrick(instance)
         BrickKind.UNKNOWN -> PlaceholderBrick(instance)
     }
 }

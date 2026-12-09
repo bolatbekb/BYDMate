@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fork: navigator map tile (trial) -->
+<resources>
+    <string name="bricks_title_navmap">Mapa del navegador</string>
+    <string name="navtile_preview">Aquí estará el navegador</string>
+    <string name="navtile_not_running">El navegador no está abierto</string>
+    <string name="navtile_open">Abrir el navegador</string>
+    <string name="navtile_opening">Abriendo el navegador…</string>
+    <string name="navtile_on_cluster">El navegador está en el cuadro de instrumentos</string>
+    <string name="navtile_in_split">El navegador está en pantalla dividida</string>
+    <string name="navtile_failed">No se pudo abrir el navegador</string>
+    <string name="navtile_retry">Reintentar</string>
+    <string name="navtile_auto_title">Abrir el navegador automáticamente</string>
+    <string name="navtile_auto_desc">Si el navegador no está abierto, el bloque lo abre solo. Si no, aparece el botón «Abrir el navegador».</string>
+    <string name="navtile_needs_half_page">Necesita libre la mitad de la página (6×6)</string>
+    <string name="navtile_always_title">Retener siempre el navegador</string>
+    <string name="navtile_always_desc">El navegador se queda en el bloque aunque BYDMate no esté en pantalla, salvo en el cuadro de instrumentos y en pantalla dividida. Si abres el navegador tú mismo, se queda en pantalla completa hasta que vuelvas a BYDMate.</string>
+</resources>

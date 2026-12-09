@@ -213,9 +213,14 @@ private fun CatalogRow(
                 }
             }
             // a whole-page brick (the cluster) with no room: say why it is off
-            if (on.isEmpty() && entry.type.sizes == listOf(BrickSize.C12x6)) {
+            val needs = when (entry.type.sizes) {
+                listOf(BrickSize.C12x6) -> R.string.bricks_catalog_needs_empty_page
+                listOf(BrickSize.C6x6) -> R.string.navtile_needs_half_page // the navigator's map: half a page
+                else -> null
+            }
+            if (on.isEmpty() && needs != null) {
                 Text(
-                    stringResource(R.string.bricks_catalog_needs_empty_page),
+                    stringResource(needs),
                     style = brickText(p.textSecondary, FontWeight.Normal).copy(fontSize = 16.sp),
                 )
             }

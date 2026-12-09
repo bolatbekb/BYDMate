@@ -1,0 +1,126 @@
+package com.bydmate.bricks
+
+/** What the navigator's map tile shows. */
+enum class NavMapShown { LIVE, NOT_RUNNING, OPENING, ON_CLUSTER, IN_SPLIT, FAILED }
+
+/** What the tile's session does now: nothing, take the navigator onto its display, or give it back to the main screen. */
+enum class NavMapAction { NONE, TAKE, GIVE_BACK }
+
+/** Where the navigator's task is: [taskId] ≤ 0 — not running; [windowingMode] as Android's; [displayId] 0 = the main screen. */
+data class NavTask(val taskId: Int, val windowingMode: Int, val displayId: Int) {
+    val running: Boolean get() = taskId > 0
+}
+
+/**
+ * One look at the world (spec 2026-12-08, stage 2):
+ * [tileInLayout] — a map tile is on some page; [bydmateActive] — BYDMate's window is on screen (any tab; leaving it
+ * counts only after [NavMap.STOP_GRACE_MS] with the screen on); [always] — the tile's «Всегда забирать»;
+ * [paused] — the driver opened the navigator himself while BYDMate was away, so «always» waits for BYDMate;
+ * [tileVisible] — the live tile is on screen; [projectionActive] — the cluster projection runs; [task] / [prevTask] —
+ * where the navigator is now and was at the last look (null: the helper did not answer); [prevProjection] — the
+ * projection ran at the last look; [ourDisplay] — the tile's virtual display; [autoLaunch] — the tile may start the
+ * navigator; [launchAsked] — «Открыть навигатор» / «Повторить» pressed; [mayTry] — the retry pacing allows a take;
+ * [busy] — a take is under way.
+ */
+data class NavHoldInput(
+    val tileInLayout: Boolean,
+    val bydmateActive: Boolean,
+    val always: Boolean,
+    val paused: Boolean,
+    val tileVisible: Boolean,
+    val projectionActive: Boolean,
+    val task: NavTask?,
+    val prevTask: NavTask?,
+    val prevProjection: Boolean,
+    val ourDisplay: Int?,
+    val autoLaunch: Boolean = false,
+    val launchAsked: Boolean = false,
+    val mayTry: Boolean = true,
+    val busy: Boolean = false,
+)
+
+/** The decision: [action], what the tile shows, and the «always» pause after it. */
+data class NavHoldDecision(val action: NavMapAction, val shown: NavMapShown, val paused: Boolean)
+
+/**
+ * The navigator's map tile: pure decisions. The tile holds the navigator while a map tile is in the layout and either
+ * BYDMate is on screen or the tile's «Всегда забирать» is on; it never takes it from the cluster projection or a split,
+ * an explicit open by the driver wins (pauses «always» until BYDMate comes back), and a failed take is retried at a
+ * pace ([mayTry]) — never in a tight loop.
+ */
+object NavMap {
+    /** Our virtual display's name: a stale one is released only by this name, never the cluster's. */
+    const val VD_NAME = "BYDMateNavTile"
+
+    /** BYDMate stopped this long (and the screen on) → it has really left. */
+    const val STOP_GRACE_MS = 1500L
+
+    /** The tile's settings in [BrickSettings.extra]: may it start the navigator itself; does it always hold it («1»). */
+    const val KEY_AUTO = "auto"
+    const val KEY_ALWAYS = "always"
+
+    /** A failed take is tried again after this long, at most [MAX_FAILURES] times, then only on a press or a new appearance. */
+    const val RETRY_MS = 10_000L
+    const val MAX_FAILURES = 3
+
+    private val SPLIT_MODES = setOf(3, 4, 5, 6)
+
+    @Suppress("CyclomaticComplexMethod", "ReturnCount") // one flat table of the rules, each tested
+    fun decide(i: NavHoldInput): NavHoldDecision {
+        val t = i.task
+        // BYDMate on screen ends the pause of «always»
+        var paused = i.paused && !i.bydmateActive
+        fun d(a: NavMapAction, s: NavMapShown) = NavHoldDecision(a, s, paused)
+        if (i.busy) return d(NavMapAction.NONE, NavMapShown.OPENING)
+        if (t == null) return d(NavMapAction.NONE, NavMapShown.FAILED)
+        val onOurs = t.running && i.ourDisplay != null && t.displayId == i.ourDisplay
+        val onMain = t.running && t.displayId == 0
+        // the driver opened it himself while BYDMate was away: it came to the main screen from ours or from nowhere,
+        // not back from the cluster
+        if (i.always && !i.bydmateActive && !paused && onMain && !i.prevProjection && !i.projectionActive &&
+            t.windowingMode !in SPLIT_MODES
+        ) {
+            val prev = i.prevTask
+            if (prev == null || !prev.running || (i.ourDisplay != null && prev.displayId == i.ourDisplay)) paused = true
+        }
+        val hold = i.tileInLayout && !i.projectionActive && (i.bydmateActive || (i.always && !paused))
+        return when {
+            onOurs -> if (hold || i.projectionActive) d(NavMapAction.NONE, NavMapShown.LIVE) else d(NavMapAction.GIVE_BACK, NavMapShown.OPENING)
+            i.projectionActive -> d(NavMapAction.NONE, NavMapShown.ON_CLUSTER)
+            t.running && t.displayId != 0 -> d(NavMapAction.NONE, NavMapShown.ON_CLUSTER)
+            t.running && t.windowingMode in SPLIT_MODES -> d(NavMapAction.NONE, NavMapShown.IN_SPLIT)
+            t.running -> when {
+                !hold -> d(NavMapAction.NONE, NavMapShown.OPENING)
+                i.mayTry || i.launchAsked -> d(NavMapAction.TAKE, NavMapShown.OPENING)
+                else -> d(NavMapAction.NONE, NavMapShown.FAILED)
+            }
+            // not running: started only for the tile on screen, by its setting or a press
+            hold && i.tileVisible && (i.launchAsked || (i.autoLaunch && i.mayTry)) -> d(NavMapAction.TAKE, NavMapShown.OPENING)
+            hold && i.tileVisible && i.autoLaunch -> d(NavMapAction.NONE, NavMapShown.FAILED)
+            else -> d(NavMapAction.NONE, NavMapShown.NOT_RUNNING)
+        }
+    }
+
+    /** May a take be tried now: none failed yet, or the last failure is [RETRY_MS] old and fewer than [MAX_FAILURES]. */
+    fun mayTry(failures: Int, lastFailMs: Long, nowMs: Long): Boolean =
+        failures == 0 || (failures < MAX_FAILURES && nowMs - lastFailMs >= RETRY_MS)
+
+    /** The one live map: the first navigator's map tile of the layout; every other copy shows a still placeholder. */
+    fun liveBrick(layout: BrickLayout): BrickInstance? =
+        layout.pages.asSequence().flatMap { it.bricks.asSequence() }.firstOrNull { it.typeId == BrickTypes.NAV_MAP }
+
+    fun liveBrickId(layout: BrickLayout): String? = liveBrick(layout)?.id
+
+    /** BYDMate has left: stopped [stoppedMs] with the screen on. With the screen off (the car asleep) it has not. */
+    fun hasLeft(stoppedMs: Long, interactive: Boolean): Boolean = interactive && stoppedMs >= STOP_GRACE_MS
+
+    /** The display a past process left behind, if it still exists under our name ([displayNames]: id → name). */
+    fun staleToRelease(storedId: Int?, displayNames: Map<Int, String>): Int? =
+        storedId?.takeIf { it > 0 && displayNames[it] == VD_NAME }
+}
+
+/** Whether the tile may start the navigator itself (its settings' extra). */
+fun navMapAuto(extra: Map<String, String>): Boolean = extra[NavMap.KEY_AUTO] == "1"
+
+/** Whether the tile always holds the navigator, even with BYDMate away (its settings' extra). */
+fun navMapAlways(extra: Map<String, String>): Boolean = extra[NavMap.KEY_ALWAYS] == "1"

@@ -6,6 +6,7 @@ import android.os.IBinder
 import android.os.Parcel
 import android.os.SystemClock
 import android.util.Log
+import android.view.MotionEvent // fork: navigator map tile
 import android.view.Surface
 import java.io.ByteArrayOutputStream
 import com.bydmate.app.data.autoservice.SentinelDecoder
@@ -516,6 +517,11 @@ interface HelperClient {
      * Returns a [SplitTaskState] with taskId == -1 when no task is running for that package.
      */
     suspend fun getTaskState(packageName: String): SplitTaskState?
+
+    // fork: navigator map tile — its display's surface (null = the picture paused) and its touches (NavTileDaemon);
+    // defaults keep every other implementation (test fakes) as it is
+    suspend fun navTileSetSurface(displayId: Int, surface: Surface?): Boolean = false // fork: navigator map tile
+    fun navTileTouch(displayId: Int, event: MotionEvent): Boolean = false // fork: navigator map tile
 
     /**
      * Queries the BYD statusbar extension (IStatusBarService tx 82) to check whether
@@ -1065,6 +1071,28 @@ open class HelperClientImpl @Inject constructor() : HelperClient {
                 taskConfig.lines().filter { it.isNotBlank() },
             )
         }
+
+    // fork: navigator map tile — the surface through the shared lane; touches one-way, outside the lock, so the map
+    // does not wait behind a car read
+    override suspend fun navTileSetSurface(displayId: Int, surface: Surface?): Boolean = // fork: navigator map tile
+        statusOk(HelperBinderProtocol.TX_NAVTILE_SET_SURFACE) { d -> // fork: navigator map tile
+            d.writeInt(displayId) // fork: navigator map tile
+            if (surface != null) { d.writeInt(1); surface.writeToParcel(d, 0) } else d.writeInt(0) // fork: navigator map tile
+        } // fork: navigator map tile
+
+    override fun navTileTouch(displayId: Int, event: MotionEvent): Boolean { // fork: navigator map tile
+        val binder = ensureBinder() ?: return false // fork: navigator map tile
+        val data = Parcel.obtain() // fork: navigator map tile
+        return try { // fork: navigator map tile
+            data.writeInterfaceToken(HelperBinderProtocol.DESCRIPTOR) // fork: navigator map tile
+            data.writeInt(displayId); event.writeToParcel(data, 0) // fork: navigator map tile
+            binder.transact(HelperBinderProtocol.TX_NAVTILE_TOUCH, data, null, IBinder.FLAG_ONEWAY) // fork: navigator map tile
+        } catch (@Suppress("TooGenericExceptionCaught") e: Exception) { // fork: navigator map tile
+            Log.w(TAG, "navTileTouch: ${e.message}"); false // fork: navigator map tile
+        } finally { // fork: navigator map tile
+            data.recycle() // fork: navigator map tile
+        } // fork: navigator map tile
+    } // fork: navigator map tile
 
     override suspend fun getTaskState(packageName: String): SplitTaskState? =
         transactParsed(HelperBinderProtocol.TX_GET_TASK_STATE, { it.writeString(packageName) }) { reply ->

@@ -1,0 +1,143 @@
+package com.bydmate.bricks
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class NavMapTest {
+    private val ours = 42
+    private val onMain = NavTask(7, 1, 0)
+    private val onOurs = NavTask(7, 1, ours)
+    private val notRunning = NavTask(-1, 0, 0)
+
+    @Suppress("LongParameterList")
+    private fun look(
+        task: NavTask? = onMain, prev: NavTask? = onMain, active: Boolean = true, always: Boolean = false,
+        paused: Boolean = false, visible: Boolean = true, projection: Boolean = false, prevProjection: Boolean = false,
+        inLayout: Boolean = true, auto: Boolean = false, asked: Boolean = false, mayTry: Boolean = true, busy: Boolean = false,
+    ) = NavMap.decide(
+        NavHoldInput(inLayout, active, always, paused, visible, projection, task, prev, prevProjection, ours, auto, asked, mayTry, busy),
+    )
+
+    private fun NavHoldDecision.pair() = action to shown
+
+    @Test fun bydmateOnScreenTakesItAlways() {
+        assertEquals(NavMapAction.TAKE to NavMapShown.OPENING, look().pair())
+        assertEquals(NavMapAction.TAKE to NavMapShown.OPENING, look(visible = false).pair()) // any tab, the tile in the layout
+        assertEquals(NavMapAction.NONE to NavMapShown.LIVE, look(onOurs).pair())
+    }
+
+    @Test fun noTileNoHold() {
+        assertEquals(NavMapAction.NONE, look(inLayout = false).action)
+        assertEquals(NavMapAction.GIVE_BACK, look(onOurs, inLayout = false).action)
+    }
+
+    @Test fun bydmateLeftGivesItBackUnlessAlways() {
+        assertEquals(NavMapAction.GIVE_BACK, look(onOurs, active = false).action)
+        assertEquals(NavMapAction.NONE to NavMapShown.LIVE, look(onOurs, active = false, always = true).pair())
+        assertEquals(NavMapAction.NONE, look(active = false).action) // on the main screen, BYDMate away: leave it
+    }
+
+    @Test fun alwaysTakesItBackFromTheMainScreenAfterTheCluster() {
+        // the projection put it back on the main screen: «always» takes it again — that is not the driver's open
+        val d = look(onMain, prev = NavTask(7, 1, 3), active = false, always = true, prevProjection = true)
+        assertEquals(NavMapAction.TAKE, d.action)
+        assertFalse(d.paused)
+    }
+
+    @Test fun anExplicitOpenWinsOverAlways() {
+        // it was on our display, now on the main screen, no projection: the driver opened it himself
+        val d = look(onMain, prev = onOurs, active = false, always = true)
+        assertEquals(NavMapAction.NONE, d.action)
+        assertTrue(d.paused)
+        // started by the driver while BYDMate was away
+        assertTrue(look(onMain, prev = notRunning, active = false, always = true).paused)
+        // the pause holds while BYDMate stays away…
+        assertEquals(NavMapAction.NONE, look(onMain, prev = onMain, active = false, always = true, paused = true).action)
+        // …and ends when BYDMate comes back: take it again
+        val back = look(onMain, prev = onMain, active = true, always = true, paused = true)
+        assertEquals(NavMapAction.TAKE, back.action)
+        assertFalse(back.paused)
+    }
+
+    @Test fun neverFightsTheCluster() {
+        assertEquals(NavMapAction.NONE to NavMapShown.ON_CLUSTER, look(projection = true).pair())
+        assertEquals(NavMapAction.NONE to NavMapShown.ON_CLUSTER, look(NavTask(7, 1, 3)).pair())
+        assertEquals(NavMapAction.NONE to NavMapShown.ON_CLUSTER, look(NavTask(7, 1, 3), always = true, active = false).pair())
+        // the projection about to take it from our display: nothing moves
+        assertEquals(NavMapAction.NONE, look(onOurs, projection = true, active = false).action)
+    }
+
+    @Test fun neverFightsASplit() {
+        for (mode in listOf(3, 4, 5, 6)) {
+            assertEquals(NavMapAction.NONE to NavMapShown.IN_SPLIT, look(NavTask(7, mode, 0)).pair())
+            assertEquals(NavMapAction.NONE, look(NavTask(7, mode, 0), always = true, active = false).action)
+        }
+    }
+
+    @Test fun failedTakesArePaced() {
+        assertEquals(NavMapAction.NONE to NavMapShown.FAILED, look(mayTry = false).pair())
+        assertEquals(NavMapAction.TAKE, look(mayTry = false, asked = true).action) // «Повторить»
+        assertTrue(NavMap.mayTry(0, 0, 0))
+        assertFalse(NavMap.mayTry(1, 1_000, 5_000))
+        assertTrue(NavMap.mayTry(1, 1_000, 11_000))
+        assertFalse(NavMap.mayTry(NavMap.MAX_FAILURES, 0, 1_000_000))
+    }
+
+    @Test fun notRunningStartsOnlyForTheTileOnScreen() {
+        assertEquals(NavMapAction.NONE to NavMapShown.NOT_RUNNING, look(notRunning).pair())
+        assertEquals(NavMapAction.TAKE, look(notRunning, auto = true).action)
+        assertEquals(NavMapAction.TAKE, look(notRunning, asked = true).action)
+        assertEquals(NavMapAction.NONE, look(notRunning, auto = true, visible = false).action) // never in the background
+        assertEquals(NavMapAction.NONE to NavMapShown.FAILED, look(notRunning, auto = true, mayTry = false).pair())
+    }
+
+    @Test fun busyAndSilentHelper() {
+        assertEquals(NavMapAction.NONE to NavMapShown.OPENING, look(busy = true).pair())
+        assertEquals(NavMapAction.NONE to NavMapShown.FAILED, look(task = null).pair())
+    }
+
+    @Test fun leavingNeedsTheGraceAndTheScreenOn() {
+        assertTrue(NavMap.hasLeft(1500, interactive = true))
+        assertFalse(NavMap.hasLeft(1000, interactive = true))
+        assertFalse(NavMap.hasLeft(5000, interactive = false)) // the car went to sleep
+    }
+
+    @Test fun liveBrickIsTheFirstMap() {
+        fun b(id: String, type: String, extra: Map<String, String> = emptyMap()) =
+            BrickInstance(id, type, STANDARD_DESIGN, CellRect(0, 0, 6, 6), BrickSettings(extra = extra))
+        val layout = BrickLayout(
+            pages = listOf(
+                BrickPage("p1", listOf(b("c", BrickTypes.CLOCK))),
+                BrickPage("p2", listOf(b("m1", BrickTypes.NAV_MAP, mapOf(NavMap.KEY_ALWAYS to "1")), b("m2", BrickTypes.NAV_MAP))),
+            ),
+        )
+        assertEquals("m1", NavMap.liveBrickId(layout))
+        assertTrue(navMapAlways(NavMap.liveBrick(layout)!!.settings.extra))
+        assertNull(NavMap.liveBrickId(BrickLayout(pages = listOf(BrickPage("p", listOf(b("c", BrickTypes.CLOCK)))))))
+    }
+
+    @Test fun releasesOnlyOurOwnStaleDisplay() {
+        assertEquals(9, NavMap.staleToRelease(9, mapOf(9 to NavMap.VD_NAME)))
+        assertNull(NavMap.staleToRelease(9, mapOf(9 to "BYDMate_Cluster_VD")))
+        assertNull(NavMap.staleToRelease(9, emptyMap()))
+        assertNull(NavMap.staleToRelease(null, mapOf(9 to NavMap.VD_NAME)))
+    }
+
+    @Test fun theTileTakesHalfThePageOnly() {
+        val spec = BrickTypes.byId(BrickTypes.NAV_MAP)!!
+        assertEquals(listOf(BrickSize.C6x6), spec.sizes)
+        assertTrue(spec.custom)
+        assertFalse(spec.phevOnly)
+        assertFalse(BrickSize.C6x6 in BrickSize.COMMON)
+    }
+
+    @Test fun settingsAreOffByDefault() {
+        assertFalse(navMapAuto(emptyMap()))
+        assertFalse(navMapAlways(emptyMap()))
+        assertTrue(navMapAuto(mapOf(NavMap.KEY_AUTO to "1")))
+        assertTrue(navMapAlways(mapOf(NavMap.KEY_ALWAYS to "1")))
+    }
+}

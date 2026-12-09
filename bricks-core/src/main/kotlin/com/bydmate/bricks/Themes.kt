@@ -93,7 +93,7 @@ fun schemaShow(typeId: String, size: BrickSize): SchemaShow {
         BrickSize.S, BrickSize.C4x2 ->
             if (tyres) SchemaShow(SchemaPart.SCHEMA, false) else SchemaShow(SchemaPart.SUMMARY, false)
         BrickSize.C3x3, BrickSize.M, BrickSize.C3x4 -> SchemaShow(SchemaPart.SCHEMA, tyres)
-        BrickSize.C4x4, BrickSize.L, BrickSize.C12x6 -> SchemaShow(SchemaPart.SCHEMA, true)
+        BrickSize.C4x4, BrickSize.L, BrickSize.C12x6, BrickSize.C6x6 -> SchemaShow(SchemaPart.SCHEMA, true)
     }
 }
 
@@ -107,7 +107,7 @@ fun periodShow(size: BrickSize): PanelShow? = when (size) {
     BrickSize.M -> PanelShow(3, true, 0)
     BrickSize.C3x4 -> PanelShow(2, true, 3)
     BrickSize.C4x4 -> PanelShow(3, true, 3)
-    BrickSize.L, BrickSize.C12x6 -> PanelShow(4, true, 5)
+    BrickSize.L, BrickSize.C12x6, BrickSize.C6x6 -> PanelShow(4, true, 5)
 }
 
 fun healthShow(size: BrickSize): PanelShow? = when (size) {
@@ -118,5 +118,5 @@ fun healthShow(size: BrickSize): PanelShow? = when (size) {
     BrickSize.M -> PanelShow(4, false, 0)
     BrickSize.C3x4 -> PanelShow(3, false, 3)
     BrickSize.C4x4 -> PanelShow(4, false, 3)
-    BrickSize.L, BrickSize.C12x6 -> PanelShow(4, false, 5)
+    BrickSize.L, BrickSize.C12x6, BrickSize.C6x6 -> PanelShow(4, false, 5)
 }

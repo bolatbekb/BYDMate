@@ -1,0 +1,381 @@
+package com.bydmate.app.fork.navtile
+
+import android.app.Activity
+import android.app.Application
+import android.content.Context
+import android.graphics.SurfaceTexture
+import android.hardware.display.DisplayManager
+import android.os.Bundle
+import android.os.PowerManager
+import android.util.Log
+import android.view.MotionEvent
+import android.view.Surface
+import com.bydmate.bricks.BrickLayout
+import com.bydmate.bricks.NavHoldInput
+import com.bydmate.bricks.NavMap
+import com.bydmate.bricks.NavMapAction
+import com.bydmate.bricks.NavMapShown
+import com.bydmate.bricks.NavTask
+import com.bydmate.bricks.navMapAlways
+import com.bydmate.bricks.navMapAuto
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+
+/**
+ * fork: the navigator's map tile's session (spec 2026-12-08, stages 1–2), one per process. It owns the picture's
+ * [SurfaceTexture] (the tile's TextureView only borrows it), the virtual display drawn into it, and the navigator's
+ * moves, decided by [NavMap.decide]: held while a map tile is in the layout and BYDMate is on screen (any tab) — or
+ * always, with the tile's «Всегда забирать» — never against the cluster or a split; given back when BYDMate leaves.
+ * While the tile is away the display's surface is cleared (the navigator keeps running, draws nothing). Touches on the
+ * live tile go to the display one-way. Everything runs on the main thread under one lock; helper calls go to IO.
+ */
+@Suppress("TooManyFunctions", "LargeClass") // the tile's lifecycle hooks, one small function each
+object NavTileSession {
+    private const val TAG = "NavTile"
+    private const val PREFS = "bydmate_navtile"
+    private const val KEY_VD = "vd_id"
+    private const val KEY_TILE = "tile"
+    private const val KEY_ALWAYS = "always"
+    private const val KEY_AUTO = "auto"
+    private const val KEY_W = "w"
+    private const val KEY_H = "h"
+    private const val POLL_ACTIVE_MS = 2_000L
+    private const val POLL_AWAY_MS = 4_000L
+    private const val STARTUP_TRIES = 6
+    private const val STARTUP_RETRY_MS = 5_000L
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private val lock = Mutex()
+    private var author: NavTileAuthor? = null
+    private var app: Context? = null
+
+    private val _state = MutableStateFlow(NavMapShown.NOT_RUNNING)
+    val state: StateFlow<NavMapShown> = _state.asStateFlow()
+
+    // the picture
+    private var texture: SurfaceTexture? = null
+    private var surface: Surface? = null
+    private var width = 0
+    private var height = 0
+    @Volatile private var displayId: Int? = null
+
+    // the world
+    private var tileInLayout = false
+    private var always = false
+    private var autoLaunch = false
+    private var tileVisible = false
+    private var started = 0
+    private var bydmateActive = false
+    private var paused = false
+    private var prevTask: NavTask? = null
+    private var prevProjection = false
+    private var launchAsked = false
+    private var failures = 0
+    private var lastFailMs = 0L
+    private var busy = false
+    private var staleRead = false
+    private var staleId: Int? = null
+
+    private var loopJob: Job? = null
+    private var leaveJob: Job? = null
+    private val touches = Channel<MotionEvent>(Channel.UNLIMITED)
+
+    private fun author(context: Context): NavTileAuthor = author ?: AuthorNavTile(context).also { author = it }
+
+    // ---- start ----
+
+    /**
+     * At process start: BYDMate's windows are watched (any activity, any tab), a display a killed process left behind
+     * is released, the last layout's tile and settings are read back — so «Всегда забирать» works before the home is
+     * ever opened — and the touches' one-way lane starts.
+     */
+    fun startup(context: Context) {
+        val a = context.applicationContext
+        app = a
+        (a as? Application)?.registerActivityLifecycleCallbacks(Windows)
+        val p = prefs(a)
+        tileInLayout = p.getBoolean(KEY_TILE, false)
+        always = p.getBoolean(KEY_ALWAYS, false)
+        autoLaunch = p.getBoolean(KEY_AUTO, false)
+        width = p.getInt(KEY_W, 0)
+        height = p.getInt(KEY_H, 0)
+        scope.launch {
+            var left = STARTUP_TRIES
+            while (left-- > 0 && !lock.withLock { cleanup(a) }) delay(STARTUP_RETRY_MS)
+        }
+        scope.launch(Dispatchers.IO) {
+            for (ev in touches) {
+                val vd = displayId
+                if (vd != null) runCatching { author(a).touch(vd, ev) }
+                ev.recycle()
+            }
+        }
+        ensureLoop()
+    }
+
+    /** BYDMate's own windows: on screen while any is started; away only after the grace, with the screen on. */
+    private object Windows : Application.ActivityLifecycleCallbacks {
+        override fun onActivityStarted(activity: Activity) {
+            started++
+            leaveJob?.cancel()
+            if (!bydmateActive) {
+                bydmateActive = true
+                kick()
+            }
+        }
+
+        override fun onActivityStopped(activity: Activity) {
+            started = (started - 1).coerceAtLeast(0)
+            if (started > 0) return
+            leaveJob?.cancel()
+            leaveJob = scope.launch {
+                delay(NavMap.STOP_GRACE_MS)
+                val ctx = app ?: return@launch
+                if (started == 0 && NavMap.hasLeft(NavMap.STOP_GRACE_MS, interactive(ctx))) {
+                    bydmateActive = false
+                    Log.i(TAG, "BYDMate left")
+                    kick()
+                }
+            }
+        }
+
+        override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) = Unit
+        override fun onActivityResumed(activity: Activity) = Unit
+        override fun onActivityPaused(activity: Activity) = Unit
+        override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) = Unit
+        override fun onActivityDestroyed(activity: Activity) = Unit
+    }
+
+    // ---- the layout ----
+
+    /** The saved layout: is there a map tile, and its settings. Without one the navigator goes back home. */
+    fun onLayout(context: Context, saved: BrickLayout) {
+        val live = NavMap.liveBrick(saved)
+        tileInLayout = live != null
+        always = live?.let { navMapAlways(it.settings.extra) } ?: false
+        autoLaunch = live?.let { navMapAuto(it.settings.extra) } ?: false
+        prefs(context).edit().putBoolean(KEY_TILE, tileInLayout).putBoolean(KEY_ALWAYS, always)
+            .putBoolean(KEY_AUTO, autoLaunch).apply()
+        if (!tileInLayout) {
+            scope.launch { lock.withLock { dropAll(context) } }
+        }
+        ensureLoop()
+    }
+
+    // ---- the picture (main thread, from the tile's TextureView) ----
+
+    /** The texture the tile shows at [w]×[h]: the same one across page swipes; a new size makes a new one. */
+    fun texture(context: Context, w: Int, h: Int): SurfaceTexture {
+        val t = texture
+        if (t != null && w == width && h == height) return t
+        val nt = SurfaceTexture(false).apply { setDefaultBufferSize(w, h) }
+        val old = displayId
+        texture = nt
+        surface?.release()
+        surface = Surface(nt)
+        width = w
+        height = h
+        prefs(context).edit().putInt(KEY_W, w).putInt(KEY_H, h).apply()
+        if (old != null) {
+            displayId = null // a new size: a new display; the old one goes, the navigator is taken again
+            scope.launch { lock.withLock { release(context, old) } }
+        }
+        Log.i(TAG, "texture ${w}x$h")
+        return nt
+    }
+
+    /** Whether [st] is ours: the TextureView must not release it when it goes. */
+    fun keeps(st: SurfaceTexture): Boolean = st === texture
+
+    /** The live tile is on screen: the picture runs, a fresh round of takes may start. */
+    fun onVisible(context: Context) {
+        tileVisible = true
+        failures = 0
+        scope.launch {
+            lock.withLock { displayId?.let { vd -> runCatching { author(context).setSurface(vd, surface) } } }
+        }
+        kick()
+    }
+
+    /** The tile left the screen: the picture pauses (the navigator keeps running), nothing moves. */
+    fun onHidden(context: Context) {
+        tileVisible = false
+        scope.launch {
+            lock.withLock { displayId?.let { vd -> runCatching { author(context).setSurface(vd, null) } } }
+        }
+    }
+
+    /** «Открыть навигатор» / «Повторить». */
+    fun open() {
+        launchAsked = true
+        failures = 0
+        kick()
+    }
+
+    /** A touch on the live tile, in the tile's pixels (= the display's): copied and sent one-way. */
+    fun touch(event: MotionEvent) {
+        if (displayId == null || _state.value != NavMapShown.LIVE) return
+        touches.trySend(MotionEvent.obtain(event))
+    }
+
+    // ---- the loop ----
+
+    private fun ensureLoop() {
+        if (!tileInLayout) {
+            loopJob?.cancel()
+            loopJob = null
+            return
+        }
+        if (loopJob?.isActive == true) return
+        loopJob = scope.launch {
+            while (isActive && tileInLayout) {
+                app?.let { ctx -> lock.withLock { tick(ctx) } }
+                delay(if (bydmateActive) POLL_ACTIVE_MS else POLL_AWAY_MS)
+            }
+        }
+    }
+
+    /** One look now (a change of BYDMate's windows, the tile on screen, a press). */
+    private fun kick() {
+        val ctx = app ?: return
+        if (!tileInLayout) return
+        scope.launch { lock.withLock { tick(ctx) } }
+        ensureLoop()
+    }
+
+    // ---- inside the lock ----
+
+    @Suppress("LongMethod") // one look: read, decide, act
+    private suspend fun tick(context: Context) {
+        cleanup(context)
+        val a = author(context)
+        val pkg = a.navigatorPackage()
+        val task = a.task(pkg)
+        val projection = a.projectionActive()
+        val now = System.currentTimeMillis()
+        val d = NavMap.decide(
+            NavHoldInput(
+                tileInLayout, bydmateActive, always, paused, tileVisible, projection, task, prevTask, prevProjection,
+                displayId, autoLaunch, launchAsked, NavMap.mayTry(failures, lastFailMs, now), busy,
+            ),
+        )
+        if (d.paused != paused) Log.i(TAG, if (d.paused) "opened by the driver: «always» waits for BYDMate" else "pause over")
+        paused = d.paused
+        prevTask = task
+        prevProjection = projection
+        _state.value = d.shown
+        when (d.action) {
+            NavMapAction.NONE -> Unit
+            NavMapAction.GIVE_BACK -> if (task != null) {
+                Log.i(TAG, "navigator back to the main screen")
+                runCatching { a.giveBack(task.taskId) }
+            }
+            NavMapAction.TAKE -> take(context, a, pkg)
+        }
+    }
+
+    private suspend fun take(context: Context, a: NavTileAuthor, pkg: String) {
+        launchAsked = false
+        ensureDisplay(context, a)
+        val vd = displayId
+        if (vd == null) {
+            fail()
+            return
+        }
+        busy = true
+        _state.value = NavMapShown.OPENING
+        val ok = runCatching { a.take(pkg, vd, width, height) }.getOrDefault(false)
+        busy = false
+        val after = runCatching { a.task(pkg) }.getOrNull()
+        prevTask = after
+        val placed = after?.let { it.running && it.displayId == vd } == true
+        if (ok && placed) {
+            failures = 0
+            _state.value = NavMapShown.LIVE
+            // made or taken while the tile is away: the picture waits
+            if (!tileVisible) runCatching { a.setSurface(vd, null) }
+        } else {
+            fail()
+        }
+        Log.i(TAG, "take $pkg → display $vd: ok=$ok task=$after failures=$failures")
+    }
+
+    private fun fail() {
+        failures++
+        lastFailMs = System.currentTimeMillis()
+        _state.value = NavMapShown.FAILED
+    }
+
+    private suspend fun ensureDisplay(context: Context, a: NavTileAuthor) {
+        if (displayId != null) return
+        if (width <= 0 || height <= 0) return // the tile was never on screen: its size is unknown yet
+        if (texture == null) texture(context, width, height)
+        val s = surface ?: return
+        val density = context.resources.displayMetrics.densityDpi
+        val id = runCatching { a.createDisplay(width, height, density, s) }.getOrNull() ?: run {
+            Log.w(TAG, "virtual display refused")
+            return
+        }
+        displayId = id
+        prefs(context).edit().putInt(KEY_VD, id).apply()
+        Log.i(TAG, "virtual display $id ${width}x$height@$density")
+    }
+
+    /** The navigator back to the main screen if it is on our display, then the display released. */
+    private suspend fun dropAll(context: Context) {
+        val vd = displayId ?: return
+        val a = author(context)
+        val task = runCatching { a.task(a.navigatorPackage()) }.getOrNull()
+        if (task != null && task.running && task.displayId == vd) runCatching { a.giveBack(task.taskId) }
+        release(context, vd)
+        _state.value = NavMapShown.NOT_RUNNING
+    }
+
+    private suspend fun release(context: Context, id: Int) {
+        runCatching { author(context).releaseDisplay(id) }
+        if (displayId == id) displayId = null
+        prefs(context).edit().remove(KEY_VD).apply()
+        Log.i(TAG, "virtual display $id released")
+    }
+
+    /**
+     * A display a killed process left the navigator on (only ours, by name; the id is read once, before this process
+     * makes its own) is released — the system then moves the navigator back to the main screen. True when nothing is
+     * left to clean; false while the release failed (the helper not up yet). The helper itself also releases it the
+     * moment the app dies; this is the second guard.
+     */
+    private suspend fun cleanup(context: Context): Boolean {
+        if (!staleRead) {
+            staleRead = true
+            staleId = prefs(context).getInt(KEY_VD, -1).takeIf { it > 0 }
+            prefs(context).edit().remove(KEY_VD).apply()
+        }
+        val id = staleId ?: return true
+        val dm = context.getSystemService(DisplayManager::class.java)
+        val names = dm?.displays.orEmpty().associate { it.displayId to it.name }
+        if (NavMap.staleToRelease(id, names) == null) {
+            staleId = null // gone already, or not ours: never touch it
+            return true
+        }
+        val ok = runCatching { author(context).releaseDisplay(id) }.getOrDefault(false)
+        if (ok) staleId = null
+        Log.i(TAG, "stale virtual display $id from an earlier run: released=$ok")
+        return ok
+    }
+
+    private fun interactive(context: Context): Boolean =
+        context.getSystemService(PowerManager::class.java)?.isInteractive ?: true
+
+    private fun prefs(context: Context) = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+}
