@@ -5,8 +5,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
 import com.bydmate.app.fork.cells.verdict.CellClass
-import com.bydmate.app.ui.home.graphite.GrFont
-import com.bydmate.app.ui.home.graphite.GrScheme
+import com.bydmate.app.ui.graphite.GrFont
+import com.bydmate.app.ui.graphite.GrScheme
 import com.bydmate.app.ui.theme.AccentOrange
 import com.bydmate.app.ui.theme.CardBorder
 import com.bydmate.app.ui.theme.CardSurface

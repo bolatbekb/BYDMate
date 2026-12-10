@@ -7,9 +7,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
-import com.bydmate.app.ui.home.graphite.GrFont
-import com.bydmate.app.ui.home.graphite.GrPalette
-import com.bydmate.app.ui.home.graphite.GrScheme
+import com.bydmate.app.ui.graphite.GrFont
+import com.bydmate.app.ui.graphite.GrPalette
+import com.bydmate.app.ui.graphite.GrScheme
 import com.bydmate.app.ui.skin.BackgroundStyle
 import com.bydmate.app.ui.skin.CardStyle
 import com.bydmate.app.ui.skin.CheckStyle

@@ -31,7 +31,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import com.bydmate.app.ui.home.RetroTab
-import com.bydmate.app.ui.home.graphite.FitText
+import com.bydmate.app.ui.graphite.FitText
 import com.bydmate.app.ui.skin.Card
 import com.bydmate.app.ui.theme.SkinState
 import com.bydmate.bricks.BrickInstance

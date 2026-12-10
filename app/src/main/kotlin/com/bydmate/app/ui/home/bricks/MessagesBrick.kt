@@ -59,7 +59,7 @@ import com.bydmate.app.fork.alerts.ui.sourceTitle
 import com.bydmate.app.fork.alerts.ui.whenText
 import com.bydmate.app.fork.nav.ForkNavRequest
 import com.bydmate.app.ui.home.common.K
-import com.bydmate.app.ui.home.graphite.FitText
+import com.bydmate.app.ui.graphite.FitText
 import com.bydmate.app.ui.theme.SkinState
 import com.bydmate.bricks.BrickInstance
 import com.bydmate.bricks.BrickSize

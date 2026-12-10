@@ -4,8 +4,8 @@ import androidx.compose.material3.CardColors
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
-import com.bydmate.app.ui.home.graphite.GrLook
-import com.bydmate.app.ui.home.graphite.surfaceLook
+import com.bydmate.app.ui.graphite.GrLook
+import com.bydmate.app.ui.graphite.surfaceLook
 import com.bydmate.app.ui.theme.SkinState
 
 // fork: «Оформление» (AppLook: material, relief, 2.5D edges) over any colour scheme's card (owner 2026-12-09); the

@@ -6,7 +6,7 @@ import com.bydmate.app.fork.bricks.RetiredHomes
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import com.bydmate.app.ui.home.graphite.GraphiteWarm
+import com.bydmate.app.ui.graphite.GraphiteWarm
 import com.bydmate.app.fork.trips.LiveTrip
 
 /** Which home screen the Dashboard tab shows. fork-local; stored in its own prefs file. */

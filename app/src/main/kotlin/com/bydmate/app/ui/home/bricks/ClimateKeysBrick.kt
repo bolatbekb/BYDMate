@@ -41,7 +41,7 @@ import com.bydmate.app.fork.bricks.climate.ClimateKeyState
 import com.bydmate.app.fork.bricks.climate.ClimateKeysController
 import com.bydmate.app.fork.bricks.climate.ClimateKeysEntryPoint
 import com.bydmate.app.ui.home.common.K
-import com.bydmate.app.ui.home.graphite.FitText
+import com.bydmate.app.ui.graphite.FitText
 import com.bydmate.app.ui.theme.SkinState
 import com.bydmate.bricks.BrickInstance
 import com.bydmate.bricks.BrickSize

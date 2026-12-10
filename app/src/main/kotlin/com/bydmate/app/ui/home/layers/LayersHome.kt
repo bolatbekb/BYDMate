@@ -66,7 +66,7 @@ import com.bydmate.app.ui.home.common.fs
 import com.bydmate.app.ui.home.common.px
 import com.bydmate.app.ui.home.common.TempKind
 import com.bydmate.app.ui.home.common.tempGradeColor
-import com.bydmate.app.ui.home.graphite.GrPalette
+import com.bydmate.app.ui.graphite.GrPalette
 import com.bydmate.bricks.tankApproxMark
 import com.bydmate.bricks.tankToFull
 import kotlinx.coroutines.delay

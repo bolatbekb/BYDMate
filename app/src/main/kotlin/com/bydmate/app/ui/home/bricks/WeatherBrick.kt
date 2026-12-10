@@ -35,7 +35,7 @@ import com.bydmate.app.ui.home.bricks.wx.WxFaceData
 import com.bydmate.app.ui.home.bricks.wx.WxGlowLayer
 import com.bydmate.app.ui.home.bricks.wx.WxMockFace
 import com.bydmate.app.ui.home.bricks.wx.wxClassicIconRes
-import com.bydmate.app.ui.home.graphite.FitText
+import com.bydmate.app.ui.graphite.FitText
 import com.bydmate.app.ui.skin.family
 import com.bydmate.bricks.BrickInstance
 import com.bydmate.bricks.BrickSize

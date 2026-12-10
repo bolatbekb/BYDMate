@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- fork-local strings of the Graphite home and its Settings block (short words, units,
-     numbers and dates are in ui/home/graphite/GraphiteLocale.kt). -->
+     numbers and dates are in ui/graphite/GraphiteLocale.kt). -->
 <resources>
     <string name="home_gr_range_title">Autonomía total</string>
     <string name="home_gr_range_car">coche %1$s km</string>

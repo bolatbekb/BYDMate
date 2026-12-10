@@ -9,8 +9,8 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.bydmate.app.ui.home.graphite.GrPalette
-import com.bydmate.app.ui.home.graphite.highlight
+import com.bydmate.app.ui.graphite.GrPalette
+import com.bydmate.app.ui.graphite.highlight
 import com.bydmate.app.ui.theme.SkinPalette
 
 // fork: what the buttons, the filter chip, the outlined text field, the checkbox and the radio

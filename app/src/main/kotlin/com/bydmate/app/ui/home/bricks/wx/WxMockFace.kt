@@ -67,7 +67,7 @@ import com.bydmate.app.ui.home.bricks.amPmText
 import com.bydmate.app.ui.home.bricks.wxStamp
 import com.bydmate.app.ui.home.bricks.wxUpdatedText
 import com.bydmate.app.ui.home.common.K
-import com.bydmate.app.ui.home.graphite.FitText
+import com.bydmate.app.ui.graphite.FitText
 import com.bydmate.bricks.WX_WIDE_H
 import com.bydmate.bricks.WX_WIDE_W
 import com.bydmate.bricks.WeatherCond

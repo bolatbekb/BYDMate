@@ -17,7 +17,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogWindowProvider
-import com.bydmate.app.ui.home.graphite.LocalGrLook
+import com.bydmate.app.ui.graphite.LocalGrLook
 import com.bydmate.app.ui.theme.SkinState
 import androidx.compose.material3.Card as M3Card
 

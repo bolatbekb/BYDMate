@@ -27,19 +27,19 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.bydmate.app.ui.home.common.px
-import com.bydmate.app.ui.home.graphite.GrLook
-import com.bydmate.app.ui.home.graphite.GrPalette
-import com.bydmate.app.ui.home.graphite.GrRelief
-import com.bydmate.app.ui.home.graphite.LocalGr
-import com.bydmate.app.ui.home.graphite.LocalGrLook
-import com.bydmate.app.ui.home.graphite.blurPaint
-import com.bydmate.app.ui.home.graphite.drawNativePath
-import com.bydmate.app.ui.home.graphite.grBackground
-import com.bydmate.app.ui.home.graphite.grCard
-import com.bydmate.app.ui.home.graphite.grPill
-import com.bydmate.app.ui.home.graphite.insetShadowPath
-import com.bydmate.app.ui.home.graphite.smallRelief
-import com.bydmate.app.ui.home.graphite.topHighlightPath
+import com.bydmate.app.ui.graphite.GrLook
+import com.bydmate.app.ui.graphite.GrPalette
+import com.bydmate.app.ui.graphite.GrRelief
+import com.bydmate.app.ui.graphite.LocalGr
+import com.bydmate.app.ui.graphite.LocalGrLook
+import com.bydmate.app.ui.graphite.blurPaint
+import com.bydmate.app.ui.graphite.drawNativePath
+import com.bydmate.app.ui.graphite.grBackground
+import com.bydmate.app.ui.graphite.grCard
+import com.bydmate.app.ui.graphite.grPill
+import com.bydmate.app.ui.graphite.insetShadowPath
+import com.bydmate.app.ui.graphite.smallRelief
+import com.bydmate.app.ui.graphite.topHighlightPath
 
 // fork: what the «Graphite» skin draws with the Graphite home's own code and its live look
 // (AppLook): the card, the pill under buttons and chips, the background and the switch;

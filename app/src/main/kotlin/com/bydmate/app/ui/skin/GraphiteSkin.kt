@@ -9,12 +9,12 @@ import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.unit.Density
 import com.bydmate.app.ui.home.common.K
-import com.bydmate.app.ui.home.graphite.GR_CARD_RADIUS
-import com.bydmate.app.ui.home.graphite.GrDark
-import com.bydmate.app.ui.home.graphite.GrFont
-import com.bydmate.app.ui.home.graphite.GrPalette
-import com.bydmate.app.ui.home.graphite.GrScheme
-import com.bydmate.app.ui.home.graphite.highlight
+import com.bydmate.app.ui.graphite.GR_CARD_RADIUS
+import com.bydmate.app.ui.graphite.GrDark
+import com.bydmate.app.ui.graphite.GrFont
+import com.bydmate.app.ui.graphite.GrPalette
+import com.bydmate.app.ui.graphite.GrScheme
+import com.bydmate.app.ui.graphite.highlight
 import com.bydmate.app.ui.theme.Skin
 import com.bydmate.app.ui.theme.SkinPalette
 

@@ -24,7 +24,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isSpecified
-import com.bydmate.app.ui.home.graphite.LocalGrLook
+import com.bydmate.app.ui.graphite.LocalGrLook
 import com.bydmate.app.ui.theme.SkinState
 import kotlin.math.roundToInt
 import androidx.compose.material3.Button as M3Button

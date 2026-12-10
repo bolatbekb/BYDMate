@@ -17,10 +17,10 @@ import com.bydmate.app.ui.skin.Card
 import com.bydmate.app.ui.skin.RoundedCornerShape
 import com.bydmate.app.ui.home.HomeStyle
 import com.bydmate.app.ui.home.HomeStyleState
-import com.bydmate.app.ui.home.graphite.GrMaterial
-import com.bydmate.app.ui.home.graphite.GrFont
-import com.bydmate.app.ui.home.graphite.GrRelief
-import com.bydmate.app.ui.home.graphite.rememberGrLang
+import com.bydmate.app.ui.graphite.GrMaterial
+import com.bydmate.app.ui.graphite.GrFont
+import com.bydmate.app.ui.graphite.GrRelief
+import com.bydmate.app.ui.graphite.rememberGrLang
 import com.bydmate.app.ui.theme.CardSurfaceElevated
 
 /**

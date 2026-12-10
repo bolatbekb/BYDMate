@@ -22,7 +22,7 @@ import com.bydmate.app.ui.home.bricks.custom.cluster.ClusterBrick
 import com.bydmate.app.ui.home.bricks.custom.graphite.GraphiteBrick
 import com.bydmate.app.ui.home.bricks.custom.twoenergies.TwoEnergiesBrick
 import com.bydmate.app.ui.home.bricks.custom.navmap.NavMapBrick
-import com.bydmate.app.ui.home.graphite.FitText
+import com.bydmate.app.ui.graphite.FitText
 import com.bydmate.app.ui.skin.Card
 import com.bydmate.app.ui.theme.SkinState
 import com.bydmate.bricks.BrickInstance

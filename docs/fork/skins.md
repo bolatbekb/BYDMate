@@ -32,7 +32,7 @@
 
 Не заняты: `CornerStyle.CUT`, `CardStyle.FLAT`, `SwitchStyle.PILL`, `SliderStyle.SEGMENTED`, `NavStyle.CUT`, `BackgroundStyle.GLOW`, `SCANLINES`.
 
-**Схемы Graphite** — значения `GrScheme` (`ui/home/graphite/GraphiteLook.kt`). В `ui/skin/GraphiteSkin.kt`: палитра `grToSkinPalette`, набор `graphiteKit(font)`, id `graphiteSkinId(scheme)`, углы `GRAPHITE_CORNER_SCALE`; скин на пару (схема, шрифт) строится один раз (`GraphiteSkinTest.livePalettesAndKitsAreBuiltOnce`). Карточку, фон и переключатель рисует `GraphiteSkinParts.kt`. Остальным схемам палитру Graphite выводит `skinToGrPalette` (`SkinState.grPalette`): плитка «Graphite» и карточки Graphite берут цвета любой схемы.
+**Схемы Graphite** — значения `GrScheme` (`ui/graphite/GraphiteLook.kt`). В `ui/skin/GraphiteSkin.kt`: палитра `grToSkinPalette`, набор `graphiteKit(font)`, id `graphiteSkinId(scheme)`, углы `GRAPHITE_CORNER_SCALE`; скин на пару (схема, шрифт) строится один раз (`GraphiteSkinTest.livePalettesAndKitsAreBuiltOnce`). Карточку, фон и переключатель рисует `GraphiteSkinParts.kt`. Остальным схемам палитру Graphite выводит `skinToGrPalette` (`SkinState.grPalette`): плитка «Graphite» и карточки Graphite берут цвета любой схемы.
 
 **Файлы** (`ui/skin/`): шрифты — `SkinFonts.kt`, `SkinNumbers.kt`, `SkinNumberGlow.kt`, `SkinTnum.kt`; углы — `SkinShapes.kt`; карточка — `SkinCard.kt`, `SkinCardMarks.kt`, `SkinGlow.kt` (её стиль задаёт и кнопки, фильтры, поля, разделители, диалоги); `SkinSwitch.kt`, `SkinSlider.kt`, `SkinNavigationBar.kt` + `SkinNavMarks.kt`, `SkinChecks.kt`, `SkinBackground.kt`. Шрифты — `app/src/main/res/font/`, лицензии — `app/src/main/assets/licenses/`.
 
@@ -49,7 +49,7 @@
 
 **Шрифт:** `Skin.live()` = `SkinLooks.of(skin, AppLook.font)`. Схема Graphite: «По схеме» и Inter — INTER 0,97, DiLink — SYSTEM с цифрами RAJDHANI (`graphiteFonts`). Другая схема при «По схеме» не меняется, иначе меняется только `kit.fonts`, свечение цифр остаётся.
 
-**Материал, рельеф, края:** схема Graphite рисует их в своей карточке (`LocalGrLook`). Другие стили сохраняют свою карточку, а внешняя карточка окна получает слой `Modifier.surfaceLook` (`ui/home/graphite/GraphiteCard.kt`) в своём цвете (`surfaceFor`, `surfaceLayer` в `ui/skin/SkinCardSurface.kt`). При `GrLook.plain` слоя нет.
+**Материал, рельеф, края:** схема Graphite рисует их в своей карточке (`LocalGrLook`). Другие стили сохраняют свою карточку, а внешняя карточка окна получает слой `Modifier.surfaceLook` (`ui/graphite/GraphiteCard.kt`) в своём цвете (`surfaceFor`, `surfaceLayer` в `ui/skin/SkinCardSurface.kt`). При `GrLook.plain` слоя нет.
 
 ## 4. Выбор и хранение
 

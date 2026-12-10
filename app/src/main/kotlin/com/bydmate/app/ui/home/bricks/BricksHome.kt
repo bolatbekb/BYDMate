@@ -100,8 +100,8 @@ import com.bydmate.app.ui.dashboard.DashboardUiState
 import com.bydmate.app.ui.home.MusicControls
 import com.bydmate.app.ui.home.NowPlaying
 import com.bydmate.app.ui.home.RetroTab
-import com.bydmate.app.ui.home.graphite.LocalGr
-import com.bydmate.app.ui.home.graphite.LocalGrLook
+import com.bydmate.app.ui.graphite.LocalGr
+import com.bydmate.app.ui.graphite.LocalGrLook
 import com.bydmate.app.ui.skin.CardStyle
 import com.bydmate.app.ui.skin.graphiteLookFor
 import com.bydmate.app.ui.skin.graphitePaletteFor

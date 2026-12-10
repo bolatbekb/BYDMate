@@ -4,10 +4,10 @@ import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import com.bydmate.app.ui.home.graphite.GrFont
-import com.bydmate.app.ui.home.graphite.GrLook
-import com.bydmate.app.ui.home.graphite.GrMaterial
-import com.bydmate.app.ui.home.graphite.GrRelief
+import com.bydmate.app.ui.graphite.GrFont
+import com.bydmate.app.ui.graphite.GrLook
+import com.bydmate.app.ui.graphite.GrMaterial
+import com.bydmate.app.ui.graphite.GrRelief
 
 /**
  * fork: «Оформление» (Settings › Внешний вид) — the type and the cards' material, relief and 2.5D edges for the whole

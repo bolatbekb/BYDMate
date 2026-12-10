@@ -32,9 +32,9 @@ import com.bydmate.app.demo.DemoMode
 import com.bydmate.app.service.TrackingService
 import com.bydmate.app.ui.home.common.fs
 import com.bydmate.app.ui.home.common.px
-import com.bydmate.app.ui.home.graphite.Chip
-import com.bydmate.app.ui.home.graphite.LocalGr
-import com.bydmate.app.ui.home.graphite.isOnline
+import com.bydmate.app.ui.graphite.Chip
+import com.bydmate.app.ui.graphite.LocalGr
+import com.bydmate.app.ui.graphite.isOnline
 import com.bydmate.app.ui.theme.SkinState
 import kotlinx.coroutines.delay
 

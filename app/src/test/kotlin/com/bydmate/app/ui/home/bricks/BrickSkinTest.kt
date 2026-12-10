@@ -2,7 +2,7 @@ package com.bydmate.app.ui.home.bricks
 
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
-import com.bydmate.app.ui.home.graphite.GrFont
+import com.bydmate.app.ui.graphite.GrFont
 import com.bydmate.app.ui.skin.CornerStyle
 import com.bydmate.app.ui.skin.SkinCorners
 import com.bydmate.app.ui.skin.SkinFont
