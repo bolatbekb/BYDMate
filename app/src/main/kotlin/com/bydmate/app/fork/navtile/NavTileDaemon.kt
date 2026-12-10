@@ -1,4 +1,4 @@
-package com.bydmate.app.helper
+package com.bydmate.app.fork.navtile
 
 import android.hardware.display.VirtualDisplay
 import android.os.Parcel

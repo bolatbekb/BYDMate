@@ -1,4 +1,4 @@
-package com.bydmate.app.helper
+package com.bydmate.app.fork.navtile
 
 import com.bydmate.bricks.NavMap
 import org.junit.Assert.assertEquals
