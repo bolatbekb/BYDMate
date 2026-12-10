@@ -46,6 +46,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.bydmate.app.R
 import com.bydmate.app.fork.bricks.photos.FolderListing
+import com.bydmate.app.fork.bricks.photos.LastShown
 import com.bydmate.app.fork.bricks.photos.PhotoCache
 import com.bydmate.app.fork.bricks.photos.PhotoFolder
 import com.bydmate.app.ui.home.common.px
@@ -226,19 +227,31 @@ private fun SliderBody(
     }
 }
 
-/** What to show: the built-ins on their timer, or the folder's photos prepared one ahead. */
+/** What each slider showed last in this process (the open lag, owner 2026-12-10): its folder's listing, the slide, the built-in. */
+private val lastListing = LastShown<String, FolderListing>()
+private val lastSlide = LastShown<Pair<SlideSource, PxSize>, Slide>()
+private val lastBuiltin = LastShown<Unit, Int>()
+
+/**
+ * What to show: the built-ins on their timer, or the folder's photos prepared one ahead. A reopened screen starts from
+ * what this brick showed last (the folder's last listing, the last slide at this size), so no empty card and no fade.
+ */
 @Composable
 private fun rememberShowing(brickId: String, settings: PhotoSettings, target: PxSize): Showing {
     val context = LocalContext.current.applicationContext
     val dir = settings.dirUri
-    var tagged by remember { mutableStateOf<DirListing?>(null) }
-    LaunchedEffect(dir, target) { tagged = dir?.let { DirListing(it, PhotoFolder.list(context, it)) } }
+    var tagged by remember { mutableStateOf(dir?.let { d -> lastListing.get(brickId, d)?.let { DirListing(d, it) } }) }
+    LaunchedEffect(dir, target) {
+        tagged = dir?.let { d -> DirListing(d, PhotoFolder.list(context, d).also { lastListing.put(brickId, d, it) }) }
+    }
     val listing = listingFor(dir, tagged)
     val source = slideSource(settings, listing)
     val intervalMs = settings.intervalS * 1000L
 
-    var builtin by remember { mutableIntStateOf(Random.nextInt(GALLERY_PHOTOS.size)) }
-    var slide by remember(source, target) { mutableStateOf<Slide?>(null) }
+    var builtin by remember {
+        mutableIntStateOf(lastBuiltin.get(brickId, Unit) ?: Random.nextInt(GALLERY_PHOTOS.size).also { lastBuiltin.put(brickId, Unit, it) })
+    }
+    var slide by remember(source, target) { mutableStateOf(lastSlide.get(brickId, source to target)) }
     var broken by remember(source, target) { mutableStateOf(false) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
 
@@ -251,6 +264,7 @@ private fun rememberShowing(brickId: String, settings: PhotoSettings, target: Px
             while (true) {
                 delay(intervalMs)
                 builtin = nextIndex(builtin, GALLERY_PHOTOS.size)
+                lastBuiltin.put(brickId, Unit, builtin)
             }
         }
     }
@@ -270,6 +284,7 @@ private fun rememberShowing(brickId: String, settings: PhotoSettings, target: Px
                 }
                 if (first != null) {
                     slide = first
+                    lastSlide.put(brickId, source to target, first)
                     i = first.index
                 }
                 if (i < 0) {
@@ -285,7 +300,11 @@ private fun rememberShowing(brickId: String, settings: PhotoSettings, target: Px
                     delay(intervalMs)
                     made.await()
                 }
-                if (next != null) slide = Slide(ni, next)
+                if (next != null) {
+                    val made = Slide(ni, next)
+                    slide = made
+                    lastSlide.put(brickId, source to target, made)
+                }
                 i = ni
             }
         }
