@@ -5,5 +5,5 @@
     <string name="fork_settings_section_appearance">Aparência</string>
     <string name="settings_skin_desc">Esquema de cores do app. Aplica-se na hora, sem reiniciar.</string>
     <string name="settings_home_title">Tela inicial</string>
-    <string name="settings_home_desc">Aparência da primeira aba: a inicial padrão ou um rack retrô com tape deck.</string>
+    <string name="settings_home_desc">Aparência da primeira aba: a inicial padrão, um rack retrô com tape deck ou «Meu painel» de blocos.</string>
 </resources>

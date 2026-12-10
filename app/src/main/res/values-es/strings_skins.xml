@@ -5,5 +5,5 @@
     <string name="fork_settings_section_appearance">Apariencia</string>
     <string name="settings_skin_desc">Esquema de color de la app. Cambia al instante, sin reiniciar.</string>
     <string name="settings_home_title">Pantalla principal</string>
-    <string name="settings_home_desc">Aspecto de la primera pestaña: la pantalla principal estándar o un panel retro con pletina de casete.</string>
+    <string name="settings_home_desc">Aspecto de la primera pestaña: la pantalla principal estándar, un panel retro con pletina de casete o “Mi panel” de bloques.</string>
 </resources>
