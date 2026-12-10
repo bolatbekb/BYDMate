@@ -53,7 +53,6 @@ class GraphiteLocaleTest {
         assertEquals("12${nbsp}345", grInt(12345, GrLang.PT))
         assertEquals("12${nbsp}345", grInt(12345, GrLang.PL))
         assertEquals("12${nnbsp}345", grInt(12345, GrLang.BE))
-        assertEquals("−7°", grDeg(-7, GrLang.EN))
     }
 
     @Test fun durations() {
@@ -84,17 +83,6 @@ class GraphiteLocaleTest {
         assertEquals("dom., 1 de março de 2026", grDate(sunday, GrLang.PT))
         assertEquals("niedz., 1 marca 2026", grDate(sunday, GrLang.PL))
         assertEquals("Нд, 1 сакавіка 2026", grDate(sunday, GrLang.BE))
-    }
-
-    @Test fun powerChips() {
-        assertEquals("Включен · Ready", powerChip(2, GrLang.RU))
-        assertEquals("On · Ready", powerChip(2, GrLang.EN))
-        assertEquals("已上电 · Ready", powerChip(2, GrLang.ZH))
-        assertEquals("Ligado · Ready", powerChip(2, GrLang.PT))
-        assertEquals("Włączony · Ready", powerChip(2, GrLang.PL))
-        assertEquals("Уключаны · Ready", powerChip(2, GrLang.BE))
-        assertEquals("Off", powerChip(0, GrLang.EN))
-        assertEquals("Engine running", engineChip(1240, GrLang.EN))
     }
 
     @Test fun cabinNotes() {
@@ -166,7 +154,7 @@ class GraphiteLocaleTest {
         for (lang in listOf(GrLang.EN, GrLang.ZH, GrLang.PT, GrLang.PL, GrLang.ES)) {
             val d = LocalDate.of(2026, 11, 16)
             val texts = listOfNotNull(
-                grDate(d, lang), grDuration(72, lang), powerChip(2, lang), powerChip(0, lang), engineChip(1, lang),
+                grDate(d, lang), grDuration(72, lang),
                 cabinNote(true, true, 22, lang), cabinNote(false, true, 22, lang), outsideNote(0, lang),
                 insulationText(3_500, lang), insulationText(12_000, lang),
             ) + (1..4).mapNotNull { pm25Quality(it, lang)?.first } +

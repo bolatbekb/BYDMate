@@ -19,10 +19,6 @@ class GraphiteFormatTest {
         assertEquals("—", grDec(Double.POSITIVE_INFINITY))
         assertEquals("—", grDec(Double.NEGATIVE_INFINITY))
     }
-    @Test fun deg() {
-        assertEquals("−7°", grDeg(-7))
-        assertEquals("—", grDeg(null))
-    }
     @Test fun durations() {
         assertEquals("1 ч 12 мин", grDuration(72))
         assertEquals("2 ч", grDuration(120))

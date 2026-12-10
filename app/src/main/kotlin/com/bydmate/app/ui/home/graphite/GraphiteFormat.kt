@@ -32,8 +32,6 @@ internal fun grDec(v: Double, digits: Int = 1, lang: GrLang = GrLang.RU): String
     return if (neg && !isZero) "$MINUS$body" else body
 }
 
-internal fun grDeg(v: Int?, lang: GrLang = GrLang.RU): String = if (v == null) "—" else grInt(v, lang) + "°"
-
 internal fun grDuration(minutes: Int, lang: GrLang = GrLang.RU): String {
     val w = lang.words
     val h = minutes / 60

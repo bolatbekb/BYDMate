@@ -1,51 +1,8 @@
-@file:Suppress("MatchingDeclarationName") // a file of range helpers; RangeScale is one small data class among them
-
 package com.bydmate.app.ui.home.graphite
 
 import com.bydmate.bricks.TankCurve
 import com.bydmate.bricks.tankCurveFor
 import kotlin.math.roundToInt
-
-internal data class RangeScale(val ticks: List<Int>)
-
-internal fun rangeScale(totalKm: Int): RangeScale {
-    // At most ~7 labels, so a 1 200 km range does not crowd the scale.
-    val step = when {
-        totalKm >= 2000 -> 500
-        totalKm >= 700 -> 200
-        totalKm >= 300 -> 100
-        totalKm >= 100 -> 50
-        else -> 20
-    }
-    val ticks = mutableListOf(0)
-    var t = step
-    while (t < totalKm) {
-        if (totalKm - t >= 0.5 * step) ticks += t
-        t += step
-    }
-    if (totalKm > 0) ticks += totalKm
-    return RangeScale(ticks)
-}
-
-/**
- * Indices of the scale labels to draw, given each label's left edge and width. The first and the
- * last always stay; a middle one is dropped when it comes closer than [minGap] to the label kept
- * before it or to the last one.
- */
-internal fun visibleTicks(lefts: List<Float>, widths: List<Float>, minGap: Float): List<Int> {
-    if (lefts.size <= 2) return lefts.indices.toList()
-    val last = lefts.lastIndex
-    val kept = mutableListOf(0)
-    var prevRight = lefts[0] + widths[0]
-    for (i in 1 until last) {
-        if (lefts[i] >= prevRight + minGap && lefts[i] + widths[i] <= lefts[last] - minGap) {
-            kept += i
-            prevRight = lefts[i] + widths[i]
-        }
-    }
-    kept += last
-    return kept
-}
 
 internal fun outsideNote(c: Int?, lang: GrLang = GrLang.RU): String? = if (c != null && c <= 3) lang.words.ice else null
 
@@ -53,28 +10,6 @@ internal fun cabinNote(acAuto: Boolean?, acOn: Boolean?, acTemp: Int?, lang: GrL
     if (acOn != true || acTemp == null) return null
     val t = grDec(acTemp.toDouble(), lang = lang) + "°"
     return (if (acAuto == true) lang.words.acAuto else lang.words.climate) + " · $t"
-}
-
-/** «Ready» stays as the car shows it. */
-internal fun powerChip(powerState: Int?, lang: GrLang = GrLang.RU): String? = when (powerState) {
-    2 -> lang.words.powerOn + " · Ready"
-    1 -> lang.words.powerOn
-    0 -> lang.words.powerOff
-    else -> null
-}
-
-/** The rpm itself is on the fuel dial, so the chip only says the engine runs. */
-internal fun engineChip(rpm: Int?, lang: GrLang = GrLang.RU): String? =
-    if (rpm != null && rpm > 0) lang.words.engineRunning else null
-
-internal fun modeChip(driveMode: String?, profile: String?): String? {
-    val base = when (driveMode) {
-        "EV" -> "EV"
-        "HEV" -> "HEV"
-        else -> return null
-    }
-    // Profiles read as the car names them: ECO, NORMAL, SPORT, SNOW…
-    return if (profile == null) base else "$base · $profile"
 }
 
 /** Whole litres in the tank at [percent]: by the learned [curve] for this [tankL], else the linear figure as before. */
