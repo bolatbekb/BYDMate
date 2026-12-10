@@ -17,7 +17,6 @@ import com.bydmate.app.ui.skin.Card
 import com.bydmate.app.ui.skin.RoundedCornerShape
 import com.bydmate.app.ui.home.HomeStyle
 import com.bydmate.app.ui.home.HomeStyleState
-import com.bydmate.app.ui.home.graphite.GraphiteLookState
 import com.bydmate.app.ui.home.graphite.GrMaterial
 import com.bydmate.app.ui.home.graphite.GrFont
 import com.bydmate.app.ui.home.graphite.GrRelief
@@ -25,8 +24,8 @@ import com.bydmate.app.ui.home.graphite.rememberGrLang
 import com.bydmate.app.ui.theme.CardSurfaceElevated
 
 /**
- * Settings › Appearance: which home screen the first tab shows; «Плеер слева» and «Погода вместо фото»
- * only with the Graphite home, the one screen they change. The Graphite look has its own block, [GraphiteLookBlock]. fork-local.
+ * Settings › Appearance: which home screen the first tab shows, with «Моя панель»'s own rows. The look has its own
+ * block, [GraphiteLookBlock]. fork-local.
  */
 @Composable
 internal fun HomeStylePickerBlock() {
@@ -46,32 +45,9 @@ internal fun HomeStylePickerBlock() {
                 selectedIndex = styles.indexOf(HomeStyleState.current),
                 onSelect = { idx -> HomeStyleState.select(context, styles[idx]) },
             )
-            if (mediaLeftShown(HomeStyleState.current)) {
-                SettingDivider()
-                SettingToggleRow(
-                    title = stringResource(R.string.home_gr_set_media_left),
-                    description = stringResource(R.string.home_gr_set_media_left_desc),
-                    checked = GraphiteLookState.mediaLeft,
-                    onCheckedChange = { GraphiteLookState.selectMediaLeft(context, it) },
-                )
-                GraphiteWeatherRows()
-            }
             if (HomeStyleState.current == HomeStyle.BRICKS) BricksHomeRows()
         }
     }
-}
-
-/** With the Graphite home: «Погода вместо фото» (the one weather location is set in the separate «Погода» block). */
-@Composable
-private fun GraphiteWeatherRows() {
-    val context = LocalContext.current
-    SettingDivider()
-    SettingToggleRow(
-        title = stringResource(R.string.home_gr_set_weather),
-        description = stringResource(R.string.home_gr_set_weather_desc),
-        checked = GraphiteLookState.weatherCard,
-        onCheckedChange = { GraphiteLookState.selectWeatherCard(context, it) },
-    )
 }
 
 /** With the «Конструктор» home: its page dots and the parts of its status line. */
@@ -128,9 +104,6 @@ internal fun GraphiteLookBlock() {
         }
     }
 }
-
-/** «Плеер слева» moves the Graphite home's player only, so it shows with that home alone. */
-internal fun mediaLeftShown(home: HomeStyle): Boolean = home == HomeStyle.GRAPHITE
 
 /** «Оформление»: the type («По схеме» keeps the scheme's own), then the cards' material, relief and 2.5D edges. */
 @Composable

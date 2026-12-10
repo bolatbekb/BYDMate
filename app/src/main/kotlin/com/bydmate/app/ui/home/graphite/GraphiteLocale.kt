@@ -25,7 +25,7 @@ fun grLang(tag: String?): GrLang = when (tag?.trim()?.lowercase()?.substringBefo
     else -> GrLang.RU
 }
 
-/** The Graphite home's language; GraphiteHome provides it from the app configuration. */
+/** The Graphite cards' language; the «Graphite» brick provides it from the app configuration. */
 val LocalGrLang = staticCompositionLocalOf { GrLang.RU }
 
 /** The app language as MainActivity sets it (LocalConfiguration follows a switch in place). */

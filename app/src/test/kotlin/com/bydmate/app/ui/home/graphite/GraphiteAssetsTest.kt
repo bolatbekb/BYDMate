@@ -20,7 +20,7 @@ class GraphiteAssetsTest {
     private val ctx: Context get() = ApplicationProvider.getApplicationContext()
 
     private val icons = listOf(
-        "car", "route", "plug", "flow", "sliders", "battery", "fuel", "engine", "power", "gauge",
+        "car", "route", "plug", "flow", "sliders", "battery", "fuel", "power", "gauge",
         "bolt", "leaf", "tree", "seat", "therm", "snow", "flame", "fan", "note",
         "phone", "play", "pause", "prev", "next", "shuffle", "heart",
         "volume", "wheel", "speed", "clock",
@@ -49,7 +49,7 @@ class GraphiteAssetsTest {
 
     @Test
     fun iconsInflate() {
-        assertEquals(30, icons.size)
+        assertEquals(29, icons.size)
         val density = ctx.resources.displayMetrics.density
         for (n in icons) {
             val id = ctx.resources.getIdentifier("gr_ic_$n", "drawable", ctx.packageName)

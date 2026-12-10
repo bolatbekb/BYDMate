@@ -2,7 +2,6 @@
 <!-- fork-local strings of the Graphite home and its Settings block (short words, units,
      numbers and dates are in ui/home/graphite/GraphiteLocale.kt). -->
 <resources>
-    <string name="home_gr_offline">Sem conexão</string>
     <string name="home_gr_range_title">Autonomia total</string>
     <string name="home_gr_range_car">carro %1$s km</string>
     <string name="home_gr_odometer">Hodômetro %1$s</string>
@@ -29,8 +28,4 @@
     <string name="home_gr_set_relief">Relevo</string>
     <string name="home_gr_set_edges">Bordas 2.5D</string>
     <string name="home_gr_set_edges_desc">Chanfro arredondado nas bordas dos cartões, como o vidro 2.5D</string>
-    <string name="home_gr_set_media_left">Leitor à esquerda</string>
-    <string name="home_gr_set_media_left_desc">Troca de lugar a autonomia e o leitor</string>
-    <string name="home_gr_set_weather">Tempo em vez de fotos</string>
-    <string name="home_gr_set_weather_desc">Mostra o tempo na tela inicial Graphite em vez das fotos do Leopard 5 (Open-Meteo, a cada 30 minutos)</string>
 </resources>

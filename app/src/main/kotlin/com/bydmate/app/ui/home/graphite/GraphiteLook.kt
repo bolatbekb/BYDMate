@@ -1,9 +1,5 @@
 package com.bydmate.app.ui.home.graphite
 
-import android.content.Context
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 
 /*
@@ -101,45 +97,5 @@ data class GrLook(
     val plain: Boolean get() = material == GrMaterial.NONE && relief == GrRelief.FLAT && !edges25d
 }
 
-/** The card look of the Graphite home; GraphiteHome provides it. */
+/** The card look in effect (AppLook); the «Graphite» brick and every Graphite card read it. */
 val LocalGrLook = staticCompositionLocalOf { GrLook() }
-
-/**
- * The Graphite home's own places: the player's side and the weather card. The look («Оформление»: type, material,
- * relief, 2.5D edges) is the app's (ui/skin/AppLook.kt), the colours the app's scheme (SkinState). Snapshot state.
- * Stored in `bydmate_home` next to the home style.
- */
-object GraphiteLookState {
-    private const val PREFS = "bydmate_home"
-    private const val KEY_MEDIA_LEFT = "graphite_media_left"
-    private const val KEY_WEATHER = "weather_card"
-
-    /** The player takes the top-left place and the range card the top-right one. */
-    var mediaLeft: Boolean by mutableStateOf(false)
-        private set
-
-    /** The weather card takes the photo carousel's place (off by default: no fetch, nothing drawn). */
-    var weatherCard: Boolean by mutableStateOf(false)
-        private set
-
-    /** Loads the saved places. */
-    fun init(context: Context) {
-        runCatching {
-            val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            mediaLeft = prefs.getBoolean(KEY_MEDIA_LEFT, false)
-            weatherCard = prefs.getBoolean(KEY_WEATHER, false)
-        }
-    }
-
-    fun selectMediaLeft(context: Context, on: Boolean) {
-        mediaLeft = on
-        prefs(context).edit().putBoolean(KEY_MEDIA_LEFT, on).apply()
-    }
-
-    fun selectWeatherCard(context: Context, on: Boolean) {
-        weatherCard = on
-        prefs(context).edit().putBoolean(KEY_WEATHER, on).apply()
-    }
-
-    private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-}

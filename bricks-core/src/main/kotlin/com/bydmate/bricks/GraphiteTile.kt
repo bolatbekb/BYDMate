@@ -73,6 +73,15 @@ data class GraphiteTile(val tall: List<GrBlock>, val low: List<GrBlock>) {
         /** The Graphite home: range, trips, player; climate, gallery, trip. */
         val DEFAULT = GraphiteTile(listOf(GrBlock.RANGE, GrBlock.ENERGY, GrBlock.MEDIA), listOf(GrBlock.CLIMATE, GrBlock.GALLERY, GrBlock.TRIP))
 
+        /**
+         * The retired Graphite home's two switches as the brick's choice (owner 2026-12-10): «Плеер слева» swaps the
+         * player and the range card, «Погода вместо фото» puts the weather in the gallery's place.
+         */
+        fun fromHome(mediaLeft: Boolean, weatherCard: Boolean): GraphiteTile = GraphiteTile(
+            if (mediaLeft) listOf(GrBlock.MEDIA, GrBlock.ENERGY, GrBlock.RANGE) else DEFAULT.tall,
+            if (weatherCard) listOf(GrBlock.CLIMATE, GrBlock.WEATHER, GrBlock.TRIP) else DEFAULT.low,
+        )
+
         /** The stored choice; a missing or broken group reads as that group's default, the other group stays. */
         fun read(extra: Map<String, String>): GraphiteTile = GraphiteTile(
             readGroup(extra[KEY_TALL], tall = true) ?: DEFAULT.tall,

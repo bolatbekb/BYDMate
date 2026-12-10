@@ -19,7 +19,7 @@ import com.bydmate.app.ui.theme.Skin
 import com.bydmate.app.ui.theme.SkinPalette
 
 // fork: the «Graphite» app skin. It has no look of its own: it takes the one the owner set for the
-// Graphite home (GraphiteLookState: scheme, card material, relief, 2.5D edges, font). This file is
+// Graphite home (AppLook: card material, relief, 2.5D edges, font; the scheme: SkinState). This file is
 // the pure part, the palette and the kit; GraphiteSkinParts.kt draws the card, the background and
 // the switch with the Graphite home's own code.
 

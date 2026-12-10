@@ -87,4 +87,11 @@ class GraphiteTileTest {
         assertFalse(hasWeatherBrick(layout(emptyMap())))
         assertTrue(hasWeatherBrick(layout(GraphiteTile.DEFAULT.choose(GrSlot.CENTRE_TOP, WEATHER).write(emptyMap()))))
     }
+
+    // The retired Graphite home's two switches, carried into its brick (owner 2026-12-10).
+    @Test fun theHomeChoiceBecomesTheTiles() {
+        assertEquals(GraphiteTile.DEFAULT, GraphiteTile.fromHome(mediaLeft = false, weatherCard = false))
+        assertEquals(GraphiteTile(listOf(MEDIA, ENERGY, RANGE), listOf(CLIMATE, GALLERY, TRIP)), GraphiteTile.fromHome(mediaLeft = true, weatherCard = false))
+        assertEquals(GraphiteTile(listOf(RANGE, ENERGY, MEDIA), listOf(CLIMATE, WEATHER, TRIP)), GraphiteTile.fromHome(mediaLeft = false, weatherCard = true))
+    }
 }

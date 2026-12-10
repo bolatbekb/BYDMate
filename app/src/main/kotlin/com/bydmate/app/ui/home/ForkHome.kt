@@ -27,8 +27,6 @@ import kotlinx.coroutines.flow.combine
 import com.bydmate.app.ui.dashboard.DashboardViewModel
 import com.bydmate.app.ui.home.kenwood.KenwoodHome
 import com.bydmate.app.ui.home.onkyo.OnkyoHome
-import com.bydmate.app.ui.home.graphite.GraphiteHome
-import com.bydmate.app.ui.home.layers.LayersHome
 import com.bydmate.app.ui.home.bricks.BricksHome
 import com.bydmate.app.ui.skin.SkinNeutralTheme
 
@@ -37,12 +35,10 @@ fun hidesBottomBar(route: String?): Boolean =
     route == Screen.Dashboard.route && drawsOwnTabs(HomeStyleState.current)
 
 /**
- * The retro stands draw the tabs into their own deck. The standard, Graphite, «Слои» and
- * «Конструктор» homes keep the app's bottom bar, so the bar stays put on every tab (owner, 2026-11-20).
+ * The retro stands draw the tabs into their own deck. The standard and «Моя панель» homes keep the app's bottom bar,
+ * so the bar stays put on every tab (owner, 2026-11-20).
  */
-internal fun drawsOwnTabs(style: HomeStyle): Boolean =
-    style != HomeStyle.STANDARD && style != HomeStyle.GRAPHITE && style != HomeStyle.LAYERS &&
-        style != HomeStyle.BRICKS
+internal fun drawsOwnTabs(style: HomeStyle): Boolean = style != HomeStyle.STANDARD && style != HomeStyle.BRICKS
 
 /**
  * The Dashboard tab: the author's screen, or one of the fork's retro home screens.
@@ -104,8 +100,6 @@ private fun RetroHome(
             when (style) {
                 HomeStyle.KENWOOD -> SkinNeutralTheme { LiveMusic(music) { KenwoodHome(data = data, music = it, controls = NowPlayingSource, tabs = tabs, onTab = onTab) } }
                 HomeStyle.ONKYO -> SkinNeutralTheme { LiveMusic(music) { OnkyoHome(data = data, music = it, controls = NowPlayingSource, tabs = tabs, onTab = onTab) } }
-                HomeStyle.GRAPHITE -> SkinNeutralTheme { GraphiteHome(data, music, NowPlayingSource) }
-                HomeStyle.LAYERS -> SkinNeutralTheme { LayersHome(data) }
                 else -> Unit
             }
         }

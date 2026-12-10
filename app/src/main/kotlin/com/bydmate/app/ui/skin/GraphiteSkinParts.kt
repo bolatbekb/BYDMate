@@ -30,7 +30,6 @@ import com.bydmate.app.ui.home.common.px
 import com.bydmate.app.ui.home.graphite.GrLook
 import com.bydmate.app.ui.home.graphite.GrPalette
 import com.bydmate.app.ui.home.graphite.GrRelief
-import com.bydmate.app.ui.home.graphite.GraphiteLookState
 import com.bydmate.app.ui.home.graphite.LocalGr
 import com.bydmate.app.ui.home.graphite.LocalGrLook
 import com.bydmate.app.ui.home.graphite.blurPaint
@@ -43,7 +42,7 @@ import com.bydmate.app.ui.home.graphite.smallRelief
 import com.bydmate.app.ui.home.graphite.topHighlightPath
 
 // fork: what the «Graphite» skin draws with the Graphite home's own code and its live look
-// (GraphiteLookState): the card, the pill under buttons and chips, the background and the switch;
+// (AppLook): the card, the pill under buttons and chips, the background and the switch;
 // the bottom bar is in SkinNavigationBar.kt. Each part is remembered per palette and look, so a recomposition keeps
 // its draw cache: shaders, paths and paints are built once per size, the material tiles once
 // per process (GraphiteCard.kt).

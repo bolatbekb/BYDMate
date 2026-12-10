@@ -32,12 +32,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * The weather in the photo carousel's place («Погода вместо фото», [GraphiteLookState.weatherCard]): the
+ * The weather block of the «Graphite» brick (its low place, chosen in the brick's panel): the
  * «Погода» brick's face ([WxMockFace]) over its glow, laid out by the slot's shape ([graphiteArrangement]: the
  * centre slot is always 846 × 404 design px, 2.09:1, so FULL — WIDE's one row needs 2.43:1), in the home's font
  * and no text under the home's 19 px ([GR_WX_MIN_TEXT]). The place is the app-wide location ([WeatherLocation]).
- * Fetches only while it is composed and the home is started (the carousel shows when the setting is off,
- * and then nothing here runs). Without a report: the grey cloud and the issue, or «—».
+ * Fetches only while it is composed and the home is started (not chosen, nothing here runs). Without a report: the grey cloud and the issue, or «—».
  */
 @Composable
 fun GraphiteWeatherCard(modifier: Modifier, fetch: Boolean = true, arrangement: WxArrangement? = null) {

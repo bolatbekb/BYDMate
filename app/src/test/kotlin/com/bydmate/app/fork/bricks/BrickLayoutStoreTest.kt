@@ -8,11 +8,13 @@ import com.bydmate.bricks.BrickSettings
 import com.bydmate.bricks.BrickTypes
 import com.bydmate.bricks.CellRect
 import com.bydmate.bricks.LayoutJson
+import com.bydmate.bricks.Pages
 import com.bydmate.bricks.STANDARD_DESIGN
 import com.bydmate.bricks.Templates
 import com.bydmate.bricks.VIEW_GRAPH15
 import com.bydmate.bricks.VIEW_NUMBER
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -27,14 +29,18 @@ private class FakePrefs : SharedPreferences {
             pending[key!!] = value!!
             return this
         }
-        override fun apply() { map.putAll(pending) }
-        override fun commit(): Boolean { map.putAll(pending); return true }
+        override fun apply() { removed.forEach { map.remove(it) }; map.putAll(pending) }
+        override fun commit(): Boolean { apply(); return true }
         override fun putStringSet(k: String?, v: MutableSet<String>?) = unsupported()
         override fun putInt(k: String?, v: Int) = unsupported()
         override fun putLong(k: String?, v: Long) = unsupported()
         override fun putFloat(k: String?, v: Float) = unsupported()
         override fun putBoolean(k: String?, v: Boolean) = unsupported()
-        override fun remove(k: String?) = unsupported()
+        override fun remove(k: String?): SharedPreferences.Editor {
+            removed += k!!
+            return this
+        }
+        private val removed = HashSet<String>()
         override fun clear() = unsupported()
     }
 
@@ -98,5 +104,36 @@ class BrickLayoutStoreTest {
         val page = BrickPage("pg", listOf(phev, bat))
         assertEquals(listOf(bat), visibleBricks(page, false))
         assertEquals(listOf(phev, bat), visibleBricks(page, true))
+    }
+
+    // A retired home's brick (owner 2026-12-10): shown first until the owner's first «Готово», then the saved layout rules.
+    @Test fun frontTileShowsUntilTheFirstSave() {
+        val prefs = FakePrefs()
+        val store = BrickLayoutStore(prefs)
+        val extra = mapOf("grTall" to "player,trips,range")
+        store.requestFrontTile(BrickTypes.GRAPHITE, extra)
+        assertEquals(Pages.withFrontTile(Templates.default(false), BrickTypes.GRAPHITE, extra), store.load(false))
+        assertEquals(Pages.withFrontTile(Templates.default(true), BrickTypes.GRAPHITE, extra), store.load(true))
+        val edited = Pages.move(store.load(false), 0, 1)
+        store.save(edited)
+        assertFalse(prefs.map.containsKey(BrickLayoutStore.KEY_FRONT_TILE))
+        assertEquals(edited, store.load(false))
+    }
+
+    @Test fun frontTileGoesOverASavedLayout() {
+        val prefs = FakePrefs()
+        val store = BrickLayoutStore(prefs)
+        val saved = Templates.default(true)
+        store.save(saved)
+        store.requestFrontTile(BrickTypes.TWO_ENERGIES, emptyMap())
+        assertEquals(Pages.withFrontTile(saved, BrickTypes.TWO_ENERGIES), store.load(true))
+    }
+
+    @Test fun brokenFrontTileIsIgnored() {
+        val prefs = FakePrefs()
+        prefs.map[BrickLayoutStore.KEY_FRONT_TILE] = "{oops"
+        assertEquals(Templates.default(false), BrickLayoutStore(prefs).load(false))
+        prefs.map[BrickLayoutStore.KEY_FRONT_TILE] = "{\"type\":\"noSuchBrick\"}"
+        assertEquals(Templates.default(false), BrickLayoutStore(prefs).load(false))
     }
 }

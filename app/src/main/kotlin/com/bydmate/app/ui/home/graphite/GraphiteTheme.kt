@@ -53,7 +53,7 @@ import com.bydmate.app.ui.home.common.px
  * mockup pixels (tools/graphite/design/SPEC.md), converted by px()/fs() inside MockupFrame.
  */
 
-/** The home palette of the chosen Graphite scheme; GraphiteHome provides it. */
+/** The palette of the chosen Graphite scheme; the «Graphite» brick provides it. */
 val LocalGr = staticCompositionLocalOf { GrDark }
 
 private val InterWeights = intArrayOf(250, 300, 400, 450, 500, 600)
