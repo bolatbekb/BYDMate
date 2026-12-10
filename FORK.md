@@ -11,7 +11,7 @@
 | **Главная и «Моя панель»** | | |
 | Выбор главной: «Стандартная», «Стойка KX», «Стойка Integra», «Моя панель». Темы Graphite и «Две энергии» живут плитками; старые id (`graphite`, `layers`, `hybrid`, `cdrive`) ведут на «Мою панель» | Настройки → Внешний вид → «Главный экран» | `ui/home/HomeStyle.kt`, `ui/settings/HomeStylePickerBlock.kt`, `fork/bricks/RetiredHomes.kt` |
 | «Моя панель»: главная из плиток, сетка 12×6, до 5 страниц (см. «Конструктор») | правка — долгое нажатие на стоянке | `bricks-core`, `fork/bricks`, `ui/home/bricks` |
-| Плитка «Graphite» (12×6): запас хода, поездки с графиком, плеер; внизу три из четырёх — климат, галерея, погода, текущая поездка | каталог → «На всю страницу» | `ui/home/bricks/custom/graphite`, карточки `ui/home/graphite` |
+| Плитка «Graphite» (12×6): запас хода, поездки с графиком, плеер; внизу три из четырёх — климат, галерея, погода, текущая поездка | каталог → «На всю страницу» | `ui/home/bricks/custom/graphite`, карточки `ui/graphite` |
 | Плитка «Две энергии» (12×6): объёмные батарея Blade и бак, запасы, кВт·ч и литры, температуры, обороты | «На всю страницу» | `ui/home/bricks/custom/twoenergies`, сцена `ui/home/layers` |
 | Плитка «Кластер» (12×6, только PHEV): приборы ДВС и моторов, запасы, ВВБ и бак, режим EV/PHEV, климат, погода | «На всю страницу» | `ui/home/bricks/custom/cluster` |
 | Плитка «Карта навигатора» (6×6, проба): навигатор на плитке, с касаниями | «Кастомные» | `ui/home/bricks/custom/navmap`, `fork/navtile` |
@@ -28,7 +28,7 @@
 | **HUD** | | |
 | Свои значки манёвров (43 PNG): свой → значок BYDMate → картинка навигатора | Настройки → «Дисплей» → HUD (по умолчанию выкл.) | `fork/hud`, `assets/navi_fork`, `tools/hud-icons` |
 | **Плеер и Я.Музыка** | | |
-| Карточка плеера: тап открывает играющее приложение, «Мне нравится», «Перемешать» | плитка «Graphite» | `ui/home/graphite/GraphiteMedia*.kt` |
+| Карточка плеера: тап открывает играющее приложение, «Мне нравится», «Перемешать» | плитка «Graphite» | `ui/graphite/GraphiteMedia*.kt` |
 | Действие «Я.Музыка Car»: 22 команды плеера `app.yamusic.car`; в журнал — только команда | Автоматизация → «Приложения» | `fork/automation/YamusicCar*.kt` |
 | **Диагностика** | | |
 | Проверка батареи по ячейкам (поток GB, только чтение): честные замеры, вердикт «норма / следить / в сервис», история, CSV | «Сервис и данные» → «Диагностика батареи»; «Машина» → «Лимиты BMS» | `fork/cells` |
@@ -88,7 +88,7 @@ Room-база `fork/cells/data` (`CellsDatabase`, схема `app/schemas/com.by
 
 Схема приложения — это скин (`ui/theme/Skins.kt`) с набором `SkinKit` (`ui/skin/SkinKit.kt`): шрифты, углы, переключатель, карточка, ползунок, кнопки, поля, нижнее меню, фон. Набор по умолчанию — вид автора (Classic). Как добавить скин — [`docs/fork/skins.md`](docs/fork/skins.md).
 
-- **Схемы Graphite** (`graphiteSkinId` = `graphite_<схема>`, `Skins.GRAPHITE_SCHEMES`): свой набор (`ui/skin/GraphiteSkin.kt`, `GraphiteSkinParts.kt`, меню `ui/home/graphite/GraphiteMenu.kt`). Палитра Graphite есть у каждой схемы (`Skin.grPalette`).
+- **Схемы Graphite** (`graphiteSkinId` = `graphite_<схема>`, `Skins.GRAPHITE_SCHEMES`): свой набор (`ui/skin/GraphiteSkin.kt`, `GraphiteSkinParts.kt`, меню `ui/graphite/GraphiteMenu.kt`). Палитра Graphite есть у каждой схемы (`Skin.grPalette`).
 - **«Оформление»** (`ui/skin/AppLook.kt`; ключи `graphite_material`, `graphite_relief`, `graphite_edges25d`, `graphite_font` в `bydmate_home`): шрифт — через `Skin.live()`, материал, рельеф и края — слой `surfaceLook` поверх карточки (`SkinCardSurface.kt`). Перенос — `SkinState.schemeMove` (флаг `schemes_as_skins` в `bydmate_skin`).
 - **Не меняется скином:** окна поверх других приложений и плавающий виджет — раздел `[skip]` в `tools/skin-imports.list`; ретро-стойки — в `SkinNeutralTheme`.
 - **В файлах автора:** импорты `Card`, `Switch`, `Slider`, `HorizontalDivider`, `AlertDialog`, `NavigationBar`, `NavigationBarItem`, `Button`, `OutlinedButton`, `TextButton`, `FilterChip`, `Checkbox`, `RadioButton`, `OutlinedTextField`, `Text`, `RoundedCornerShape` идут из `ui.skin`; фон — `.skinBackground()`; пять ручных правок `// fork: skin`: геттеры `RULE_CARD_SHAPE` и `FIELD_SHAPE`, `com.bydmate.app.ui.skin.FilterChip(` в `DashboardScreen.kt` и `DashboardDialogs.kt`, `SocGreen` в `ui/theme/Color.kt`.
@@ -259,7 +259,7 @@ Remote `upstream` настроен только на чтение (push URL — 
 ## Версии
 
 - **`versionName`** — версия автора плюс номер сборки форка: `4.4.1.1`, `4.4.1.2`, …; после релиза автора 4.4.2 — `4.4.2.1`.
-- **`versionCode`** — код автора × 10 плюс номер сборки: `5221` = 522 × 10 + 1. Так код форка выше кода официальной сборки той же версии.
+- **`versionCode`** — код автора × 100 плюс номер сборки (0–99): `53209` = 532 × 100 + 9. Так код форка выше кода официальной сборки той же версии и любой прежней сборки форка (до 4.7.1.9 включительно множитель был × 10: `5329`). Назад на × 10 переходить нельзя — это было бы понижение версии.
 
 Версии сравниваются по числам через точку: `4.4.1.1` новее `4.4.1`.
 
