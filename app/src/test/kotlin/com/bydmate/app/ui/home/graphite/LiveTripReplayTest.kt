@@ -9,6 +9,11 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalTime
 import java.time.ZoneOffset
+import com.bydmate.app.fork.trips.BootInfo
+import com.bydmate.app.fork.trips.ExitInfo
+import com.bydmate.app.fork.trips.LiveTripCodec
+import com.bydmate.app.fork.trips.LiveTripState
+import com.bydmate.app.fork.trips.LiveTripTracker
 
 /**
  * A real (anonymized) car log through the tracker: phase A = parked 14 min then a short drive in one process,

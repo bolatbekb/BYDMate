@@ -34,6 +34,9 @@ import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.util.Locale
 import javax.inject.Inject
+import com.bydmate.app.fork.trips.LiveTrip
+import com.bydmate.app.fork.trips.TripLog
+import com.bydmate.app.fork.trips.toRow
 
 @HiltViewModel
 @Suppress("LongParameterList") // Hilt constructor injection

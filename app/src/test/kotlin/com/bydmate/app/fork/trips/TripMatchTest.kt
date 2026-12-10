@@ -1,4 +1,4 @@
-package com.bydmate.app.ui.home.graphite
+package com.bydmate.app.fork.trips
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

@@ -4,6 +4,12 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.bydmate.app.fork.trips.DrivePark
+import com.bydmate.app.fork.trips.LiveSession
+import com.bydmate.app.fork.trips.LiveTripState
+import com.bydmate.app.fork.trips.TripCounters
+import com.bydmate.app.fork.trips.TripEstimate
+import com.bydmate.app.fork.trips.TripRow
 
 class TripCardCalcTest {
     private val min = 60_000L

@@ -8,6 +8,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.ZoneId
 import java.time.ZonedDateTime
+import com.bydmate.app.fork.trips.TripEstimate
+import com.bydmate.app.fork.trips.toRow
 
 class EnergyBucketsTest {
     private val zone = ZoneId.of("Europe/Moscow")

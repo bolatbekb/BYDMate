@@ -4,6 +4,7 @@ import android.content.Context
 import com.bydmate.app.data.autoservice.Pm25
 import com.bydmate.app.demo.DemoMode
 import com.bydmate.app.fork.trips.ChartPeriod
+import com.bydmate.app.fork.trips.movedKm
 
 /** What the last PM2.5 read found: nothing known yet, no sensor, or a reading. */
 internal sealed interface Pm25Memo {
@@ -134,7 +135,7 @@ internal object GraphiteWarmCodec {
 
 /**
  * The last known Graphite values, for the whole process: the home's ViewModel starts from them so the first
- * frame has the final layout. PM2.5, SOH and the capacities survive a restart in prefs (written only when one
+ * frame has the final layout. PM2.5 survives a restart in prefs (written only when one
  * changes); the trip card (today's only) survives too; the energy series lives in memory only. Safe to use from any thread.
  */
 object GraphiteWarm {
@@ -148,10 +149,6 @@ object GraphiteWarm {
     private var saved: String? = null
 
     @Volatile internal var pm25: Pm25Memo = Pm25Memo.Unknown
-        set(value) = change { if (field != value) { field = value; true } else false }
-    @Volatile var tankL: Double? = null
-        set(value) = change { if (field != value) { field = value; true } else false }
-    @Volatile var capacityKwh: Double? = null
         set(value) = change { if (field != value) { field = value; true } else false }
 
     /** Consecutive empty PM2.5 reads in this process (see [nextPmMemo]). */
@@ -197,8 +194,6 @@ object GraphiteWarm {
         // prefs is still null here, so the assignments do not write; one save at the end.
         // Values already recorded before init win over the stored ones.
         if (pm25 == Pm25Memo.Unknown) pm25 = w.pm25
-        if (tankL == null) tankL = w.tankL
-        if (capacityKwh == null) capacityKwh = w.capacityKwh
         if (storedTrip == null) storedTrip = w.trip
         prefs = p
         save()
@@ -209,7 +204,8 @@ object GraphiteWarm {
 
     private fun save(): Unit = synchronized(lock) {
         val p = prefs ?: return
-        val text = GraphiteWarmCodec.encode(WarmPrefs(pm25, tankL, capacityKwh, storedTrip))
+        // the tank and capacity slots stay empty: those values are the honest range's (RangeLive), read from their settings
+        val text = GraphiteWarmCodec.encode(WarmPrefs(pm25, null, null, storedTrip))
         if (text == saved) return
         saved = text
         runCatching { p.edit().putString(KEY, text).apply() }

@@ -1,4 +1,4 @@
-package com.bydmate.app.ui.home.graphite
+package com.bydmate.app.fork.trips
 
 import com.bydmate.app.data.local.entity.TripEntity
 
@@ -12,7 +12,7 @@ data class TripRow(
     val hevKm: Double?,
 )
 
-/** The only place the fork's Graphite code reads the author's [TripEntity]. */
+/** The only place the fork's trip accounting and the «Graphite» brick read the author's [TripEntity]. */
 fun TripEntity.toRow() = TripRow(startTs, endTs, distanceKm, kwhConsumed, fuelLiters, hevKm)
 
 fun TripEstimate.toRow() = TripRow(startMs, endMs, km, kwh, litres, hevKm)

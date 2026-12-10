@@ -1,4 +1,4 @@
-package com.bydmate.app.ui.home.graphite
+package com.bydmate.app.fork.trips
 
 import android.app.ActivityManager
 import android.content.Context
@@ -152,7 +152,7 @@ object LiveTrip {
             // B's capacity: the «Мой автомобиль» value only (RangeCapacity); the EV column as the home shows it
             val capacity = RangeCapacity.resolve(RangeLive.capacitySetting)
             val c = RangeCompare.compute(
-                raw, data?.soc, data?.fuelPercent, capacity ?: GraphiteWarm.capacityKwh ?: data?.batteryCapacityKwh, GraphiteWarm.tankL,
+                raw, data?.soc, data?.fuelPercent, capacity ?: data?.batteryCapacityKwh, RangeLive.tankL,
                 data?.evRangeKm, data?.fuelRangeKm, RangeLive.reservePct,
             )
             for (e in events) {

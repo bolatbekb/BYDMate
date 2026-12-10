@@ -22,6 +22,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import com.bydmate.app.R
 import com.bydmate.app.ui.home.common.px
+import com.bydmate.app.fork.trips.LiveTripState
+import com.bydmate.app.fork.trips.TripEstimate
+import com.bydmate.app.fork.trips.TripMatch
+import com.bydmate.app.fork.trips.TripRow
+import com.bydmate.app.fork.trips.toRow
 
 enum class TripCardMode { CURRENT, LAST, EMPTY }
 

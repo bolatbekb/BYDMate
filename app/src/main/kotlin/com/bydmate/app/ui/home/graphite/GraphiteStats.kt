@@ -6,6 +6,8 @@ import com.bydmate.app.fork.trips.ChartPeriod
 import java.time.Instant
 import java.time.ZonedDateTime
 import kotlin.math.roundToInt
+import com.bydmate.app.fork.trips.TripRow
+import com.bydmate.app.fork.trips.toRow
 
 /** [litres] == null means the car has no fuel data at all: the fuel line and share are hidden. */
 data class EnergySeries(
