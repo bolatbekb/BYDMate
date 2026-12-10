@@ -92,7 +92,7 @@ fun Card(
     ProvideSkinCard(look, window, depth) {
         M3Card(
             onClick = onClick,
-            modifier = modifier.then(lookModifier(look, shape)).then(surfaceLayer(surface, colors, look, shape)),
+            modifier = modifier.then(lookModifier(look, shape)).then(surfaceLayer(surface, colors, look, shape, enabled)),
             enabled = enabled,
             shape = shape,
             colors = colors.withContainerAlpha(if (surface != null) 0f else look.containerAlpha),

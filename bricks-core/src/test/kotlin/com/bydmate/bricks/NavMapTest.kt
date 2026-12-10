@@ -162,4 +162,14 @@ class NavMapTest {
         assertEquals(NavSurface.TILE, NavMap.surfaceFor(tileVisible = true))
         assertEquals(NavSurface.SINK, NavMap.surfaceFor(tileVisible = false))
     }
+
+    // review 2026-12-10: right after a process start (no last look) «always» must not pause
+    @Test fun anUnknownLastLookNeverPausesAlways() {
+        val d = look(task = onMain, prev = null, active = false, always = true)
+        assertFalse(d.paused)
+        assertEquals(NavMapAction.TAKE, d.action)
+        // a last look that saw it stopped, or on our display, still means the driver opened it himself
+        assertTrue(look(task = onMain, prev = notRunning, active = false, always = true).paused)
+        assertTrue(look(task = onMain, prev = onOurs, active = false, always = true).paused)
+    }
 }

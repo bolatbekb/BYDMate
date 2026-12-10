@@ -24,5 +24,4 @@
     <string name="fork_layers_litre">L</string>
     <string name="fork_layers_board_charge">charge</string>
     <string name="fork_layers_board_tank">tank</string>
-    <string name="fork_layers_scheme_desc">Colors of the «Две энергии» home; the rest of the app follows “App colors”</string>
 </resources>

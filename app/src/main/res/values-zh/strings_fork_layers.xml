@@ -24,5 +24,4 @@
     <string name="fork_layers_litre">升</string>
     <string name="fork_layers_board_charge">电量</string>
     <string name="fork_layers_board_tank">油箱</string>
-    <string name="fork_layers_scheme_desc">«Две энергии» 主屏幕的配色；应用其余部分遵循“应用配色”设置</string>
 </resources>

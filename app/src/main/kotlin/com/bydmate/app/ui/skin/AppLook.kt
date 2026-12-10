@@ -46,6 +46,16 @@ object AppLook {
         }
     }
 
+    /** The plain look in the scheme's own type (the once-only move: SkinState.schemeMove). */
+    fun reset(context: Context) {
+        material = GrMaterial.NONE
+        relief = GrRelief.FLAT
+        edges25d = false
+        font = GrFont.SKIN
+        prefs(context).edit().putString(KEY_MATERIAL, material.id).putString(KEY_RELIEF, relief.id)
+            .putBoolean(KEY_EDGES, false).putString(KEY_FONT, font.id).apply()
+    }
+
     fun selectMaterial(context: Context, value: GrMaterial) {
         material = value
         prefs(context).edit().putString(KEY_MATERIAL, value.id).apply()

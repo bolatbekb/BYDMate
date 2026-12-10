@@ -132,7 +132,9 @@ class GraphiteSkinTest {
         SkinState.select(ctx, Skins.VOLT)
         assertSame("plain look, the scheme's type: the skin as it is", Skins.VOLT, SkinState.current)
         AppLook.selectFont(ctx, GrFont.DILINK)
-        assertEquals(graphiteFonts(GrFont.DILINK), SkinState.current.kit.fonts)
+        // only the type: Volt's numeral glow stays (review 2026-12-10)
+        assertEquals(graphiteFonts(GrFont.DILINK).copy(glow = true), SkinState.current.kit.fonts)
+        assertTrue(Skins.VOLT.kit.fonts.glow)
         assertEquals(Skins.VOLT.kit.controls, SkinState.current.kit.controls)
         AppLook.selectMaterial(ctx, GrMaterial.GLASS)
         // the material is a layer over the scheme's own cards (SkinCard), never a different card style
@@ -182,9 +184,16 @@ class GraphiteSkinTest {
         assertEquals(dilink, SkinState.schemeMove("classic", "graphite", graphiteBrick = false))
         assertEquals(dilink, SkinState.schemeMove("volt", "bricks", graphiteBrick = true))
         assertEquals(dilink, SkinState.schemeMove("graphite_home", "standard", graphiteBrick = false))
-        // everyone else keeps the skin and the type
-        assertEquals(SchemeMove("cockpit", dilinkFont = false), SkinState.schemeMove("cockpit", "bricks", graphiteBrick = false))
-        assertEquals(SchemeMove(null, dilinkFont = false), SkinState.schemeMove(null, null, graphiteBrick = false))
+        // their look (material, relief, edges) stays; everyone else's starts plain (review 2026-12-10)
+        assertFalse(SkinState.schemeMove("classic", "graphite", graphiteBrick = false).resetLook)
+        assertEquals(SchemeMove("cockpit", dilinkFont = false, resetLook = true), SkinState.schemeMove("cockpit", "bricks", graphiteBrick = false))
+        assertEquals(SchemeMove(null, dilinkFont = false, resetLook = true), SkinState.schemeMove(null, null, graphiteBrick = false))
+        // «Две энергии» with a scheme chosen for it: that scheme for the app
+        assertEquals(
+            SchemeMove(graphiteSkinId(GrScheme.MOCHA), dilinkFont = false, resetLook = true),
+            SkinState.schemeMove("classic", "layers", graphiteBrick = false, layersScheme = "mocha"),
+        )
+        assertEquals(SchemeMove("classic", dilinkFont = false, resetLook = true), SkinState.schemeMove("classic", "layers", graphiteBrick = false))
     }
 
     @Test fun aCardCornerBecomesTheGraphiteRadius() {

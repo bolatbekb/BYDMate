@@ -14,5 +14,5 @@
     <string name="bricks_gr_block_gallery">Галерэя</string>
     <string name="bricks_gr_block_weather">Надвор\'е</string>
     <string name="bricks_gr_block_trip">Бягучая паездка</string>
-    <string name="bricks_gr_swap_note">Блок, які ўжо стаіць у іншым месцы, мяняецца з гэтым месцамі. Колеры, шрыфт і матэрыял — у «Налады › Знешні выгляд › Graphite».</string>
+    <string name="bricks_gr_swap_note">Блок, які ўжо стаіць у іншым месцы, мяняецца з гэтым месцамі. Колеры — у «Колерах праграмы», шрыфт і матэрыял — у «Афармленні» (Налады › Знешні выгляд).</string>
 </resources>

@@ -14,5 +14,5 @@
     <string name="bricks_gr_block_gallery">Gallery</string>
     <string name="bricks_gr_block_weather">Weather</string>
     <string name="bricks_gr_block_trip">Current trip</string>
-    <string name="bricks_gr_swap_note">A block already shown in another place swaps places with this one. Colours, font and material: Settings › Appearance › Graphite.</string>
+    <string name="bricks_gr_swap_note">A block already shown in another place swaps places with this one. Colours: «App colors»; font and material: «Look» (Settings › Appearance).</string>
 </resources>

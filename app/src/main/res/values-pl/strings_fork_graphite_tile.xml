@@ -14,5 +14,5 @@
     <string name="bricks_gr_block_gallery">Galeria</string>
     <string name="bricks_gr_block_weather">Pogoda</string>
     <string name="bricks_gr_block_trip">Bieżąca podróż</string>
-    <string name="bricks_gr_swap_note">Blok pokazany już w innym miejscu zamienia się z tym miejscami. Kolory, czcionka i materiał: Ustawienia › Wygląd › Graphite.</string>
+    <string name="bricks_gr_swap_note">Blok pokazany już w innym miejscu zamienia się z tym miejscami. Kolory: «Kolory aplikacji»; czcionka i materiał: «Wykończenie» (Ustawienia › Wygląd).</string>
 </resources>

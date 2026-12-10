@@ -336,7 +336,8 @@ fun main(args: Array<String>) {
                         // refusal: that SecurityException is expected, one line instead of a stack.
                         if (t is SecurityException) {
                             android.util.Log.w("bydmate_helper", "TX_CREATE_VIRTUAL_DISPLAY: SecurityException " +
-                                "flags=$logFlags ${logWidth}x$logHeight (expected for PUBLIC; app falls back to private flags)")
+                                "flags=$logFlags ${logWidth}x$logHeight (expected for PUBLIC; app falls back to private flags)" +
+                                " reason=${t.message}") // fork: the refusal's own text (navigator tile HUD, car 2026-12-10)
                         } else {
                             android.util.Log.w("bydmate_helper", "TX_CREATE_VIRTUAL_DISPLAY failed flags=$logFlags ${logWidth}x$logHeight", t)
                         }

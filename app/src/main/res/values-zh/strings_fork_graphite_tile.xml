@@ -14,5 +14,5 @@
     <string name="bricks_gr_block_gallery">图库</string>
     <string name="bricks_gr_block_weather">天气</string>
     <string name="bricks_gr_block_trip">当前行程</string>
-    <string name="bricks_gr_swap_note">已在其他位置显示的模块会与此处互换位置。颜色、字体和材质：设置 › 外观 › Graphite。</string>
+    <string name="bricks_gr_swap_note">已在其他位置显示的模块会与此处互换位置。颜色在「应用配色」，字体和材质在「外观样式」（设置 › 外观）。</string>
 </resources>

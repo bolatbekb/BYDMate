@@ -85,8 +85,9 @@ object NavMap {
         if (i.always && !i.bydmateActive && !paused && onMain && !i.prevProjection && !i.projectionActive &&
             t.windowingMode !in SPLIT_MODES
         ) {
+            // a null last look is unknown (the first look, or the helper did not answer), never «the driver opened it»
             val prev = i.prevTask
-            if (prev == null || !prev.running || (i.ourDisplay != null && prev.displayId == i.ourDisplay)) paused = true
+            if (prev != null && (!prev.running || (i.ourDisplay != null && prev.displayId == i.ourDisplay))) paused = true
         }
         val hold = i.tileInLayout && !i.projectionActive && (i.bydmateActive || (i.always && !paused))
         val onStale = t.running && t.displayId != 0 && !onOurs && t.displayId in i.ourStale

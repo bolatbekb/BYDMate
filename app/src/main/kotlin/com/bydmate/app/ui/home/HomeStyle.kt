@@ -60,5 +60,7 @@ object HomeStyleState {
         current = style
         HomeBitmaps.preload(context, style)
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY, style.id).apply()
+        // the navigator's map tile holds only on «Моя панель»: off it, the navigator goes back home
+        com.bydmate.app.fork.navtile.NavTileSession.onHomeStyle()
     }
 }

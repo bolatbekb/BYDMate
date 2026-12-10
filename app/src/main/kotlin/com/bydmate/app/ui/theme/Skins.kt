@@ -239,22 +239,24 @@ object Skins {
  */
 fun Skin.live(): Skin = SkinLooks.of(this, AppLook.font)
 
-/** The skins in the chosen type, one instance per (skin, type). */
+/** The skins in the chosen type, one instance per (skin, type); no allocation on a read. */
 internal object SkinLooks {
-    private val cache = java.util.concurrent.ConcurrentHashMap<Pair<String, GrFont>, Skin>()
+    private val schemeById: Map<String, GrScheme> = GrScheme.entries.associateBy { graphiteSkinId(it) }
+    private val caches: Map<GrFont, java.util.concurrent.ConcurrentHashMap<String, Skin>> =
+        GrFont.entries.associateWith { java.util.concurrent.ConcurrentHashMap<String, Skin>() }
 
     fun of(skin: Skin, font: GrFont): Skin {
-        if (skin.isGraphite) {
-            val scheme = GrScheme.entries.first { graphiteSkinId(it) == skin.id }
-            return graphiteSkin(scheme, font)
-        }
+        schemeById[skin.id]?.let { return graphiteSkin(it, font) }
         if (font == GrFont.SKIN) return skin
-        return cache.getOrPut(skin.id to font) { skin.copy(kit = skin.kit.copy(fonts = graphiteFonts(font))) }
+        return caches.getValue(font).getOrPut(skin.id) {
+            // only the type changes: the scheme's numeral glow (Cockpit, Volt) stays (review 2026-12-10)
+            skin.copy(kit = skin.kit.copy(fonts = graphiteFonts(font).copy(glow = skin.kit.fonts.glow)))
+        }
     }
 }
 
-/** What [SkinState.schemeMove] gives: the skin to keep or set, and whether the type becomes DiLink. */
-internal data class SchemeMove(val skinId: String?, val dilinkFont: Boolean)
+/** What [SkinState.schemeMove] gives: the skin to keep or set, whether the type becomes DiLink, whether the look starts plain. */
+internal data class SchemeMove(val skinId: String?, val dilinkFont: Boolean, val resetLook: Boolean = false)
 
 /**
  * The skin in effect. Snapshot state: any composable that reads a color token
@@ -269,6 +271,10 @@ object SkinState {
     private const val HOME_PREFS = "bydmate_home"
     private const val HOME_STYLE_KEY = "home_style"
     private const val GRAPHITE_HOME_STYLE = "graphite"
+    private const val LAYERS_HOME_STYLE = "layers"
+
+    /** The scheme the Graphite and «Две энергии» homes had before the schemes became app skins (read by the move). */
+    private const val LAYERS_SCHEME_KEY = "graphite_scheme"
     private const val BRICKS_PREFS = "bydmate_bricks"
     private const val BRICKS_LAYOUT_KEY = "layout_json"
 
@@ -299,9 +305,11 @@ object SkinState {
             if (!prefs.getBoolean(KEY_MOVED, false)) {
                 val home = context.getSharedPreferences(HOME_PREFS, Context.MODE_PRIVATE).getString(HOME_STYLE_KEY, null)
                 val layout = context.getSharedPreferences(BRICKS_PREFS, Context.MODE_PRIVATE).getString(BRICKS_LAYOUT_KEY, null)
-                val move = schemeMove(id, home, layout?.contains(GRAPHITE_BRICK_JSON) == true)
+                val layersScheme = context.getSharedPreferences(HOME_PREFS, Context.MODE_PRIVATE).getString(LAYERS_SCHEME_KEY, null)
+                val move = schemeMove(id, home, layout?.contains(GRAPHITE_BRICK_JSON) == true, layersScheme)
                 id = move.skinId
                 prefs.edit().putString(KEY, id).putBoolean(KEY_MOVED, true).apply()
+                if (move.resetLook) AppLook.reset(context)
                 if (move.dilinkFont) AppLook.selectFont(context, GrFont.DILINK)
             }
             selected = Skins.byId(id)
@@ -309,13 +317,23 @@ object SkinState {
     }
 
     /**
-     * The once-only move to the schemes as app skins (owner, 2026-12-09): whoever used the Graphite home ([homeStyle]),
-     * the «Graphite» brick ([graphiteBrick]) or the old single «Graphite» skin ([saved]) gets DiLink in the DiLink type —
-     * the material, relief and 2.5D edges chosen before stay; everyone else keeps the skin.
+     * The once-only move to the schemes as app skins (owner, 2026-12-09; review 2026-12-10):
+     * - whoever used the Graphite home ([homeStyle]), the «Graphite» brick ([graphiteBrick]) or the old single «Graphite»
+     *   skin ([saved]) gets DiLink in the DiLink type; the material, relief and 2.5D edges chosen before stay;
+     * - the «Две энергии» home with a scheme chosen for it ([layersScheme]) gets that scheme as the app's (its home keeps
+     *   its colours);
+     * - everyone else keeps the skin.
+     * The look (type, material, relief, edges) applied only to the Graphite home before: for all but the Graphite users
+     * it starts plain, never something tried on that home once and now laid over the whole app.
      */
-    internal fun schemeMove(saved: String?, homeStyle: String?, graphiteBrick: Boolean): SchemeMove {
+    internal fun schemeMove(saved: String?, homeStyle: String?, graphiteBrick: Boolean, layersScheme: String? = null): SchemeMove {
         val graphiteUser = saved == LEGACY_GRAPHITE_SKIN_ID || homeStyle == GRAPHITE_HOME_STYLE || graphiteBrick
-        return if (graphiteUser) SchemeMove(graphiteSkinId(GrScheme.DILINK), dilinkFont = true) else SchemeMove(saved, dilinkFont = false)
+        return when {
+            graphiteUser -> SchemeMove(graphiteSkinId(GrScheme.DILINK), dilinkFont = true, resetLook = false)
+            homeStyle == LAYERS_HOME_STYLE && layersScheme != null ->
+                SchemeMove(graphiteSkinId(GrScheme.fromId(layersScheme)), dilinkFont = false, resetLook = true)
+            else -> SchemeMove(saved, dilinkFont = false, resetLook = true)
+        }
     }
 
     fun select(context: Context, skin: Skin) {

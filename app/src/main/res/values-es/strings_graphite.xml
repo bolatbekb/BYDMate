@@ -25,11 +25,7 @@
     <string name="home_gr_trip_current">Viaje actual</string>
     <string name="home_gr_trip_last">Último viaje</string>
     <string name="home_gr_set_font">Fuente</string>
-    <string name="home_gr_set_scheme">Esquema de color</string>
-    <string name="home_gr_set_scheme_desc">Colores de la pantalla principal Graphite; el resto de la app usa “Colores de la app”</string>
-    <string name="home_gr_set_scheme_desc_app">Colores de la pantalla principal Graphite y de toda la app: en “Colores de la app” está elegido Graphite</string>
     <string name="home_gr_set_material">Material</string>
-    <string name="home_gr_set_material_desc">Textura de la superficie de las tarjetas</string>
     <string name="home_gr_set_relief">Relieve</string>
     <string name="home_gr_set_edges">Bordes 2.5D</string>
     <string name="home_gr_set_edges_desc">Bisel redondeado en el borde de las tarjetas, como el cristal 2.5D</string>

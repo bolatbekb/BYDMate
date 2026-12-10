@@ -24,5 +24,4 @@
     <string name="fork_layers_litre">l</string>
     <string name="fork_layers_board_charge">carga</string>
     <string name="fork_layers_board_tank">depósito</string>
-    <string name="fork_layers_scheme_desc">Colores de la pantalla principal “Dos energías”; el resto de la app usa “Colores de la app”</string>
 </resources>

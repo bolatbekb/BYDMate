@@ -15,10 +15,13 @@ import com.bydmate.app.ui.theme.SkinState
 internal fun surfaceFor(look: CardLook, depth: Int): GrLook? =
     if (look.graphite || depth > 0) null else AppLook.look.takeIf { !it.plain }
 
-/** The [surface] layer in the card's own colour (its container at the style's alpha), `Modifier` when none. */
+/**
+ * The [surface] layer in the card's own colour (its container at the style's alpha; a disabled card's disabled colour),
+ * `Modifier` when none.
+ */
 @Composable
-internal fun surfaceLayer(surface: GrLook?, colors: CardColors, look: CardLook, shape: Shape): Modifier {
+internal fun surfaceLayer(surface: GrLook?, colors: CardColors, look: CardLook, shape: Shape, enabled: Boolean = true): Modifier {
     if (surface == null) return Modifier
-    val fill = colors.containerColor.let { it.copy(alpha = it.alpha * look.containerAlpha) }
+    val fill = (if (enabled) colors.containerColor else colors.disabledContainerColor).let { it.copy(alpha = it.alpha * look.containerAlpha) }
     return Modifier.surfaceLook(surface, fill, SkinState.grPalette, shape)
 }

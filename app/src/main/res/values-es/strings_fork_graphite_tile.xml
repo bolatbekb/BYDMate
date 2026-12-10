@@ -14,5 +14,5 @@
     <string name="bricks_gr_block_gallery">Galería</string>
     <string name="bricks_gr_block_weather">Tiempo</string>
     <string name="bricks_gr_block_trip">Viaje actual</string>
-    <string name="bricks_gr_swap_note">Un bloque ya mostrado en otro lugar se intercambia con este. Colores, fuente y material: Ajustes › Apariencia › Graphite.</string>
+    <string name="bricks_gr_swap_note">Un bloque ya mostrado en otro lugar se intercambia con este. Colores: «Colores de la app»; fuente y material: «Acabado» (Ajustes › Apariencia).</string>
 </resources>

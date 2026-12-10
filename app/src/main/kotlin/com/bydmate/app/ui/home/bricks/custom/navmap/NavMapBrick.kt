@@ -30,6 +30,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bydmate.app.R
 import com.bydmate.app.fork.navtile.NavTileSession
@@ -68,9 +71,22 @@ internal fun NavMapBrick(instance: BrickInstance) {
 private fun NavMapLive() {
     val app = LocalContext.current.applicationContext
     val state by NavTileSession.state.collectAsStateWithLifecycle()
-    DisposableEffect(Unit) {
-        NavTileSession.onVisible(app)
-        onDispose { NavTileSession.onHidden(app) }
+    // On screen = the page shown and BYDMate started (car 2026-12-10: back from another app the tile stayed black until
+    // a page swipe re-set the display's surface). Started again → the tile's surface is set again, fresh frames come.
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    DisposableEffect(lifecycle) {
+        val watch = LifecycleEventObserver { _, e ->
+            when (e) {
+                Lifecycle.Event.ON_START -> NavTileSession.onVisible(app)
+                Lifecycle.Event.ON_STOP -> NavTileSession.onHidden(app)
+                else -> Unit
+            }
+        }
+        lifecycle.addObserver(watch) // replays ON_START when already started
+        onDispose {
+            lifecycle.removeObserver(watch)
+            NavTileSession.onHidden(app)
+        }
     }
     Box(Modifier.fillMaxSize()) {
         AndroidView(factory = { navTexture(it, app) }, modifier = Modifier.fillMaxSize())

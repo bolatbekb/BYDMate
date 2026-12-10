@@ -25,11 +25,7 @@
     <string name="home_gr_trip_current">Текущая поездка</string>
     <string name="home_gr_trip_last">Последняя поездка</string>
     <string name="home_gr_set_font">Шрифт</string>
-    <string name="home_gr_set_scheme">Цветовая схема</string>
-    <string name="home_gr_set_scheme_desc">Цвета главной Graphite; остальное приложение — по «Цветам приложения»</string>
-    <string name="home_gr_set_scheme_desc_app">Цвета главной Graphite и всего приложения: в «Цветах приложения» выбран Graphite</string>
     <string name="home_gr_set_material">Материал</string>
-    <string name="home_gr_set_material_desc">Фактура поверхности карточек</string>
     <string name="home_gr_set_relief">Рельеф</string>
     <string name="home_gr_set_edges">Края 2.5D</string>
     <string name="home_gr_set_edges_desc">Скруглённый скос по краю карточек, как у стекла 2.5D</string>

@@ -23,6 +23,8 @@ import com.bydmate.bricks.NavSurface
 import com.bydmate.bricks.NavTask
 import com.bydmate.bricks.navMapAlways
 import com.bydmate.bricks.navMapAuto
+import com.bydmate.app.ui.home.HomeStyle
+import com.bydmate.app.ui.home.HomeStyleState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -61,6 +63,9 @@ object NavTileSession {
     private const val POLL_AWAY_MS = 4_000L
     private const val STARTUP_TRIES = 6
     private const val STARTUP_RETRY_MS = 5_000L
+
+    /** While BYDMate is stopped with the screen off: how often to look whether it woke with another app in front. */
+    private const val SCREEN_OFF_RECHECK_MS = 5_000L
 
     /** The sink's size: the navigator keeps drawing at its display's size, the sink takes a tiny scaled copy. */
     private const val SINK_W = 64
@@ -157,13 +162,32 @@ object NavTileSession {
             started = (started - 1).coerceAtLeast(0)
             if (started > 0) return
             leaveJob?.cancel()
-            leaveJob = scope.launch {
-                delay(NavMap.STOP_GRACE_MS)
-                val ctx = app ?: return@launch
-                if (started == 0 && NavMap.hasLeft(NavMap.STOP_GRACE_MS, interactive(ctx))) {
+            leaveJob = scope.launch { watchLeave() }
+        }
+
+        /**
+         * Stopped with the screen on: gone after the grace. Stopped with the screen off (the car asleep): not gone — but
+         * if the screen comes back while BYDMate stays stopped (another app in front), gone after one more grace
+         * (review 2026-12-10). Ends when BYDMate starts again (the job is cancelled).
+         */
+        private suspend fun watchLeave() {
+            var screenWasOff = false
+            var onChecks = 0
+            while (true) {
+                delay(if (screenWasOff && onChecks == 0) SCREEN_OFF_RECHECK_MS else NavMap.STOP_GRACE_MS)
+                val ctx = app ?: return
+                if (started > 0) return
+                if (!interactive(ctx)) {
+                    screenWasOff = true
+                    onChecks = 0
+                    continue
+                }
+                onChecks++
+                if (!screenWasOff || onChecks >= 2) {
                     bydmateActive = false
                     Log.i(TAG, "BYDMate left")
                     kick()
+                    return
                 }
             }
         }
@@ -185,11 +209,14 @@ object NavTileSession {
         autoLaunch = live?.let { navMapAuto(it.settings.extra) } ?: false
         prefs(context).edit().putBoolean(KEY_TILE, tileInLayout).putBoolean(KEY_ALWAYS, always)
             .putBoolean(KEY_AUTO, autoLaunch).apply()
-        if (!tileInLayout) {
-            scope.launch { lock.withLock { dropAll(context) } }
-        }
         ensureLoop()
     }
+
+    /** The home style changed: the tile holds only on «Моя панель» (review 2026-12-10). */
+    fun onHomeStyle() = ensureLoop()
+
+    /** A map tile in the saved layout and «Моя панель» the home: only then is the navigator held. */
+    private fun held(): Boolean = tileInLayout && HomeStyleState.current == HomeStyle.BRICKS
 
     // ---- the picture (main thread, from the tile's TextureView) ----
 
@@ -276,14 +303,16 @@ object NavTileSession {
     // ---- the loop ----
 
     private fun ensureLoop() {
-        if (!tileInLayout) {
+        if (!held()) {
             loopJob?.cancel()
             loopJob = null
+            // nothing holds it: the navigator back home and every display of ours released
+            app?.let { ctx -> if (displayId != null || ourDisplays.isNotEmpty()) scope.launch { lock.withLock { dropAll(ctx) } } }
             return
         }
         if (loopJob?.isActive == true) return
         loopJob = scope.launch {
-            while (isActive && tileInLayout) {
+            while (isActive && held()) {
                 app?.let { ctx -> lock.withLock { tick(ctx) } }
                 delay(if (bydmateActive) POLL_ACTIVE_MS else POLL_AWAY_MS)
             }
@@ -293,7 +322,10 @@ object NavTileSession {
     /** One look now (a change of BYDMate's windows, the tile on screen, a press). */
     private fun kick() {
         val ctx = app ?: return
-        if (!tileInLayout) return
+        if (!held()) {
+            ensureLoop()
+            return
+        }
         scope.launch { lock.withLock { tick(ctx) } }
         ensureLoop()
     }
@@ -310,7 +342,7 @@ object NavTileSession {
         val now = System.currentTimeMillis()
         val d = NavMap.decide(
             NavHoldInput(
-                tileInLayout, bydmateActive, always, paused, tileVisible, projection, task, prevTask, prevProjection,
+                held(), bydmateActive, always, paused, tileVisible, projection, task, prevTask, prevProjection,
                 displayId, autoLaunch, launchAsked, NavMap.mayTry(failures, lastFailMs, now), busy,
                 ourDisplays.filterTo(HashSet()) { it != displayId },
             ),
@@ -380,17 +412,29 @@ object NavTileSession {
         Log.i(TAG, "virtual display $id ${width}x$height@$density")
     }
 
-    /** The navigator back to the main screen if it is on our display, then the display released. */
+    /**
+     * The navigator back to the main screen from any display of ours, then every one released (review 2026-12-10: an
+     * older display whose release failed kept it too).
+     */
     private suspend fun dropAll(context: Context) {
-        val vd = displayId ?: return
-        val a = author(context)
-        val task = runCatching { a.task(a.navigatorPackage()) }.getOrNull()
-        if (task != null && task.running && task.displayId == vd) runCatching { a.giveBack(task.taskId) }
-        release(context, vd)
+        val ids = (ourDisplays + listOfNotNull(displayId)).toSet()
+        if (ids.isEmpty()) return
+        ids.forEach { release(context, it) }
         _state.value = NavMapShown.NOT_RUNNING
     }
 
+    /** The navigator off display [id] to the main screen, if it is there (a display is released only empty). */
+    private suspend fun giveBackFrom(context: Context, id: Int) {
+        val a = author(context)
+        val task = runCatching { a.task(a.navigatorPackage()) }.getOrNull() ?: return
+        if (task.running && task.displayId == id) {
+            Log.i(TAG, "navigator back to the main screen from display $id")
+            runCatching { a.giveBack(task.taskId) }
+        }
+    }
+
     private suspend fun release(context: Context, id: Int) {
+        giveBackFrom(context, id)
         val ok = runCatching { author(context).releaseDisplay(id) }.getOrDefault(false)
         // a display that would not go stays known: the navigator left on it is still ours, never «on the cluster»
         if (ok) ourDisplays -= id
@@ -419,6 +463,7 @@ object NavTileSession {
             staleId = null // gone already, or not ours: never touch it
             return true
         }
+        giveBackFrom(context, id)
         val ok = runCatching { author(context).releaseDisplay(id) }.getOrDefault(false)
         // not released yet: still ours by name — the navigator left on it is taken or given back, not «on the cluster»
         if (ok) {

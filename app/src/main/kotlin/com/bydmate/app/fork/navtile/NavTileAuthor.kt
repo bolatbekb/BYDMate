@@ -65,7 +65,12 @@ internal class AuthorNavTile(context: Context) : NavTileAuthor {
     private suspend fun <T> io(block: suspend () -> T): T = withContext(Dispatchers.IO) { block() }
 
     private companion object {
-        const val VD_FLAGS = 322
+        /**
+         * SUPPORTS_TOUCH (64) | PRESENTATION (2). Not the cluster's 322: that adds DESTROY_CONTENT_ON_REMOVAL (256), and a
+         * display removed with it closes the navigator on it; without it Android moves the navigator back to the main
+         * screen (review 2026-12-10: the app dying, a stale display, a new tile size).
+         */
+        const val VD_FLAGS = 66
         const val VD_PUBLIC = 1
     }
 }

@@ -14,5 +14,5 @@
     <string name="bricks_gr_block_gallery">Галерея</string>
     <string name="bricks_gr_block_weather">Погода</string>
     <string name="bricks_gr_block_trip">Текущая поездка</string>
-    <string name="bricks_gr_swap_note">Блок, который уже стоит в другом месте, меняется с этим местами. Цвета, шрифт и материал — в «Настройки › Внешний вид › Graphite».</string>
+    <string name="bricks_gr_swap_note">Блок, который уже стоит в другом месте, меняется с этим местами. Цвета — в «Цветах приложения», шрифт и материал — в «Оформлении» (Настройки › Внешний вид).</string>
 </resources>
