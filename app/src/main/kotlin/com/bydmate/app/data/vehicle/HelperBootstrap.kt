@@ -86,7 +86,7 @@ class HelperBootstrap @Inject constructor(
         // Live query is authoritative: daemon's CLASSPATH is frozen at spawn time, so
         // VERSION_CODE in the running JVM reflects which APK it was spawned from.
         val version = helper.daemonVersion()
-        if (version == want) return true
+        if (version == want && !com.bydmate.app.fork.helper.HelperReinstall.takeRespawn(context, prefs)) return true // fork: one respawn per install, even with the same versionCode
         // Daemon is stale (wrong version, too old for TX_GET_VERSION) or dead.
         val alive = helper.isAlive()
         val heartbeat = adb.helperHeartbeat()
@@ -183,6 +183,7 @@ class HelperBootstrap @Inject constructor(
                     .putLong(KEY_SPAWNED_VERSION, want)
                     .removeLastFailure()
                     .apply()
+                com.bydmate.app.fork.helper.HelperReinstall.markSpawned(context, prefs) // fork: spawned for this install
                 // The daemon answered — via ServiceManager or via an accepted broadcast. Nothing
                 // else may claim this spawn's token in THIS process any more; the persisted copy
                 // is written by the receiver on accept, so it always names the daemon that really

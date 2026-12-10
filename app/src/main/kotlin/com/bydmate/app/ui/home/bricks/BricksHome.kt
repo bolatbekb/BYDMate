@@ -2,6 +2,7 @@ package com.bydmate.app.ui.home.bricks
 
 import android.content.Context
 import android.content.Intent
+import androidx.activity.compose.ReportDrawnWhen
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
@@ -84,6 +85,7 @@ import com.bydmate.app.fork.bricks.brickValuesFlow
 import com.bydmate.app.fork.bricks.data.BrickExtraSources
 import com.bydmate.app.fork.bricks.data.bricksData
 import com.bydmate.app.fork.bricks.data.bricksExtraSources
+import com.bydmate.app.fork.bricks.BrickWarm
 import com.bydmate.app.fork.bricks.data.bricksCellDiag
 import com.bydmate.app.fork.bricks.data.bricksCellDiagNow
 import com.bydmate.app.fork.bricks.data.bricksPsi
@@ -297,6 +299,8 @@ fun BricksHome(
         }
     }
     val shown = rememberPageValues(state, pager, pages, isPhev, cellDiag, sources)
+    // «Fully drawn» in the system log once the page has its values: the open lag, measurable (am start -W).
+    ReportDrawnWhen { shown.value.page >= 0 }
     val deps by rememberUpdatedState(
         remember(music, controls, tabs, onTab, context) {
             BrickDeps(music, controls, tabs, onTab, appLauncher(context))
@@ -548,23 +552,32 @@ private fun rememberPageValues(
     cellDiag: Boolean,
     sources: BrickExtraSources,
 ): State<PageValues> {
-    val out = remember { mutableStateOf(PageValues(-1, emptyMap())) }
+    // What the page showed last in this process (BrickWarm), so a new screen opens with values, not «—».
+    val out = remember {
+        mutableStateOf(warmPage(pager.currentPage.coerceIn(0, pages.lastIndex)) ?: PageValues(-1, emptyMap()))
+    }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(state, pager, pages, isPhev, cellDiag, sources, lifecycle) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             snapshotFlow { pager.currentPage.coerceIn(0, pages.lastIndex) }
                 .distinctUntilChanged()
                 .collectLatest { page ->
-                    if (out.value.page != page) out.value = PageValues(page, emptyMap())
+                    if (out.value.page != page) out.value = warmPage(page) ?: PageValues(page, emptyMap())
                     brickValuesFlow(
                         state, pageKeys(pages[page], isPhev, cellDiag), sources,
                         extraKeys = pageExtraKeys(pages[page], isPhev, cellDiag),
-                    ).collect { out.value = PageValues(page, it) }
+                    ).collect {
+                        out.value = PageValues(page, it)
+                        BrickWarm.keepPage(page, it)
+                    }
                 }
         }
     }
     return out
 }
+
+/** Page [page] with its last values in this process; null: none yet. */
+private fun warmPage(page: Int): PageValues? = BrickWarm.page(page)?.let { PageValues(page, it) }
 
 /** The bricks of one page, each placed on its cells of the grid. */
 @Composable

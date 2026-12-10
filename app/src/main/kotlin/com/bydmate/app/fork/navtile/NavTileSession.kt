@@ -6,7 +6,6 @@ import android.content.Context
 import android.graphics.PixelFormat
 import android.graphics.SurfaceTexture
 import android.media.ImageReader
-import android.hardware.display.DisplayManager
 import android.os.Bundle
 import android.os.Handler
 import android.os.HandlerThread
@@ -107,8 +106,7 @@ object NavTileSession {
     private var failures = 0
     private var lastFailMs = 0L
     private var busy = false
-    private var staleRead = false
-    private var staleId: Int? = null
+    private var staleDone = false
 
     private var loopJob: Job? = null
     private var leaveJob: Job? = null
@@ -445,34 +443,29 @@ object NavTileSession {
     }
 
     /**
-     * A display a killed process left the navigator on (only ours, by name; the id is read once, before this process
-     * makes its own) is released — the system then moves the navigator back to the main screen. True when nothing is
-     * left to clean; false while the release failed (the helper not up yet). The helper itself also releases it the
-     * moment the app dies; this is the second guard.
+     * Displays an earlier run left under our name (car 2026-12-10: two «BYDMateNavTile» displays): the navigator on one
+     * goes back to the main screen, then each is released. Read from the helper's list — the app cannot see the
+     * helper's private displays. True when nothing is left; false while the helper does not answer or a release fails.
      */
     private suspend fun cleanup(context: Context): Boolean {
-        if (!staleRead) {
-            staleRead = true
-            staleId = prefs(context).getInt(KEY_VD, -1).takeIf { it > 0 }
+        if (staleDone) return true
+        val names = runCatching { author(context).displayNames() }.getOrNull() ?: return false
+        val stale = NavMap.staleOurs(names, ourDisplays + listOfNotNull(displayId))
+        var ok = true
+        for (id in stale) {
+            giveBackFrom(context, id)
+            val released = runCatching { author(context).releaseDisplay(id) }.getOrDefault(false)
+            // not released: still ours by name — the navigator left on it is taken or given back, not «on the cluster»
+            if (!released) {
+                ok = false
+                ourDisplays += id
+            }
+            Log.i(TAG, "virtual display $id from an earlier run: released=$released")
+        }
+        if (ok) {
+            staleDone = true
             prefs(context).edit().remove(KEY_VD).apply()
         }
-        val id = staleId ?: return true
-        val dm = context.getSystemService(DisplayManager::class.java)
-        val names = dm?.displays.orEmpty().associate { it.displayId to it.name }
-        if (NavMap.staleToRelease(id, names) == null) {
-            staleId = null // gone already, or not ours: never touch it
-            return true
-        }
-        giveBackFrom(context, id)
-        val ok = runCatching { author(context).releaseDisplay(id) }.getOrDefault(false)
-        // not released yet: still ours by name — the navigator left on it is taken or given back, not «on the cluster»
-        if (ok) {
-            staleId = null
-            ourDisplays -= id
-        } else {
-            ourDisplays += id
-        }
-        Log.i(TAG, "stale virtual display $id from an earlier run: released=$ok")
         return ok
     }
 

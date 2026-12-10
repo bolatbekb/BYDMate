@@ -1,6 +1,7 @@
 package com.bydmate.app.fork.navtile
 
 import android.content.Context
+import android.util.Log
 import android.view.MotionEvent
 import android.view.Surface
 import com.bydmate.app.cluster.ClusterEntryPoint
@@ -23,6 +24,9 @@ internal interface NavTileAuthor {
     suspend fun task(pkg: String): NavTask?
     suspend fun createDisplay(width: Int, height: Int, density: Int, surface: Surface): Int?
     suspend fun releaseDisplay(id: Int): Boolean
+
+    /** Every display the helper sees, id → name (the app cannot see the helper's private ones); null: no answer. */
+    suspend fun displayNames(): Map<Int, String>?
     suspend fun take(pkg: String, displayId: Int, width: Int, height: Int): Boolean
     suspend fun giveBack(taskId: Int): Boolean
     /** The display's surface; null pauses the picture (the navigator keeps running, draws nothing). */
@@ -31,6 +35,7 @@ internal interface NavTileAuthor {
     fun touch(displayId: Int, event: MotionEvent): Boolean
 }
 
+@Suppress("TooManyFunctions") // the thin adapter: one function per author API the session uses
 internal class AuthorNavTile(context: Context) : NavTileAuthor {
     private val app = context.applicationContext
     private val helper by lazy { EntryPointAccessors.fromApplication(app, ClusterEntryPoint::class.java).helperClient() }
@@ -45,11 +50,19 @@ internal class AuthorNavTile(context: Context) : NavTileAuthor {
         helper.getTaskState(pkg)?.let { NavTask(it.taskId, it.windowingMode, it.displayId) }
     }
 
-    /** The cluster's flags: TRUSTED | OWN_CONTENT_ONLY | PRESENTATION, first with PUBLIC, then without. */
+    /** The flags of [NavMap.DISPLAY_FLAG_TRIES] in turn, the first the system accepts; which one is logged. */
     override suspend fun createDisplay(width: Int, height: Int, density: Int, surface: Surface): Int? = io {
-        helper.createVirtualDisplay(NavMap.VD_NAME, width, height, density, VD_FLAGS or VD_PUBLIC, surface)
-            ?: helper.createVirtualDisplay(NavMap.VD_NAME, width, height, density, VD_FLAGS, surface)
+        for (flags in NavMap.DISPLAY_FLAG_TRIES) {
+            val id = helper.createVirtualDisplay(NavMap.VD_NAME, width, height, density, flags, surface)
+            if (id != null) {
+                Log.i(TAG, "virtual display flags=$flags accepted (${if (flags and VD_PUBLIC != 0) "public" else "private"})")
+                return@io id
+            }
+        }
+        null
     }
+
+    override suspend fun displayNames(): Map<Int, String>? = io { helper.listDisplays()?.associate { it.id to it.name } }
 
     override suspend fun releaseDisplay(id: Int): Boolean = io { helper.releaseVirtualDisplay(id) }
 
@@ -65,12 +78,7 @@ internal class AuthorNavTile(context: Context) : NavTileAuthor {
     private suspend fun <T> io(block: suspend () -> T): T = withContext(Dispatchers.IO) { block() }
 
     private companion object {
-        /**
-         * SUPPORTS_TOUCH (64) | PRESENTATION (2). Not the cluster's 322: that adds DESTROY_CONTENT_ON_REMOVAL (256), and a
-         * display removed with it closes the navigator on it; without it Android moves the navigator back to the main
-         * screen (review 2026-12-10: the app dying, a stale display, a new tile size).
-         */
-        const val VD_FLAGS = 66
+        const val TAG = "NavTile"
         const val VD_PUBLIC = 1
     }
 }

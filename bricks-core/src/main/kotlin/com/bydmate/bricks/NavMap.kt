@@ -134,6 +134,19 @@ object NavMap {
     /** BYDMate has left: stopped [stoppedMs] with the screen on. With the screen off (the car asleep) it has not. */
     fun hasLeft(stoppedMs: Long, interactive: Boolean): Boolean = interactive && stoppedMs >= STOP_GRACE_MS
 
+    /**
+     * The virtual display's flags, tried in this order (car 2026-12-10: a private display hides the navigator from
+     * accessibility, so the HUD gets no maneuvers). PUBLIC (1) always goes with OWN_CONTENT_ONLY (8): without it
+     * Android adds AUTO_MIRROR, which needs CAPTURE_VIDEO_OUTPUT, and refuses the shell (the car's refusals of 67/323).
+     * PUBLIC|OWN_CONTENT_ONLY with SUPPORTS_TOUCH (64), then with PRESENTATION (2) too, then bare, then the private one
+     * (PRESENTATION|SUPPORTS_TOUCH). Never DESTROY_CONTENT_ON_REMOVAL.
+     */
+    val DISPLAY_FLAG_TRIES: List<Int> = listOf(73, 75, 9, 66)
+
+    /** Every display under our name but [mine] ([displayNames]: the helper's list, id → name): left by an earlier run. */
+    fun staleOurs(displayNames: Map<Int, String>, mine: Set<Int>): Set<Int> =
+        displayNames.filter { (id, name) -> name == VD_NAME && id !in mine }.keys
+
     /** The display a past process left behind, if it still exists under our name ([displayNames]: id → name). */
     fun staleToRelease(storedId: Int?, displayNames: Map<Int, String>): Int? =
         storedId?.takeIf { it > 0 && displayNames[it] == VD_NAME }

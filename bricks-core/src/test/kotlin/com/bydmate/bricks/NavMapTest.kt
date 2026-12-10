@@ -172,4 +172,22 @@ class NavMapTest {
         assertTrue(look(task = onMain, prev = notRunning, active = false, always = true).paused)
         assertTrue(look(task = onMain, prev = onOurs, active = false, always = true).paused)
     }
+
+    // car 2026-12-10: two «BYDMateNavTile» displays, one left by an earlier run; the app cannot see the helper's
+    // private displays itself, so the helper's list is read
+    @Test fun everyOtherDisplayUnderOurNameIsStale() {
+        val names = mapOf(0 to "Built-in Screen", 4 to "shared_fission_bg_XDJAScreenProjection_1", 7 to NavMap.VD_NAME, 8 to NavMap.VD_NAME)
+        assertEquals(setOf(7), NavMap.staleOurs(names, mine = setOf(8)))
+        assertEquals(setOf(7, 8), NavMap.staleOurs(names, mine = emptySet()))
+        assertEquals(emptySet<Int>(), NavMap.staleOurs(mapOf(0 to "Built-in Screen"), mine = emptySet()))
+    }
+
+    @Test fun thePublicDisplayIsTriedInSeveralFormsBeforeThePrivateOne() {
+        // PUBLIC (1) always with OWN_CONTENT_ONLY (8): without it Android adds AUTO_MIRROR, which needs
+        // CAPTURE_VIDEO_OUTPUT (car: PUBLIC refused). Touch (64), presentation (2), then the private one last.
+        assertEquals(listOf(73, 75, 9, 66), NavMap.DISPLAY_FLAG_TRIES)
+        assertTrue(NavMap.DISPLAY_FLAG_TRIES.dropLast(1).all { it and 1 == 1 && it and 8 == 8 })
+        assertEquals(0, NavMap.DISPLAY_FLAG_TRIES.last() and 1) // the fallback is private
+        assertEquals(0, NavMap.DISPLAY_FLAG_TRIES.last() and 256) // never DESTROY_CONTENT_ON_REMOVAL
+    }
 }

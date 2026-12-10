@@ -71,6 +71,7 @@ class BYDMateApp : Application(), Configuration.Provider {
             .build()
 
     override fun onCreate() {
+        com.bydmate.app.fork.startup.VehicleKindSeed.init(this) // fork: before Hilt builds VehicleKindMonitor
         super.onCreate()
         com.bydmate.app.ui.theme.SkinState.init(this)
         com.bydmate.app.ui.home.HomeStyleState.init(this)
