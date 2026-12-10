@@ -49,6 +49,8 @@ import com.bydmate.bricks.BrickSettings
 import com.bydmate.bricks.BrickSize
 import com.bydmate.bricks.Catalog
 import com.bydmate.bricks.CatalogEntry
+import com.bydmate.bricks.CatalogTab
+import com.bydmate.bricks.catalogTab
 import com.bydmate.bricks.CatalogGroup
 import com.bydmate.bricks.CellRect
 import com.bydmate.bricks.Grid
@@ -73,8 +75,9 @@ private const val MIN_CELL_DP = 40f
  * drawn at the chosen size, scaled to the row; [values] from the page on screen, «—» for the rest),
  * the type's size chips («3×2») under its name and «＋ Добавить». For a gap ([area] not null) only the sizes that fit the gap are on;
  * else only the sizes [Grid.firstFree] finds room for on [page]. The largest size on is chosen first.
- * Two tabs: «Стандартные» (the metric bricks under their groups) and «Кастомные» (the bricks with their own
- * design, [BrickTypeSpec.custom], with a bigger preview).
+ * Tabs ([CatalogTab]): «Стандартные» (the metric bricks under their groups), «Кастомные» (the bricks with their own
+ * design, [BrickTypeSpec.custom], smaller than a page) and «На всю страницу» (the whole-page ones); the last two
+ * with a bigger preview.
  */
 @Composable
 @Suppress("LongParameterList") // the list, where it goes, the page's values and the home's parts, two callbacks
@@ -89,12 +92,13 @@ internal fun CatalogSheet(
 ) {
     val p = SkinState.palette
     val chosen = remember { mutableStateMapOf<String, BrickSize>() }
-    // the tabs only when there is a custom brick to show (none on an EV, none for a gap smaller than its size)
-    val hasCustom = remember(types) { types.any { it.type.custom } }
-    var customTab by remember { mutableStateOf(false) }
-    val custom = customTab && hasCustom
-    val groups = remember(types, custom) {
-        types.filter { it.type.custom == custom }.groupBy { it.type.group }.toSortedMap(compareBy { it.ordinal })
+    // the tabs that have a brick to show (none whole-page for a gap smaller than a page); the row only with two or more
+    val tabs = remember(types) { CatalogTab.entries.filter { t -> t == CatalogTab.STANDARD || types.any { it.type.catalogTab == t } } }
+    var picked by remember { mutableStateOf(CatalogTab.STANDARD) }
+    val tab = picked.takeIf { it in tabs } ?: CatalogTab.STANDARD
+    val custom = tab != CatalogTab.STANDARD
+    val groups = remember(types, tab) {
+        types.filter { it.type.catalogTab == tab }.groupBy { it.type.group }.toSortedMap(compareBy { it.ordinal })
     }
     val room = remember(types, area, page) { types.associate { it.type.id to Catalog.roomSizes(it.type, area, page) } }
     val conf = LocalConfiguration.current
@@ -118,10 +122,9 @@ internal fun CatalogSheet(
                     )
                     EditTextKey(stringResource(R.string.bricks_edit_cancel), onClick = onClose)
                 }
-                if (hasCustom) {
+                if (tabs.size > 1) {
                     Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        EditTextKey(stringResource(R.string.bricks_catalog_standard), accent = !custom) { customTab = false }
-                        EditTextKey(stringResource(R.string.bricks_catalog_custom), accent = custom) { customTab = true }
+                        for (t in tabs) EditTextKey(stringResource(tabTitle(t)), accent = t == tab) { picked = t }
                     }
                 }
                 if (groups.isEmpty()) {
@@ -158,6 +161,13 @@ internal fun CatalogSheet(
             }
         }
     }
+}
+
+/** The tab's title. */
+private fun tabTitle(tab: CatalogTab): Int = when (tab) {
+    CatalogTab.STANDARD -> R.string.bricks_catalog_standard
+    CatalogTab.CUSTOM -> R.string.bricks_catalog_custom
+    CatalogTab.FULL_PAGE -> R.string.bricks_catalog_full_page
 }
 
 /**

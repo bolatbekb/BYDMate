@@ -377,6 +377,7 @@
     <string name="bricks_template_saved">Шаблон захаваны</string>
     <string name="bricks_catalog_standard">Стандартныя</string>
     <string name="bricks_catalog_custom">Кастомныя</string>
+    <string name="bricks_catalog_full_page">На ўсю старонку</string>
     <string name="bricks_catalog_needs_empty_page">Патрэбна пустая старонка: яна зойме яе цалкам</string>
     <string name="bricks_catalog_custom_empty">Кастомных плітак пакуль няма</string>
     <string name="bricks_label_bat_toFull">Улезе ў ВВБ</string>

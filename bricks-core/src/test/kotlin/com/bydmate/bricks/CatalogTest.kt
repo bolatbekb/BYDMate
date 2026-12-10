@@ -103,6 +103,20 @@ class CatalogTest {
     @Test fun customBricks() =
         assertEquals(listOf("cluster", "twoEnergies", "graphite", "navMap"), BrickTypes.ALL.filter { it.custom }.map { it.id })
 
+    // The bricks that take the whole page have a tab of their own, «На всю страницу» (owner 2026-12-10).
+    @Test fun eachTypeHasItsTab() {
+        fun tab(t: CatalogTab) = BrickTypes.ALL.filter { it.catalogTab == t }.map { it.id }
+        assertEquals(listOf("cluster", "twoEnergies", "graphite"), tab(CatalogTab.FULL_PAGE))
+        assertEquals(listOf("navMap"), tab(CatalogTab.CUSTOM))
+        assertEquals(BrickTypes.ALL.filter { !it.custom }.map { it.id }, tab(CatalogTab.STANDARD))
+    }
+
+    @Test fun aWholePageTypeGoesToItsTabByItsSize() {
+        val plain = BrickTypes.ALL.first { !it.custom }
+        assertEquals(CatalogTab.FULL_PAGE, plain.copy(sizes = listOf(BrickSize.C12x6), custom = true).catalogTab)
+        assertEquals(CatalogTab.CUSTOM, plain.copy(sizes = listOf(BrickSize.C6x6), custom = true).catalogTab)
+    }
+
     @Test fun evOnlyAndCellDiag() {
         val cost = Metrics.byKey("trip.cost")!!
         assertTrue(Metrics.available(cost, isPhev = false, cellDiag = false))
