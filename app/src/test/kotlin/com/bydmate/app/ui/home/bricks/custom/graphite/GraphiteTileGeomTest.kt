@@ -65,12 +65,17 @@ class GraphiteTileGeomTest {
         assertFalse(slotFit(GrBlock.TRIP, GrSlot.CENTRE_TOP, 948f, pm = false).compact)
     }
 
-    @Test fun aTallerTileGivesTheTallPlacesTheRoom() {
-        assertEquals(100f, slotFit(GrBlock.RANGE, GrSlot.LEFT_TOP, 1048f, pm = false).extra, eps)
-        assertEquals(100f, slotFit(GrBlock.ENERGY, GrSlot.CENTRE_BOTTOM, 1048f, pm = false).extra, eps)
-        val r = slotFit(GrBlock.RANGE, GrSlot.CENTRE_BOTTOM, 1048f, pm = false) // 624: compact, 62 over 562
+    @Test fun aTallerTileSharesTheRoomBetweenTheRows() {
+        // 100 mockup px over the home's row: half to the low places, half to the tall ones (owner 2026-12-10)
+        assertEquals(340f, slotHeight(GrSlot.LEFT_BOTTOM, 1048f, pm = false), eps)
+        assertEquals(454f, slotHeight(GrSlot.CENTRE_TOP, 1048f, pm = false), eps)
+        assertEquals(50f, slotFit(GrBlock.RANGE, GrSlot.LEFT_TOP, 1048f, pm = false).extra, eps)
+        assertEquals(50f, slotFit(GrBlock.ENERGY, GrSlot.CENTRE_BOTTOM, 1048f, pm = false).extra, eps)
+        val r = slotFit(GrBlock.RANGE, GrSlot.CENTRE_BOTTOM, 1048f, pm = false) // 574: compact, 12 over 562
         assertTrue(r.compact)
-        assertEquals(62f, r.extra, eps)
+        assertEquals(12f, r.extra, eps)
+        // at the home's height or below nothing moves
+        assertEquals(290f, slotHeight(GrSlot.LEFT_BOTTOM, 948f, pm = false), eps)
     }
 
     @Test fun theWeatherKeepsTheHomesArrangementWhenTheRowWidens() {

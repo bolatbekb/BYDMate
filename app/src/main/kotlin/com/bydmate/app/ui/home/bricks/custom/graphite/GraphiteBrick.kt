@@ -64,6 +64,9 @@ private const val MAX_WIDEN = 1.25f
 private const val GAP = 20f
 private const val CENTRE_TOP_H = 404f
 
+/** The low places' share of the height the brick has over the home's row (owner 2026-12-10: the tall ones had it all). */
+private const val LOW_SHARE = 0.5f
+
 /** The brick's frame: [scale] of a mockup px (× [K] dp), [widthPx] × [heightPx] mockup px of rows. */
 internal data class TileFrame(val scale: Float, val heightPx: Float, val widthPx: Float = TILE_W) {
     /** Each side column, widened with the row (the home's [SIDE_COLUMN] at [TILE_W]). */
@@ -83,10 +86,14 @@ internal fun graphiteTileFrame(wDp: Float, hDp: Float): TileFrame {
     return TileFrame(sw, hDp / sw / K)
 }
 
-/** The height of [slot] in rows [heightPx] tall: the home's grid, the low places fixed, the tall ones take the rest. */
+/**
+ * The height of [slot] in rows [heightPx] tall: the home's grid at its own height; above it the low places take
+ * [LOW_SHARE] of the extra and the tall ones the rest (owner 2026-12-10). Below it nothing changes (the frame scales).
+ */
 internal fun slotHeight(slot: GrSlot, heightPx: Float, pm: Boolean): Float {
     val centre = slot.column == 1
-    val low = if (centre) CENTRE_TOP_H else bottomCardHeight(pm)
+    val extra = (heightPx - TILE_MIN_H).coerceAtLeast(0f) * LOW_SHARE
+    val low = (if (centre) CENTRE_TOP_H else bottomCardHeight(pm)) + extra
     return if (slot.tall) heightPx - GAP - low else low
 }
 
