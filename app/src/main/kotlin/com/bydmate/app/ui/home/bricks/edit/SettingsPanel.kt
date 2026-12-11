@@ -114,31 +114,35 @@ internal fun SettingsPanel(
         colors = CardDefaults.cardColors(containerColor = p.cardSurface, contentColor = p.textPrimary),
     ) {
         Column(Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 16.dp)) {
-            LazyColumn(Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                item(key = "preview") { SettingsPreview(instance, values, deps, cell, gap) }
-                // The clock, the weather, the cluster, «Две энергии», «Graphite» and the navigator's map draw no caption, so they have no caption field.
-                if (instance.typeId !in NO_CAPTION) {
-                    item(key = "title") { TitleField(instance, onChange) }
-                }
-                // The dial faces: only the tacho bricks offer more than one design (ruling: owner wants variants).
-                if (spec != null && spec.designs.size > 1) {
-                    item(key = "design") { DesignField(instance, spec, onDesign) }
-                }
-                when {
-                    // a custom brick whose parts are its design (the cluster): nothing to switch, only why
-                    spec?.fixedParts == true -> item(key = "fixed") { RowNote(stringResource(R.string.bricks_cluster_fixed_parts)) }
-                    instance.typeId == BrickTypes.SINGLE -> singleMetricItems(instance, isPhev, cellDiag, size, onChange)
-                    instance.typeId == BrickTypes.BUTTONS -> buttonsItems(instance, deps, size, onChange)
-                    instance.typeId == BrickTypes.CLOCK -> clockItems(instance, onChange)
-                    instance.typeId == BrickTypes.WEATHER -> weatherItems(instance, onChange)
-                    instance.typeId == BrickTypes.PHOTOS -> photoItems(instance, others, onChange)
-                    instance.typeId == BrickTypes.GRAPHITE -> graphiteTileItems(instance, onChange)
-                    instance.typeId == BrickTypes.NAV_MAP -> {
-                        item(key = "navAlways") { NavMapSwitchRow(instance, NavMap.KEY_ALWAYS, R.string.navtile_always_title, R.string.navtile_always_desc, onChange) }
-                        item(key = "navAuto") { NavMapSwitchRow(instance, NavMap.KEY_AUTO, R.string.navtile_auto_title, R.string.navtile_auto_desc, onChange) }
+            BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
+                // the preview's room: at most a share of the panel's height, so the brick's settings show under it
+                val previewMaxH = maxHeight * PREVIEW_MAX_SHARE
+                LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    item(key = "preview") { SettingsPreview(instance, values, deps, cell, gap, previewMaxH) }
+                    // The clock, the weather, the cluster, «Две энергии», «Graphite» and the navigator's map draw no caption, so they have no caption field.
+                    if (instance.typeId !in NO_CAPTION) {
+                        item(key = "title") { TitleField(instance, onChange) }
                     }
-                    spec != null && spec.metrics.isNotEmpty() ->
-                        groupMetricItems(instance, spec, isPhev, cellDiag, size, onChange)
+                    // The dial faces: only the tacho bricks offer more than one design (ruling: owner wants variants).
+                    if (spec != null && spec.designs.size > 1) {
+                        item(key = "design") { DesignField(instance, spec, onDesign) }
+                    }
+                    when {
+                        // a custom brick whose parts are its design (the cluster): nothing to switch, only why
+                        spec?.fixedParts == true -> item(key = "fixed") { RowNote(stringResource(R.string.bricks_cluster_fixed_parts)) }
+                        instance.typeId == BrickTypes.SINGLE -> singleMetricItems(instance, isPhev, cellDiag, size, onChange)
+                        instance.typeId == BrickTypes.BUTTONS -> buttonsItems(instance, deps, size, onChange)
+                        instance.typeId == BrickTypes.CLOCK -> clockItems(instance, onChange)
+                        instance.typeId == BrickTypes.WEATHER -> weatherItems(instance, onChange)
+                        instance.typeId == BrickTypes.PHOTOS -> photoItems(instance, others, onChange)
+                        instance.typeId == BrickTypes.GRAPHITE -> graphiteTileItems(instance, onChange)
+                        instance.typeId == BrickTypes.NAV_MAP -> {
+                            item(key = "navAlways") { NavMapSwitchRow(instance, NavMap.KEY_ALWAYS, R.string.navtile_always_title, R.string.navtile_always_desc, onChange) }
+                            item(key = "navAuto") { NavMapSwitchRow(instance, NavMap.KEY_AUTO, R.string.navtile_auto_title, R.string.navtile_auto_desc, onChange) }
+                        }
+                        spec != null && spec.metrics.isNotEmpty() ->
+                            groupMetricItems(instance, spec, isPhev, cellDiag, size, onChange)
+                    }
                 }
             }
             Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.End) {
@@ -149,20 +153,22 @@ internal fun SettingsPanel(
 }
 
 /**
- * The brick drawn at its real size on the grid, scaled down to the panel's width (never up), with
+ * The brick drawn at its real size on the grid, scaled down to fit the panel's width and [maxH] (never up), with
  * a cover that takes the taps of its own keys (player, buttons).
  */
 @Composable
+@Suppress("LongParameterList") // the brick, what it draws with, the grid's cell, the room
 private fun SettingsPreview(
     instance: BrickInstance,
     values: () -> Map<String, MetricValue?>,
     deps: BrickDeps,
     cell: CellSize,
     gap: Dp,
+    maxH: Dp,
 ) {
     val box = brickBounds(instance.rect, cell, gap.value)
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val scale = if (box.w <= 0f) 1f else minOf(1f, maxWidth.value / box.w)
+        val scale = previewScale(box.w, box.h, maxWidth.value, maxH.value)
         Box(Modifier.fillMaxWidth().height((box.h * scale).dp), contentAlignment = Alignment.Center) {
             Box(
                 Modifier.requiredSize(box.w.dp, box.h.dp).graphicsLayer {
