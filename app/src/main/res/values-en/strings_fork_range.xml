@@ -12,6 +12,7 @@
     <string name="range_forecast_row_c">Variant C</string>
     <string name="range_forecast_recent_rate">Car over 50 km: %1$s</string>
     <string name="range_forecast_recent_pending">The car has not given its 50-km consumption yet — C counts as A.</string>
+    <string name="range_forecast_recent_mixed">Mixed driving over the last 50 km (engine %1$d %%): the car\'s figures fit neither electric nor petrol — C counts as A.</string>
     <string name="range_forecast_row_car">Car</string>
     <string name="range_forecast_divergence">Difference from the car</string>
     <string name="range_forecast_history">History: %1$s km electric · %2$s km with the engine (A) · %3$s km on fuel by balance (B) · over 90 days</string>

@@ -146,7 +146,7 @@ fun SettingsScreen(
         }
     }
 
-    var selected by rememberSaveable { mutableStateOf(SettingsSection.STATUS) }
+    var selected by rememberSaveable { mutableStateOf(SettingsSection.MY_CAR) } // fork: «Мой автомобиль» opens first (was STATUS)
     com.bydmate.app.fork.nav.ConsumeSettingsSection { n -> SettingsSection.entries.firstOrNull { it.name == n }?.let { selected = it } } // fork: open a section on request (alerts tile)
     var activeSubpage by rememberSaveable { mutableStateOf<String?>(null) }
     var singlePaneDetailOpen by rememberSaveable { mutableStateOf(false) }

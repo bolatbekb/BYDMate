@@ -90,6 +90,7 @@ object LiveTrip {
         TripBackfill.start(context)
         if (tracker.state != restored.state || restored.migrated) store.save(tracker.state)
         val homePrefs = initRange(context, demo)
+        TankWarm.start(context) // the tank size for the forecasts before the home opens (4.7.1.9 regression)
         var lastPublishMs = System.currentTimeMillis()
         var lastSaveMs = lastPublishMs
         CoroutineScope(SupervisorJob() + Dispatchers.Default).launch {

@@ -12,6 +12,7 @@
     <string name="range_forecast_row_c">Wariant C</string>
     <string name="range_forecast_recent_rate">Samochód na 50 km: %1$s</string>
     <string name="range_forecast_recent_pending">Samochód nie podał jeszcze zużycia z 50 km — C liczy się jak A.</string>
+    <string name="range_forecast_recent_mixed">Jazda mieszana na ostatnich 50 km (silnik %1$d %%): dane samochodu nie pasują ani do prądu, ani do benzyny — C liczy się jak A.</string>
     <string name="range_forecast_row_car">Samochód</string>
     <string name="range_forecast_divergence">Różnica względem samochodu</string>
     <string name="range_forecast_history">Historia: %1$s km na prądzie · %2$s km z silnikiem (A) · %3$s km na paliwie według bilansu (B) · za 90 dni</string>

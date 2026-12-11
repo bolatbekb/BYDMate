@@ -17,10 +17,10 @@ import java.util.Locale
 
 /** Top-level Settings sections: 7 visible sections plus hidden [SMART_HOME] (7-tap unlock). */
 enum class SettingsSection(@StringRes val labelRes: Int, val icon: ImageVector) {
+    MY_CAR(R.string.fork_my_car_title, Icons.Outlined.ElectricCar), // fork: «Мой автомобиль», first (owner)
     STATUS(R.string.settings_section_status_title, Icons.Outlined.MonitorHeart),
     APPEARANCE(R.string.settings_section_appearance_title, Icons.Outlined.Palette),
     CAR_TARIFFS(R.string.settings_section_car_tariffs_title, Icons.Outlined.DirectionsCar),
-    MY_CAR(R.string.fork_my_car_title, Icons.Outlined.ElectricCar), // fork: «Мой автомобиль»
     LEDGER(R.string.ledger_section_title, LedgerSectionIcon), // fork: fuel & expenses ledger
     ALERTS(R.string.fork_alerts_settings_title, AlertsSectionIcon), // fork: problem alerts (Предупреждения)
     ASSISTANT(R.string.settings_section_assistant_title, Icons.Outlined.Mic),

@@ -155,7 +155,7 @@ object FidResolver {
      * "this address means nothing" case.
      */
     private val INT_RANGES: Map<Decoder, IntRange> = mapOf(
-        Decoder.INT_KPA to 0..600,
+        Decoder.INT_KPA to 100..600, // fork: a tyre in kPa; a Leopard Instrument answers tenths of a bar (24) and keeps the Tyre module (was 0..600)
     )
 
     private val FLOAT_RANGES: Map<Decoder, ClosedFloatingPointRange<Double>> = mapOf(

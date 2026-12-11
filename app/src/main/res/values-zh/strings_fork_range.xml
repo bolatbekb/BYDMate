@@ -12,6 +12,7 @@
     <string name="range_forecast_row_c">方案 C</string>
     <string name="range_forecast_recent_rate">车辆近 50 公里：%1$s</string>
     <string name="range_forecast_recent_pending">车辆尚未提供近 50 公里能耗 — C 暂按 A 计算。</string>
+    <string name="range_forecast_recent_mixed">近 50 公里为混合行驶（发动机 %1$d %%）：车辆数据既不适用于纯电也不适用于燃油 — C 按 A 计算。</string>
     <string name="range_forecast_row_car">车辆</string>
     <string name="range_forecast_divergence">与车辆的差异</string>
     <string name="range_forecast_history">历史：纯电 %1$s 公里 · 发动机运行 %2$s 公里 (A) · 按平衡计燃油 %3$s 公里 (B) · 近 90 天</string>

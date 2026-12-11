@@ -281,7 +281,8 @@ class FidResolverTest {
             ),
             mapOf("TYRE" to 1016, "INSTRUMENT" to 1007),
         )
-        val outcome = FidResolver.resolve(FidMap.all, catalog, alwaysPlausible, "test")
+        val kpa = FidProbe { requests -> requests.map { if (it.device == 1007) 245 else 5 } } // fork: the Instrument answers kPa (a probe of 5 is out of the kPa range now)
+        val outcome = FidResolver.resolve(FidMap.all, catalog, kpa, "test") // fork: was alwaysPlausible
         val expected = mapOf(
             "tirePressFL" to (1007 to 1246781456),
             "tirePressFR" to (1007 to 1246781468),

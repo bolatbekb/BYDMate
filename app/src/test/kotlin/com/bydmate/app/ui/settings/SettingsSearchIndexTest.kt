@@ -35,10 +35,11 @@ class SettingsSearchIndexTest {
     @Test
     fun `settingsSection has exact 7 visible sections plus hidden SMART_HOME`() {
         val expectedOrder = listOf(
+            SettingsSection.MY_CAR, // fork: «Мой автомобиль» first
             SettingsSection.STATUS,
             SettingsSection.APPEARANCE,
             SettingsSection.CAR_TARIFFS,
-            SettingsSection.MY_CAR, SettingsSection.LEDGER, SettingsSection.ALERTS, // fork: the fork's sections
+            SettingsSection.LEDGER, SettingsSection.ALERTS, // fork: the fork's sections
             SettingsSection.ASSISTANT,
             SettingsSection.SCREENS_WIDGET,
             SettingsSection.DATA_SERVICES,

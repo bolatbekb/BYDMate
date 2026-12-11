@@ -100,4 +100,15 @@ class RecentBlendTest {
         assertEquals(86, r.evKm)
         assertEquals(1052, r.fuelKm)
     }
+
+    /** Mixed driving over the last ~50 km (owner, 2026-12-11): the car's figures fit neither EV nor fuel, C = A. */
+    @Test
+    fun `mixed driving is between the EV-only and the fuel shares`() {
+        assertEquals(false, RecentBlend.mixed(null))
+        assertEquals(false, RecentBlend.mixed(0.05))
+        assertEquals(false, RecentBlend.mixed(RecentBlend.EV_ONLY_SHARE))
+        assertEquals(true, RecentBlend.mixed(0.27))
+        assertEquals(false, RecentBlend.mixed(RecentBlend.MIN_ENGINE_SHARE))
+        assertEquals(false, RecentBlend.mixed(0.8))
+    }
 }

@@ -49,6 +49,7 @@ import androidx.compose.material3.NavigationBarDefaults
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import com.bydmate.app.ui.skin.Text // fork: skin
+import com.bydmate.app.ui.skin.skinRailCard // fork: the rail as a card
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -453,7 +454,7 @@ private fun AppNavigationRail(
         modifier = Modifier
             .width(NavRailWidth)
             .fillMaxHeight()
-            .background(colors.navBarBackground)
+            .skinRailCard(colors.navBarBackground, colors.cardBorder) // fork: the rail as a card, not a flat strip (was .background(colors.navBarBackground))
     ) {
         BoxWithConstraints(
             modifier = Modifier
@@ -484,12 +485,14 @@ private fun AppNavigationRail(
                 }
             }
         }
+        /* fork: no hairline beside the rail — the card has its own edge (skinRailCard)
         Box(
             modifier = Modifier
                 .width(1.dp)
                 .fillMaxHeight()
                 .background(colors.cardBorder)
         )
+        */ // fork: end
     }
 }
 
