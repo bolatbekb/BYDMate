@@ -14,6 +14,7 @@ import com.bydmate.app.fork.range.RangeCompare
 import com.bydmate.app.fork.range.RangeCapacity
 import com.bydmate.app.fork.range.RangeComparison
 import com.bydmate.app.fork.range.RangeLive
+import com.bydmate.app.fork.tank.LiveTankEdges
 import com.bydmate.app.fork.range.RangeTripRecord
 import com.bydmate.app.fork.range.RangeTripRecorder
 import com.bydmate.app.fork.range.RangeTripStart
@@ -33,7 +34,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 import java.io.File
-import java.time.ZoneId
 
 /**
  * The live trip for the whole process: fed by the tracking service's readings and its ignition session whether or
@@ -51,7 +51,6 @@ object LiveTrip {
     private const val PUBLISH_EVERY_MS = 10_000L
     private const val SAVE_EVERY_MS = 10_000L
     private const val SAMPLE_MS = 1_000L
-    private const val MS_PER_S = 1000L
 
     private val _state = MutableStateFlow(LiveTripState())
     val state: StateFlow<LiveTripState> = _state.asStateFlow()
@@ -70,22 +69,7 @@ object LiveTrip {
         val boot0 = clock.read()
         val exit = clock.lastExit()
         val tracker = LiveTripTracker(restored.state, startMs, exit)
-        TripLog.event(
-            startMs, "process_start",
-            listOf(
-                "demo" to demo, "exitReason" to exit?.reasonCode, "exitDesc" to exit?.description?.replace(' ', '_'),
-                "exitAt" to exit?.atMs?.let { TripLogFormat.clock(it, ZoneId.systemDefault()) }, "bootCount" to boot0.bootCount,
-                "elapsedS" to boot0.elapsedMs / MS_PER_S, "uptimeS" to boot0.uptimeMs / MS_PER_S, "sleepS" to boot0.sleepMs / MS_PER_S,
-                "lastElapsedS" to restored.state.open?.elapsedAtLastMs?.div(MS_PER_S),
-                "lastSleepS" to restored.state.open?.sleepAtLastMs?.div(MS_PER_S), "closed" to (restored.state.closed != null),
-            ),
-        )
-        restored.state.open?.let {
-            TripLog.event(
-                System.currentTimeMillis(), "restore",
-                listOf("start" to it.startMs, "lastSeen" to it.lastSeenMs, "finished" to restored.state.finished.size),
-            )
-        }
+        logTripStart(startMs, demo, exit, boot0, restored.state)
         _state.value = tracker.state
         TripBackfill.start(context)
         if (tracker.state != restored.state || restored.migrated) store.save(tracker.state)
@@ -108,6 +92,7 @@ object LiveTrip {
                         TripLog.tick(now, TripTick.of(anchor, data, tracker.state.open, tracker.lastTickFresh), tracker.state.open != null)
                         (cycleEvents + TripLogEvents.diff(before, tracker.state))
                             .also { ev -> ev.forEach { TripLog.event(now, it.name, it.fields) }; logRange(now, ev, data, dataAtMs, before.open, homePrefs) }
+                            .also { ev -> LiveTankEdges.onEvents(context, ev, data, dataAtMs, before.open) }
                     }
                     if (shouldPublish(transition, now, lastPublishMs)) {
                         lastPublishMs = now

@@ -102,7 +102,8 @@ fun RangeForecastBlock(
         Text(recentLine(recent, fuel, locale), color = TextMuted, fontSize = 12.sp, lineHeight = 16.sp)
         // the car gave figures, but the driving was mixed: C takes none of them and shows A (owner, 2026-12-11)
         val share = raw?.engineShare50
-        if (fuel && RecentBlend.mixed(share) && (recent.electricKwh100 != null || recent.fuelL100 != null)) {
+        val carGave = recent.electricKwh100 != null || recent.fuelL100 != null
+        if (fuel && carGave && RecentBlend.mixed(share)) {
             Text(
                 stringResource(R.string.range_forecast_recent_mixed, ((share ?: 0.0) * PERCENT).roundToInt()),
                 color = TextMuted, fontSize = 12.sp, lineHeight = 16.sp,

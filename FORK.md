@@ -20,7 +20,7 @@
 | Быстрое открытие: первый кадр без ожидания базы, тип машины и значения плиток — с прошлого запуска | — | `fork/startup`, `fork/bricks/BrickWarm.kt` |
 | **Запас хода и топливо** | | |
 | Честный прогноз запаса: A — по истории, B — баланс энергии, C — расход машины за 50 км + история; сравнение с машиной, выбор варианта для главной | Настройки → «Мой автомобиль» | `fork/range` (prefs `bydmate_fork_my_car`, `range_variant`) |
-| Кривая бака (PHEV): литры по проценту бака, учится на поездках и заправках | «Мой автомобиль»; детали поездки | `fork/tank` |
+| Кривая бака (PHEV): литры по проценту бака; учится на поездках (края бака пишет учёт поездок форка при любом источнике данных, поездки до заправки склеиваются в отрезки ≈5 %) и подтверждённых заправках | «Мой автомобиль»; детали поездки | `fork/tank`, `fork/tank/LiveTankEdges.kt` |
 | Учёт заправок и расходов: чеки, сверка по полным бакам, черновики по уровню бака, сводка за месяц, импорт из Fuelio | Настройки → «Расходы» | `fork/ledger` |
 | Расход и деньги PHEV: если ВВБ в поездке зарядилась, расход хранится с минусом и стоит 0 | «Поездки», TRIP 1/2 | `fork/hybrid` |
 | **Погода** | | |
@@ -206,8 +206,6 @@ git grep -n "fork" -- app/src/main/kotlin | grep -v "/fork/\|/demo/\|/ui/home/"
 | `ui/automation/RuleImportSummary.kt` | `yamusicCarDetail` |
 | `ui/automation/RuleText.kt` | `yamusicCarLine` |
 | `data/trips/TripRecorder.kt` | `HybridEnergy.plausibleGain` |
-| `data/trips/TripRecorder.kt` | `tripTank` |
-| `di/AppModule.kt` | `TripTankRecorder` |
 | `ui/trips/TripDetailDialog.kt` | `tripTankRow` |
 | `data/local/HistoryImporter.kt` | `saneKwh` для PHEV |
 | `domain/cost/CostCalculator.kt` | `HybridEnergy.billableKwh` |
