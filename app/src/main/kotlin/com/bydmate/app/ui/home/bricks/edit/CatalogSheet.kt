@@ -58,6 +58,9 @@ import com.bydmate.bricks.MetricValue
 import com.bydmate.bricks.STANDARD_DESIGN
 
 /** The live preview's place in a catalog row. */
+/** The sheet's share of the page width: with the author's side rail (5.0.0) the page is 88 dp narrower, and the name
+ *  column beside a full-page preview needs room for a word (2026-12-11). */
+private const val SHEET_WIDTH_SHARE = 0.75f
 private val PREVIEW_W = 240.dp
 private val PREVIEW_H = 120.dp
 
@@ -108,7 +111,7 @@ internal fun CatalogSheet(
     }
     EditScrim(onClose) {
         Card(
-            modifier = Modifier.align(Alignment.Center).fillMaxWidth(0.62f).fillMaxHeight(0.92f)
+            modifier = Modifier.align(Alignment.Center).fillMaxWidth(SHEET_WIDTH_SHARE).fillMaxHeight(0.92f)
                 .clickable(remember { MutableInteractionSource() }, indication = null) {},
             shape = LocalBrickSkin.current.card,
             colors = CardDefaults.cardColors(containerColor = p.cardSurface, contentColor = p.textPrimary),

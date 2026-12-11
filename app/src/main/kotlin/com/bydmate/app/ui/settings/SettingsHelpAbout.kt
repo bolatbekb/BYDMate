@@ -51,6 +51,7 @@ import com.bydmate.app.ui.theme.BydTheme
  * Support project CTA, and diagnostic resets.
  */
 @Composable
+@Suppress("UnusedParameter", "UnusedPrivateProperty") // fork: donations hidden; the context served the author's repo link (ForkAboutLinks now)
 internal fun HelpAboutSection(
     state: SettingsUiState,
     viewModel: SettingsViewModel,

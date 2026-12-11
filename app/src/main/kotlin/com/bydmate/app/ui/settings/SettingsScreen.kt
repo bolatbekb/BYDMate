@@ -687,6 +687,7 @@ private fun SettingsDetailCard(
 }
 
 @Composable
+@Suppress("UnusedParameter") // fork: the rail's donations button is hidden
 private fun SettingsRail(
     selected: SettingsSection,
     smartHomeUnlocked: Boolean,

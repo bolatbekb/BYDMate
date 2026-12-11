@@ -1,6 +1,6 @@
 # Форк BYDMate
 
-Это форк [AndyShaman/BYDMate](https://github.com/AndyShaman/BYDMate): `bolatbekb/BYDMate`. Форк самостоятельный: добавляет свои функции и регулярно забирает изменения автора. Цель — головные устройства BYD DiLink машин Leopard и Denza: SoC Qualcomm SM7325 (Snapdragon 778G), Android 12 (API 31); под эту платформу оцениваются скорость, память и анимации. Основа — релиз автора 4.7.1 (`780861d6`); версия форка — `versionName` в `app/build.gradle.kts`. Как пользоваться приложением — [README.md](README.md); здесь — чем форк отличается от оригинала и как его поддерживать.
+Это форк [AndyShaman/BYDMate](https://github.com/AndyShaman/BYDMate): `bolatbekb/BYDMate`. Форк самостоятельный: добавляет свои функции и регулярно забирает изменения автора. Цель — головные устройства BYD DiLink машин Leopard и Denza: SoC Qualcomm SM7325 (Snapdragon 778G), Android 12 (API 31); под эту платформу оцениваются скорость, память и анимации. Основа — релиз автора 5.0.0 (`230e7fcf`); версия форка — `versionName` в `app/build.gradle.kts`. Как пользоваться приложением — [README.md](README.md); здесь — чем форк отличается от оригинала и как его поддерживать.
 
 Пути `.kt` даны от `app/src/main/kotlin/com/bydmate/app/`, `bricks-core/<Файл>.kt` — от `bricks-core/src/main/kotlin/com/bydmate/bricks/`.
 
@@ -41,7 +41,7 @@
 | **Обновления** | | |
 | Обновления из релизов форка; фоновая закачка, установка только на P; опция nightly | при открытии; Настройки → «Приложение» | `fork/update`, `fork/ForkConfig.kt` |
 | **Оформление** | | |
-| 14 цветовых схем и «Оформление» (шрифт, материал, рельеф, края 2.5D), см. «Скины» | Настройки → Внешний вид | `ui/skin`, `ui/theme/Skins.kt` |
+| 14 тёмных и 3 светлые схемы (Porcelain, Ivory, Aluminium) под переключатель темы автора; «Оформление» (шрифт, материал, рельеф, края 2.5D), см. «Скины» | Настройки → Внешний вид | `ui/skin`, `ui/theme/Skins.kt`, `ui/theme/SkinBydColors.kt` |
 | **Прочее** | | |
 | Демо-режим: имитация поездки и 90 дней истории в отдельной базе | Настройки → Приложение | `demo` |
 | Нет всплывающей просьбы о донате; «О приложении» ведёт на форк и называет автора | — | `fork/ForkConfig.kt` |
@@ -86,12 +86,13 @@ Room-база `fork/cells/data` (`CellsDatabase`, схема `app/schemas/com.by
 
 ## Скины
 
-Схема приложения — это скин (`ui/theme/Skins.kt`) с набором `SkinKit` (`ui/skin/SkinKit.kt`): шрифты, углы, переключатель, карточка, ползунок, кнопки, поля, нижнее меню, фон. Набор по умолчанию — вид автора (Classic). Как добавить скин — [`docs/fork/skins.md`](docs/fork/skins.md).
+Схема приложения — это скин (`ui/theme/Skins.kt`) с набором `SkinKit` (`ui/skin/SkinKit.kt`): шрифты, углы, переключатель, карточка, ползунок, кнопки, поля, нижнее меню, фон. Набор по умолчанию — вид автора (Classic). С 5.0.0 тему выбирает переключатель автора (Тёмная/Светлая/Авто): ночью — «Цвета приложения» (`SkinState.selected`), днём — Classic (светлый набор автора) или светлая схема (`SkinState.selectedLight`, `ui/skin/LightSkins.kt`); `SkinState.schemeFor(dark)`. Как добавить скин — [`docs/fork/skins.md`](docs/fork/skins.md).
 
 - **Схемы Graphite** (`graphiteSkinId` = `graphite_<схема>`, `Skins.GRAPHITE_SCHEMES`): свой набор (`ui/skin/GraphiteSkin.kt`, `GraphiteSkinParts.kt`, меню `ui/graphite/GraphiteMenu.kt`). Палитра Graphite есть у каждой схемы (`Skin.grPalette`).
 - **«Оформление»** (`ui/skin/AppLook.kt`; ключи `graphite_material`, `graphite_relief`, `graphite_edges25d`, `graphite_font` в `bydmate_home`): шрифт — через `Skin.live()`, материал, рельеф и края — слой `surfaceLook` поверх карточки (`SkinCardSurface.kt`). Перенос — `SkinState.schemeMove` (флаг `schemes_as_skins` в `bydmate_skin`).
 - **Не меняется скином:** окна поверх других приложений и плавающий виджет — раздел `[skip]` в `tools/skin-imports.list`; ретро-стойки — в `SkinNeutralTheme`.
 - **В файлах автора:** импорты `Card`, `Switch`, `Slider`, `HorizontalDivider`, `AlertDialog`, `NavigationBar`, `NavigationBarItem`, `Button`, `OutlinedButton`, `TextButton`, `FilterChip`, `Checkbox`, `RadioButton`, `OutlinedTextField`, `Text`, `RoundedCornerShape` идут из `ui.skin`; фон — `.skinBackground()`; пять ручных правок `// fork: skin`: геттеры `RULE_CARD_SHAPE` и `FIELD_SHAPE`, `com.bydmate.app.ui.skin.FilterChip(` в `DashboardScreen.kt` и `DashboardDialogs.kt`, `SocGreen` в `ui/theme/Color.kt`.
+- **Цвета автора (5.0.0).** Экраны автора читают `BydTheme.colors` (`LocalBydColors`). `BYDMateTheme` отдаёт туда набор схемы через один переходник `ui/theme/SkinBydColors.kt` (`skinBydColors`, `SkinPalette.toBydColors`). Старые имена цветов (`NavyDark`, `AccentGreen`, …) для кода форка — `ui/theme/SkinTokens.kt`, читают `SkinState.palette`.
 - **Инструменты.** `tools/skin-imports.sh --apply` возвращает импорты и фон, `--check` проверяет; `SkinImportsTest` падает, если файл автора не попал в список (`tools/skin-author-files.txt`).
 
 ## Как устроен форк: устойчивость к изменениям автора
@@ -113,15 +114,19 @@ git grep -n "fork" -- app/src/main/kotlin | grep -v "/fork/\|/demo/\|/ui/home/"
 | `gradle.properties` | `org.gradle.caching`, `org.gradle.parallel`, `org.gradle.configuration-cache` |
 | `app/build.gradle.kts` | версии форка (конфликт при каждом релизе автора); тесты в UTC; `robolectric.dependency.repo.url`; `:bricks-core` |
 | `BYDMateApp.kt` | `SkinState.init`, `HomeStyleState.init`, `DisplayInfo.init`, `HudCustomIcons.init`, `LedgerBackup.provider`, `ledgerLiveWatcher`, `CellsStartup.start(this)` |
-| `ui/theme/Color.kt` | цвета — геттеры из `SkinState`; `SocGreen` |
-| `ui/theme/Theme.kt` | `skinTypography`, `skinShapes`, `LocalUserFontScale` |
-| `ui/settings/SettingsScreen.kt` | разделы `LEDGER`, `APPEARANCE`, `ALERTS`; `ConsumeSettingsSection`; скины, фон |
+| `ui/theme/Theme.kt` | `skinBydColors` (схема → `LocalBydColors`, Material), `SkinState.dark`; `skinTypography`, `skinShapes`, `LocalUserFontScale` |
+| `ui/settings/SettingsScreen.kt` | разделы `MY_CAR`, `LEDGER`, `ALERTS`; `ConsumeSettingsSection`; кнопка пожертвований скрыта; скины, фон |
+| `ui/settings/SettingsSearchIndex.kt` | `SettingsSection.MY_CAR`, `LEDGER`, `ALERTS` |
+| `ui/settings/SettingsHelpAbout.kt` | `ForkNightlyToggleRow`, `ForkUpdateReadyRows`, `ForkAboutLinks` (без «©»), `ForkHelpAboutBlocks` (демо, скриншот); пожертвования скрыты; скины |
+| `ui/settings/SettingsAppearance.kt` | `ForkAppearanceBlocks()` (главная, погода, цвета, «Оформление»); скины |
+| `ui/settings/SettingsDataServices.kt` | `TripExportBlock()`; скины |
+| `ui/settings/SettingsStatusMonitor.kt` | `NetworkDiagRow()`; скины |
 | `settings.gradle.kts` | `include(":bricks-core")` |
 | `README.md` | строка о погоде в «Данные и сеть» |
 | `data/backup/BackupManager.kt` | `fork_ledger.db`, `bydmate_bricks`, имена `bydmate_fork_backup_*` |
 | `data/backup/AutoBackupRunner.kt` | автокопии `bydmate_fork_backup_auto_*` |
-| `ui/settings/SettingsAppVoice.kt` | демо, скриншот, nightly, «О приложении»; скины |
-| `ui/navigation/AppNavigation.kt` | `ForkHome`, `hidesBottomBar`, `DONATION_PROMPT`, `ForkUpdateGate()`, `ConsumeForkTab`; скины |
+| `ui/settings/SettingsAppVoice.kt` | скины |
+| `ui/navigation/AppNavigation.kt` | `ForkHome`, `hidesBottomBar` (прячет и боковую панель автора), `DONATION_PROMPT`, `ForkUpdateGate()`, `ConsumeForkTab`; скины |
 | `di/AppModule.kt` | демо-подмены; `screenOn` |
 | `di/NativeModule.kt` | `DemoAwareParsReader` |
 | `service/TrackingService.kt` | `AlertWatcher.start`/`stop` |
@@ -141,6 +146,8 @@ git grep -n "fork" -- app/src/main/kotlin | grep -v "/fork/\|/demo/\|/ui/home/"
 | `ui/settings/SettingsWidgetDisplay.kt` | `HudCustomIconsSwitch()`, `WidgetSantaHatSwitch`; скины |
 | `data/loop/SharedAdaptiveLoop.kt` | `screenOn`, `nextInterval()` |
 | `test/.../SettingsViewModelTest.kt` | эталон лога без строк форка |
+| `test/.../ThemeColorGuardTest.kt` | проверяет только файлы автора (`ForkAuthorFiles.kt`) |
+| `test/.../SettingsSearchIndexTest.kt` | + три раздела форка |
 | `ui/automation/AutomationScreen.kt` | скины, фон |
 | `ui/charges/ChargesScreen.kt` | скины, фон |
 | `ui/dashboard/DashboardScreen.kt` | скины, фон; `FilterChip` с полным именем |
@@ -218,7 +225,7 @@ git grep -n "fork" -- app/src/main/kotlin | grep -v "/fork/\|/demo/\|/ui/home/"
 |---|---|
 | Главные и «Моя панель» | `ui/home/*` (в том числе `graphite`, `layers`, `kenwood`, `onkyo`, `common`, `bricks`), `bricks-core/*`, `fork/bricks/*`, `fork/navtile/*`, `fork/startup/*`, `fork/weather`, `fork/metrics/*`, `fork/helper/HelperReinstall.kt` |
 | Картинки и шрифты | `cassette_*.webp`, `gr_ic_*.xml`, `gr_*.webp`, `res/font/{caveat,gr_inter,gr_rajdhani,skin_*}.ttf`, `assets/licenses/*`, `tools/graphite/*` |
-| Скины | `ui/theme/Skins.kt`, `ui/skin/*`, `tools/skin-imports.*`, `tools/skin-author-files.txt` |
+| Скины | `ui/theme/Skins.kt`, `ui/theme/SkinBydColors.kt`, `ui/theme/SkinTokens.kt`, `ui/skin/*`, `tools/skin-imports.*`, `tools/skin-author-files.txt` |
 | Запас хода, топливо, деньги | `fork/range/*`, `fork/tank/*`, `fork/ledger/*`, `fork/hybrid/*`, `app/schemas/…LedgerDatabase/*.json` |
 | Диагностика | `fork/cells/*`, `fork/fidprobe/*`, `fork/fidscan/*`, `fork/alerts/*`, `fork/nav/ForkNavRequest.kt`, `app/schemas/…CellsDatabase/1.json` |
 | Поездки, обновления, HUD, автоматизация | `fork/trips/*`, `fork/update/*`, `fork/hud/*`, `assets/navi_fork/*`, `tools/hud-icons/*`, `fork/automation/YamusicCar*.kt`, `ui/automation/YamusicCarActionControls.kt` |

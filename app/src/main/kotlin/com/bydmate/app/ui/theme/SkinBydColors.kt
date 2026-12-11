@@ -92,6 +92,7 @@ internal fun BydColors.toSkinPalette(): SkinPalette = SkinPalette(
 )
 
 /** The alphas of the tinted backgrounds, borders and the scrim, as in the author's dark and light sets. */
+@Suppress("LongParameterList") // one alpha per tinted token of the author's sets
 private class Alphas(
     val accentBg: Float, val accentBorder: Float, val blueBg: Float,
     val warnBg: Float, val warnBorder: Float, val dangerBg: Float, val dangerBorder: Float, val scrim: Float,

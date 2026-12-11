@@ -73,6 +73,7 @@ class BYDMateApp : Application(), Configuration.Provider {
             .setWorkerFactory(workerFactory)
             .build()
 
+    @Suppress("LongMethod") // fork: the author's start-up plus the fork's init lines
     override fun onCreate() {
         com.bydmate.app.fork.startup.VehicleKindSeed.init(this) // fork: before Hilt builds VehicleKindMonitor
         super.onCreate()
