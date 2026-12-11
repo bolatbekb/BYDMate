@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- fork-local strings of the Graphite home and its Settings block (short words, units,
-     numbers and dates are in ui/home/graphite/GraphiteLocale.kt). -->
+     numbers and dates are in ui/graphite/GraphiteLocale.kt). -->
 <resources>
-    <string name="home_gr_offline">Няма сувязі</string>
     <string name="home_gr_range_title">Агульны запас ходу</string>
     <string name="home_gr_range_car">машына %1$s км</string>
     <string name="home_gr_odometer">Адометр %1$s</string>
@@ -25,16 +24,8 @@
     <string name="home_gr_trip_current">Бягучая паездка</string>
     <string name="home_gr_trip_last">Апошняя паездка</string>
     <string name="home_gr_set_font">Шрыфт</string>
-    <string name="home_gr_set_scheme">Каляровая схема</string>
-    <string name="home_gr_set_scheme_desc">Колеры галоўнага экрана Graphite; астатняя праграма — па «Колерах праграмы»</string>
-    <string name="home_gr_set_scheme_desc_app">Колеры галоўнага экрана Graphite і ўсёй праграмы: у «Колерах праграмы» выбраны Graphite</string>
     <string name="home_gr_set_material">Матэрыял</string>
-    <string name="home_gr_set_material_desc">Фактура паверхні картак</string>
     <string name="home_gr_set_relief">Рэльеф</string>
     <string name="home_gr_set_edges">Краі 2.5D</string>
     <string name="home_gr_set_edges_desc">Закруглены скос па краі картак, як у шкла 2.5D</string>
-    <string name="home_gr_set_media_left">Плэер злева</string>
-    <string name="home_gr_set_media_left_desc">Мяняе месцамі запас ходу і плэер</string>
-    <string name="home_gr_set_weather">Надвор\'е замест фота</string>
-    <string name="home_gr_set_weather_desc">На галоўным экране Graphite замест фота Leopard 5 — надвор\'е (Open-Meteo, раз на 30 хвілін)</string>
 </resources>

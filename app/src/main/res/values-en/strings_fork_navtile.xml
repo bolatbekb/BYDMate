@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fork: navigator map tile (trial) -->
+<resources>
+    <string name="bricks_title_navmap">Navigator map</string>
+    <string name="navtile_preview">The navigator will be here</string>
+    <string name="navtile_not_running">The navigator is not running</string>
+    <string name="navtile_open">Open the navigator</string>
+    <string name="navtile_opening">Opening the navigator…</string>
+    <string name="navtile_on_cluster">The navigator is on the cluster</string>
+    <string name="navtile_in_split">The navigator is in split screen</string>
+    <string name="navtile_failed">Could not open the navigator</string>
+    <string name="navtile_retry">Retry</string>
+    <string name="navtile_auto_title">Start the navigator myself</string>
+    <string name="navtile_auto_desc">If the navigator is not running, the tile opens it itself. Otherwise there is an «Open the navigator» button.</string>
+    <string name="navtile_needs_half_page">Needs a free half of the page (6×6)</string>
+    <string name="navtile_always_title">Always hold the navigator</string>
+    <string name="navtile_always_desc">The navigator stays in the tile even when BYDMate is not on screen, except on the cluster and in split screen. If you open the navigator yourself, it stays full screen until you come back to BYDMate.</string>
+</resources>

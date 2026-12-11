@@ -2,6 +2,7 @@
 
 package com.bydmate.app.ui.home.layers
 
+import com.bydmate.app.ui.theme.SkinState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -65,8 +66,7 @@ import com.bydmate.app.ui.home.common.fs
 import com.bydmate.app.ui.home.common.px
 import com.bydmate.app.ui.home.common.TempKind
 import com.bydmate.app.ui.home.common.tempGradeColor
-import com.bydmate.app.ui.home.graphite.GraphiteLookState
-import com.bydmate.app.ui.home.graphite.GrPalette
+import com.bydmate.app.ui.graphite.GrPalette
 import com.bydmate.bricks.tankApproxMark
 import com.bydmate.bricks.tankToFull
 import kotlinx.coroutines.delay
@@ -97,11 +97,34 @@ private const val TANK_X = 1530f
 private const val ENGINE_MAX_RPM = 6000
 private const val MOTOR_MAX_RPM = 16000
 
+/**
+ * Where everything sits: [NORMAL] is the theme (and a tall brick); [COMPACT] a short page of «Моя панель» (owner
+ * 2026-12-09: no side bars at 2560×1208) — the same blocks, tighter on top, the 3D pack and tank smaller and lower,
+ * the engines denser.
+ */
+@Suppress("LongParameterList") // one geometry: the design height, the floor, two scales and four block tops
+private class LayersGeom(
+    val designH: Int, val floorY: Float, val sceneScale: Float, val tankScale: Float,
+    val totalTop: Int, val energyTop: Int, val climateTop: Int, val enginesTop: Int, val dense: Boolean,
+)
+
+private val NORMAL = LayersGeom(DESIGN_H, FLOOR_Y, SCENE_SCALE, TANK_SCALE, 56, 74, 70, 360, dense = false)
+private val COMPACT = LayersGeom(COMPACT_H, 755f, 1.2f, 0.95f, 36, 46, 46, 262, dense = true)
+
+/** The compact design height: a 12×6 page at 2560×1208 is about 2512×800. */
+internal const val COMPACT_H = 820
+
+/** A page this flat (height / width) takes [COMPACT]: halfway between the two designs' shapes. */
+internal const val COMPACT_SHAPE = (DESIGN_H + COMPACT_H) / 2f / 2560f
+
+/** Whether a [w]×[h] area takes the compact layout. */
+internal fun layersCompact(w: Float, h: Float): Boolean = w > 0f && h / w < COMPACT_SHAPE
+
 /** Redraws of the 3D scenes: ~40 fps is smooth enough for slow motion and spares the head unit. */
 private const val FRAME_PAUSE_MS = 16L
 
-/* The colours follow the Graphite colour scheme (owner, 2026-11-30); snapshot state, so a new scheme redraws live. */
-private val Pal: GrPalette get() = GraphiteLookState.scheme.palette
+/* The colours follow the app's colour scheme (owner, 2026-12-09; SkinState.grPalette); snapshot state, so a new scheme redraws live. */
+private val Pal: GrPalette get() = SkinState.grPalette
 private val Bg: Color get() = Pal.bg
 private val Label: Color get() = Pal.textTertiary
 private val Soft: Color get() = Pal.textSecondary
@@ -138,6 +161,7 @@ private val Chrome = Brush.verticalGradient(
 @Composable
 fun LayersHome(
     data: HomeData,
+    compact: Boolean = false,
     motorsVm: MotorTempsViewModel = hiltViewModel(), // fork: one motor °C source
     coolantVm: CoolantViewModel = hiltViewModel(),
     rng: HomeRangeViewModel = hiltViewModel(), // the one honest-range source every fork home shares
@@ -155,12 +179,12 @@ fun LayersHome(
     val fuel = animateFloatAsState((data.fuelPercent ?: 0).toFloat(), tween(1600), label = "fuel")
     val time = rememberSceneTime()
     val ctx = LocalContext.current
-    val scheme = GraphiteLookState.scheme
-    val fonts = remember(scheme) {
+    val pal = SkinState.grPalette
+    val fonts = remember(pal) {
         SceneFonts(
             runCatching { ResourcesCompat.getFont(ctx, R.font.skin_exo2) }.getOrNull(),
             runCatching { ResourcesCompat.getFont(ctx, R.font.skin_manrope) }.getOrNull(),
-            SceneColors(scheme.palette.electric, scheme.palette.fuel, scheme.palette.textTertiary),
+            SceneColors(pal.electric, pal.fuel, pal.textTertiary),
         )
     }
     val battery = BatteryLook(
@@ -171,27 +195,28 @@ fun LayersHome(
     val tankScale = remember(tankL, litreUnit, tankCurve) { LayersModel.tankScale(tankL, litreUnit, tankCurve) }
     val tankSub = stringResource(R.string.fork_layers_board_tank).uppercase()
 
-    MockupFrame(designH = DESIGN_H, letterbox = Bg, fillHeight = true) {
+    val g = if (compact) COMPACT else NORMAL
+    MockupFrame(designH = g.designH, letterbox = Bg, fillHeight = true) {
         val extra = LocalMockupExtra.current
-        val floorY = FLOOR_Y + extra * .5f
+        val floorY = g.floorY + extra * .5f
         Box(Modifier.fillMaxSize().drawBehind { backdrop(floorY) }) {
             Canvas(Modifier.fillMaxSize()) {
                 val t = time.value
                 val u = size.width / 2560f
                 scale(u, u, pivot = Offset.Zero) {
-                    translate(BATTERY_X - 300f * SCENE_SCALE, floorY - BATTERY_LIFT - 478f * SCENE_SCALE) {
-                        scale(SCENE_SCALE, SCENE_SCALE, pivot = Offset.Zero) { drawBattery(t, battery, fonts) }
+                    translate(BATTERY_X - 300f * g.sceneScale, floorY - BATTERY_LIFT - 478f * g.sceneScale) {
+                        scale(g.sceneScale, g.sceneScale, pivot = Offset.Zero) { drawBattery(t, battery, fonts) }
                     }
                     if (hasFuel) {
                         val pct = fuel.value
                         val look = TankLook(frac = pct / 100f, scale = tankScale, value = "${pct.roundToInt()} %", sub = tankSub)
-                        translate(TANK_X - 880f * TANK_SCALE, floorY - 528f * TANK_SCALE) {
-                            scale(TANK_SCALE, TANK_SCALE, pivot = Offset.Zero) { drawTank(t, look, fonts, BOARD_K * SCENE_SCALE / TANK_SCALE) }
+                        translate(TANK_X - 880f * g.tankScale, floorY - 528f * g.tankScale) {
+                            scale(g.tankScale, g.tankScale, pivot = Offset.Zero) { drawTank(t, look, fonts, BOARD_K * g.sceneScale / g.tankScale) }
                         }
                     }
                 }
             }
-            TotalBlock(data.forecastTotalRangeKm ?: data.totalRangeKm, data.totalRangeKm, Modifier.offset(px(80), px(56)))
+            TotalBlock(data.forecastTotalRangeKm ?: data.totalRangeKm, data.totalRangeKm, Modifier.offset(px(80), px(g.totalTop)))
             EnergyBlock(
                 caption = stringResource(R.string.fork_layers_battery), color = Teal,
                 km = data.forecastEvRangeKm ?: data.evRangeKm, carKm = data.evRangeKm,
@@ -199,7 +224,7 @@ fun LayersHome(
                     stringResource(R.string.fork_layers_charge, data.socPercent?.let { "$it %" } ?: "—"),
                     stringResource(R.string.fork_layers_kwh_line, LayersModel.dec1(data.heldKwh), LayersModel.dec1(data.toFullKwh)),
                 ),
-                modifier = Modifier.offset(px(760), px(74)),
+                modifier = Modifier.offset(px(760), px(g.energyTop)),
             )
             if (hasFuel) {
                 val litres = LayersModel.litres(data.fuelPercent, tankL, tankCurve)
@@ -217,10 +242,10 @@ fun LayersHome(
                             )
                         },
                     ),
-                    modifier = Modifier.offset(px(1290), px(74)),
+                    modifier = Modifier.offset(px(1290), px(g.energyTop)),
                 )
             }
-            ClimateBlock(data, Modifier.align(Alignment.TopEnd).padding(top = px(70), end = px(80)))
+            ClimateBlock(data, Modifier.align(Alignment.TopEnd).padding(top = px(g.climateTop), end = px(80)))
             // fork: the one source picks the car's own fids (Leopard 5: frame 0x4DA)
             val temps = MotorTempsView(motorTemps.motorFront, motorTemps.inverterFront, motorTemps.motorRear, motorTemps.inverterRear)
             EnginesBlock(
@@ -229,7 +254,8 @@ fun LayersHome(
                 frontRpm = denoiseMotorRpm(live?.motorRpmFront),
                 rearRpm = denoiseMotorRpm(live?.motorRpmRear),
                 temps = temps,
-                modifier = Modifier.offset(px(1980), px(360 + extra * .4f)).width(px(500)),
+                modifier = Modifier.offset(px(1980), px(g.enginesTop + extra * .4f)).width(px(500)),
+                dense = g.dense,
             )
         }
     }
@@ -357,13 +383,14 @@ private fun EnginesBlock(
     rearRpm: Int?,
     temps: MotorTempsView,
     modifier: Modifier,
+    dense: Boolean = false,
 ) {
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(px(28))) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(px(if (dense) 14 else 28))) {
         Text(stringResource(R.string.fork_layers_engines).uppercase(), style = st(22f, 600, Label, spacing = 4.4f))
         if (engineRpm != null) {
             EngineRow(
                 stringResource(R.string.fork_layers_ice), engineRpm, ENGINE_MAX_RPM, Amber,
-                listOf(stringResource(R.string.fork_layers_coolant, coolant.deg())),
+                listOf(stringResource(R.string.fork_layers_coolant, coolant.deg())), dense,
             )
         }
         EngineRow(
@@ -372,6 +399,7 @@ private fun EnginesBlock(
                 stringResource(R.string.fork_layers_motor, temps.motorFront.deg()),
                 stringResource(R.string.fork_layers_inverter, temps.invFront.deg()),
             ),
+            dense,
         )
         EngineRow(
             stringResource(R.string.fork_layers_rear), rearRpm, MOTOR_MAX_RPM, TealBar,
@@ -379,16 +407,18 @@ private fun EnginesBlock(
                 stringResource(R.string.fork_layers_motor, temps.motorRear.deg()),
                 stringResource(R.string.fork_layers_inverter, temps.invRear.deg()),
             ),
+            dense,
         )
     }
 }
 
 @Composable
-private fun EngineRow(name: String, rpm: Int?, max: Int, color: Color, temps: List<String>) {
+@Suppress("LongParameterList") // one row: its name, revs, scale, colour, temperatures and density
+private fun EngineRow(name: String, rpm: Int?, max: Int, color: Color, temps: List<String>, dense: Boolean = false) {
     Column {
         Text(name.uppercase(), style = st(21f, 600, Label, spacing = 3.6f))
-        Row(Modifier.padding(top = px(6))) {
-            Text(LayersModel.rpm(rpm), maxLines = 1, style = st(60f, 300, Ink), modifier = Modifier.alignByBaseline())
+        Row(Modifier.padding(top = px(if (dense) 2 else 6))) {
+            Text(LayersModel.rpm(rpm), maxLines = 1, style = st(if (dense) 46f else 60f, 300, Ink), modifier = Modifier.alignByBaseline())
             Text(
                 stringResource(R.string.fork_layers_rpm), style = st(24f, 500, Label),
                 modifier = Modifier.padding(start = px(10)).alignByBaseline(),
@@ -397,13 +427,13 @@ private fun EngineRow(name: String, rpm: Int?, max: Int, color: Color, temps: Li
         val share = LayersModel.share(rpm, max)
         Box(
             // larger and brighter than at first (owner, 2026-11-30)
-            Modifier.padding(top = px(12)).fillMaxWidth().height(px(11))
+            Modifier.padding(top = px(if (dense) 6 else 12)).fillMaxWidth().height(px(if (dense) 9 else 11))
                 .background(Ink.copy(alpha = .16f), RoundedCornerShape(px(6))),
         ) {
             Box(Modifier.fillMaxHeight().fillMaxWidth(share).background(lerp(color, Color.White, .18f), RoundedCornerShape(px(6))))
         }
-        Row(Modifier.padding(top = px(12)), horizontalArrangement = Arrangement.spacedBy(px(22))) {
-            temps.forEach { Text(it, style = st(24f, 500, Soft)) }
+        Row(Modifier.padding(top = px(if (dense) 6 else 12)), horizontalArrangement = Arrangement.spacedBy(px(22))) {
+            temps.forEach { Text(it, style = st(if (dense) 22f else 24f, 500, Soft)) }
         }
     }
 }

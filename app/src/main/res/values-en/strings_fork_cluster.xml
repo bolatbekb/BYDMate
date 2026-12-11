@@ -19,4 +19,5 @@
     <string name="bricks_cluster_today">today %1$s…%2$s</string>
     <string name="bricks_cluster_feels">feels %1$s</string>
     <string name="bricks_cluster_fixed_parts">The tile\'s parts are part of its design: they cannot be switched on or off.</string>
+    <string name="bricks_title_two_energies">Two energies</string>
 </resources>

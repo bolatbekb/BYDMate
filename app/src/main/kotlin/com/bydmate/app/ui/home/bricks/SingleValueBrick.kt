@@ -29,7 +29,7 @@ import androidx.compose.ui.unit.sp
 import com.bydmate.app.R
 import com.bydmate.app.fork.bricks.BricksHomeSettings
 import com.bydmate.app.ui.home.common.K
-import com.bydmate.app.ui.home.graphite.FitText
+import com.bydmate.app.ui.graphite.FitText
 import com.bydmate.app.ui.theme.SkinState
 import com.bydmate.bricks.BrickInstance
 import com.bydmate.bricks.BrickSize

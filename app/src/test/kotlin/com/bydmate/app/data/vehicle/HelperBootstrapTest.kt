@@ -33,6 +33,8 @@ class HelperBootstrapTest {
     @Before
     fun reset() {
         prefs().edit().clear().apply()
+        // fork: the running helper was spawned for this install (the reinstall respawn has its own tests below)
+        com.bydmate.app.fork.helper.HelperReinstall.markSpawned(ctx(), prefs())
         // The broadcast holder is a process-wide object; a leftover binder or reject reason
         // from another test would make the recorded holder state non-deterministic.
         HelperBinderHolder.clear()
@@ -131,6 +133,22 @@ class HelperBootstrapTest {
         assertTrue(boot.ensureRunning())
         assertEquals("reuse must not kill", 0, adb.killCalls)
         assertEquals("reuse must not respawn", 0, adb.spawnCalls)
+    }
+
+    // fork: a reinstall with the same versionCode (car 2026-12-10) respawns the helper once
+    @Test
+    fun `same version but reinstalled since the spawn respawns once, then reuses`() = runTest {
+        prefs().edit().putLong(KEY, baselineVersion()).putLong("fork_helper_install_time", 1L).apply()
+        val adb = FakeAdb()
+        adb.processAlive = true
+        val helper = FakeHelper(alive = true, version = baselineVersion())
+        val boot = HelperBootstrap(adb, helper, ctx())
+
+        boot.ensureRunning()
+        assertEquals("the old helper is killed once", 1, adb.killCalls)
+        assertEquals("and spawned again", 1, adb.spawnCalls)
+        boot.ensureRunning()
+        assertEquals("the next call reuses it", 1, adb.spawnCalls)
     }
 
     @Test

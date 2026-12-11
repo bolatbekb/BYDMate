@@ -44,16 +44,19 @@ class SizesTest {
         assertEquals(S, BrickSize.entries[4]); assertEquals(C4x2, BrickSize.entries[5]); assertEquals(C3x3, BrickSize.entries[6])
     }
     @Test fun wholePageIsTheTwelfthAndNotCommon() {
-        assertEquals(BrickSize.C12x6, BrickSize.entries.last())
+        assertEquals(listOf(BrickSize.C12x6, BrickSize.C6x6), BrickSize.entries.takeLast(2))
         assertEquals(12 to 6, BrickSize.C12x6.w to BrickSize.C12x6.h)
         assertEquals("12×6", BrickSize.C12x6.label)
-        assertEquals(BrickSize.entries - BrickSize.C12x6, BrickSize.COMMON)
+        assertEquals(BrickSize.entries - BrickSize.C12x6 - BrickSize.C6x6, BrickSize.COMMON)
         assertEquals(SizeShape.BOX, BrickSize.C12x6.shape)
         assertEquals(BrickSize.C12x6, sizeOf(CellRect(0, 0, 12, 6)))
         // never offered by a snap unless the type allows it
         assertTrue(BrickSize.C12x6 !in snapOrder(12, 6))
         assertEquals(BrickSize.C12x6, snapOrder(12, 6, listOf(BrickSize.C12x6)).single())
         assertEquals(BrickSize.COMMON, allowedSizes("noSuchType"))
+        // half the page: only the navigator's map takes it
+        assertTrue(BrickSize.C6x6 !in snapOrder(6, 6))
+        assertEquals(BrickSize.C6x6, snapOrder(6, 6, listOf(BrickSize.C6x6)).single())
     }
     @Test fun sizePlanC4x2() = assertEquals(SizePlan(3, 1, false), sizePlan(C4x2, true).also { assertEquals(it, sizePlan(C4x2, false)) })
     @Test fun withSizeKeepsCorner() = assertEquals(CellRect(6, 2, 3, 2), CellRect(6, 2, 6, 4).withSize(S))

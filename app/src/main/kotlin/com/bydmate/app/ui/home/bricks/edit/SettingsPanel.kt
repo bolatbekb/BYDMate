@@ -20,6 +20,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckBox
+import androidx.compose.material.icons.filled.CheckBoxOutlineBlank
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -59,9 +62,13 @@ import com.bydmate.bricks.BrickSize
 import com.bydmate.bricks.BrickTypeSpec
 import com.bydmate.bricks.BrickTypes
 import com.bydmate.bricks.MetricValue
+import com.bydmate.bricks.NavMap
 import com.bydmate.bricks.Metrics
 import com.bydmate.bricks.SettingsOps
 import com.bydmate.bricks.sizeOf
+
+/** The brick types that draw no caption, so their panel has no caption field. */
+private val NO_CAPTION = setOf(BrickTypes.CLOCK, BrickTypes.WEATHER, BrickTypes.CLUSTER, BrickTypes.TWO_ENERGIES, BrickTypes.GRAPHITE, BrickTypes.NAV_MAP)
 
 /** The settings panel takes 5/12 of the grid's width, never less than this (ruling 18). */
 internal val SETTINGS_MIN_W = 360.dp
@@ -107,28 +114,35 @@ internal fun SettingsPanel(
         colors = CardDefaults.cardColors(containerColor = p.cardSurface, contentColor = p.textPrimary),
     ) {
         Column(Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 16.dp)) {
-            LazyColumn(Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                item(key = "preview") { SettingsPreview(instance, values, deps, cell, gap) }
-                // The clock, the weather and the cluster draw no caption, so they have no caption field.
-                if (instance.typeId != BrickTypes.CLOCK && instance.typeId != BrickTypes.WEATHER &&
-                    instance.typeId != BrickTypes.CLUSTER
-                ) {
-                    item(key = "title") { TitleField(instance, onChange) }
-                }
-                // The dial faces: only the tacho bricks offer more than one design (ruling: owner wants variants).
-                if (spec != null && spec.designs.size > 1) {
-                    item(key = "design") { DesignField(instance, spec, onDesign) }
-                }
-                when {
-                    // a custom brick whose parts are its design (the cluster): nothing to switch, only why
-                    spec?.fixedParts == true -> item(key = "fixed") { RowNote(stringResource(R.string.bricks_cluster_fixed_parts)) }
-                    instance.typeId == BrickTypes.SINGLE -> singleMetricItems(instance, isPhev, cellDiag, size, onChange)
-                    instance.typeId == BrickTypes.BUTTONS -> buttonsItems(instance, deps, size, onChange)
-                    instance.typeId == BrickTypes.CLOCK -> clockItems(instance, onChange)
-                    instance.typeId == BrickTypes.WEATHER -> weatherItems(instance, onChange)
-                    instance.typeId == BrickTypes.PHOTOS -> photoItems(instance, others, onChange)
-                    spec != null && spec.metrics.isNotEmpty() ->
-                        groupMetricItems(instance, spec, isPhev, cellDiag, size, onChange)
+            BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
+                // the preview's room: at most a share of the panel's height, so the brick's settings show under it
+                val previewMaxH = maxHeight * PREVIEW_MAX_SHARE
+                LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    item(key = "preview") { SettingsPreview(instance, values, deps, cell, gap, previewMaxH) }
+                    // The clock, the weather, the cluster, «Две энергии», «Graphite» and the navigator's map draw no caption, so they have no caption field.
+                    if (instance.typeId !in NO_CAPTION) {
+                        item(key = "title") { TitleField(instance, onChange) }
+                    }
+                    // The dial faces: only the tacho bricks offer more than one design (ruling: owner wants variants).
+                    if (spec != null && spec.designs.size > 1) {
+                        item(key = "design") { DesignField(instance, spec, onDesign) }
+                    }
+                    when {
+                        // a custom brick whose parts are its design (the cluster): nothing to switch, only why
+                        spec?.fixedParts == true -> item(key = "fixed") { RowNote(stringResource(R.string.bricks_cluster_fixed_parts)) }
+                        instance.typeId == BrickTypes.SINGLE -> singleMetricItems(instance, isPhev, cellDiag, size, onChange)
+                        instance.typeId == BrickTypes.BUTTONS -> buttonsItems(instance, deps, size, onChange)
+                        instance.typeId == BrickTypes.CLOCK -> clockItems(instance, onChange)
+                        instance.typeId == BrickTypes.WEATHER -> weatherItems(instance, onChange)
+                        instance.typeId == BrickTypes.PHOTOS -> photoItems(instance, others, onChange)
+                        instance.typeId == BrickTypes.GRAPHITE -> graphiteTileItems(instance, onChange)
+                        instance.typeId == BrickTypes.NAV_MAP -> {
+                            item(key = "navAlways") { NavMapSwitchRow(instance, NavMap.KEY_ALWAYS, R.string.navtile_always_title, R.string.navtile_always_desc, onChange) }
+                            item(key = "navAuto") { NavMapSwitchRow(instance, NavMap.KEY_AUTO, R.string.navtile_auto_title, R.string.navtile_auto_desc, onChange) }
+                        }
+                        spec != null && spec.metrics.isNotEmpty() ->
+                            groupMetricItems(instance, spec, isPhev, cellDiag, size, onChange)
+                    }
                 }
             }
             Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.End) {
@@ -139,20 +153,22 @@ internal fun SettingsPanel(
 }
 
 /**
- * The brick drawn at its real size on the grid, scaled down to the panel's width (never up), with
+ * The brick drawn at its real size on the grid, scaled down to fit the panel's width and [maxH] (never up), with
  * a cover that takes the taps of its own keys (player, buttons).
  */
 @Composable
+@Suppress("LongParameterList") // the brick, what it draws with, the grid's cell, the room
 private fun SettingsPreview(
     instance: BrickInstance,
     values: () -> Map<String, MetricValue?>,
     deps: BrickDeps,
     cell: CellSize,
     gap: Dp,
+    maxH: Dp,
 ) {
     val box = brickBounds(instance.rect, cell, gap.value)
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val scale = if (box.w <= 0f) 1f else minOf(1f, maxWidth.value / box.w)
+        val scale = previewScale(box.w, box.h, maxWidth.value, maxH.value)
         Box(Modifier.fillMaxWidth().height((box.h * scale).dp), contentAlignment = Alignment.Center) {
             Box(
                 Modifier.requiredSize(box.w.dp, box.h.dp).graphicsLayer {
@@ -307,5 +323,21 @@ internal fun RowKey(
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Icon(icon, contentDescription = label, tint = color, modifier = Modifier.size(24.dp))
         }
+    }
+}
+
+/** A switch of the navigator's map (`extra[key]` = «1», off by default): «Всегда забирать», «Запускать навигатор сам». */
+@Composable
+private fun NavMapSwitchRow(instance: BrickInstance, key: String, title: Int, desc: Int, onChange: (BrickSettings) -> Unit) {
+    val s = instance.settings
+    val on = s.extra[key] == "1"
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            RowKey(if (on) Icons.Filled.CheckBox else Icons.Filled.CheckBoxOutlineBlank, stringResource(title), on = on) {
+                onChange(s.copy(extra = if (on) s.extra - key else s.extra + (key to "1")))
+            }
+            RowLabel(stringResource(title), Modifier.weight(1f))
+        }
+        RowNote(stringResource(desc))
     }
 }

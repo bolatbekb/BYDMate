@@ -48,16 +48,15 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.bydmate.app.ui.home.common.px
-import com.bydmate.app.ui.home.graphite.GrPalette
-import com.bydmate.app.ui.home.graphite.GraphiteLookState
-import com.bydmate.app.ui.home.graphite.LocalGr
-import com.bydmate.app.ui.home.graphite.LocalGrLook
-import com.bydmate.app.ui.home.graphite.MENU_CARD_PADDING
-import com.bydmate.app.ui.home.graphite.MENU_CARD_RADIUS
-import com.bydmate.app.ui.home.graphite.MenuKeyFace
-import com.bydmate.app.ui.home.graphite.drawMenuDivider
-import com.bydmate.app.ui.home.graphite.grCard
-import com.bydmate.app.ui.home.graphite.menuDividerBrush
+import com.bydmate.app.ui.graphite.GrPalette
+import com.bydmate.app.ui.graphite.LocalGr
+import com.bydmate.app.ui.graphite.LocalGrLook
+import com.bydmate.app.ui.graphite.MENU_CARD_PADDING
+import com.bydmate.app.ui.graphite.MENU_CARD_RADIUS
+import com.bydmate.app.ui.graphite.MenuKeyFace
+import com.bydmate.app.ui.graphite.drawMenuDivider
+import com.bydmate.app.ui.graphite.grCard
+import com.bydmate.app.ui.graphite.menuDividerBrush
 import com.bydmate.app.ui.theme.SkinState
 import androidx.compose.material3.NavigationBar as M3NavigationBar
 import androidx.compose.material3.NavigationBarItem as M3NavigationBarItem
@@ -65,7 +64,7 @@ import androidx.compose.material3.NavigationBarItem as M3NavigationBarItem
 // fork: drop-ins for the M3 NavigationBar and NavigationBarItem (same names, parameters and
 // defaults as M3 1.3.1). MATERIAL passes every argument straight to M3.
 // - GRAPHITE is the Graphite home's menu, drawn with its code (home/graphite/GraphiteMenu.kt) in
-//   the live look (GraphiteLookState). The bar keeps the caller's height and colour; inside it
+//   the live look (AppLook). The bar keeps the caller's height and colour; inside it
 //   sits the home's menu card, and each key is the home's MenuKeyFace with the caller's icon and
 //   label in one row, lit (the raised pill and the glowing bar) when selected or pressed. The dock
 //   draws the home's fading dividers between the keys, none beside a lit one.
@@ -291,7 +290,7 @@ private fun Modifier.indicator(look: NavLook): Modifier = drawWithCache {
  */
 @Composable
 private fun Modifier.graphiteSkinDock(background: Color, insets: WindowInsets, dock: NavDock): Modifier {
-    val p = GraphiteLookState.scheme.palette
+    val p = SkinState.grPalette
     val dividers = remember(p, dock) { Modifier.dockDividers(p, dock) }
     return this
         .background(background)

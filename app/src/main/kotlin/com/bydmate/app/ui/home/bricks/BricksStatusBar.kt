@@ -42,13 +42,13 @@ import com.bydmate.app.fork.bricks.statusModes
 import com.bydmate.app.service.TrackingService
 import com.bydmate.app.ui.home.common.fs
 import com.bydmate.app.ui.home.common.px
-import com.bydmate.app.ui.home.graphite.AlertsBadge
-import com.bydmate.app.ui.home.graphite.Chip
-import com.bydmate.app.ui.home.graphite.GrIcon
-import com.bydmate.app.ui.home.graphite.LocalGr
-import com.bydmate.app.ui.home.graphite.grDate
-import com.bydmate.app.ui.home.graphite.grStyle
-import com.bydmate.app.ui.home.graphite.rememberGrLang
+import com.bydmate.app.ui.graphite.AlertsBadge
+import com.bydmate.app.ui.graphite.Chip
+import com.bydmate.app.ui.graphite.GrIcon
+import com.bydmate.app.ui.graphite.LocalGr
+import com.bydmate.app.ui.graphite.grDate
+import com.bydmate.app.ui.graphite.grStyle
+import com.bydmate.app.ui.graphite.rememberGrLang
 import com.bydmate.app.ui.theme.SkinState
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -70,7 +70,7 @@ internal val STATUS_HEIGHT = px(68)
  *
  * Right after the date a badge counts the active problem alerts, coloured by the worst severity; it taps
  * through to Settings › «Предупреждения», and is hidden entirely while nothing needs attention. It is the
- * shared [com.bydmate.app.ui.home.graphite.AlertsBadge], the same badge the Graphite top bar shows.
+ * shared [com.bydmate.app.ui.graphite.AlertsBadge], the same badge the Graphite top bar shows.
  */
 @Composable
 internal fun BricksStatusBar(
@@ -99,6 +99,9 @@ internal fun BricksStatusBar(
             shown.everyday?.let { ModeChip(it.name, everydayIcon(it), graphite) }
             shown.terrain?.let { ModeChip(stringResource(terrainName(it)), terrainIcon(it), graphite) }
         }
+        // the far right: the car link, «Онлайн» / «Нет связи» (owner 2026-12-09, as on the classic home)
+        Spacer(Modifier.weight(1f))
+        OnlineChip(graphite)
     }
 }
 

@@ -25,6 +25,6 @@ data class ClockShow(val date: Boolean, val sun: Boolean, val secondHand: Boolea
 fun clockShow(size: BrickSize): ClockShow = when (size) {
     BrickSize.C1x1 -> ClockShow(date = false, sun = false, secondHand = false)
     BrickSize.C2x1, BrickSize.C3x1, BrickSize.C5x1 -> ClockShow(date = true, sun = false, secondHand = false)
-    BrickSize.S, BrickSize.C4x2, BrickSize.C3x3, BrickSize.M, BrickSize.C3x4, BrickSize.C4x4, BrickSize.L, BrickSize.C12x6 ->
+    BrickSize.S, BrickSize.C4x2, BrickSize.C3x3, BrickSize.M, BrickSize.C3x4, BrickSize.C4x4, BrickSize.L, BrickSize.C12x6, BrickSize.C6x6 ->
         ClockShow(date = true, sun = true, secondHand = true)
 }

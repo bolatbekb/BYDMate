@@ -377,6 +377,7 @@
     <string name="bricks_template_saved">Plantilla guardada</string>
     <string name="bricks_catalog_standard">Estándar</string>
     <string name="bricks_catalog_custom">Personalizados</string>
+    <string name="bricks_catalog_full_page">Página completa</string>
     <string name="bricks_catalog_needs_empty_page">Necesita una página vacía: la ocupa entera</string>
     <string name="bricks_catalog_custom_empty">Aún no hay bloques personalizados</string>
     <string name="bricks_label_bat_toFull">Cabe en la batería</string>

@@ -19,4 +19,5 @@
     <string name="bricks_cluster_today">сёння %1$s…%2$s</string>
     <string name="bricks_cluster_feels">адчув. %1$s</string>
     <string name="bricks_cluster_fixed_parts">Склад пліткі зададзены яе афармленнем: элементы не ўключаюцца і не выключаюцца.</string>
+    <string name="bricks_title_two_energies">Дзве энергіі</string>
 </resources>

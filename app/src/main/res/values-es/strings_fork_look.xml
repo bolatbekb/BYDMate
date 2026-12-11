@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fork: «Оформление» — the type and card look for any colour scheme (owner 2026-12-09) -->
+<resources>
+    <string name="fork_look_title">Acabado</string>
+    <string name="fork_look_font_skin">Del esquema</string>
+    <string name="fork_look_material_desc">Superficie de las tarjetas para cualquier esquema de colores: el material, el relieve y los bordes 2.5D se ponen sobre sus propias tarjetas</string>
+</resources>

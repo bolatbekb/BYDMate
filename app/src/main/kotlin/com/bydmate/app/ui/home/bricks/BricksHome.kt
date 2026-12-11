@@ -2,6 +2,7 @@ package com.bydmate.app.ui.home.bricks
 
 import android.content.Context
 import android.content.Intent
+import androidx.activity.compose.ReportDrawnWhen
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
@@ -45,6 +46,10 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.compose.ui.res.stringResource
 import com.bydmate.app.R
+import com.bydmate.app.fork.navtile.NavTileSession
+import com.bydmate.app.ui.home.bricks.custom.navmap.LocalBrickPageActive
+import com.bydmate.app.ui.home.bricks.custom.navmap.LocalNavMapLiveId
+import com.bydmate.bricks.NavMap
 import com.bydmate.app.service.TrackingService
 import com.bydmate.app.ui.home.bricks.edit.BricksHint
 import com.bydmate.app.ui.home.bricks.edit.CatalogSheet
@@ -80,6 +85,7 @@ import com.bydmate.app.fork.bricks.brickValuesFlow
 import com.bydmate.app.fork.bricks.data.BrickExtraSources
 import com.bydmate.app.fork.bricks.data.bricksData
 import com.bydmate.app.fork.bricks.data.bricksExtraSources
+import com.bydmate.app.fork.bricks.BrickWarm
 import com.bydmate.app.fork.bricks.data.bricksCellDiag
 import com.bydmate.app.fork.bricks.data.bricksCellDiagNow
 import com.bydmate.app.fork.bricks.data.bricksPsi
@@ -94,8 +100,9 @@ import com.bydmate.app.ui.dashboard.DashboardUiState
 import com.bydmate.app.ui.home.MusicControls
 import com.bydmate.app.ui.home.NowPlaying
 import com.bydmate.app.ui.home.RetroTab
-import com.bydmate.app.ui.home.graphite.LocalGr
-import com.bydmate.app.ui.home.graphite.LocalGrLook
+import com.bydmate.app.ui.graphite.LocalGr
+import com.bydmate.app.ui.graphite.LocalGrLook
+import com.bydmate.app.ui.skin.CardStyle
 import com.bydmate.app.ui.skin.graphiteLookFor
 import com.bydmate.app.ui.skin.graphitePaletteFor
 import com.bydmate.app.ui.theme.SkinState
@@ -250,6 +257,10 @@ fun BricksHome(
     val appContext = context.applicationContext
     LaunchedEffect(Unit) { withContext(Dispatchers.IO) { WeatherRuntime.ensureLoaded(appContext) } }
     val showWeather = remember(saved, editLayout) { hasWeatherBrick(saved) || editLayout?.let(::hasWeatherBrick) == true }
+    // The navigator's map: the saved layout tells the session whether a map tile is there (and its settings), and only
+    // its first copy is live. BYDMate's windows are watched by the session itself (from the app's start).
+    LaunchedEffect(saved) { NavTileSession.onLayout(appContext, saved) }
+    val navMapLive = remember(saved) { NavMap.liveBrickId(saved) }
     val lifecycle = lifecycleOwner.lifecycle
     LaunchedEffect(showWeather, lifecycle) {
         if (showWeather) lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { WeatherRuntime.run(appContext) }
@@ -288,23 +299,27 @@ fun BricksHome(
         }
     }
     val shown = rememberPageValues(state, pager, pages, isPhev, cellDiag, sources)
+    // «Fully drawn» in the system log once the page has its values: the open lag, measurable (am start -W).
+    ReportDrawnWhen { shown.value.page >= 0 }
     val deps by rememberUpdatedState(
         remember(music, controls, tabs, onTab, context) {
             BrickDeps(music, controls, tabs, onTab, appLauncher(context))
         },
     )
 
-    // The skin, read here once for every brick: its fonts and corners, and for «Graphite» the Graphite
-    // home's palette and card look (material, relief, 2.5D edges), live, as the skinned parts provide them.
+    // The skin, read here once for every brick: its fonts and corners, and where its cards are Graphite cards (a Graphite
+    // scheme, or any scheme with a material, relief or 2.5D edges — owner 2026-12-09) the scheme's Graphite palette and
+    // the card look, live, as the skinned parts provide them.
     val skin = SkinState.current
-    val brickSkin = remember(skin.kit, skin.isGraphite) { brickSkin(skin.kit, skin.isGraphite) }
+    val graphiteCards = skin.kit.controls.card == CardStyle.GRAPHITE
+    val brickSkin = remember(skin.kit, graphiteCards) { brickSkin(skin.kit, graphiteCards) }
     CompositionLocalProvider(
         LocalBricksPhev provides isPhev,
         LocalBricksCellDiag provides cellDiag,
         LocalBricksPsi provides psi,
         LocalBrickSkin provides brickSkin,
-        LocalGr provides graphitePaletteFor(skin.isGraphite),
-        LocalGrLook provides graphiteLookFor(skin.isGraphite),
+        LocalGr provides graphitePaletteFor(graphiteCards),
+        LocalGrLook provides graphiteLookFor(graphiteCards),
     ) {
         // A long press anywhere, over the player's and the buttons' own taps, opens the editor when parked.
         Box(Modifier.fillMaxSize().longPressAnywhere(session == null, onLongPress)) {
@@ -327,7 +342,7 @@ fun BricksHome(
                         )
                     }
                 } else if (statusShown()) {
-                    BricksStatusBar(skin.isGraphite, Modifier.padding(horizontal = GAP / 2), brickData.alertsStatus)
+                    BricksStatusBar(graphiteCards, Modifier.padding(horizontal = GAP / 2), brickData.alertsStatus)
                 }
                 // A composed page is not recomposed when only the captures of the page lambda change, so the
                 // pages read what changes from state ([shownLayout], [session], [shown], [deps]); the pager
@@ -354,7 +369,12 @@ fun BricksHome(
                                 )
                             } else {
                                 val bricks = remember(page, isPhev) { visibleBricks(page, isPhev) }
-                                BrickGrid(bricks, values, deps)
+                                CompositionLocalProvider(
+                                    LocalBrickPageActive provides (pager.settledPage == index && session == null),
+                                    LocalNavMapLiveId provides navMapLive,
+                                ) {
+                                    BrickGrid(bricks, values, deps)
+                                }
                             }
                         }
                         val panelSession = session
@@ -532,23 +552,32 @@ private fun rememberPageValues(
     cellDiag: Boolean,
     sources: BrickExtraSources,
 ): State<PageValues> {
-    val out = remember { mutableStateOf(PageValues(-1, emptyMap())) }
+    // What the page showed last in this process (BrickWarm), so a new screen opens with values, not «—».
+    val out = remember {
+        mutableStateOf(warmPage(pager.currentPage.coerceIn(0, pages.lastIndex)) ?: PageValues(-1, emptyMap()))
+    }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(state, pager, pages, isPhev, cellDiag, sources, lifecycle) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             snapshotFlow { pager.currentPage.coerceIn(0, pages.lastIndex) }
                 .distinctUntilChanged()
                 .collectLatest { page ->
-                    if (out.value.page != page) out.value = PageValues(page, emptyMap())
+                    if (out.value.page != page) out.value = warmPage(page) ?: PageValues(page, emptyMap())
                     brickValuesFlow(
                         state, pageKeys(pages[page], isPhev, cellDiag), sources,
                         extraKeys = pageExtraKeys(pages[page], isPhev, cellDiag),
-                    ).collect { out.value = PageValues(page, it) }
+                    ).collect {
+                        out.value = PageValues(page, it)
+                        BrickWarm.keepPage(page, it)
+                    }
                 }
         }
     }
     return out
 }
+
+/** Page [page] with its last values in this process; null: none yet. */
+private fun warmPage(page: Int): PageValues? = BrickWarm.page(page)?.let { PageValues(page, it) }
 
 /** The bricks of one page, each placed on its cells of the grid. */
 @Composable

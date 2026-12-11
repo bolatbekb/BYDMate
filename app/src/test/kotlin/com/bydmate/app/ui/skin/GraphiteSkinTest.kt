@@ -9,14 +9,15 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
-import com.bydmate.app.ui.home.graphite.GrDiLink
-import com.bydmate.app.ui.home.graphite.GrFont
-import com.bydmate.app.ui.home.graphite.GrScheme
-import com.bydmate.app.ui.home.graphite.GraphiteLookState
-import com.bydmate.app.ui.home.graphite.highlight
+import com.bydmate.app.ui.graphite.GrDiLink
+import com.bydmate.app.ui.graphite.GrFont
+import com.bydmate.app.ui.graphite.GrScheme
+import com.bydmate.app.ui.graphite.highlight
 import com.bydmate.app.ui.theme.SkinPalette
 import com.bydmate.app.ui.theme.SkinState
 import com.bydmate.app.ui.theme.Skins
+import com.bydmate.app.ui.graphite.GrMaterial
+import com.bydmate.app.ui.theme.SchemeMove
 import io.mockk.mockk
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -30,8 +31,8 @@ class GraphiteSkinTest {
 
     @After fun resetSingletons() {
         SkinState.select(ctx, Skins.CLASSIC)
-        GraphiteLookState.selectScheme(ctx, GrScheme.DARK)
-        GraphiteLookState.selectFont(ctx, GrFont.INTER)
+        AppLook.selectFont(ctx, GrFont.SKIN)
+        AppLook.selectMaterial(ctx, GrMaterial.NONE)
     }
 
     private fun SkinPalette.all() = listOf(
@@ -105,42 +106,64 @@ class GraphiteSkinTest {
         assertEquals(graphiteKit(GrFont.INTER).copy(fonts = k.fonts), k)
     }
 
-    @Test fun graphiteSkinIsListedLast() {
-        assertSame(Skins.CLASSIC, Skins.ALL[0])
-        val g = Skins.ALL.last()
-        assertSame(Skins.GRAPHITE_HOME, g)
-        assertEquals("graphite_home", g.id)
-        assertEquals("Graphite", g.title)
-        assertSame(g, Skins.byId("graphite_home"))
-        assertEquals(1, Skins.ALL.count { it.id == g.id })
+    @Test fun theSixSkinsThenTheEightGraphiteSchemes() {
+        // owner 2026-12-09: the Graphite schemes are app colour schemes like any other, listed last
+        assertEquals(
+            listOf("classic", "cockpit", "graphite", "volt", "telemetry", "oled") + GrScheme.entries.map { graphiteSkinId(it) },
+            Skins.ALL.map { it.id },
+        )
+        assertEquals(GrScheme.entries.map { it.title }, Skins.ALL.drop(6).map { it.title })
+        assertEquals(Skins.ALL.size, Skins.ALL.map { it.id }.toSet().size)
+        assertSame(Skins.CLASSIC, Skins.byId("graphite_home")) // the old single skin is moved by SkinState.init, never read
     }
 
-    @Test fun theSkinFollowsTheGraphiteLookLive() {
-        SkinState.select(ctx, Skins.GRAPHITE_HOME)
+    @Test fun aGraphiteSchemeIsItsOwnPaletteAndKitInTheChosenType() {
         GrScheme.entries.forEach { s ->
-            GraphiteLookState.selectScheme(ctx, s)
+            SkinState.select(ctx, Skins.byId(graphiteSkinId(s)))
             assertEquals(s.name, grToSkinPalette(s.palette), SkinState.palette)
-            assertEquals(s.name, grToSkinPalette(s.palette), SkinState.current.palette)
+            assertSame(s.name, s.palette, SkinState.grPalette)
+            assertEquals(s.name, graphiteKit(GrFont.INTER), SkinState.current.kit) // «По схеме» = Inter
         }
-        GraphiteLookState.selectFont(ctx, GrFont.DILINK)
+        AppLook.selectFont(ctx, GrFont.DILINK)
         assertEquals(graphiteKit(GrFont.DILINK), SkinState.current.kit)
-        GraphiteLookState.selectFont(ctx, GrFont.INTER)
-        assertEquals(graphiteKit(GrFont.INTER), SkinState.current.kit)
-        assertEquals("graphite_home", SkinState.current.id)
-        // another skin ignores the Graphite look
+    }
+
+    @Test fun theLookWorksOnAnyScheme() {
         SkinState.select(ctx, Skins.VOLT)
-        GraphiteLookState.selectScheme(ctx, GrScheme.MOCHA)
-        assertSame(Skins.VOLT, SkinState.current)
+        assertSame("plain look, the scheme's type: the skin as it is", Skins.VOLT, SkinState.current)
+        AppLook.selectFont(ctx, GrFont.DILINK)
+        // only the type: Volt's numeral glow stays (review 2026-12-10)
+        assertEquals(graphiteFonts(GrFont.DILINK).copy(glow = true), SkinState.current.kit.fonts)
+        assertTrue(Skins.VOLT.kit.fonts.glow)
+        assertEquals(Skins.VOLT.kit.controls, SkinState.current.kit.controls)
+        AppLook.selectMaterial(ctx, GrMaterial.GLASS)
+        // the material is a layer over the scheme's own cards (SkinCard), never a different card style
+        assertEquals(Skins.VOLT.kit.controls, SkinState.current.kit.controls)
+        assertSame("built once", SkinState.current, SkinState.current)
         assertSame(Skins.VOLT.palette, SkinState.palette)
     }
 
-    @Test fun isGraphiteIsSetOnceForEveryGraphiteSkin() {
-        assertTrue(Skins.GRAPHITE_HOME.isGraphite)
+    @Test fun everySkinHasAGraphitePalette() {
+        Skins.ALL.filter { !it.isGraphite }.forEach { skin ->
+            val g = skin.grPalette
+            val p = skin.palette
+            assertEquals(skin.id, p.navyDark, g.bg)
+            assertEquals(skin.id, p.cardSurface, g.cardTop)
+            assertEquals(skin.id, p.textPrimary, g.textPrimary)
+            assertEquals(skin.id, p.accentGreen, g.highlight)
+            assertEquals(skin.id, p.accentOrange, g.fuel)
+            listOf(g.bg, g.cardTop, g.cardBottom, g.inset, g.tabActive, g.chip).forEach { assertEquals("${skin.id} surface", 1f, it.alpha) }
+            assertSame(skin.id, g, skin.grPalette)
+        }
+    }
+
+    @Test fun isGraphiteIsSetOnceForEveryGraphiteScheme() {
         GrScheme.entries.forEach { s -> GrFont.entries.forEach { f -> assertTrue("$s $f", graphiteSkin(s, f).isGraphite) } }
-        Skins.ALL.filter { it !== Skins.GRAPHITE_HOME }.forEach { assertFalse(it.id, it.isGraphite) }
-        // a copy keeps it: it follows the id
-        assertTrue(Skins.GRAPHITE_HOME.copy(title = "x").isGraphite)
-        assertFalse(Skins.GRAPHITE_HOME.copy(id = "classic").isGraphite)
+        assertEquals(8, Skins.ALL.count { it.isGraphite })
+        Skins.ALL.take(6).forEach { assertFalse(it.id, it.isGraphite) }
+        // a copy keeps it: it follows the palette
+        val dark = Skins.byId(graphiteSkinId(GrScheme.DARK))
+        assertTrue(dark.copy(title = "x").isGraphite)
     }
 
     @Test fun livePalettesAndKitsAreBuiltOnce() {
@@ -149,10 +172,28 @@ class GraphiteSkinTest {
                 val a = graphiteSkin(s, f)
                 assertSame("$s $f", a, graphiteSkin(s, f))
                 assertSame("$s $f", graphitePalette(s), a.palette)
-                assertEquals("$s $f", "graphite_home", a.id)
+                assertEquals("$s $f", graphiteSkinId(s), a.id)
             }
         }
         assertSame(graphitePalette(GrScheme.HUB), graphitePalette(GrScheme.HUB))
+    }
+
+    @Test fun graphiteUsersMoveToDiLinkInTheDiLinkType() {
+        // owner 2026-12-09: the Graphite home, the «Graphite» brick or the old single skin → DiLink + DiLink type
+        val dilink = SchemeMove(graphiteSkinId(GrScheme.DILINK), dilinkFont = true)
+        assertEquals(dilink, SkinState.schemeMove("classic", "graphite", graphiteBrick = false))
+        assertEquals(dilink, SkinState.schemeMove("volt", "bricks", graphiteBrick = true))
+        assertEquals(dilink, SkinState.schemeMove("graphite_home", "standard", graphiteBrick = false))
+        // their look (material, relief, edges) stays; everyone else's starts plain (review 2026-12-10)
+        assertFalse(SkinState.schemeMove("classic", "graphite", graphiteBrick = false).resetLook)
+        assertEquals(SchemeMove("cockpit", dilinkFont = false, resetLook = true), SkinState.schemeMove("cockpit", "bricks", graphiteBrick = false))
+        assertEquals(SchemeMove(null, dilinkFont = false, resetLook = true), SkinState.schemeMove(null, null, graphiteBrick = false))
+        // «Две энергии» with a scheme chosen for it: that scheme for the app
+        assertEquals(
+            SchemeMove(graphiteSkinId(GrScheme.MOCHA), dilinkFont = false, resetLook = true),
+            SkinState.schemeMove("classic", "layers", graphiteBrick = false, layersScheme = "mocha"),
+        )
+        assertEquals(SchemeMove("classic", dilinkFont = false, resetLook = true), SkinState.schemeMove("classic", "layers", graphiteBrick = false))
     }
 
     @Test fun aCardCornerBecomesTheGraphiteRadius() {

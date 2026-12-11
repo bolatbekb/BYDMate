@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bydmate.app.data.local.dao.TripDao
 import com.bydmate.app.data.repository.SettingsRepository
+import com.bydmate.app.domain.battery.BatteryStateRepository
 import com.bydmate.app.fork.mycar.MyCarSettings
 import com.bydmate.app.fork.range.ConsumptionModel
 import com.bydmate.app.fork.range.RangeCapacity
@@ -17,6 +18,7 @@ import com.bydmate.app.fork.range.RecentConsumption
 import com.bydmate.app.fork.range.RecentConsumptionSource
 import com.bydmate.app.fork.range.parseReservePct
 import com.bydmate.app.fork.range.toConsumption
+import com.bydmate.app.fork.range.usableCapacityKwh
 import com.bydmate.app.service.TrackingService
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
@@ -28,6 +30,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
@@ -60,6 +63,7 @@ class RangeForecastViewModel @Inject constructor(
     settings: SettingsRepository,
     private val myCar: MyCarSettings,
     recentConsumption: RecentConsumptionSource,
+    batteryState: BatteryStateRepository,
 ) : ViewModel() {
 
     /** The «Мой автомобиль» fields as typed (reserve %, tank L). */
@@ -88,6 +92,14 @@ class RangeForecastViewModel @Inject constructor(
         .map { RangeCapacity.resolve(it) }
         .distinctUntilChanged()
 
+    /**
+     * SoH, read once: the EV column stands on the SoH-adjusted usable capacity, as the home's forecast does
+     * (MetricSources.forecast; car 2026-12-10: the table showed 65 km EV where the home and the tiles showed 62).
+     */
+    private val soh: Flow<Double?> = flow { emit(runCatching { batteryState.refresh().sohPercent?.toDouble() }.getOrNull()) }
+
+    private val capacityAndSoh: Flow<Pair<Double?, Double?>> = combine(capacity, soh) { c, h -> c to h }
+
     private val raw = combine(
         tripDao.getByDateRange(
             ZonedDateTime.now(ZoneId.systemDefault()).minusDays(WINDOW_DAYS).toInstant().toEpochMilli(),
@@ -97,13 +109,15 @@ class RangeForecastViewModel @Inject constructor(
     ) { trips, cap -> RangeEstimator.fromTrips(trips.asReversed().map { it.toConsumption() }, cap) } // newest-first → oldest-first
 
     val table: StateFlow<RangeTable?> = combine(
-        raw, inputs.filterNotNull(), live, capacity, recentConsumption.rate,
-    ) { m, i, l, cap, recent ->
+        raw, inputs.filterNotNull(), live, capacityAndSoh, recentConsumption.rate,
+    ) { m, i, l, capSoh, recent ->
+        val (cap, sohPct) = capSoh
         val tank = i.tankText.replace(',', '.').toDoubleOrNull()?.takeIf { it.isFinite() && it > 0.0 }
         val t: RangeTable? = RangeTable(
-            // the EV column as the home shows it: the setting, else the live reading's capacity
+            // the EV column as the home shows it: the setting, else the live reading's capacity, SoH-adjusted
             RangeCompare.compute(
-                m, l.soc, l.fuelPercent, cap ?: l.capacityKwh, tank, l.evKm, l.fuelKm, parseReservePct(i.reserveText),
+                m, l.soc, l.fuelPercent, usableCapacityKwh(cap ?: l.capacityKwh, sohPct), tank, l.evKm, l.fuelKm,
+                parseReservePct(i.reserveText),
                 recent,
             ),
             m,

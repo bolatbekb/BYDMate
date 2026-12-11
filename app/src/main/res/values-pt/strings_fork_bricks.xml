@@ -377,6 +377,7 @@
     <string name="bricks_template_saved">Modelo salvo</string>
     <string name="bricks_catalog_standard">Padrão</string>
     <string name="bricks_catalog_custom">Personalizados</string>
+    <string name="bricks_catalog_full_page">Página inteira</string>
     <string name="bricks_catalog_needs_empty_page">Precisa de uma página vazia: ocupa-a inteira</string>
     <string name="bricks_catalog_custom_empty">Ainda não há blocos personalizados</string>
     <string name="bricks_label_bat_toFull">Cabe na bateria</string>

@@ -377,6 +377,7 @@
     <string name="bricks_template_saved">Szablon zapisany</string>
     <string name="bricks_catalog_standard">Standardowe</string>
     <string name="bricks_catalog_custom">Własne</string>
+    <string name="bricks_catalog_full_page">Cała strona</string>
     <string name="bricks_catalog_needs_empty_page">Wymaga pustej strony: zajmuje ją całą</string>
     <string name="bricks_catalog_custom_empty">Nie ma jeszcze własnych kafelków</string>
     <string name="bricks_label_bat_toFull">Do pełna baterii</string>

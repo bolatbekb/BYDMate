@@ -7,7 +7,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import com.bydmate.app.R
-import com.bydmate.app.ui.home.graphite.GrRajdhani
+import com.bydmate.app.ui.graphite.GrRajdhani
 
 private val Weights = intArrayOf(300, 400, 500, 600, 700)
 

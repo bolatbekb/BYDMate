@@ -98,4 +98,17 @@ class UpdateApkStoreTest {
     fun `no directory yet is not ready`() {
         assertNull(store().readyApk(currentVersion = "4.5.0.3"))
     }
+
+    @Test
+    fun `has is true only for the finished apk of that exact version`() {
+        val store = store()
+        assertFalse("empty store", store.has("4.5.0.4"))
+
+        store.begin("4.5.0.4").writeBytes(ByteArray(3))
+        assertFalse("a part is not downloaded yet", store.has("4.5.0.4"))
+
+        store.complete("4.5.0.4")
+        assertTrue(store.has("4.5.0.4"))
+        assertFalse("another version is not this one", store.has("4.5.0.5"))
+    }
 }

@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- fork-local strings of the Graphite home and its Settings block (short words, units,
-     numbers and dates are in ui/home/graphite/GraphiteLocale.kt). -->
+     numbers and dates are in ui/graphite/GraphiteLocale.kt). -->
 <resources>
-    <string name="home_gr_offline">无连接</string>
     <string name="home_gr_range_title">总续航</string>
     <string name="home_gr_range_car">车机 %1$s 公里</string>
     <string name="home_gr_odometer">总里程 %1$s</string>
@@ -25,16 +24,8 @@
     <string name="home_gr_trip_current">当前行程</string>
     <string name="home_gr_trip_last">上次行程</string>
     <string name="home_gr_set_font">字体</string>
-    <string name="home_gr_set_scheme">配色方案</string>
-    <string name="home_gr_set_scheme_desc">Graphite 主屏幕的配色；应用其余部分遵循“应用配色”设置</string>
-    <string name="home_gr_set_scheme_desc_app">Graphite 主屏幕和整个应用的配色：“应用配色”中已选择 Graphite</string>
     <string name="home_gr_set_material">材质</string>
-    <string name="home_gr_set_material_desc">卡片表面的质感</string>
     <string name="home_gr_set_relief">凹凸</string>
     <string name="home_gr_set_edges">2.5D 边缘</string>
     <string name="home_gr_set_edges_desc">卡片边缘的圆润斜面，如同 2.5D 玻璃</string>
-    <string name="home_gr_set_media_left">播放器在左侧</string>
-    <string name="home_gr_set_media_left_desc">交换续航和播放器的位置</string>
-    <string name="home_gr_set_weather">用天气代替照片</string>
-    <string name="home_gr_set_weather_desc">Graphite 主屏幕上用天气代替 Leopard 5 照片（Open-Meteo，每 30 分钟更新）</string>
 </resources>

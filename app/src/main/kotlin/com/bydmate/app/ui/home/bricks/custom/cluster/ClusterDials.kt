@@ -405,7 +405,7 @@ private fun DrawScope.modeMarks(b: DialBox, ink: DialInk, w: DialWords, iceName:
         val x = if (left) nameAt.x - half - r.size.width else nameAt.x + half
         drawText(r, topLeft = Offset(x, base - r.size.height))
     }
-    w.mode?.let { mark(if (it == EnergyMode.EV) EV_MARK else PHEV_MARK, if (it == EnergyMode.EV) ink.p.accentTeal else ink.p.accentOrange, MODE_TEXT, left = false) }
+    w.mode?.let { mark(if (it == EnergyMode.EV) EV_MARK else HEV_MARK, if (it == EnergyMode.EV) ink.p.accentTeal else ink.p.accentOrange, MODE_TEXT, left = false) }
     w.terrain?.let { mark(it, ink.p.accentGreen, TERRAIN_TEXT, left = true) }
 }
 
@@ -521,7 +521,7 @@ private const val MODE_MAX_W = 50f
 
 /** The marks are the same in every language (owner: «EV» / «PHEV»). */
 private const val EV_MARK = "EV"
-private const val PHEV_MARK = "PHEV"
+private const val HEV_MARK = "HEV" // the hybrid mode: «HEV», not «PHEV» (owner 2026-12-10)
 private const val ECHO_ARCS = 6
 private const val ECHO_GROW = 5f
 private const val ECHO_STEP = 14f

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fork: «Оформление» — the type and card look for any colour scheme (owner 2026-12-09) -->
+<resources>
+    <string name="fork_look_title">外观样式</string>
+    <string name="fork_look_font_skin">跟随配色</string>
+    <string name="fork_look_material_desc">适用于任何配色的卡片质感：材质、浮雕和 2.5D 边缘叠加在该配色自己的卡片上</string>
+</resources>

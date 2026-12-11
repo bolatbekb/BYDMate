@@ -174,7 +174,7 @@ class WxLookTest {
 
     @Test fun arrangementBySize() {
         val want = mapOf(
-            BrickSize.C12x6 to WxArrangement.FULL, BrickSize.L to WxArrangement.FULL, BrickSize.C4x4 to WxArrangement.FULL,
+            BrickSize.C12x6 to WxArrangement.FULL, BrickSize.C6x6 to WxArrangement.FULL, BrickSize.L to WxArrangement.FULL, BrickSize.C4x4 to WxArrangement.FULL,
             BrickSize.M to WxArrangement.FULL,
             BrickSize.C3x4 to WxArrangement.TALL_HOURS, BrickSize.C3x3 to WxArrangement.TALL,
             BrickSize.C4x2 to WxArrangement.MAIN_PANEL, BrickSize.S to WxArrangement.COMPACT,

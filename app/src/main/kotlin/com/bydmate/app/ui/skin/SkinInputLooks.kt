@@ -1,8 +1,8 @@
 package com.bydmate.app.ui.skin
 
 import androidx.compose.ui.graphics.Color
-import com.bydmate.app.ui.home.graphite.GrPalette
-import com.bydmate.app.ui.home.graphite.highlight
+import com.bydmate.app.ui.graphite.GrPalette
+import com.bydmate.app.ui.graphite.highlight
 import com.bydmate.app.ui.theme.SkinPalette
 
 // fork: the looks of the buttons and chips per card style that buttonLook and chipLook

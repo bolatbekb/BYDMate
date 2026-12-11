@@ -377,6 +377,7 @@
     <string name="bricks_template_saved">Template saved</string>
     <string name="bricks_catalog_standard">Standard</string>
     <string name="bricks_catalog_custom">Custom</string>
+    <string name="bricks_catalog_full_page">Full page</string>
     <string name="bricks_catalog_needs_empty_page">Needs an empty page: it takes the whole of it</string>
     <string name="bricks_catalog_custom_empty">No custom bricks yet</string>
     <string name="bricks_label_bat_toFull">Battery to full</string>

@@ -2,6 +2,20 @@ package com.bydmate.bricks
 
 data class CatalogEntry(val type: BrickTypeSpec, val size: BrickSize?)
 
+/**
+ * The catalog's tabs: the metric bricks («Стандартные»), the bricks with their own design smaller than a page
+ * («Кастомные»), and those that take the whole page («На всю страницу», owner 2026-12-10).
+ */
+enum class CatalogTab { STANDARD, CUSTOM, FULL_PAGE }
+
+/** The tab of this type: by its sizes, no flag of its own — a new brick that takes only the whole page lands there. */
+val BrickTypeSpec.catalogTab: CatalogTab
+    get() = when {
+        sizes == listOf(BrickSize.C12x6) -> CatalogTab.FULL_PAGE
+        custom -> CatalogTab.CUSTOM
+        else -> CatalogTab.STANDARD
+    }
+
 object Catalog {
     fun types(isPhev: Boolean): List<BrickTypeSpec> =
         BrickTypes.ALL.filter { isPhev || !it.phevOnly }.sortedBy { it.group.ordinal }

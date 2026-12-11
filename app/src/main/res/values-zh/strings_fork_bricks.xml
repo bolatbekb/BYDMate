@@ -377,6 +377,7 @@
     <string name="bricks_template_saved">模板已保存</string>
     <string name="bricks_catalog_standard">标准</string>
     <string name="bricks_catalog_custom">自定义</string>
+    <string name="bricks_catalog_full_page">整页</string>
     <string name="bricks_catalog_needs_empty_page">需要空白页面：它会占满整页</string>
     <string name="bricks_catalog_custom_empty">暂无自定义模块</string>
     <string name="bricks_label_bat_toFull">电池可充入</string>

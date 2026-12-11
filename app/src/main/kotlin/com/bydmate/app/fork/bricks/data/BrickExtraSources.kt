@@ -12,6 +12,7 @@ import com.bydmate.app.fork.metrics.MetricExtras
 import com.bydmate.app.fork.metrics.CellsReading
 import com.bydmate.app.fork.metrics.ChargeLite
 import com.bydmate.app.demo.DemoMode
+import com.bydmate.app.fork.bricks.warmPart
 import com.bydmate.app.fork.cells.data.CellsConfig
 import com.bydmate.app.fork.cells.data.SnapshotSummary
 import com.bydmate.app.fork.fidprobe.FrontierSignal
@@ -214,7 +215,10 @@ internal fun coolantFlow(
     }
 }
 
-/** The live extra sources, from the existing repositories and the one shared honest-range source (Ruling 18). */
+/**
+ * The live extra sources, from the existing repositories and the one shared honest-range source (Ruling 18). Each but
+ * the clock starts warm ([warmPart]): with its last value, so the page never waits for its slowest source.
+ */
 fun bricksExtraSources(context: Context, range: HomeRangeViewModel): BrickExtraSources {
     val ep = entryPoint(context)
     val cost = ep.costCalculator()
@@ -230,22 +234,23 @@ fun bricksExtraSources(context: Context, range: HomeRangeViewModel): BrickExtraS
     val coolantVisible = if (DemoMode.isOn(context)) flowOf(true) else frontier.acceptedFlow(FrontierSignal.COOLANT_C)
     return BrickExtraSources(
         tripRate = tripRateFlow(TrackingService.sessionStartedAt, cost.pricingVersion) { cost.tripRateAt(it) }
-            .flowOn(Dispatchers.IO),
+            .flowOn(Dispatchers.IO).warmPart(ExtraNeed.TARIFF),
         range = combine(
             range.consumption, range.tankL, range.capacityKwh, range.reservePct,
             range.tankCurve,
             ::RangeInputs,
-        ),
+        ).warmPart(ExtraNeed.RANGE),
         cells = combine(cells.config, cellRepo.measurements(1).map { it.firstOrNull() }, ::cellsReading)
-            .retrying("cells", null).flowOn(Dispatchers.IO),
-        dtcCount = combine(dtc.last, dtc.erasedAt, ::dtcCount).retrying("dtc", null).flowOn(Dispatchers.Default),
-        alertCount = alerts.active.map<_, Int?> { it.size }.retrying("alerts", null),
+            .retrying("cells", null).flowOn(Dispatchers.IO).warmPart(ExtraNeed.CELLS),
+        dtcCount = combine(dtc.last, dtc.erasedAt, ::dtcCount).retrying("dtc", null).flowOn(Dispatchers.Default)
+            .warmPart(ExtraNeed.DTC),
+        alertCount = alerts.active.map<_, Int?> { it.size }.retrying("alerts", null).warmPart(ExtraNeed.ALERTS),
         // The window starts at the subscription, so a page shown later looks back from then.
         lastCharge = flow {
             val from = System.currentTimeMillis() - LAST_CHARGE_WINDOW_MS
             emitAll(charges.getChargesByDateRange(from, Long.MAX_VALUE).map(::chargeLite))
-        }.retrying("last charge", null).flowOn(Dispatchers.IO),
-        todayKm = DayMileage.todayKm,
+        }.retrying("last charge", null).flowOn(Dispatchers.IO).warmPart(ExtraNeed.LAST_CHARGE),
+        todayKm = DayMileage.todayKm.warmPart(ExtraNeed.TODAY),
         clock = flow {
             while (true) {
                 emit(System.currentTimeMillis())
@@ -253,16 +258,17 @@ fun bricksExtraSources(context: Context, range: HomeRangeViewModel): BrickExtraS
             }
         },
         coolant = coolantFlow(coolantVisible) { coolant.readC() }
-            .flowOn(Dispatchers.IO),
+            .flowOn(Dispatchers.IO).warmPart(ExtraNeed.COOLANT),
         // Trips since a week before the subscription; each new trip re-reads, the window from that moment.
         fuelWeek = flow {
             emitAll(
                 trips.getTripsByDateRange(System.currentTimeMillis() - FUEL_WEEK_MS, Long.MAX_VALUE)
                     .map { list -> litresPer100(list.map(::tripLite), System.currentTimeMillis()) },
             )
-        }.retrying("fuel week", null).flowOn(Dispatchers.IO),
-        // the one source of motor °C by the chosen car (Leopard 5: polled only while a page shows one)
-        motorTemps = ep.motorTempsSource().temps,
+        }.retrying("fuel week", null).flowOn(Dispatchers.IO).warmPart(ExtraNeed.FUEL_WEEK),
+        // the one source of motor °C by the chosen car (Leopard 5: polled only while a page shows one); it restarts
+        // empty (NONE) after 5 s unwatched, so a reopened page keeps the last reading until the first poll answers
+        motorTemps = ep.motorTempsSource().temps.warmPart(ExtraNeed.MOTOR_TEMPS, pending = { it == MotorTemps.NONE }),
     )
 }
 

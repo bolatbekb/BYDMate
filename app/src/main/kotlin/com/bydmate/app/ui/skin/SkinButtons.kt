@@ -24,8 +24,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isSpecified
-import com.bydmate.app.ui.home.graphite.GraphiteLookState
-import com.bydmate.app.ui.home.graphite.LocalGrLook
+import com.bydmate.app.ui.graphite.LocalGrLook
 import com.bydmate.app.ui.theme.SkinState
 import kotlin.math.roundToInt
 import androidx.compose.material3.Button as M3Button
@@ -70,7 +69,7 @@ fun Button(
         M3Button(
             onClick = onClick,
             modifier = when {
-                look.pill -> modifier.skinPill(touch, fill, GraphiteLookState.scheme.palette.tabActiveEdge, face)
+                look.pill -> modifier.skinPill(touch, fill, SkinState.grPalette.tabActiveEdge, face)
                 look.gradient -> modifier.skinGlow(
                     touch, if (enabled) look.glow else Color.Unspecified, look.glowSpread, face,
                     look.gradientStart.fade(fill.alpha), look.gradientEnd.fade(fill.alpha),

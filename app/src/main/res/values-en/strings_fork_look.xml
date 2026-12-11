@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fork: «Оформление» — the type and card look for any colour scheme (owner 2026-12-09) -->
+<resources>
+    <string name="fork_look_title">Look</string>
+    <string name="fork_look_font_skin">Scheme\'s own</string>
+    <string name="fork_look_material_desc">Card surface for any colour scheme: the material, relief and 2.5D edges lie over its own cards</string>
+</resources>

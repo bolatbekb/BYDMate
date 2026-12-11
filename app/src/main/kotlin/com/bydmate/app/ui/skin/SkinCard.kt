@@ -17,7 +17,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogWindowProvider
-import com.bydmate.app.ui.home.graphite.LocalGrLook
+import com.bydmate.app.ui.graphite.LocalGrLook
 import com.bydmate.app.ui.theme.SkinState
 import androidx.compose.material3.Card as M3Card
 
@@ -25,6 +25,9 @@ import androidx.compose.material3.Card as M3Card
 // MATERIAL passes every argument straight to M3; the other styles change the container alpha,
 // the border, the elevation or draw a stripe, never the layout. A caller's explicit border wins.
 // GRAPHITE lays the Graphite home's card (grCard, the live look) under a see-through container.
+// Any other style with «Оформление» on (AppLook: material, relief, 2.5D edges; owner 2026-12-09) keeps its own card —
+// border, brackets, stripe — and the outermost card draws the look as a layer (surfaceLook) in its own colour: the
+// container goes see-through and flat, the layer fills it.
 //
 // Each overload makes one M3Card call inside one provider, whatever the style: the style picks
 // the arguments, never the call. A skin switch then keeps the card's content and everything it
@@ -57,12 +60,13 @@ fun Card(
     val window = LocalView.current
     val depth = skinCardDepth(window)
     val look = activeCardLook(depth, window)
+    val surface = surfaceFor(look, depth)
     ProvideSkinCard(look, window, depth) {
         M3Card(
-            modifier = modifier.then(lookModifier(look, shape)),
+            modifier = modifier.then(lookModifier(look, shape)).then(surfaceLayer(surface, colors, look, shape)),
             shape = shape,
-            colors = colors.withContainerAlpha(look.containerAlpha),
-            elevation = if (look.flat) flatElevation() else elevation,
+            colors = colors.withContainerAlpha(if (surface != null) 0f else look.containerAlpha),
+            elevation = if (look.flat || surface != null) flatElevation() else elevation,
             border = border ?: lookBorder(look),
             content = content,
         )
@@ -84,14 +88,15 @@ fun Card(
     val window = LocalView.current
     val depth = skinCardDepth(window)
     val look = activeCardLook(depth, window)
+    val surface = surfaceFor(look, depth)
     ProvideSkinCard(look, window, depth) {
         M3Card(
             onClick = onClick,
-            modifier = modifier.then(lookModifier(look, shape)),
+            modifier = modifier.then(lookModifier(look, shape)).then(surfaceLayer(surface, colors, look, shape, enabled)),
             enabled = enabled,
             shape = shape,
-            colors = colors.withContainerAlpha(look.containerAlpha),
-            elevation = if (look.flat) flatElevation() else elevation,
+            colors = colors.withContainerAlpha(if (surface != null) 0f else look.containerAlpha),
+            elevation = if (look.flat || surface != null) flatElevation() else elevation,
             border = border ?: lookBorder(look),
             interactionSource = interactionSource,
             content = content,

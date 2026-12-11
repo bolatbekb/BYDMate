@@ -60,8 +60,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.bydmate.app.R
 import com.bydmate.app.ui.home.NowPlaying
-import com.bydmate.app.ui.home.graphite.FitText
-import com.bydmate.app.ui.home.graphite.eqLevel
+import com.bydmate.app.ui.graphite.FitText
+import com.bydmate.app.ui.graphite.eqLevel
 import com.bydmate.app.ui.home.livePosition
 import com.bydmate.app.ui.theme.SkinState
 import com.bydmate.bricks.BrickInstance

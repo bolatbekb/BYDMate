@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fork: the «Graphite» brick (the Graphite home as a brick) -->
+<resources>
+    <string name="bricks_title_graphite">Graphite</string>
+    <string name="bricks_gr_row_top">Linha de cima</string>
+    <string name="bricks_gr_row_bottom">Linha de baixo</string>
+    <string name="bricks_gr_left">Esquerda</string>
+    <string name="bricks_gr_centre">Centro</string>
+    <string name="bricks_gr_right">Direita</string>
+    <string name="bricks_gr_block_range">Autonomia</string>
+    <string name="bricks_gr_block_trips">Viagens</string>
+    <string name="bricks_gr_block_player">Player</string>
+    <string name="bricks_gr_block_climate">Clima</string>
+    <string name="bricks_gr_block_gallery">Galeria</string>
+    <string name="bricks_gr_block_weather">Tempo</string>
+    <string name="bricks_gr_block_trip">Viagem atual</string>
+    <string name="bricks_gr_swap_note">Um bloco já mostrado em outro lugar troca de lugar com este. Cores: «Cores do app»; fonte e material: «Visual» (Configurações › Aparência).</string>
+</resources>

@@ -492,6 +492,7 @@ class LogRecorder internal constructor(
             "AdbRestore:*", "AdbProtocolClient:*",
             // Window channel probe verdicts (percent family vs CTRL, #79/#64).
             "WindowChannelRouter:*",
+            "NavTile:*", "NavA11yFeed:*", // fork: navigator map tile + the a11y guidance read (car log 2026-12-10 had neither)
             // Offline dictionary: load result, self-test and the per-phrase miss line.
             "NluParser:*",
             // Firmware fid catalog: where it came from and every address it moved.

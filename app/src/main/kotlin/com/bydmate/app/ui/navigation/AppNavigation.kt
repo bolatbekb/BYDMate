@@ -105,7 +105,8 @@ fun AppNavigation(
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = navBackStackEntry?.destination
 
-    var startDestination by remember { mutableStateOf<String?>(null) }
+    val startContext = LocalContext.current // fork: no empty first frame (open lag)
+    var startDestination by remember { mutableStateOf(com.bydmate.app.fork.startup.knownStart(startContext)) } // fork: was null
 
     LaunchedEffect(Unit) {
         startDestination = if (settingsRepository.isSetupCompleted()) "dashboard" else "welcome"

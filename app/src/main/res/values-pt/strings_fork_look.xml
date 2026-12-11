@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fork: «Оформление» — the type and card look for any colour scheme (owner 2026-12-09) -->
+<resources>
+    <string name="fork_look_title">Visual</string>
+    <string name="fork_look_font_skin">Do esquema</string>
+    <string name="fork_look_material_desc">Superfície dos cartões para qualquer esquema de cores: material, relevo e bordas 2.5D ficam sobre os próprios cartões do esquema</string>
+</resources>

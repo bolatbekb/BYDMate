@@ -69,7 +69,7 @@ internal fun SkinPickerBlock() {
             }
             LazyRow(state = rowState, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 items(Skins.ALL, key = { it.id }) { skin ->
-                    // live: the «Graphite» tile shows the Graphite home's scheme and font of the moment
+                    // live: each scheme with «Оформление» (type, Graphite cards) as it would show
                     SkinPreview(skin.live(), selected = skin.id == current.id) { SkinState.select(context, skin) }
                 }
             }

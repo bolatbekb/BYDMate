@@ -15,13 +15,13 @@ class HomeStyleTest {
         assertSame(HomeStyle.STANDARD, HomeStyle.fromId("radio"))
     }
 
-    @Test fun theRemovedStacksOpenGraphite() {
-        assertSame(HomeStyle.GRAPHITE, HomeStyle.fromId("hybrid"))
-        assertSame(HomeStyle.GRAPHITE, HomeStyle.fromId("cdrive"))
+    // The homes retired for their bricks (owner 2026-12-10), and the stacks once moved to Graphite, open «Моя панель».
+    @Test fun theRetiredHomesOpenMyPanel() {
+        for (id in listOf("graphite", "layers", "hybrid", "cdrive")) assertSame(id, HomeStyle.BRICKS, HomeStyle.fromId(id))
     }
 
-    @Test fun removedStacksAreGone() {
-        assertEquals(listOf("standard", "kenwood", "onkyo", "graphite", "layers", "bricks"), HomeStyle.entries.map { it.id })
+    @Test fun theListHasNoRetiredHome() {
+        assertEquals(listOf("standard", "kenwood", "onkyo", "bricks"), HomeStyle.entries.map { it.id })
     }
 
     @Test fun bricksKeepsTheBottomBar() = assertFalse(drawsOwnTabs(HomeStyle.BRICKS))

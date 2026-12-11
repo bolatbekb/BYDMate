@@ -57,5 +57,8 @@ object RangeLive {
     /** The raw «Мой автомобиль» battery setting as last observed (null = unset or not read yet). */
     @Volatile var capacitySetting: String? = null
 
+    /** The tank size from the fuel ledger, litres, as last read (null = unset or not read yet). */
+    @Volatile var tankL: Double? = null
+
     const val DEFAULT_RESERVE_PCT = 18
 }

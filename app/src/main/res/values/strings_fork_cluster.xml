@@ -19,4 +19,5 @@
     <string name="bricks_cluster_today">сегодня %1$s…%2$s</string>
     <string name="bricks_cluster_feels">ощущ. %1$s</string>
     <string name="bricks_cluster_fixed_parts">Состав плитки задан её оформлением: элементы не включаются и не выключаются.</string>
+    <string name="bricks_title_two_energies">Две энергии</string>
 </resources>

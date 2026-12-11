@@ -1020,7 +1020,7 @@ class DiagnosticDumpWriter @Inject @Suppress("LongParameterList") constructor( /
                 }
             } catch (e: Exception) { appendLine("(failed to gather crash log: ${e.message})") }
 
-            com.bydmate.app.ui.home.graphite.LiveTripDiagnostics.lines().forEach { appendLine(it) } // fork
+            com.bydmate.app.fork.trips.LiveTripDiagnostics.lines().forEach { appendLine(it) } // fork
 
             // What the app did before this recording: logcat was cleared when it started.
             appendLine("--- trace ---")

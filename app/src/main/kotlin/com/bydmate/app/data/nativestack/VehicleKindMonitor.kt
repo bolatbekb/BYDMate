@@ -27,7 +27,7 @@ class VehicleKindMonitor @Inject constructor(
     private val settings: SettingsRepository,
     private val helperClient: HelperClient,
 ) {
-    private val _kind = MutableStateFlow(VehicleKind.UNKNOWN)
+    private val _kind = MutableStateFlow(com.bydmate.app.fork.startup.VehicleKindSeed.initial()) // fork: the last run's type in the first frame
     val kind: StateFlow<VehicleKind> = _kind.asStateFlow()
 
     private val lock = Any()
@@ -91,6 +91,7 @@ class VehicleKindMonitor @Inject constructor(
                         SettingsRepository.KEY_VEHICLE_KIND_CONFIRMED_AT to nowMs.toString(),
                     )
                 )
+                com.bydmate.app.fork.startup.VehicleKindSeed.confirmed(confirmed) // fork: remembered for the next first frame
                 _kind.value = confirmed
                 synchronized(lock) {
                     roundDone = true
@@ -130,7 +131,7 @@ class VehicleKindMonitor @Inject constructor(
         val cached = settings.getString(SettingsRepository.KEY_VEHICLE_KIND, "")
         val kind = VehicleKind.entries.firstOrNull { it.name == cached && it != VehicleKind.UNKNOWN }
         // A confirmation of this run may have landed while the cache was being read.
-        if (kind != null && _kind.value == VehicleKind.UNKNOWN) _kind.value = kind
+        if (kind != null && (_kind.value == VehicleKind.UNKNOWN || com.bydmate.app.fork.startup.VehicleKindSeed.provisional())) _kind.value = kind // fork: the cache replaces the seed
         cacheLoaded = true
     }
 

@@ -18,7 +18,6 @@ import com.bydmate.app.fork.range.RecentConsumptionSource
 import com.bydmate.app.fork.range.forVariant
 import com.bydmate.app.fork.range.toConsumption
 import com.bydmate.app.fork.tank.TankCurveSource
-import com.bydmate.app.ui.home.graphite.GraphiteWarm
 import com.bydmate.bricks.TankCurve
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -63,16 +62,15 @@ class HomeRangeViewModel @Inject constructor(
 
     /** Tank size, litres (null until known); the home's fuel forecast and the trip log share it. */
     val tankL: StateFlow<Double?> = flow { emit(runCatching { ledger.tankCapacityL() }) }
-        .onEach { r -> r.onSuccess { GraphiteWarm.tankL = it } } // a cleared capacity (null) is forgotten too
+        .onEach { r -> r.onSuccess { RangeLive.tankL = it } } // a cleared capacity (null) is forgotten too
         .map { it.getOrNull() }
         .flowOn(Dispatchers.IO)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), GraphiteWarm.tankL)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), RangeLive.tankL)
 
     /** Battery capacity from «Мой автомобиль», kWh (null when unset). */
     val capacityKwh: StateFlow<Double?> = flow { emit(runCatching { settings.getBatteryCapacity() }.getOrNull()) }
-        .onEach { v -> v?.let { GraphiteWarm.capacityKwh = it } }
         .flowOn(Dispatchers.IO)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), GraphiteWarm.capacityKwh)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), RangeCapacity.resolve(RangeLive.capacitySetting))
 
     /** EV reserve floor (%), set in «Мой автомобиль»; the honest range keeps it under the engine on a hybrid. */
     val reservePct: StateFlow<Int> =

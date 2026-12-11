@@ -54,6 +54,15 @@ object BrickTypes {
     const val CLIMATE_KEYS = "climateKeys"
     const val CLUSTER = "cluster"
 
+    /** «Две энергии» (the «Слои» home as a brick, owner 2026-12-09): the whole page, for every car. */
+    const val TWO_ENERGIES = "twoEnergies"
+
+    /** «Graphite» (the Graphite home as a brick, owner 2026-12-09): six blocks chosen in the panel ([GraphiteTile]). */
+    const val GRAPHITE = "graphite"
+
+    /** The navigator's live map on a virtual display (trial, owner 2026-12-08): half the page, picture only. */
+    const val NAV_MAP = "navMap"
+
     /**
      * What the cluster draws (owner's mockup 2026-12-06, «Лента»): the three dials (engine, both motors) and
      * their temperatures, the ranges (ours and the car's), the charge and the tank, the air and the pack, the
@@ -185,6 +194,12 @@ object BrickTypes {
             CLUSTER, CLUSTER_METRICS, CLUSTER_METRICS, standard, CatalogGroup.PHEV, phevOnly = true,
             sizes = listOf(BrickSize.C12x6), custom = true, fixedParts = true,
         ),
+        // the «Две энергии» home in a brick: its own finished design, nothing to switch; EV and PHEV
+        BrickTypeSpec(TWO_ENERGIES, emptyList(), emptyList(), standard, CatalogGroup.ENERGY, sizes = listOf(BrickSize.C12x6), custom = true, fixedParts = true),
+        // the Graphite home in a brick: its blocks are chosen and swapped in the panel; EV and PHEV
+        BrickTypeSpec(GRAPHITE, emptyList(), emptyList(), standard, CatalogGroup.INFO, sizes = listOf(BrickSize.C12x6), custom = true),
+        // the navigator itself in half the page; for every car
+        BrickTypeSpec(NAV_MAP, emptyList(), emptyList(), standard, CatalogGroup.INFO, sizes = listOf(BrickSize.C6x6), custom = true),
     )
 
     private val index = ALL.associateBy { it.id }

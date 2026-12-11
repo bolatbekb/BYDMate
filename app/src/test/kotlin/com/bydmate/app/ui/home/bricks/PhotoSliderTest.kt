@@ -2,7 +2,7 @@ package com.bydmate.app.ui.home.bricks
 
 import com.bydmate.app.fork.bricks.photos.FolderListing
 import com.bydmate.app.fork.bricks.photos.exifTurn
-import com.bydmate.app.ui.home.graphite.GALLERY_PHOTOS
+import com.bydmate.app.ui.graphite.GALLERY_PHOTOS
 import com.bydmate.bricks.PhotoDoc
 import com.bydmate.bricks.PhotoSettings
 import org.junit.Assert.assertEquals

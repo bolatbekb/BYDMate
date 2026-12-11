@@ -209,6 +209,7 @@ fun main(args: Array<String>) {
     // Keeps created VirtualDisplays alive (their backing Surface comes from the app overlay).
     // Keyed by displayId so TX_RELEASE_VIRTUAL_DISPLAY can release the right one.
     val virtualDisplays = ConcurrentHashMap<Int, VirtualDisplay>()
+    com.bydmate.app.fork.navtile.NavTileDaemon.displays = virtualDisplays // fork: navigator map tile — its display found here, released if the app dies
 
     // Step 3: build our stub Binder.
     @Suppress("LargeClass") // fork: battery check — the dispatch line below takes the author's binder to detekt's 600-line limit
@@ -335,7 +336,8 @@ fun main(args: Array<String>) {
                         // refusal: that SecurityException is expected, one line instead of a stack.
                         if (t is SecurityException) {
                             android.util.Log.w("bydmate_helper", "TX_CREATE_VIRTUAL_DISPLAY: SecurityException " +
-                                "flags=$logFlags ${logWidth}x$logHeight (expected for PUBLIC; app falls back to private flags)")
+                                "flags=$logFlags ${logWidth}x$logHeight (expected for PUBLIC; app falls back to private flags)" +
+                                " reason=${t.message}") // fork: the refusal's own text (navigator tile HUD, car 2026-12-10)
                         } else {
                             android.util.Log.w("bydmate_helper", "TX_CREATE_VIRTUAL_DISPLAY failed flags=$logFlags ${logWidth}x$logHeight", t)
                         }
@@ -942,6 +944,8 @@ fun main(args: Array<String>) {
                 HelperBinderProtocol.TX_OFFREPORT_STATUS -> handleOffReportTransact(code, data, reply)
 
                 HelperBinderProtocol.TX_OFF_WIPER_ARM -> handleOffWiperTransact(data, reply)
+                HelperBinderProtocol.TX_NAVTILE_SET_SURFACE -> com.bydmate.app.fork.navtile.NavTileDaemon.setSurface(data, reply) // fork: navigator map tile
+                HelperBinderProtocol.TX_NAVTILE_TOUCH -> com.bydmate.app.fork.navtile.NavTileDaemon.touch(data) // fork: navigator map tile
 
                 HelperBinderProtocol.TX_HUD_NAVI_STATUS,
                 HelperBinderProtocol.TX_HUD_SDK,
@@ -1133,6 +1137,7 @@ private fun registerHelperClient(client: IBinder?) {
     runCatching {
         client.linkToDeath({
             helperClientBinder = null
+            com.bydmate.app.fork.navtile.NavTileDaemon.onClientDied() // fork: navigator map tile — the app died: its display goes, the navigator back home
             println("CLIENT died")
             System.out.flush()
             resumeReannounce?.invoke()

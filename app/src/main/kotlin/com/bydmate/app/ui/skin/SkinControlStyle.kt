@@ -14,7 +14,7 @@ import kotlin.math.roundToInt
 /**
  * How a styled card outlines itself. GRAPHITE_EDGE is the Graphite raised key's edge colour
  * (tabActiveEdge of the live scheme) at twice its alpha, 1 dp wide (px(1) when opaque), which
- * SkinCard reads from GraphiteLookState.
+ * SkinCard reads from AppLook.
  */
 enum class CardBorderKind { NONE, SOLID, TOP_HIGHLIGHT, GRAPHITE_EDGE }
 

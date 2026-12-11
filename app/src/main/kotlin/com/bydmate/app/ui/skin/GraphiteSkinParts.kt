@@ -1,5 +1,6 @@
 package com.bydmate.app.ui.skin
 
+import com.bydmate.app.ui.theme.SkinState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
@@ -26,29 +27,28 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.bydmate.app.ui.home.common.px
-import com.bydmate.app.ui.home.graphite.GrLook
-import com.bydmate.app.ui.home.graphite.GrPalette
-import com.bydmate.app.ui.home.graphite.GrRelief
-import com.bydmate.app.ui.home.graphite.GraphiteLookState
-import com.bydmate.app.ui.home.graphite.LocalGr
-import com.bydmate.app.ui.home.graphite.LocalGrLook
-import com.bydmate.app.ui.home.graphite.blurPaint
-import com.bydmate.app.ui.home.graphite.drawNativePath
-import com.bydmate.app.ui.home.graphite.grBackground
-import com.bydmate.app.ui.home.graphite.grCard
-import com.bydmate.app.ui.home.graphite.grPill
-import com.bydmate.app.ui.home.graphite.insetShadowPath
-import com.bydmate.app.ui.home.graphite.smallRelief
-import com.bydmate.app.ui.home.graphite.topHighlightPath
+import com.bydmate.app.ui.graphite.GrLook
+import com.bydmate.app.ui.graphite.GrPalette
+import com.bydmate.app.ui.graphite.GrRelief
+import com.bydmate.app.ui.graphite.LocalGr
+import com.bydmate.app.ui.graphite.LocalGrLook
+import com.bydmate.app.ui.graphite.blurPaint
+import com.bydmate.app.ui.graphite.drawNativePath
+import com.bydmate.app.ui.graphite.grBackground
+import com.bydmate.app.ui.graphite.grCard
+import com.bydmate.app.ui.graphite.grPill
+import com.bydmate.app.ui.graphite.insetShadowPath
+import com.bydmate.app.ui.graphite.smallRelief
+import com.bydmate.app.ui.graphite.topHighlightPath
 
 // fork: what the «Graphite» skin draws with the Graphite home's own code and its live look
-// (GraphiteLookState): the card, the pill under buttons and chips, the background and the switch;
+// (AppLook): the card, the pill under buttons and chips, the background and the switch;
 // the bottom bar is in SkinNavigationBar.kt. Each part is remembered per palette and look, so a recomposition keeps
 // its draw cache: shaders, paths and paints are built once per size, the material tiles once
 // per process (GraphiteCard.kt).
 
 /**
- * [content] with LocalGrLook from GraphiteLookState.look when [on], so the grCard and grPill
+ * [content] with LocalGrLook from AppLook.look when [on], so the grCard and grPill
  * inside draw the owner's material, relief and 2.5D edges. Off, it re-provides the look already
  * in effect. The provider is there either way: a branch would be two groups, and a skin switch
  * would drop the content's remembered state (scroll, list position, an open dialog).
@@ -60,11 +60,11 @@ internal fun ProvideGraphiteLook(on: Boolean, content: @Composable () -> Unit) {
 
 /** The LocalGrLook value for a skinned part: the live look when [on], else the one in effect. */
 @Composable
-internal fun graphiteLookFor(on: Boolean): GrLook = if (on) GraphiteLookState.look else LocalGrLook.current
+internal fun graphiteLookFor(on: Boolean): GrLook = if (on) AppLook.look else LocalGrLook.current
 
 /** The LocalGr value for a skinned part: the live scheme's palette when [on], else the one in effect. */
 @Composable
-internal fun graphitePaletteFor(on: Boolean): GrPalette = if (on) GraphiteLookState.scheme.palette else LocalGr.current
+internal fun graphitePaletteFor(on: Boolean): GrPalette = if (on) SkinState.grPalette else LocalGr.current
 
 /**
  * The edge of a card inside a Graphite card (CardBorderKind.GRAPHITE_EDGE), also the outlined
@@ -73,7 +73,7 @@ internal fun graphitePaletteFor(on: Boolean): GrPalette = if (on) GraphiteLookSt
  */
 @Composable
 internal fun graphiteEdgeBorder(): BorderStroke {
-    val edge = GraphiteLookState.scheme.palette.tabActiveEdge
+    val edge = SkinState.grPalette.tabActiveEdge
     return remember(edge) {
         BorderStroke(if (graphiteNestedEdgeIsHairline(edge)) px(1) else 1.dp, graphiteNestedEdge(edge))
     }
@@ -85,7 +85,7 @@ internal fun graphiteEdgeBorder(): BorderStroke {
  */
 @Composable
 internal fun Modifier.graphiteSkinCard(shape: Shape): Modifier =
-    grCard(GraphiteLookState.scheme.palette, grRadiusOf(shape, LocalDensity.current))
+    grCard(SkinState.grPalette, grRadiusOf(shape, LocalDensity.current))
 
 /**
  * The Graphite home's pill (grPill) under a skinned button or chip of [shape]: [fill] with the
@@ -95,11 +95,11 @@ internal fun Modifier.graphiteSkinCard(shape: Shape): Modifier =
  */
 @Composable
 internal fun Modifier.graphiteSkinPill(fill: Color, edge: Color, shape: Shape): Modifier =
-    grPill(fill, edge, GraphiteLookState.scheme.palette.edgeStyle, grRadiusOf(shape, LocalDensity.current, GR_PILL_RADIUS))
+    grPill(fill, edge, SkinState.grPalette.edgeStyle, grRadiusOf(shape, LocalDensity.current, GR_PILL_RADIUS))
 
 /** The Graphite home's background in the live scheme: Bg with its BgGlow radial. */
 @Composable
-internal fun Modifier.graphiteSkinBackground(): Modifier = grBackground(GraphiteLookState.scheme.palette)
+internal fun Modifier.graphiteSkinBackground(): Modifier = grBackground(SkinState.grPalette)
 
 /**
  * The GRAPHITE switch: [look] gives the sizes and colours (a sunken groove lit by the accent
@@ -109,8 +109,8 @@ internal fun Modifier.graphiteSkinBackground(): Modifier = grBackground(Graphite
  */
 @Composable
 internal fun GraphiteSwitchFace(look: SwitchLook, checked: Boolean, pressed: State<Boolean>?, modifier: Modifier) {
-    val g = GraphiteLookState.scheme.palette
-    val relief = GraphiteLookState.relief
+    val g = SkinState.grPalette
+    val relief = AppLook.relief
     val fraction = animateFloatAsState(if (checked) 1f else 0f, tween(THUMB_MOVE_MS), label = "graphiteSwitchThumb")
     val face = remember(look, g, relief, fraction, pressed) { graphiteSwitch(look, g, relief, fraction, pressed) }
     Spacer(modifier.then(if (look.alpha < 1f) Modifier.alpha(look.alpha) else Modifier).then(face))

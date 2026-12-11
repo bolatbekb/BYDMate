@@ -1,5 +1,6 @@
 package com.bydmate.app.ui.settings
 
+import com.bydmate.app.ui.skin.AppLook
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,19 +17,15 @@ import com.bydmate.app.ui.skin.Card
 import com.bydmate.app.ui.skin.RoundedCornerShape
 import com.bydmate.app.ui.home.HomeStyle
 import com.bydmate.app.ui.home.HomeStyleState
-import com.bydmate.app.ui.home.graphite.GraphiteLookState
-import com.bydmate.app.ui.home.graphite.GrMaterial
-import com.bydmate.app.ui.home.graphite.GrFont
-import com.bydmate.app.ui.home.graphite.GrRelief
-import com.bydmate.app.ui.home.graphite.GrScheme
-import com.bydmate.app.ui.home.graphite.rememberGrLang
+import com.bydmate.app.ui.graphite.GrMaterial
+import com.bydmate.app.ui.graphite.GrFont
+import com.bydmate.app.ui.graphite.GrRelief
+import com.bydmate.app.ui.graphite.rememberGrLang
 import com.bydmate.app.ui.theme.CardSurfaceElevated
-import com.bydmate.app.ui.theme.Skin
-import com.bydmate.app.ui.theme.SkinState
 
 /**
- * Settings › Appearance: which home screen the first tab shows; «Плеер слева» and «Погода вместо фото»
- * only with the Graphite home, the one screen they change. The Graphite look has its own block, [GraphiteLookBlock]. fork-local.
+ * Settings › Appearance: which home screen the first tab shows, with «Моя панель»'s own rows. The look has its own
+ * block, [GraphiteLookBlock]. fork-local.
  */
 @Composable
 internal fun HomeStylePickerBlock() {
@@ -48,32 +45,9 @@ internal fun HomeStylePickerBlock() {
                 selectedIndex = styles.indexOf(HomeStyleState.current),
                 onSelect = { idx -> HomeStyleState.select(context, styles[idx]) },
             )
-            if (mediaLeftShown(HomeStyleState.current)) {
-                SettingDivider()
-                SettingToggleRow(
-                    title = stringResource(R.string.home_gr_set_media_left),
-                    description = stringResource(R.string.home_gr_set_media_left_desc),
-                    checked = GraphiteLookState.mediaLeft,
-                    onCheckedChange = { GraphiteLookState.selectMediaLeft(context, it) },
-                )
-                GraphiteWeatherRows()
-            }
             if (HomeStyleState.current == HomeStyle.BRICKS) BricksHomeRows()
         }
     }
-}
-
-/** With the Graphite home: «Погода вместо фото» (the one weather location is set in the separate «Погода» block). */
-@Composable
-private fun GraphiteWeatherRows() {
-    val context = LocalContext.current
-    SettingDivider()
-    SettingToggleRow(
-        title = stringResource(R.string.home_gr_set_weather),
-        description = stringResource(R.string.home_gr_set_weather_desc),
-        checked = GraphiteLookState.weatherCard,
-        onCheckedChange = { GraphiteLookState.selectWeatherCard(context, it) },
-    )
 }
 
 /** With the «Конструктор» home: its page dots and the parts of its status line. */
@@ -114,95 +88,55 @@ private fun BricksHomeRows() {
 }
 
 /**
- * Settings › Appearance, below «Цвета приложения»: the Graphite look as a block of its own. It shows
- * with the Graphite home or the «Graphite» app skin, which follows it (owner, 2026-11-19).
+ * Settings › Appearance, below «Цвета приложения»: «Оформление» — the type and the cards' material, relief and 2.5D edges,
+ * for any colour scheme and any home (owner 2026-12-09; the colours themselves are «Цвета приложения»).
  */
 @Composable
 internal fun GraphiteLookBlock() {
-    val home = HomeStyleState.current
-    val skin = SkinState.selected
-    if (!graphiteLookShown(home, skin)) return
-    val only = schemeOnly(home, skin)
-    // A name: the same in every language.
-    SectionHeader(text = if (only) HomeStyle.LAYERS.title else "Graphite")
+    SectionHeader(text = stringResource(R.string.fork_look_title))
     Card(
         shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(containerColor = CardSurfaceElevated),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            GraphiteLookRows(only)
+            GraphiteLookRows()
         }
     }
 }
 
-/**
- * The Graphite look rows show with the Graphite home or the «Graphite» skin, which follows them, and with
- * the «Две энергии» home, which takes its colours from the scheme (owner, 2026-11-30).
- */
-internal fun graphiteLookShown(home: HomeStyle, skin: Skin): Boolean =
-    home == HomeStyle.GRAPHITE || home == HomeStyle.LAYERS || skin.isGraphite
-
-/** With the «Две энергии» home and a non-Graphite skin only the scheme applies there: that row alone. */
-internal fun schemeOnly(home: HomeStyle, skin: Skin): Boolean = home == HomeStyle.LAYERS && !skin.isGraphite
-
-/**
- * The hint under «Цветовая схема»: the scheme colours the Graphite home and, with the «Graphite»
- * skin, the whole app; with any other skin the app follows «Цвета приложения».
- */
-internal fun schemeHint(skin: Skin, home: HomeStyle = HomeStyle.GRAPHITE): Int = when {
-    skin.isGraphite -> R.string.home_gr_set_scheme_desc_app
-    home == HomeStyle.LAYERS -> R.string.fork_layers_scheme_desc
-    else -> R.string.home_gr_set_scheme_desc
-}
-
-/** «Плеер слева» moves the Graphite home's player only, so it shows with that home alone. */
-internal fun mediaLeftShown(home: HomeStyle): Boolean = home == HomeStyle.GRAPHITE
-
-/**
- * The Graphite home's own look. The rest of the app keeps the skin from «Цвета приложения»,
- * unless that skin is «Graphite»: then the app follows this look too.
- */
+/** «Оформление»: the type («По схеме» keeps the scheme's own), then the cards' material, relief and 2.5D edges. */
 @Composable
-private fun GraphiteLookRows(schemeOnly: Boolean) {
+private fun GraphiteLookRows() {
     val context = LocalContext.current
     val lang = rememberGrLang()
-    val schemes = GrScheme.entries
     val materials = GrMaterial.entries
     val reliefs = GrRelief.entries
-    SettingChipColumn(
-        title = stringResource(R.string.home_gr_set_scheme),
-        description = stringResource(schemeHint(SkinState.selected, HomeStyleState.current)),
-        // Scheme names are names: the same in every language.
-        options = schemes.map { it.title },
-        selectedIndex = schemes.indexOf(GraphiteLookState.scheme),
-        onSelect = { GraphiteLookState.selectScheme(context, schemes[it]) },
-    )
-    if (schemeOnly) return
+    val skinFont = stringResource(R.string.fork_look_font_skin)
     SettingChipRow(
         title = stringResource(R.string.home_gr_set_font),
-        // Font names are names: the same in every language.
-        options = GrFont.entries.map { it.title },
-        selectedIndex = GrFont.entries.indexOf(GraphiteLookState.font),
-        onSelect = { GraphiteLookState.selectFont(context, GrFont.entries[it]) },
+        // Font names are names, the same in every language; «По схеме» is translated.
+        options = GrFont.entries.map { if (it == GrFont.SKIN) skinFont else it.title },
+        selectedIndex = GrFont.entries.indexOf(AppLook.font),
+        onSelect = { AppLook.selectFont(context, GrFont.entries[it]) },
     )
     SettingChipColumn(
         title = stringResource(R.string.home_gr_set_material),
-        description = stringResource(R.string.home_gr_set_material_desc),
+        description = stringResource(R.string.fork_look_material_desc),
         options = materials.map { it.title(lang) },
-        selectedIndex = materials.indexOf(GraphiteLookState.material),
-        onSelect = { GraphiteLookState.selectMaterial(context, materials[it]) },
+        selectedIndex = materials.indexOf(AppLook.material),
+        onSelect = { AppLook.selectMaterial(context, materials[it]) },
     )
     SettingChipRow(
         title = stringResource(R.string.home_gr_set_relief),
         options = reliefs.map { it.title(lang) },
-        selectedIndex = reliefs.indexOf(GraphiteLookState.relief),
-        onSelect = { GraphiteLookState.selectRelief(context, reliefs[it]) },
+        selectedIndex = reliefs.indexOf(AppLook.relief),
+        onSelect = { AppLook.selectRelief(context, reliefs[it]) },
     )
     SettingToggleRow(
         title = stringResource(R.string.home_gr_set_edges),
         description = stringResource(R.string.home_gr_set_edges_desc),
-        checked = GraphiteLookState.edges25d,
-        onCheckedChange = { GraphiteLookState.selectEdges25d(context, it) },
+        checked = AppLook.edges25d,
+        onCheckedChange = { AppLook.selectEdges25d(context, it) },
     )
 }

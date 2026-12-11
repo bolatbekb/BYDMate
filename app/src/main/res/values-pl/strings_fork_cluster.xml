@@ -19,4 +19,5 @@
     <string name="bricks_cluster_today">dziś %1$s…%2$s</string>
     <string name="bricks_cluster_feels">odczuw. %1$s</string>
     <string name="bricks_cluster_fixed_parts">Elementy kafelka są częścią jego projektu: nie można ich włączać ani wyłączać.</string>
+    <string name="bricks_title_two_energies">Dwie energie</string>
 </resources>

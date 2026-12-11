@@ -7,7 +7,6 @@ import org.junit.Test
 class HomeDataGateTest {
     @Test fun gate() {
         assertFalse(buildsHomeData(HomeStyle.BRICKS)); assertFalse(buildsHomeData(HomeStyle.STANDARD))
-        listOf(HomeStyle.KENWOOD, HomeStyle.ONKYO, HomeStyle.GRAPHITE, HomeStyle.LAYERS)
-            .forEach { assertTrue(it.id, buildsHomeData(it)) }
+        listOf(HomeStyle.KENWOOD, HomeStyle.ONKYO).forEach { assertTrue(it.id, buildsHomeData(it)) }
     }
 }
