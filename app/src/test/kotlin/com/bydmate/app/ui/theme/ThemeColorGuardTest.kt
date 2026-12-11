@@ -222,7 +222,7 @@ class ThemeColorGuardTest {
             "Expected at least 100 UI/split Kotlin files, found ${sorted.size}",
             sorted.size >= 100
         )
-        return sorted
+        return forkAuthorFilesOnly(sorted) // fork: the guard keeps to the author's files (ForkAuthorFiles.kt)
     }
 
     private fun readGuardedFile(relativePath: String): String {

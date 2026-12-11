@@ -38,6 +38,7 @@ class SettingsSearchIndexTest {
             SettingsSection.STATUS,
             SettingsSection.APPEARANCE,
             SettingsSection.CAR_TARIFFS,
+            SettingsSection.MY_CAR, SettingsSection.LEDGER, SettingsSection.ALERTS, // fork: the fork's sections
             SettingsSection.ASSISTANT,
             SettingsSection.SCREENS_WIDGET,
             SettingsSection.DATA_SERVICES,
@@ -45,7 +46,7 @@ class SettingsSearchIndexTest {
             SettingsSection.SMART_HOME,
         )
         assertEquals(expectedOrder, SettingsSection.entries)
-        assertEquals(7, SettingsSection.entries.count { it != SettingsSection.SMART_HOME })
+        assertEquals(7 + 3, SettingsSection.entries.count { it != SettingsSection.SMART_HOME }) // fork: + 3 fork sections
     }
 
     @Test
