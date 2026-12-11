@@ -593,7 +593,6 @@ object AppModule {
         deadDetector: com.bydmate.app.data.local.EnergyDataDeadDetector,
         settingsRepository: SettingsRepository,
         vehicleKindMonitor: com.bydmate.app.data.nativestack.VehicleKindMonitor,
-        tripTank: com.bydmate.app.fork.tank.TripTankRecorder, // fork: tank curve
     ): TripRecorder = TripRecorder(
         tripDao = tripDao,
         lastStateDao = lastStateDao,
@@ -601,7 +600,6 @@ object AppModule {
         deadDetector = deadDetector,
         batteryCapacityKwh = { settingsRepository.getBatteryCapacity() },
         kind = { vehicleKindMonitor.kind.value },
-        tripTank = tripTank, // fork: tank % at the trip edges
     )
 
     @Provides

@@ -26,6 +26,7 @@ import com.bydmate.app.fork.range.RangeTableText
 import com.bydmate.app.fork.range.RangeVariant
 import com.bydmate.app.fork.range.RealRange
 import com.bydmate.app.fork.range.RecentBlend
+import kotlin.math.roundToInt
 import com.bydmate.app.fork.range.RecentConsumption
 import com.bydmate.app.fork.range.forVariant
 import com.bydmate.app.ui.settings.SettingChipRow
@@ -99,6 +100,15 @@ fun RangeForecastBlock(
             color = TextMuted, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(top = 6.dp),
         )
         Text(recentLine(recent, fuel, locale), color = TextMuted, fontSize = 12.sp, lineHeight = 16.sp)
+        // the car gave figures, but the driving was mixed: C takes none of them and shows A (owner, 2026-12-11)
+        val share = raw?.engineShare50
+        val carGave = recent.electricKwh100 != null || recent.fuelL100 != null
+        if (fuel && carGave && RecentBlend.mixed(share)) {
+            Text(
+                stringResource(R.string.range_forecast_recent_mixed, ((share ?: 0.0) * PERCENT).roundToInt()),
+                color = TextMuted, fontSize = 12.sp, lineHeight = 16.sp,
+            )
+        }
         // B is a fuel method: a car without fuel chooses between A and C only
         val options = if (fuel) RangeVariant.entries else listOf(RangeVariant.A, RangeVariant.C)
         SettingChipRow(
@@ -199,3 +209,4 @@ private fun RowScope.Cell(
     )
 }
 
+private const val PERCENT = 100

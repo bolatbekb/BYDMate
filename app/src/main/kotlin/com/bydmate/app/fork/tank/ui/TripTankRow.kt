@@ -33,7 +33,8 @@ fun tripTankRow(tripStartTs: Long): Pair<String, String>? {
 
 private suspend fun loadTripTank(ctx: Context, startTs: Long): TripTankEntity? = withContext(Dispatchers.IO) {
     try {
-        EntryPointAccessors.fromApplication(ctx, TripTankEntryPoint::class.java).tripTankDao().byTrip(startTs)
+        EntryPointAccessors.fromApplication(ctx, TripTankEntryPoint::class.java).tripTankDao()
+            .near(startTs, startTs - NEAR_MS, startTs + NEAR_MS)
     } catch (e: CancellationException) {
         throw e
     } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
@@ -62,3 +63,6 @@ internal fun tankRowParts(template: String, start: Int, end: Int): Pair<String, 
     val value = String.format(Locale.ROOT, template.substring(cut), start, end)
     return label to value
 }
+
+/** How far the trip tracker's start may be from the author's trip start and still be that trip (2026-12-11). */
+private const val NEAR_MS = 10 * 60_000L

@@ -3,7 +3,7 @@
 <resources>
     <string name="settings_skin_title">App colors</string>
     <string name="fork_settings_section_appearance">Appearance</string>
-    <string name="settings_skin_desc">App color scheme. Applies instantly, no restart.</string>
+    <string name="settings_skin_desc">Colors for the dark and for the light theme; the Theme setting above decides which one is on. Applies instantly, no restart.</string>
     <string name="settings_home_title">Home screen</string>
     <string name="settings_home_desc">How the first tab looks: the standard home, a retro hi-fi stack with a cassette deck, or «My panel» of tiles.</string>
 </resources>

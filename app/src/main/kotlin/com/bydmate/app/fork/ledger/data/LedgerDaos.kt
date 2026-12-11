@@ -123,6 +123,13 @@ interface TripTankDao {
     @Query("UPDATE trip_tank SET pct_end = :pct, fuel_total_end = :fuelTotal WHERE trip_start_ts = :tripStartTs")
     suspend fun setEnd(tripStartTs: Long, pct: Int, fuelTotal: Double?): Int
 
+    /**
+     * The tank row of the trip that started nearest [ts] within [fromTs]..[toTs]: the rows are keyed by the fork's
+     * trip tracker, whose start is not exactly the author's trip start (2026-12-11).
+     */
+    @Query("SELECT * FROM trip_tank WHERE trip_start_ts BETWEEN :fromTs AND :toTs ORDER BY ABS(trip_start_ts - :ts) LIMIT 1")
+    suspend fun near(ts: Long, fromTs: Long, toTs: Long): TripTankEntity?
+
     @Query("SELECT * FROM trip_tank ORDER BY trip_start_ts ASC")
     fun all(): Flow<List<TripTankEntity>>
 

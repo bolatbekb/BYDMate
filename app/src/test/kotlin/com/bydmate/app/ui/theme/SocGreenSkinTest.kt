@@ -20,7 +20,7 @@ class SocGreenSkinTest {
         // no test selects another skin: the tokens read Classic here
         assertEquals(Skins.CLASSIC, SkinState.selected)
         assertEquals(authorGreen, SocGreen)
-        assertEquals(authorGreen, socColor(80))
+        assertEquals(authorGreen, socColor(80, skinBydColors(Skins.CLASSIC, dark = true)))
         assertEquals(authorGreen, ConsumptionGood)
     }
 
@@ -35,7 +35,7 @@ class SocGreenSkinTest {
         try {
             state.value = Skins.COCKPIT
             assertEquals(cockpit.accentGreen, SocGreen)
-            assertEquals(cockpit.accentGreen, socColor(80))
+            assertEquals(cockpit.accentGreen, socColor(80, skinBydColors(Skins.COCKPIT, dark = true)))
             assertEquals(cockpit.socGreen, ConsumptionGood)
             assertEquals("the warnings stay", cockpit.socYellow, SocYellow)
             assertEquals(cockpit.socRed, SocRed)

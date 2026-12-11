@@ -39,7 +39,7 @@ import com.bydmate.bricks.SeatState
 import kotlin.math.roundToInt
 
 /**
- * The parts of the car seen from above, in the viewport units of the author's `ic_tech_car_top`
+ * The parts of the car seen from above, in the viewport units of the author's former `ic_tech_car_top` (kept as `fork_car_top`)
  * (160 × 260). Wheels as `TechTyres` draws them; doors, lids and seats sit inside the outline.
  */
 internal object CarOutline {
@@ -164,7 +164,7 @@ internal fun CarSchema(
         val glassColor = p.cardSurface
         Box(Modifier.align(Alignment.Center).size(carW.dp, carH.dp)) {
             Image(
-                painterResource(R.drawable.ic_tech_car_top), contentDescription = null,
+                painterResource(R.drawable.fork_car_top), contentDescription = null,
                 colorFilter = ColorFilter.tint(body.copy(alpha = BODY_ALPHA)),
                 modifier = Modifier.fillMaxSize(),
             )

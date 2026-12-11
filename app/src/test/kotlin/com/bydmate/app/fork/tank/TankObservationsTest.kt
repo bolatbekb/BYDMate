@@ -109,6 +109,70 @@ class TankObservationsTest {
         assertEquals(2, obs.size)
     }
 
+    // ── glued trips (2026-12-11): consecutive trips between refuels make one span; the gauge's whole-% steps then
+    //    matter little, and a span is cut at about 5 % so the curve keeps its shape
+
+    @Test fun consecutiveTripsAreGlued() {
+        val rows = listOf(
+            trip(1_000L, 64, 62, 858.0, 859.6),
+            trip(2_000L, 62, 62, 859.6, 859.6), // an EV trip: the counter and the % stood still
+            trip(3_000L, 62, 58, 859.6, 863.1),
+        )
+        val obs = tankObservations(rows, emptyList(), sinceMs = 0L, tankL = TANK)
+        assertEquals(1, obs.size)
+        assertObs(TankObs(64, 58, 5.1, TRIP_WEIGHT), obs[0])
+    }
+
+    @Test fun aLongSpanIsCutAtAboutFivePercent() {
+        val rows = listOf(
+            trip(1_000L, 70, 67, 900.0, 902.5),
+            trip(2_000L, 67, 64, 902.5, 905.0),
+            trip(3_000L, 64, 61, 905.0, 907.5),
+        )
+        val obs = tankObservations(rows, emptyList(), sinceMs = 0L, tankL = TANK)
+        assertEquals(2, obs.size)
+        assertObs(TankObs(70, 64, 5.0, TRIP_WEIGHT), obs[0])
+        assertObs(TankObs(64, 61, 2.5, TRIP_WEIGHT), obs[1])
+    }
+
+    @Test fun aRefuelBetweenTripsBreaksTheChain() {
+        val rows = listOf(
+            trip(1_000L, 60, 57, 900.0, 902.5),
+            trip(3_000L, 57, 54, 902.5, 905.0),
+        )
+        // a confirmed refuel between the two trips (its % happen to match): no span across it
+        val refuels = listOf(refuel(2_000L, 57, 57, 0.4))
+        val obs = tankObservations(rows, refuels, sinceMs = 0L, tankL = TANK).filter { it.weight == TRIP_WEIGHT }
+        assertEquals(2, obs.size)
+        assertObs(TankObs(60, 57, 2.5, TRIP_WEIGHT), obs[0])
+        assertObs(TankObs(57, 54, 2.5, TRIP_WEIGHT), obs[1])
+    }
+
+    @Test fun aRiseOrACounterGapBreaksTheChain() {
+        val rows = listOf(
+            trip(1_000L, 60, 58, 900.0, 901.7),
+            trip(2_000L, 58, 55, 903.0, 905.5), // 1.3 l burned between the trips that no trip saw
+            trip(3_000L, 80, 77, 905.5, 908.0), // the % rose while parked: a refuel
+        )
+        val obs = tankObservations(rows, emptyList(), sinceMs = 0L, tankL = TANK)
+        assertEquals(3, obs.size)
+        assertObs(TankObs(60, 58, 1.7, TRIP_WEIGHT), obs[0])
+        assertObs(TankObs(58, 55, 2.5, TRIP_WEIGHT), obs[1])
+        assertObs(TankObs(80, 77, 2.5, TRIP_WEIGHT), obs[2])
+    }
+
+    @Test fun aHalfRowBreaksTheChain() {
+        val rows = listOf(
+            trip(1_000L, 60, 58, 900.0, 901.7),
+            trip(2_000L, 58, null, 901.7, null), // a restart lost the end edge
+            trip(3_000L, 57, 55, 902.5, 904.2),
+        )
+        val obs = tankObservations(rows, emptyList(), sinceMs = 0L, tankL = TANK)
+        assertEquals(2, obs.size)
+        assertObs(TankObs(60, 58, 1.7, TRIP_WEIGHT), obs[0])
+        assertObs(TankObs(57, 55, 1.7, TRIP_WEIGHT), obs[1])
+    }
+
     private companion object {
         const val TANK = 60.0
     }

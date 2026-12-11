@@ -89,8 +89,21 @@ app/src/main/kotlin/com/bydmate/app/ui/setup/SetupComponents.kt                 
 app/src/main/kotlin/com/bydmate/app/ui/setup/TestPanel.kt                       # Text
 app/src/main/kotlin/com/bydmate/app/ui/setup/VoiceChooser.kt                    # Text, RoundedCornerShape
 
+# author 5.0.0: new screens and Settings sections
+app/src/main/kotlin/com/bydmate/app/ui/components/BydComponents.kt              # Button, Text, RoundedCornerShape
+app/src/main/kotlin/com/bydmate/app/ui/docs/ChangelogScreen.kt                  # Card, HorizontalDivider, Text, RoundedCornerShape
+app/src/main/kotlin/com/bydmate/app/ui/docs/DocsComponents.kt                   # HorizontalDivider, OutlinedTextField, Text, RoundedCornerShape
+app/src/main/kotlin/com/bydmate/app/ui/docs/UserGuideScreen.kt                  # Card, Text, RoundedCornerShape
+app/src/main/kotlin/com/bydmate/app/ui/settings/SettingsAppearance.kt           # Card, Text, RoundedCornerShape
+app/src/main/kotlin/com/bydmate/app/ui/settings/SettingsDataServices.kt         # RoundedCornerShape
+app/src/main/kotlin/com/bydmate/app/ui/settings/SettingsHelpAbout.kt            # Button, Card, Text, RoundedCornerShape
+app/src/main/kotlin/com/bydmate/app/ui/settings/SettingsStatusMonitor.kt        # Card, HorizontalDivider, Text, TextButton, RoundedCornerShape
+app/src/main/kotlin/com/bydmate/app/ui/yearinreview/HolidayPersonaUnlockOverlay.kt # Button, OutlinedButton, Text, RoundedCornerShape
+app/src/main/kotlin/com/bydmate/app/ui/yearinreview/SeasonalSnowflakeButton.kt  # Text, RoundedCornerShape
+app/src/main/kotlin/com/bydmate/app/ui/yearinreview/YearInReviewScreen.kt       # Card, Text, TextButton, RoundedCornerShape
+
 [background]
-# .background(Brush.verticalGradient(listOf(NavyDark, NavyDeep))) -> .skinBackground() // fork: skin background
+# .background(Brush.verticalGradient(listOf(NavyDark, NavyDeep))) (5.0.0: colors.navyDark, colors.navyDeep) -> .skinBackground() // fork: skin background
 app/src/main/kotlin/com/bydmate/app/ui/automation/AutomationScreen.kt
 app/src/main/kotlin/com/bydmate/app/ui/charges/ChargesScreen.kt
 app/src/main/kotlin/com/bydmate/app/ui/dashboard/DashboardScreen.kt
@@ -101,6 +114,10 @@ app/src/main/kotlin/com/bydmate/app/ui/tech/TechPanelScreen.kt
 app/src/main/kotlin/com/bydmate/app/ui/trips/TripTemperatureScreen.kt
 app/src/main/kotlin/com/bydmate/app/ui/trips/TripsScreen.kt
 app/src/main/kotlin/com/bydmate/app/ui/welcome/WelcomeScreen.kt
+app/src/main/kotlin/com/bydmate/app/ui/docs/ChangelogScreen.kt
+app/src/main/kotlin/com/bydmate/app/ui/docs/UserGuideScreen.kt
+app/src/main/kotlin/com/bydmate/app/ui/debug/VoiceJournalScreen.kt
+app/src/main/kotlin/com/bydmate/app/ui/yearinreview/YearInReviewScreen.kt
 
 [skip]
 # Author files that use swapped names but stay M3 on purpose: Compose windows outside BYDMateTheme

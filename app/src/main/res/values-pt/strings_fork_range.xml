@@ -12,6 +12,7 @@
     <string name="range_forecast_row_c">Variante C</string>
     <string name="range_forecast_recent_rate">Carro nos últimos 50 km: %1$s</string>
     <string name="range_forecast_recent_pending">O carro ainda não deu o consumo dos 50 km — C conta como A.</string>
+    <string name="range_forecast_recent_mixed">Condução mista nos últimos 50 km (motor %1$d %%): os números do carro não servem nem para elétrico nem para gasolina — C conta como A.</string>
     <string name="range_forecast_row_car">Carro</string>
     <string name="range_forecast_divergence">Diferença para o carro</string>
     <string name="range_forecast_history">Histórico: %1$s km elétricos · %2$s km com o motor (A) · %3$s km a combustível pelo balanço (B) · em 90 dias</string>

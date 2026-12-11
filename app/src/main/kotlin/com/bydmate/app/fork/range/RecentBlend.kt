@@ -30,6 +30,13 @@ object RecentBlend {
     fun forHome(model: ConsumptionModel, recent: RecentConsumption, variant: RangeVariant): ConsumptionModel =
         if (variant == RangeVariant.C) apply(model, recent) else model
 
+    /**
+     * Mixed driving over the last ~50 km: the engine's share is above the EV-only one and below the fuel one, so the
+     * car's figures fit neither (its electric figure is net of what the engine charged) and [apply] keeps A — C = A.
+     */
+    fun mixed(engineShare50: Double?): Boolean =
+        engineShare50 != null && engineShare50 > EV_ONLY_SHARE && engineShare50 < MIN_ENGINE_SHARE
+
     fun rate(learned: Double?, recent: Double?): Double? = when {
         recent == null -> learned
         learned == null -> recent

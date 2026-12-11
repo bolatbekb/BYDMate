@@ -67,6 +67,7 @@ import com.bydmate.app.ui.home.common.px
 import com.bydmate.app.ui.home.common.TempKind
 import com.bydmate.app.ui.home.common.tempGradeColor
 import com.bydmate.app.ui.graphite.GrPalette
+import com.bydmate.app.ui.graphite.isLight
 import com.bydmate.bricks.tankApproxMark
 import com.bydmate.bricks.tankToFull
 import kotlinx.coroutines.delay
@@ -152,10 +153,17 @@ private fun st(size: Float, weight: Int, color: Color, family: FontFamily = Manr
     fontFeatureSettings = "tnum",
 )
 
-/** The big total: the mockup's chrome gradient. */
-private val Chrome = Brush.verticalGradient(
+/** The big total: the mockup's chrome gradient; on a light scheme the same gleam in dark metal (2026-12-11). */
+private val Chrome: Brush get() = if (Pal.isLight) ChromeOnLight else ChromeOnDark
+
+private val ChromeOnDark = Brush.verticalGradient(
     0f to Color(0xFFFFFFFF), 0.36f to Color(0xFFDFE3EA), 0.49f to Color(0xFF6B7486),
     0.53f to Color(0xFFF4F6F9), 0.74f to Color(0xFFA3ABB9), 1f to Color(0xFFEEF0F4),
+)
+
+private val ChromeOnLight = Brush.verticalGradient(
+    0f to Color(0xFF2A3340), 0.36f to Color(0xFF3E4756), 0.49f to Color(0xFF8A93A3),
+    0.53f to Color(0xFF1E2530), 0.74f to Color(0xFF4C5565), 1f to Color(0xFF2A3340),
 )
 
 @Composable

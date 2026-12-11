@@ -3,7 +3,7 @@
 <resources>
     <string name="settings_skin_title">Колеры праграмы</string>
     <string name="fork_settings_section_appearance">Знешні выгляд</string>
-    <string name="settings_skin_desc">Каляровая схема праграмы. Мяняецца адразу, без перазапуску.</string>
+    <string name="settings_skin_desc">Колеры для цёмнай і для светлай тэмы; якая тэма зараз, вырашае «Тэма афармлення» вышэй. Мяняецца адразу, без перазапуску.</string>
     <string name="settings_home_title">Галоўны экран</string>
     <string name="settings_home_desc">Як выглядае першая ўкладка: стандартная галоўная, рэтра-стойка з касетнай дэкай або «Мая панэль» з плітак.</string>
 </resources>

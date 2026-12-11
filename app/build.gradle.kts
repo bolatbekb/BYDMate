@@ -1,3 +1,4 @@
+import com.bydmate.docs.GenerateInAppDocsTask
 import java.io.FileInputStream
 import java.util.Properties
 
@@ -30,8 +31,8 @@ android {
         // on DiLink Android 12 (requestLegacyExternalStorage works).
         // targetSdk 30+ would break listFiles() on /storage/emulated/0/energydata/
         targetSdk = 29
-        versionCode = 53210  // fork: author's code * 100 + fork build (0–99), never below an official build; was * 10 up to 4.7.1.9 (5329)
-        versionName = "4.7.1.10"  // fork: author's version + fork build number
+        versionCode = 53703  // fork: author's code * 100 + fork build (0–99), never below an official build; was * 10 up to 4.7.1.9 (5329)
+        versionName = "5.0.0.3"  // fork: author's version + fork build number
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -152,6 +153,24 @@ android {
         jniLibs {
             useLegacyPackaging = true
         }
+    }
+}
+
+androidComponents {
+    onVariants { variant ->
+        val variantSlug = variant.name.replaceFirstChar { it.uppercase() }
+        val taskProvider = tasks.register<GenerateInAppDocsTask>("generate${variantSlug}InAppDocs") {
+            changelogRu.set(rootProject.layout.projectDirectory.file("CHANGELOG.md"))
+            changelogEn.set(rootProject.layout.projectDirectory.file("CHANGELOG.en.md"))
+            guideRu.set(rootProject.layout.projectDirectory.file("README.md"))
+            guideEn.set(rootProject.layout.projectDirectory.file("README.en.md"))
+            failOnPrivateTerms.set(variant.buildType == "release")
+            outputDir.set(layout.buildDirectory.dir("generated/assets/docs/${variant.name}"))
+        }
+        variant.sources.assets?.addGeneratedSourceDirectory(
+            taskProvider,
+            GenerateInAppDocsTask::outputDir,
+        )
     }
 }
 

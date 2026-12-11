@@ -10,7 +10,6 @@ import com.bydmate.app.data.local.entity.TripEntity
 import com.bydmate.app.data.nativestack.VehicleKind
 import com.bydmate.app.data.remote.DiParsData
 import com.bydmate.app.fork.hybrid.HybridEnergy
-import com.bydmate.app.fork.tank.TripTankRecorder // fork: tank curve
 import android.util.Log
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -27,7 +26,6 @@ class TripRecorder @Inject @Suppress("LongParameterList") constructor( // inject
     private val now: () -> Long = { System.currentTimeMillis() },
     /** Car type; every DM-i branch below is behind HYBRID, EV and UNKNOWN take the old path. */
     private val kind: () -> VehicleKind = { VehicleKind.UNKNOWN },
-    private val tripTank: TripTankRecorder? = null, // fork: tank % at the trip edges
 ) {
     // In-memory mirror of last_state.open_trip_*; rebuilt at cold-start from DAO.
     internal data class Open(
@@ -47,7 +45,6 @@ class TripRecorder @Inject @Suppress("LongParameterList") constructor( // inject
     private val hybridEdge = HybridIgnitionEdge()
     /** DM-i: the trip's end edge, one ON tick with its time, counters and odometer. */
     private val endEdge = ReadableOnTick()
-    private var tankEdge: DiParsData? = null // fork: the end edge tick itself, for its tank %
 
     private var nullPowerStreak = 0
     private suspend fun ignitionOn(data: DiParsData): Boolean {
@@ -55,7 +52,6 @@ class TripRecorder @Inject @Suppress("LongParameterList") constructor( // inject
             val nowMs = now()
             val on = hybridEdge.update(data, nowMs)
             if (endEdge.update(data, nowMs, isOnTick = on && hybridEdge.lastOnMs == nowMs)) {
-                tankEdge = data // fork: tank % of the same end edge
                 // Kept in last_state too, where the next cold start finds the trip's end edge.
                 lastStateDao.setLastOn(nowMs, endEdge.fuelTotalL, endEdge.mileageHevKm, endEdge.odometerKm)
             }
@@ -88,7 +84,6 @@ class TripRecorder @Inject @Suppress("LongParameterList") constructor( // inject
         val startFuel = if (hybrid) data.fuelTotalL else null
         val startHev = if (hybrid) data.mileageHevKm?.toDouble() else null
         open = Open(startTs, data.soc, data.mileage, data.totalElecConsumption, data.exteriorTemp, startFuel, startHev)
-        if (hybrid) tripTank?.onOpen(startTs, data) // fork: tank % at the open tick, PHEV only like the end edge
         Log.i(TAG, "trip open: ts=$startTs soc=${data.soc} ext_temp=${data.exteriorTemp}")
         // Spec §96-100: persist open trip to last_state so cold-start can resume.
         val updated = lastStateDao.openTrip(
@@ -249,8 +244,6 @@ class TripRecorder @Inject @Suppress("LongParameterList") constructor( // inject
         }
         Log.i(TAG, "trip close: km=$distance kwh=$kwh " +
             "ext_temp=${open.startExteriorTemp}/${end.exteriorTemp} odo=$odoStart/$odoEnd")
-        tankEdge?.takeIf { edgeMs != null }?.let { tripTank?.onClose(open.startTs, it) } // fork: tank % at the end edge
-        tankEdge = null // fork: the next trip gets its own edge
         this.open = null
         endEdge.clear()
         lastStateDao.clearOpenTrip()

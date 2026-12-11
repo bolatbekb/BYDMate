@@ -3,7 +3,7 @@
 <resources>
     <string name="settings_skin_title">Цвета приложения</string>
     <string name="fork_settings_section_appearance">Внешний вид</string>
-    <string name="settings_skin_desc">Цветовая схема приложения. Меняется сразу, без перезапуска.</string>
+    <string name="settings_skin_desc">Цвета для тёмной и для светлой темы; какая тема сейчас, решает «Тема оформления» выше. Меняется сразу, без перезапуска.</string>
     <string name="settings_home_title">Главный экран</string>
     <string name="settings_home_desc">Как выглядит первая вкладка: стандартная главная, ретро-стойка с кассетной декой или «Моя панель» из плиток.</string>
 </resources>

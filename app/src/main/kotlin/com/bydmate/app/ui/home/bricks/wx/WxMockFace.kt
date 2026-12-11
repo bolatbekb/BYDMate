@@ -443,8 +443,8 @@ private fun Panel(d: WxFaceData, u: Px) {
     if (today == null && wind == null && hum == null) return
     val shape = RoundedCornerShape(u.dp(12f))
     Column(
-        Modifier.clip(shape).background(Color.White.copy(alpha = 0.035f))
-            .border(u.dp(1f), Color.White.copy(alpha = 0.05f), shape)
+        Modifier.clip(shape).background(wxVeil(0.035f))
+            .border(u.dp(1f), wxVeil(0.05f), shape)
             .padding(horizontal = u.dp(12f), vertical = u.dp(10f)),
         verticalArrangement = Arrangement.spacedBy(u.dp(9f)),
     ) {
@@ -501,7 +501,7 @@ private fun GlyphLine(text: String, u: Px, glyph: DrawScope.() -> Unit) {
 
 @Composable
 private fun Divider(u: Px) {
-    Box(Modifier.fillMaxWidth().height(u.dp(1f)).background(Color.White.copy(alpha = 0.07f)))
+    Box(Modifier.fillMaxWidth().height(u.dp(1f)).background(wxVeil(0.07f)))
 }
 
 /**
@@ -557,7 +557,7 @@ private fun HourCell(
 ) {
     val shape = RoundedCornerShape(u.dp(12f))
     val box = if (now) {
-        Modifier.clip(shape).background(Color.White.copy(alpha = 0.05f)).border(u.dp(1f), Color.White.copy(alpha = 0.06f), shape)
+        Modifier.clip(shape).background(wxVeil(0.05f)).border(u.dp(1f), wxVeil(0.06f), shape)
     } else {
         Modifier
     }

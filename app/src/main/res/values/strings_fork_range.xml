@@ -12,6 +12,7 @@
     <string name="range_forecast_row_c">Вариант C</string>
     <string name="range_forecast_recent_rate">Машина за 50 км: %1$s</string>
     <string name="range_forecast_recent_pending">Машина пока не отдала расход за 50 км — C считается как A.</string>
+    <string name="range_forecast_recent_mixed">Смешанная езда за последние 50 км (двигатель %1$d %%): цифры машины не подходят ни к электро, ни к бензину — C считается как A.</string>
     <string name="range_forecast_row_car">Машина</string>
     <string name="range_forecast_divergence">Расхождение с машиной</string>
     <string name="range_forecast_history">История: %1$s км электро · %2$s км с двигателем (A) · %3$s км бензина по балансу (B) · за 90 дней</string>
