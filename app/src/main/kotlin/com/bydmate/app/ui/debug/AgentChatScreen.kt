@@ -15,9 +15,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.bydmate.app.ui.theme.*
+import com.bydmate.app.ui.components.BydBackButton
+import com.bydmate.app.ui.theme.BydTheme
 import com.bydmate.app.ui.skin.Button // fork: skin
-import com.bydmate.app.ui.skin.TextButton // fork: skin
 import com.bydmate.app.ui.skin.OutlinedTextField // fork: skin
 import com.bydmate.app.ui.skin.Text // fork: skin
 
@@ -27,6 +27,7 @@ fun AgentChatScreen(
     onBack: () -> Unit,
     viewModel: AgentChatViewModel = hiltViewModel(),
 ) {
+    val colors = BydTheme.colors
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var input by remember { mutableStateOf("") }
     val listState = rememberLazyListState()
@@ -43,12 +44,16 @@ fun AgentChatScreen(
             .padding(16.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = onBack) { Text("← Назад", color = TextSecondary) }
-            Spacer(Modifier.width(8.dp))
-            Text("Чат с агентом (debug)", color = TextPrimary, fontSize = 16.sp)
+            BydBackButton(onClick = onBack)
+            Spacer(Modifier.width(12.dp))
+            Text(
+                "Чат с агентом (debug)",
+                color = colors.textPrimary,
+                style = MaterialTheme.typography.headlineLarge,
+            )
             if (state.busy) {
                 Spacer(Modifier.width(12.dp))
-                CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp, color = AccentGreen)
+                CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp, color = colors.accentGreen)
             }
         }
         Spacer(Modifier.height(8.dp))
@@ -61,12 +66,12 @@ fun AgentChatScreen(
                 Row(modifier = Modifier.fillMaxWidth()) {
                     if (line.fromUser) Spacer(Modifier.weight(1f))
                     Surface(
-                        color = if (line.fromUser) AccentGreen.copy(alpha = 0.15f) else CardSurface,
+                        color = if (line.fromUser) colors.accentGreen.copy(alpha = 0.15f) else colors.cardSurface,
                         shape = RoundedCornerShape(10.dp),
                     ) {
                         Text(
                             line.text,
-                            color = TextPrimary,
+                            color = colors.textPrimary,
                             fontSize = 13.sp,
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
                                 .widthIn(max = 600.dp),
@@ -82,13 +87,25 @@ fun AgentChatScreen(
                 value = input,
                 onValueChange = { input = it },
                 modifier = Modifier.weight(1f),
-                placeholder = { Text("Вопрос или команда…", color = TextMuted) },
+                placeholder = { Text("Вопрос или команда…", color = colors.textMuted) },
                 singleLine = true,
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedTextColor = colors.textPrimary,
+                    unfocusedTextColor = colors.textPrimary,
+                    focusedBorderColor = colors.accentGreen,
+                    unfocusedBorderColor = colors.cardBorder,
+                    cursorColor = colors.accentGreen,
+                ),
             )
             Spacer(Modifier.width(8.dp))
             Button(
                 onClick = { viewModel.send(input); input = "" },
                 enabled = !state.busy && input.isNotBlank(),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = colors.accentGreen,
+                    contentColor = colors.onAccent,
+                ),
+                modifier = Modifier.heightIn(min = 48.dp),
             ) { Text("Отправить") }
         }
     }

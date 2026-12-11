@@ -27,7 +27,8 @@
 #                 `val X get() = RoundedCornerShape(…) // fork: skin, live`.
 #                 The swapped names live in ONE place: SKIN_M3_NAMES / SKIN_SHAPE_NAMES below
 #                 (adding a name is a one-line change; SkinImportsTest reads those two lines).
-#   [background]  `.background(Brush.verticalGradient(listOf(NavyDark, NavyDeep)))` becomes
+#   [background]  `.background(Brush.verticalGradient(listOf(NavyDark, NavyDeep)))` (since the author's 5.0.0 also
+#                 `listOf(colors.navyDark, colors.navyDeep)`) becomes
 #                 `.skinBackground() // fork: skin background`, and the file gets
 #                 `import com.bydmate.app.ui.skin.skinBackground // fork: skin`: it takes the place
 #                 of `import androidx.compose.ui.graphics.Brush` when nothing else in the file uses
@@ -121,6 +122,7 @@ rewrite() {
     END {
       initNames()
       raw = ".background(Brush.verticalGradient(listOf(NavyDark, NavyDeep)))"
+      raw2 = ".background(Brush.verticalGradient(listOf(colors.navyDark, colors.navyDeep)))"
       hook = ".skinBackground()"
       skinImport = "import com.bydmate.app.ui.skin.skinBackground // fork: skin"
       hasHook = 0; hasImport = 0; brushAt = 0; brushUsed = 0; lastImport = 0; pkgAt = 0
@@ -148,6 +150,9 @@ rewrite() {
             changed = 0
             while ((p = index(s, raw)) > 0) {
               s = substr(s, 1, p - 1) hook substr(s, p + length(raw)); changed = 1
+            }
+            while ((p = index(s, raw2)) > 0) {
+              s = substr(s, 1, p - 1) hook substr(s, p + length(raw2)); changed = 1
             }
             if (changed && tolower(s) !~ /fork/) { sub(/[ \t]+$/, "", s); s = s " // fork: skin background" }
             if (index(s, hook) > 0) hasHook = 1
@@ -218,7 +223,7 @@ problems() {
         }
       }
       if (doBg) {
-        if (index($0, "background(Brush.verticalGradient(listOf(NavyDark, NavyDeep)))") > 0)
+        if (index($0, "background(Brush.verticalGradient(listOf(NavyDark, NavyDeep)))") > 0 || index($0, "background(Brush.verticalGradient(listOf(colors.navyDark, colors.navyDeep)))") > 0)
           printf "%s:%d  raw background gradient\n", f, NR
         if (index($0, ".skinBackground() // fork: skin background") > 0) hooks++
         if ($0 == "import com.bydmate.app.ui.skin.skinBackground // fork: skin") bgImport++

@@ -288,8 +288,15 @@ object SkinState {
     /** The skin in effect: [selected] in its [live] form, with «Оформление». */
     val current: Skin get() = selected.live()
 
-    /** The palette in effect. */
-    val palette: SkinPalette get() = selected.palette
+    /**
+     * Day or night as the theme decides (the author's ThemeModeController since 5.0.0). Only Classic, the author's own
+     * look, follows it ([palette]); [BYDMateTheme] keeps it current. Starts at the controller's value, so the first frame
+     * already has the right one.
+     */
+    var dark: Boolean by mutableStateOf(ThemeModeController.isDark.value)
+
+    /** The palette in effect: the selected scheme's; Classic by day — the author's light set ([ClassicLightPalette]). */
+    val palette: SkinPalette get() = if (!dark && selected.id == Skins.CLASSIC.id) ClassicLightPalette else selected.palette
 
     /** The Graphite palette in effect: the Graphite homes, the «Graphite» brick and every Graphite card read it. */
     val grPalette: GrPalette get() = selected.grPalette
