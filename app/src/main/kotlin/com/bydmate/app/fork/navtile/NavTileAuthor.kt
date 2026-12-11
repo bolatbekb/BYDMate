@@ -47,7 +47,7 @@ internal class AuthorNavTile(context: Context) : NavTileAuthor {
     override fun projectionActive(): Boolean = ClusterProjectionManager.isProjectionActive()
 
     override suspend fun task(pkg: String): NavTask? = io {
-        helper.getTaskState(pkg)?.let { NavTask(it.taskId, it.windowingMode, it.displayId) }
+        helper.getTaskState(pkg)?.let { NavTask(it.taskId, it.windowingMode, it.displayId, it.left, it.top, it.right, it.bottom) }
     }
 
     /** The flags of [NavMap.DISPLAY_FLAG_TRIES] in turn, the first the system accepts; which one is logged. */

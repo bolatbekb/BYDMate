@@ -18,6 +18,7 @@ import com.bydmate.bricks.NavHoldInput
 import com.bydmate.bricks.NavMap
 import com.bydmate.bricks.NavMapAction
 import com.bydmate.bricks.NavMapShown
+import com.bydmate.bricks.NavSizeChange
 import com.bydmate.bricks.NavSurface
 import com.bydmate.bricks.NavTask
 import com.bydmate.bricks.navMapAlways
@@ -66,6 +67,9 @@ object NavTileSession {
     /** While BYDMate is stopped with the screen off: how often to look whether it woke with another app in front. */
     private const val SCREEN_OFF_RECHECK_MS = 5_000L
 
+    /** How long after the tile came on screen or the navigator was taken the frames that reached it are counted. */
+    private const val FRAMES_CHECK_MS = 3_000L
+
     /** The sink's size: the navigator keeps drawing at its display's size, the sink takes a tiny scaled copy. */
     private const val SINK_W = 64
     private const val SINK_H = 36
@@ -84,6 +88,18 @@ object NavTileSession {
     private var width = 0
     private var height = 0
     @Volatile private var displayId: Int? = null
+
+    // a new tile size waits until it holds while a display is live ([NavMap.sizeChange])
+    private var wantW = 0
+    private var wantH = 0
+    private var resizeJob: Job? = null
+
+    /** The live tile's view: told when a size that held gives the picture a new texture. */
+    var onNewTexture: ((SurfaceTexture) -> Unit)? = null
+
+    // frames the tile's texture got since the last look ([checkFrames]): none while live and on screen = a black tile
+    @Volatile private var frames = 0
+    private var framesJob: Job? = null
 
     /** Every display this process made and has not seen released: an older one still holding the navigator is ours. */
     private val ourDisplays = mutableSetOf<Int>()
@@ -218,10 +234,37 @@ object NavTileSession {
 
     // ---- the picture (main thread, from the tile's TextureView) ----
 
-    /** The texture the tile shows at [w]×[h]: the same one across page swipes; a new size makes a new one. */
+    /**
+     * The texture the tile shows at [w]×[h]: the same one across page swipes. A new size makes a new one at once when
+     * no display is live; with a live display only once the size has held ([NavMap.sizeChange]) — until then the tile
+     * shows the current picture.
+     */
     fun texture(context: Context, w: Int, h: Int): SurfaceTexture {
+        wantW = w
+        wantH = h
         val t = texture
-        if (t != null && w == width && h == height) return t
+        return when (NavMap.sizeChange(t != null, width, height, w, h, displayId != null)) {
+            NavSizeChange.SAME -> {
+                resizeJob?.cancel()
+                t ?: newTexture(context, w, h)
+            }
+            NavSizeChange.SETTLE -> {
+                if (resizeJob?.isActive != true) Log.i(TAG, "tile ${w}x$h: the display stays ${width}x$height until it holds")
+                resizeJob?.cancel()
+                resizeJob = scope.launch {
+                    delay(NavMap.SIZE_SETTLE_MS)
+                    if (wantW == width && wantH == height) return@launch
+                    val nt = newTexture(context, wantW, wantH)
+                    onNewTexture?.invoke(nt)
+                }
+                t ?: newTexture(context, w, h)
+            }
+            NavSizeChange.NOW -> newTexture(context, w, h)
+        }
+    }
+
+    /** A new texture at [w]×[h]; a display made at the old size goes, the next look makes one at this size. */
+    private fun newTexture(context: Context, w: Int, h: Int): SurfaceTexture {
         val nt = SurfaceTexture(false).apply { setDefaultBufferSize(w, h) }
         val old = displayId
         texture = nt
@@ -246,16 +289,50 @@ object NavTileSession {
         tileVisible = true
         failures = 0
         scope.launch {
-            lock.withLock { displayId?.let { vd -> runCatching { author(context).setSurface(vd, surface) } } }
+            lock.withLock { displayId?.let { vd -> setSurfaceLogged(context, vd, NavSurface.TILE, "visible") } }
         }
+        checkFrames(context, "visible")
         kick()
     }
 
     /** The tile left the screen: the display draws into the sink (the navigator keeps running awake), nothing moves. */
     fun onHidden(context: Context) {
         tileVisible = false
+        framesJob?.cancel()
         scope.launch {
-            lock.withLock { displayId?.let { vd -> runCatching { author(context).setSurface(vd, pictureSurface()) } } }
+            lock.withLock { displayId?.let { vd -> setSurfaceLogged(context, vd, NavMap.surfaceFor(tileVisible), "hidden") } }
+        }
+    }
+
+    /** The display draws into [target] now (inside the lock); logged, so a black tile shows where its picture went. */
+    private suspend fun setSurfaceLogged(context: Context, vd: Int, target: NavSurface, why: String) {
+        val s = if (target == NavSurface.TILE) surface else sinkSurface()
+        val ok = runCatching { author(context).setSurface(vd, s) }.getOrDefault(false)
+        Log.i(TAG, "surface → ${target.name.lowercase()} on display $vd ($why): ok=$ok")
+    }
+
+    /** A frame came into the tile's texture (its TextureView's update). */
+    fun onFrame() {
+        frames++
+    }
+
+    /**
+     * A few seconds after the tile came on screen or the navigator was taken: how many frames reached the tile. None
+     * while it is live and on screen is the black tile (car 2026-12-11, back from the cameras): the display's surface is
+     * set again, once, and that is logged too.
+     */
+    private fun checkFrames(context: Context, why: String) {
+        framesJob?.cancel()
+        framesJob = scope.launch {
+            frames = 0
+            delay(FRAMES_CHECK_MS)
+            val n = frames
+            val vd = displayId
+            Log.i(TAG, "tile frames in ${FRAMES_CHECK_MS / 1000} s ($why): $n, display $vd ${width}x$height, ${_state.value}")
+            val liveOnScreen = tileVisible && _state.value == NavMapShown.LIVE
+            if (n == 0 && vd != null && liveOnScreen) {
+                lock.withLock { if (displayId == vd) setSurfaceLogged(context, vd, NavSurface.TILE, "no frames") }
+            }
         }
     }
 
@@ -379,7 +456,7 @@ object NavTileSession {
             failures = 0
             _state.value = NavMapShown.LIVE
             // made or taken while the tile is away: the display draws into the sink, the navigator stays awake
-            if (!tileVisible) runCatching { a.setSurface(vd, pictureSurface()) }
+            if (!tileVisible) runCatching { a.setSurface(vd, pictureSurface()) } else checkFrames(context, "take")
             // an older display of ours it was taken from is empty now
             ourDisplays.filter { it != vd }.forEach { old -> release(context, old) }
         } else {

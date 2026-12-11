@@ -6,8 +6,19 @@ enum class NavMapShown { LIVE, NOT_RUNNING, OPENING, ON_CLUSTER, IN_SPLIT, FAILE
 /** What the tile's session does now: nothing, take the navigator onto its display, or give it back to the main screen. */
 enum class NavMapAction { NONE, TAKE, GIVE_BACK }
 
-/** Where the navigator's task is: [taskId] ≤ 0 — not running; [windowingMode] as Android's; [displayId] 0 = the main screen. */
-data class NavTask(val taskId: Int, val windowingMode: Int, val displayId: Int) {
+/**
+ * Where the navigator's task is: [taskId] ≤ 0 — not running; [windowingMode] as Android's; [displayId] 0 = the main
+ * screen; [left]…[bottom] — the task's bounds on that display (0 when not known), logged with each take.
+ */
+data class NavTask(
+    val taskId: Int,
+    val windowingMode: Int,
+    val displayId: Int,
+    val left: Int = 0,
+    val top: Int = 0,
+    val right: Int = 0,
+    val bottom: Int = 0,
+) {
     val running: Boolean get() = taskId > 0
 }
 
@@ -43,6 +54,9 @@ data class NavHoldInput(
 
 /** Where the tile's display draws: the tile's own picture, or a small drained sink while the tile is off screen. */
 enum class NavSurface { TILE, SINK }
+
+/** What a new size of the tile does to the picture ([NavMap.sizeChange]). */
+enum class NavSizeChange { SAME, NOW, SETTLE }
 
 /** The decision: [action], what the tile shows, and the «always» pause after it. */
 data class NavHoldDecision(val action: NavMapAction, val shown: NavMapShown, val paused: Boolean)
@@ -120,6 +134,23 @@ object NavMap {
      * stopped (car test 2026-12-09: no HUD arrows, no picture after BYDMate left with «Всегда забирать»).
      */
     fun surfaceFor(tileVisible: Boolean): NavSurface = if (tileVisible) NavSurface.TILE else NavSurface.SINK
+
+    /** How long a new tile size must hold before a live display is made again at it ([sizeChange]). */
+    const val SIZE_SETTLE_MS = 800L
+
+    /**
+     * A new tile size [w]×[h] against the texture's [curW]×[curH]: the same — nothing; no texture yet, or no live display
+     * — a new texture now; a live display — wait until the size holds ([SIZE_SETTLE_MS]). A size the tile has only for
+     * a moment (the car's top bar hidden after the cameras, car 2026-12-11) then costs no new display and no move of the
+     * navigator.
+     */
+    @Suppress("LongParameterList") // the texture's size, the new size, the display: one decision
+    fun sizeChange(hasTexture: Boolean, curW: Int, curH: Int, w: Int, h: Int, displayLive: Boolean): NavSizeChange = when {
+        !hasTexture -> NavSizeChange.NOW
+        w == curW && h == curH -> NavSizeChange.SAME
+        displayLive -> NavSizeChange.SETTLE
+        else -> NavSizeChange.NOW
+    }
 
     /** May a take be tried now: none failed yet, or the last failure is [RETRY_MS] old and fewer than [MAX_FAILURES]. */
     fun mayTry(failures: Int, lastFailMs: Long, nowMs: Long): Boolean =

@@ -190,4 +190,19 @@ class NavMapTest {
         assertEquals(0, NavMap.DISPLAY_FLAG_TRIES.last() and 1) // the fallback is private
         assertEquals(0, NavMap.DISPLAY_FLAG_TRIES.last() and 256) // never DESTROY_CONTENT_ON_REMOVAL
     }
+
+    // A size the tile has only for a moment (the car's top bar hidden after the cameras, car 2026-12-11) must not cost a
+    // new display and a move of the navigator: with a live display a new size waits until it holds.
+    @Test fun aNewSizeWaitsWhileTheDisplayIsLive() {
+        assertEquals(NavSizeChange.SAME, NavMap.sizeChange(hasTexture = true, curW = 1236, curH = 964, w = 1236, h = 964, displayLive = true))
+        assertEquals(NavSizeChange.SETTLE, NavMap.sizeChange(hasTexture = true, curW = 1236, curH = 964, w = 1236, h = 1076, displayLive = true))
+        assertEquals(NavSizeChange.NOW, NavMap.sizeChange(hasTexture = true, curW = 1236, curH = 964, w = 1236, h = 1076, displayLive = false))
+    }
+
+    @Test fun noTextureYetIsMadeAtOnce() {
+        // the size known from an earlier run (prefs) but no texture in this process yet
+        assertEquals(NavSizeChange.NOW, NavMap.sizeChange(hasTexture = false, curW = 1236, curH = 964, w = 1236, h = 964, displayLive = false))
+        assertEquals(NavSizeChange.NOW, NavMap.sizeChange(hasTexture = false, curW = 0, curH = 0, w = 1236, h = 964, displayLive = true))
+        assertTrue(NavMap.SIZE_SETTLE_MS in 300L..2_000L)
+    }
 }

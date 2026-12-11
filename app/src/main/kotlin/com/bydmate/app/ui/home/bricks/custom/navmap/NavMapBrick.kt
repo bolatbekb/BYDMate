@@ -106,7 +106,8 @@ private fun NavMapLive() {
 
 /**
  * The TextureView showing the session's texture, sized to the view once it is laid out (before its first draw, so the
- * view never makes a texture of its own). Its touches all go to the navigator while the map is live: the page does not
+ * view never makes a texture of its own); a size the tile has only for a moment keeps the current one. Its frames are
+ * counted for the black-tile check. Its touches all go to the navigator while the map is live: the page does not
  * swipe and the editor's long press does not fire over the map (owner 2026-12-08).
  */
 @android.annotation.SuppressLint("ClickableViewAccessibility") // the touches are the navigator's, not a click
@@ -117,8 +118,19 @@ private fun navTexture(context: Context, app: Context): TextureView = TextureVie
 
         // ours is kept for the next view
         override fun onSurfaceTextureDestroyed(st: SurfaceTexture): Boolean = !NavTileSession.keeps(st)
-        override fun onSurfaceTextureUpdated(st: SurfaceTexture) = Unit
+        override fun onSurfaceTextureUpdated(st: SurfaceTexture) = NavTileSession.onFrame()
     }
+    // a size that held gave the picture a new texture (NavTileSession.texture): this view shows it from now on
+    val switchTo: (SurfaceTexture) -> Unit = { st -> if (surfaceTexture !== st) setSurfaceTexture(st) }
+    addOnAttachStateChangeListener(object : android.view.View.OnAttachStateChangeListener {
+        override fun onViewAttachedToWindow(v: android.view.View) {
+            NavTileSession.onNewTexture = switchTo
+        }
+
+        override fun onViewDetachedFromWindow(v: android.view.View) {
+            if (NavTileSession.onNewTexture === switchTo) NavTileSession.onNewTexture = null
+        }
+    })
     addOnLayoutChangeListener { v, l, t, r, b, _, _, _, _ ->
         val w = r - l
         val h = b - t
