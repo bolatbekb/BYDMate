@@ -7,8 +7,9 @@ import androidx.core.content.FileProvider
 import com.bydmate.app.demo.DemoMode
 import com.bydmate.app.service.UpdateChecker
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import okhttp3.OkHttpClient
-import java.util.concurrent.atomic.AtomicBoolean
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -37,9 +38,10 @@ class BackgroundUpdateManager @Inject constructor(
     private val parkReader = ParkStateReader()
     private val notifyGate = LaunchNotifyGate()
 
-    /** One download at a time: the process-start trigger and the window gate share this guard, so
-     *  opening the window mid-download never starts a second download of the same file. */
-    private val downloading = AtomicBoolean(false)
+    /** One check + download at a time: the process-start trigger and the window gate share this
+     *  lock. A second caller WAITS for the running download instead of skipping it, so the window
+     *  gate opened mid-download still sees the finished APK and can offer it in the same open. */
+    private val refreshLock = Mutex()
 
     val currentVersion: String
         get() = runCatching {
@@ -52,16 +54,14 @@ class BackgroundUpdateManager @Inject constructor(
      * (the gate) swallows it — an update that cannot download must never surface an error.
      */
     suspend fun refresh() {
-        if (!downloading.compareAndSet(false, true)) {
-            Log.i(TAG, "download already in progress — skipping")
-            return
-        }
-        try {
+        refreshLock.withLock {
             val info = updateChecker.checkForUpdate(context) ?: return
+            if (store.has(info.version)) {
+                Log.i(TAG, "release ${info.version} already downloaded — not downloading again")
+                return
+            }
             Log.i(TAG, "newer release ${info.version} — downloading in background")
             downloader.download(info)
-        } finally {
-            downloading.set(false)
         }
     }
 
