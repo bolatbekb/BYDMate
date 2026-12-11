@@ -61,6 +61,12 @@ class UpdateApkStore(private val dir: File) {
         }
     }
 
+    /**
+     * True when the finished `.apk` of exactly [version] is already in the store, so a repeated
+     * check for the same release must not wipe it and download it again. A `.part` does not count.
+     */
+    fun has(version: String): Boolean = File(dir, apkName(version)).isFile
+
     /** Delete everything in the store (both `.apk` and `.part`). Never throws. */
     fun wipe() {
         dir.listFiles()?.forEach { runCatching { it.delete() } }
