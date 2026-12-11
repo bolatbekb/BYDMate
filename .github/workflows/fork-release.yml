@@ -1,15 +1,16 @@
 # fork-only: builds the signed release APK.
-#  - every push to main: APK as a build artifact (Actions › run › Artifacts), kept 7 days;
-#  - a tag v* (e.g. v4.4.0.2): also a GitHub Release with the APK attached and the notes from
+#  - a tag v* (e.g. v4.4.0.2): a GitHub Release with the APK attached (also a build artifact) and the notes from
 #    release-notes/<tag>.md (required, written by a human), which the
-#    in-app updater (ForkConfig.UPDATE_REPO) picks up.
+#    in-app updater (ForkConfig.UPDATE_REPO) picks up;
+#  - a manual run (workflow_dispatch) on any branch: the APK as a build artifact only.
+# Not on every push to main: the PR check already builds an APK, and three builds at once
+# (CI, this one, the tag) hit Maven Central's rate limit (429) on the 5.0.0.3 release.
 # Signing comes from repo secrets: SIGNING_KEYSTORE_BASE64, SIGNING_STORE_PASSWORD,
 # SIGNING_KEY_ALIAS, SIGNING_KEY_PASSWORD. Kept apart from ci.yml so upstream merges don't touch it.
 name: Fork release APK
 
 on:
   push:
-    branches: [main]
     tags: ['v*']
   workflow_dispatch:
 
