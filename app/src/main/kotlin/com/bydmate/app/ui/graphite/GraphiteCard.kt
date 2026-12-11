@@ -121,7 +121,7 @@ private class CardLayers(
     private val tone = if (photo) null else materialTone(look.material, p, size)
     private val texture = if (photo) null else materialBrush(look.material)
     private val sheen = if (!photo && look.material in METAL_LIKE) METAL_SHEEN else null
-    private val relief = reliefShade(look.relief)
+    private val relief = reliefShade(look.relief, p.isLight)
     private val glare = materialGlare(look.material, size)
     private val rim = materialRimAlpha(look.material)?.let { glassRim(size, it) }
     private val topRim = when {
@@ -178,21 +178,33 @@ private class CardLayers(
     }
 }
 
-/** The card fill: convex lifts the top a little and sinks the bottom. */
+/**
+ * The card fill: convex lifts the top a little and sinks the bottom. On a light scheme the light does the work: a
+ * brighter top and a bottom sunk only a touch, so the card does not go grey at the bottom (2026-12-11).
+ */
 private fun reliefFill(p: GrPalette, relief: GrRelief): List<Color> = when (relief) {
-    GrRelief.CONVEX -> listOf(lerp(p.cardTop, Color.White, 0.035f), lerp(p.cardBottom, Color.Black, 0.18f))
+    GrRelief.CONVEX -> if (p.isLight) {
+        listOf(lerp(p.cardTop, Color.White, LIGHT_LIFT), lerp(p.cardBottom, Color.Black, LIGHT_SINK))
+    } else {
+        listOf(lerp(p.cardTop, Color.White, 0.035f), lerp(p.cardBottom, Color.Black, 0.18f))
+    }
     else -> listOf(p.cardTop, p.cardBottom)
 }
 
-/** Light and shade of the relief across the card height; null when flat. */
-private fun reliefShade(relief: GrRelief): Brush? = when (relief) {
+/** Light and shade of the relief across the card height; null when flat. Softer shade on a [light] scheme. */
+private fun reliefShade(relief: GrRelief, light: Boolean): Brush? = when (relief) {
     GrRelief.FLAT -> null
     GrRelief.CONVEX -> Brush.verticalGradient(
-        0f to Color.White.copy(alpha = 0.045f), 0.45f to Color.Transparent,
-        0.7f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.18f),
+        0f to Color.White.copy(alpha = if (light) LIGHT_GLARE else 0.045f), 0.45f to Color.Transparent,
+        0.7f to Color.Transparent, 1f to Color.Black.copy(alpha = if (light) LIGHT_SHADE else 0.18f),
     )
     GrRelief.CONCAVE -> Brush.verticalGradient(
-        0f to Color.Black.copy(alpha = 0.22f), 0.25f to Color.Transparent,
-        0.7f to Color.Transparent, 1f to Color.White.copy(alpha = 0.03f),
+        0f to Color.Black.copy(alpha = if (light) LIGHT_SHADE else 0.22f), 0.25f to Color.Transparent,
+        0.7f to Color.Transparent, 1f to Color.White.copy(alpha = if (light) LIGHT_GLARE else 0.03f),
     )
 }
+
+private const val LIGHT_LIFT = 0.5f
+private const val LIGHT_SINK = 0.04f
+private const val LIGHT_GLARE = 0.5f
+private const val LIGHT_SHADE = 0.06f

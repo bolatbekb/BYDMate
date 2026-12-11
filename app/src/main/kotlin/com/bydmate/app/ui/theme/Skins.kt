@@ -325,7 +325,11 @@ object SkinState {
     }
 
     /** The Graphite palette in effect: the Graphite homes, the «Graphite» brick and every Graphite card read it. */
-    val grPalette: GrPalette get() = schemeFor(dark).grPalette
+    val grPalette: GrPalette get() {
+        val skin = schemeFor(dark)
+        // Classic by day: its Graphite palette is derived for the dark set; Porcelain's light one is the nearest
+        return if (!dark && skin.id == Skins.CLASSIC.id) LIGHT_SKINS.first().grPalette else skin.grPalette
+    }
 
     /**
      * Loads the saved skin. Call once from Application.onCreate, before any UI. Once, the move to the schemes as app

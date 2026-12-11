@@ -16,7 +16,7 @@ import com.bydmate.app.ui.theme.SkinPalette
 /** A light scheme's colours, as named in the mockup. */
 private data class LightTokens(
     val bg: Long, val card: Long, val stroke: Long, val text: Long, val text2: Long, val text3: Long,
-    val teal: Long, val tealLight: Long, val orange: Long, val red: Long, val blue: Long, val green: Long, val olive: Long,
+    val teal: Long, val tealLight: Long, val orange: Long, val red: Long, val blue: Long, val green: Long,
     val raised: Long, val sunken: Long, val track: Long, val nav: Long, val navActive: Long, val shadow: Long,
     val shadowAlpha: Float,
 )
@@ -24,25 +24,28 @@ private data class LightTokens(
 private val PORCELAIN = LightTokens(
     bg = 0xFFE8ECF1, card = 0xFFF6F8FA, stroke = 0xFFDDE3EA, text = 0xFF18212C, text2 = 0xFF5A6575, text3 = 0xFF8792A2,
     teal = 0xFF0E9A88, tealLight = 0xFF19BBA5, orange = 0xFFD06A10, red = 0xFFD93A3A, blue = 0xFF2C74D6,
-    green = 0xFF2F9A55, olive = 0xFF8C8A16, raised = 0xFFFFFFFF, sunken = 0xFFE1E5EA, track = 0xFFE3E8EE,
+    green = 0xFF2F9A55, raised = 0xFFFFFFFF, sunken = 0xFFE1E5EA, track = 0xFFE3E8EE,
     nav = 0xFFEFF2F5, navActive = 0xFFD6EFEA, shadow = 0xFF1E2A3A, shadowAlpha = 0.26f,
 )
 
 private val IVORY = LightTokens(
     bg = 0xFFEEE8DE, card = 0xFFF9F5EE, stroke = 0xFFE4DCCD, text = 0xFF2A2219, text2 = 0xFF6E6252, text3 = 0xFF9A8D7A,
     teal = 0xFF0F8F7E, tealLight = 0xFF1DB29B, orange = 0xFFC4600C, red = 0xFFC9362E, blue = 0xFF2F6FC4,
-    green = 0xFF3A8F4C, olive = 0xFF86801A, raised = 0xFFFFFDF8, sunken = 0xFFE7E1D6, track = 0xFFEAE2D4,
+    green = 0xFF3A8F4C, raised = 0xFFFFFDF8, sunken = 0xFFE7E1D6, track = 0xFFEAE2D4,
     nav = 0xFFF3EEE5, navActive = 0xFFDCEEE6, shadow = 0xFF4A3A24, shadowAlpha = 0.28f,
 )
 
 private val ALUMINIUM = LightTokens(
     bg = 0xFFD7DCE2, card = 0xFFE8ECF0, stroke = 0xFFC6CDD6, text = 0xFF10161E, text2 = 0xFF4C5664, text3 = 0xFF76808F,
     teal = 0xFF0B8C7C, tealLight = 0xFF14AB95, orange = 0xFFC25C08, red = 0xFFCC2F2F, blue = 0xFF2467C9,
-    green = 0xFF278A49, olive = 0xFF7D7A10, raised = 0xFFF8FAFC, sunken = 0xFFCFD5DC, track = 0xFFD2D9E1,
+    green = 0xFF278A49, raised = 0xFFF8FAFC, sunken = 0xFFCFD5DC, track = 0xFFD2D9E1,
     nav = 0xFFE0E5EA, navActive = 0xFFC8E6DF, shadow = 0xFF0E1620, shadowAlpha = 0.36f,
 )
 
 private fun c(v: Long) = Color(v)
+
+/** «Внимание» on a light card: the amber of the author's light theme (LightBydColors.socYellow). */
+private val WARNING_AMBER = Color(0xFFB45309)
 
 /** The app palette of a light scheme: the author's tokens, the traffic lights dark enough for a light card. */
 private fun skinPalette(t: LightTokens) = SkinPalette(
@@ -63,7 +66,7 @@ private fun skinPalette(t: LightTokens) = SkinPalette(
     navBarBackground = c(t.nav),
     navIndicator = c(t.navActive),
     socGreen = c(t.green),
-    socYellow = lerp(c(t.olive), c(t.orange), 0.35f),
+    socYellow = WARNING_AMBER, // the olive read weakly on a light card (2026-12-11): the author's light amber
     socRed = c(t.red),
 )
 
