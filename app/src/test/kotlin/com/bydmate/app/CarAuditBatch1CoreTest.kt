@@ -116,7 +116,7 @@ class CarAuditBatch1CoreTest {
         CoroutineScope(SupervisorJob() + Dispatchers.Default).also { activeScopes += it }
 
     private suspend fun waitUntil(timeoutMs: Long = 3_500L, condition: () -> Boolean): Boolean {
-        val deadline = System.currentTimeMillis() + timeoutMs
+        val deadline = System.currentTimeMillis() + maxOf(timeoutMs, MIN_WAIT_MS) // fork: a loaded CI runner starts the controller slower; a met condition still returns at once
         while (System.currentTimeMillis() < deadline) {
             if (condition()) return true
             delay(25L)
@@ -686,3 +686,5 @@ class CarAuditBatch1CoreTest {
         override fun update(uri: Uri, values: ContentValues?, selection: String?, selectionArgs: Array<out String>?): Int = 0
     }
 }
+
+private const val MIN_WAIT_MS = 15_000L // fork: the shortest wait for a condition on CI

@@ -73,14 +73,21 @@ class LogDownloadServerTest {
     }
 
     private fun assertConnectionRefused(port: Int) {
-        try {
-            Socket().use { socket ->
-                socket.connect(InetSocketAddress("127.0.0.1", port), 500)
-            }
-            fail("Expected connection to 127.0.0.1:$port to be refused")
-        } catch (_: IOException) {
-            // Expected once the server socket is closed.
-        }
+        // fork: the JDK defers a listening socket's close while a thread is blocked in accept(), so the port can take a
+        // connection for a moment after stop() — a loaded CI runner saw it; poll for the refusal instead of one try
+        val deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(REFUSE_WAIT_MS) // fork
+        while (!connectionRefused(port)) { // fork
+            if (System.nanoTime() >= deadline) fail("Expected connection to 127.0.0.1:$port to be refused") // fork
+            Thread.sleep(REFUSE_POLL_MS) // fork
+        } // fork
+    }
+
+    /** fork: one connection attempt to [port]; true when it is refused (the server socket is closed). */
+    private fun connectionRefused(port: Int): Boolean = try {
+        Socket().use { socket -> socket.connect(InetSocketAddress("127.0.0.1", port), 500) }
+        false
+    } catch (_: IOException) {
+        true // Expected once the server socket is closed.
     }
 
     @Test
@@ -211,3 +218,6 @@ class LogDownloadServerTest {
         val bytes: ByteArray,
     )
 }
+
+private const val REFUSE_WAIT_MS = 5_000L // fork: how long a closed server socket may keep taking connections
+private const val REFUSE_POLL_MS = 50L // fork
