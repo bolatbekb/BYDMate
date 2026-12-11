@@ -205,11 +205,13 @@ internal fun HelpAboutSection(
                 )
             }
             SettingDivider()
+            /* fork: no copyright line — the links below name the fork and the original (owner 2026-12-11)
             Text(
                 text = stringResource(R.string.settings_copyright),
                 color = colors.textSecondary,
                 fontSize = 14.sp,
             )
+            */ // fork: end
             ForkAboutLinks() // fork: the fork's repo first, the author's as upstream (ForkSettingsRows.kt)
             /* fork: the author's single repo link, replaced by ForkAboutLinks
             Box(

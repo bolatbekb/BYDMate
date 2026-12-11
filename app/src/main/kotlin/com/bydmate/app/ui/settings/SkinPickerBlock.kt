@@ -40,6 +40,7 @@ import com.bydmate.app.ui.skin.SkinSwitchFace
 import com.bydmate.app.ui.skin.family
 import com.bydmate.app.ui.skin.shapeFor
 import com.bydmate.app.ui.theme.CardSurfaceElevated
+import com.bydmate.app.ui.theme.ClassicLightPalette
 import com.bydmate.app.ui.theme.Skin
 import com.bydmate.app.ui.theme.SkinState
 import com.bydmate.app.ui.theme.Skins
@@ -47,11 +48,14 @@ import com.bydmate.app.ui.theme.TextSecondary
 import com.bydmate.app.ui.theme.live
 import kotlinx.coroutines.flow.first
 
-/** Settings › App: a row of skin previews; a tap switches the whole app live. fork-local. */
+/**
+ * Settings › Appearance: the colours of the dark theme (any scheme) and of the light theme (Classic — the author's light
+ * set — or a light scheme), each a row of previews; a tap switches the app live. The author's theme switch above decides
+ * which row is in effect (owner, 2026-12-11). fork-local.
+ */
 @Composable
 internal fun SkinPickerBlock() {
     val context = LocalContext.current
-    val current = SkinState.current
     SectionHeader(text = stringResource(R.string.settings_skin_title))
     Card(
         shape = RoundedCornerShape(12.dp),
@@ -67,10 +71,22 @@ internal fun SkinPickerBlock() {
                 val idx = Skins.ALL.indexOfFirst { it.id == SkinState.selected.id }
                 if (!tileFullyVisible(rowState.layoutInfo, idx)) rowState.scrollToItem(idx)
             }
+            Text(stringResource(R.string.settings_theme_dark), color = TextSecondary, fontSize = 13.sp, fontWeight = FontWeight.Medium)
             LazyRow(state = rowState, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 items(Skins.ALL, key = { it.id }) { skin ->
                     // live: each scheme with «Оформление» (type, Graphite cards) as it would show
-                    SkinPreview(skin.live(), selected = skin.id == current.id) { SkinState.select(context, skin) }
+                    SkinPreview(skin.live(), selected = skin.id == SkinState.selected.id) { SkinState.select(context, skin) }
+                }
+            }
+            Text(stringResource(R.string.settings_theme_light), color = TextSecondary, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                items(Skins.LIGHT, key = { it.id }) { skin ->
+                    // Classic by day is the author's light set: its tile shows those colours
+                    val live = skin.live()
+                    val shown = if (skin.id == Skins.CLASSIC.id) live.copy(palette = ClassicLightPalette) else live
+                    SkinPreview(shown, selected = skin.id == SkinState.selectedLight.id) {
+                        SkinState.selectLight(context, skin)
+                    }
                 }
             }
         }

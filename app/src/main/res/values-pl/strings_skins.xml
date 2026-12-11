@@ -3,7 +3,7 @@
 <resources>
     <string name="settings_skin_title">Kolory aplikacji</string>
     <string name="fork_settings_section_appearance">Wygląd</string>
-    <string name="settings_skin_desc">Schemat kolorów aplikacji. Zmienia się od razu, bez restartu.</string>
+    <string name="settings_skin_desc">Kolory dla motywu ciemnego i jasnego; który jest włączony, decyduje «Motyw» powyżej. Zmienia się od razu, bez restartu.</string>
     <string name="settings_home_title">Ekran główny</string>
     <string name="settings_home_desc">Wygląd pierwszej karty: standardowy ekran, zestaw retro z magnetofonem kasetowym albo «Mój panel» z kafelków.</string>
 </resources>

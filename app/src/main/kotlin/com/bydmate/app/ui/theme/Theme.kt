@@ -111,10 +111,10 @@ fun BYDMateTheme(
     fontScale: Float = 1f,
     content: @Composable () -> Unit,
 ) {
-    val skin = SkinState.current // fork: the colour scheme in effect, a snapshot read so a switch recomposes
+    val skin = SkinState.schemeFor(darkTheme).live() // fork: the scheme for this theme (night: «Цвета приложения», day: the light choice)
     val bydColors = remember(skin, darkTheme) { skinBydColors(skin, darkTheme) } // fork: the scheme's colours (SkinBydColors.kt)
     val colorScheme = remember(bydColors) { // fork: Material follows the scheme as well
-        when (bydColors) { DarkBydColors -> DarkColorScheme; LightBydColors -> LightColorScheme; else -> bydColors.toDarkColorScheme() } // fork
+        when (bydColors) { DarkBydColors -> DarkColorScheme; LightBydColors -> LightColorScheme; else -> if (bydColors.isLight) bydColors.toLightColorScheme() else bydColors.toDarkColorScheme() } // fork
     } // fork
     SideEffect { SkinState.dark = darkTheme } // fork: the fork's own screens follow Classic's day/night too
     val kit = skin.kit // fork: the skin's kit (type, corners)

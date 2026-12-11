@@ -20,6 +20,7 @@ import com.bydmate.app.ui.skin.SkinFont
 import com.bydmate.app.ui.skin.SkinFonts
 import com.bydmate.app.ui.skin.SkinKit
 import com.bydmate.app.ui.skin.LEGACY_GRAPHITE_SKIN_ID
+import com.bydmate.app.ui.skin.LIGHT_SKINS
 import com.bydmate.app.ui.skin.NavStyle
 import com.bydmate.app.ui.skin.SliderStyle
 import com.bydmate.app.ui.skin.SwitchStyle
@@ -73,8 +74,11 @@ data class Skin(
     val kit: SkinKit = SkinKit(),
     val gr: GrPalette? = null,
 ) {
-    /** One of the Graphite schemes (owner 2026-12-09: app colour schemes like any other). Set once: a field read. */
-    val isGraphite: Boolean = gr != null
+    /**
+     * One of the Graphite schemes (owner 2026-12-09: app colour schemes like any other), known by its id
+     * (`graphite_<scheme>`; Graphite Pro is `graphite`). Set once: a field read. A light scheme has its own [gr] too.
+     */
+    val isGraphite: Boolean = id.startsWith(GRAPHITE_SCHEME_ID_PREFIX)
 
     /** The palette of the Graphite homes, the «Graphite» brick and Graphite cards in this skin's colours. */
     val grPalette: GrPalette by lazy { gr ?: skinToGrPalette(palette) }
@@ -230,6 +234,12 @@ object Skins {
     val ALL = listOf(CLASSIC, COCKPIT, GRAPHITE, VOLT, TELEMETRY, OLED) + GRAPHITE_SCHEMES
 
     fun byId(id: String?): Skin = ALL.firstOrNull { it.id == id } ?: CLASSIC
+
+    /** The choices for the light theme: Classic (the author's light set) and the light schemes (owner, 2026-12-11). */
+    val LIGHT: List<Skin> = listOf(CLASSIC) + LIGHT_SKINS
+
+    /** A stored light-theme choice; anything unknown is Classic. */
+    fun byLightId(id: String?): Skin = LIGHT.firstOrNull { it.id == id } ?: CLASSIC
 }
 
 /**
@@ -266,6 +276,9 @@ object SkinState {
     private const val PREFS = "bydmate_skin"
     private const val KEY = "skin_id"
 
+    /** The light theme's scheme (owner, 2026-12-11). */
+    private const val LIGHT_KEY = "skin_light_id"
+
     /** The once-only move of [init] is done (stored next to the skin). */
     private const val KEY_MOVED = "schemes_as_skins"
     private const val HOME_PREFS = "bydmate_home"
@@ -285,8 +298,15 @@ object SkinState {
     var selected: Skin by mutableStateOf(Skins.CLASSIC)
         private set
 
-    /** The skin in effect: [selected] in its [live] form, with «Оформление». */
-    val current: Skin get() = selected.live()
+    /** The scheme chosen for the light theme ([Skins.LIGHT]): Classic is the author's light set. */
+    var selectedLight: Skin by mutableStateOf(Skins.CLASSIC)
+        private set
+
+    /** The scheme for a [dark] or a light theme: «Цвета приложения» by night, the light choice by day. */
+    fun schemeFor(dark: Boolean): Skin = if (dark) selected else selectedLight
+
+    /** The skin in effect: the scheme for the theme in effect ([dark]) in its [live] form, with «Оформление». */
+    val current: Skin get() = schemeFor(dark).live()
 
     /**
      * Day or night as the theme decides (the author's ThemeModeController since 5.0.0). Only Classic, the author's own
@@ -296,10 +316,16 @@ object SkinState {
     var dark: Boolean by mutableStateOf(ThemeModeController.isDark.value)
 
     /** The palette in effect: the selected scheme's; Classic by day — the author's light set ([ClassicLightPalette]). */
-    val palette: SkinPalette get() = if (!dark && selected.id == Skins.CLASSIC.id) ClassicLightPalette else selected.palette
+    val palette: SkinPalette get() = paletteFor(dark)
+
+    /** The palette of the scheme for a [dark] or light theme; Classic by day is the author's light set. */
+    fun paletteFor(dark: Boolean): SkinPalette {
+        val skin = schemeFor(dark)
+        return if (!dark && skin.id == Skins.CLASSIC.id) ClassicLightPalette else skin.palette
+    }
 
     /** The Graphite palette in effect: the Graphite homes, the «Graphite» brick and every Graphite card read it. */
-    val grPalette: GrPalette get() = selected.grPalette
+    val grPalette: GrPalette get() = schemeFor(dark).grPalette
 
     /**
      * Loads the saved skin. Call once from Application.onCreate, before any UI. Once, the move to the schemes as app
@@ -320,6 +346,7 @@ object SkinState {
                 if (move.dilinkFont) AppLook.selectFont(context, GrFont.DILINK)
             }
             selected = Skins.byId(id)
+            selectedLight = Skins.byLightId(prefs.getString(LIGHT_KEY, null))
         }
     }
 
@@ -347,4 +374,13 @@ object SkinState {
         selected = skin
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY, skin.id).apply()
     }
+
+    /** Chooses the light theme's scheme ([Skins.LIGHT]) and stores it. */
+    fun selectLight(context: Context, skin: Skin) {
+        selectedLight = skin
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(LIGHT_KEY, skin.id).apply()
+    }
 }
+
+/** The id prefix of the Graphite schemes' skins (graphiteSkinId). */
+private const val GRAPHITE_SCHEME_ID_PREFIX = "graphite_"

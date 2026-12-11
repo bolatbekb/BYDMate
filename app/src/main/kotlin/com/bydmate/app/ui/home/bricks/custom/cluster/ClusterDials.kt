@@ -2,6 +2,7 @@
 
 package com.bydmate.app.ui.home.bricks.custom.cluster
 
+import com.bydmate.app.ui.skin.isLight
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
@@ -204,14 +205,23 @@ private fun DrawScope.motorDisc(b: DialBox, c0: Offset, p: SkinPalette) {
     val shadow = r + b.px(SHADOW)
     drawCircle(
         Brush.radialGradient(
-            0f to Color.Black.copy(alpha = SHADOW_ALPHA), r / shadow to Color.Black.copy(alpha = SHADOW_ALPHA),
+            0f to discShadow(p), r / shadow to discShadow(p),
             1f to Color.Transparent, center = c, radius = shadow,
         ),
         shadow, c,
     )
-    val face = lerp(p.cardSurface, Color.Black, FACE_DARK)
+    val face = discFace(p)
     drawCircle(Brush.radialGradient(listOf(p.cardSurfaceElevated, face), b.at(c0.x, c0.y - MOTOR_FACE_LIGHT_DY), r), r, c)
 }
+
+/**
+ * The discs on a light scheme (mockup 2026-12-09-cluster-light): a soft shadow in the text's tone instead of black, a
+ * light face (white lit from above into the sunken background) instead of a darkened card; dark ticks and needle.
+ */
+private fun discShadow(p: SkinPalette): Color =
+    if (p.isLight) p.textPrimary.copy(alpha = LIGHT_SHADOW_ALPHA) else Color.Black.copy(alpha = SHADOW_ALPHA)
+
+private fun discFace(p: SkinPalette): Color = if (p.isLight) p.navyDeep else lerp(p.cardSurface, Color.Black, FACE_DARK)
 
 /** The soft light behind the dials: warm behind the engine, cool behind the motors. */
 private fun DrawScope.glows(b: DialBox, p: SkinPalette) {
@@ -268,12 +278,12 @@ private fun DrawScope.engineDisc(b: DialBox, p: SkinPalette) {
     val shadow = r + b.px(SHADOW)
     drawCircle(
         Brush.radialGradient(
-            0f to Color.Black.copy(alpha = SHADOW_ALPHA), r / shadow to Color.Black.copy(alpha = SHADOW_ALPHA),
+            0f to discShadow(p), r / shadow to discShadow(p),
             1f to Color.Transparent, center = c, radius = shadow,
         ),
         shadow, c,
     )
-    val face = lerp(p.cardSurface, Color.Black, FACE_DARK)
+    val face = discFace(p)
     drawCircle(Brush.radialGradient(listOf(p.cardSurfaceElevated, face), b.at(ICE.x, ICE.y - FACE_LIGHT_DY), r), r, c)
     drawCircle(p.accentOrange.copy(alpha = RIM_ALPHA), r, c, style = Stroke(b.px(RIM_W)))
 }
@@ -283,8 +293,9 @@ private fun DrawScope.engineScale(b: DialBox, s: TachoScale, redFrac: Float?, in
     val c = b.at(ICE)
     val majors = ((s.max - s.min) / s.majorStep).toInt().coerceAtLeast(1)
     val n = majors * MINOR_PER_MAJOR
-    val major = lerp(ink.p.accentOrange, Color.White, MAJOR_MIX)
-    val minor = ink.p.accentOrange.copy(alpha = MINOR_ALPHA)
+    val light = ink.p.isLight
+    val major = if (light) ink.p.textPrimary else lerp(ink.p.accentOrange, Color.White, MAJOR_MIX)
+    val minor = if (light) ink.p.textMuted else ink.p.accentOrange.copy(alpha = MINOR_ALPHA)
     val label = TextStyle(color = ink.p.textMuted, fontFamily = ink.num, fontWeight = FontWeight.SemiBold, fontSize = (b.px(TICK_TEXT)).toSp())
     for (i in 0..n) {
         val a = Math.toRadians((Tacho.START_DEG + Tacho.SWEEP_DEG * i / n).toDouble())
@@ -341,7 +352,7 @@ private fun DrawScope.needle(b: DialBox, frac: Float, p: SkinPalette) {
         lineTo(c.x + r0, c.y + w)
         close()
     }
-    rotate(Tacho.START_DEG + Tacho.SWEEP_DEG * frac, c) { drawPath(path, lerp(p.textPrimary, Color.White, NEEDLE_MIX)) }
+    rotate(Tacho.START_DEG + Tacho.SWEEP_DEG * frac, c) { drawPath(path, if (p.isLight) p.textPrimary else lerp(p.textPrimary, Color.White, NEEDLE_MIX)) }
 }
 
 /** The names, the revs, «об/мин» and the temperatures in the three dials, the scale notes under them. */
@@ -460,6 +471,7 @@ private const val GLOW_MOTOR_ALPHA = 0.08f
 private const val GLOW_ICE_ALPHA = 0.10f
 private const val SHADOW = 26f
 private const val SHADOW_ALPHA = 0.65f
+private const val LIGHT_SHADOW_ALPHA = 0.22f
 private const val FACE_DARK = 0.45f
 private const val FACE_LIGHT_DY = 30f
 private const val MOTOR_FACE_LIGHT_DY = 20f
