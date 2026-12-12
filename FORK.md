@@ -168,6 +168,7 @@ git grep -n "fork" -- app/src/main/kotlin | grep -v "/fork/\|/demo/\|/ui/home/"
 | `helper/HelperDaemon.kt` | `CellTapDaemon`, коды 0x00F0C001..0x00F0C00F |
 | `helper/HelperDaemon.kt` | `NavTileDaemon`, `TX_NAVTILE_*` |
 | `helper/HelperBinderProtocol.kt` | `TX_NAVTILE_SET_SURFACE`, `TX_NAVTILE_TOUCH` |
+| `data/camera/CameraStateMonitor.kt` | `ForkCameraApps.isCamera` — окно камеры Huawei AVM (Leopard 8) в признаке камеры; окно последнего показания |
 | `data/vehicle/HelperClient.kt` | `navTileSetSurface`, `navTileTouch` |
 | `BYDMateApp.kt` | `NavTileSession.startup(this)` |
 | `helper/HelperDaemon.kt` | причина `SecurityException` в журнале |
