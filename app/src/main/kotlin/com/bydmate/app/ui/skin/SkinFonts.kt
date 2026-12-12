@@ -19,7 +19,23 @@ private fun variable(res: Int): FontFamily = FontFamily(
     },
 )
 
+/**
+ * [res] with every weight drawn [step] heavier: a Light text comes out Regular, a Medium one SemiBold. One place for
+ * the light schemes, where thin dark type on a white card looked faint (2026-12-12), instead of a weight per screen.
+ */
+@OptIn(ExperimentalTextApi::class)
+private fun heavier(res: Int, step: Int): FontFamily = FontFamily(
+    Weights.map { w ->
+        val drawn = (w + step).coerceAtMost(MAX_WEIGHT)
+        Font(res, weight = FontWeight(w), variationSettings = FontVariation.Settings(FontVariation.weight(drawn)))
+    },
+)
+
+private const val MAX_WEIGHT = 900
+internal const val LIGHT_WEIGHT_STEP = 100
+
 private val Inter: FontFamily by lazy { variable(R.font.gr_inter) }
+private val InterHeavier: FontFamily by lazy { heavier(R.font.gr_inter, LIGHT_WEIGHT_STEP) }
 private val Exo2: FontFamily by lazy { variable(R.font.skin_exo2) }
 private val Manrope: FontFamily by lazy { variable(R.font.skin_manrope) }
 private val RobotoCondensed: FontFamily by lazy { variable(R.font.skin_roboto_condensed) }
@@ -28,6 +44,7 @@ private val RobotoCondensed: FontFamily by lazy { variable(R.font.skin_roboto_co
 fun SkinFont.family(): FontFamily? = when (this) {
     SkinFont.SYSTEM -> null
     SkinFont.INTER -> Inter
+    SkinFont.INTER_HEAVIER -> InterHeavier
     SkinFont.EXO2 -> Exo2
     SkinFont.MANROPE -> Manrope
     SkinFont.ROBOTO_CONDENSED -> RobotoCondensed

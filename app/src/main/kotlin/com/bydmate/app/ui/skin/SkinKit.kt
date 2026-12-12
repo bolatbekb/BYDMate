@@ -1,7 +1,8 @@
 package com.bydmate.app.ui.skin
 
 /** Which font family a skin sets for the app's text. SYSTEM is the author's own (no fontFamily). */
-enum class SkinFont { SYSTEM, INTER, EXO2, MANROPE, ROBOTO_CONDENSED, RAJDHANI }
+/** INTER_HEAVIER: Inter drawn one weight step heavier (the light schemes: thin dark type looked faint on white). */
+enum class SkinFont { SYSTEM, INTER, EXO2, MANROPE, ROBOTO_CONDENSED, RAJDHANI, INTER_HEAVIER }
 
 enum class CornerStyle { ROUNDED, CUT }
 

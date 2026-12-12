@@ -58,7 +58,20 @@ object TempColors {
         1.0f to Color(0xFFEE6A4D),  // red — hottest
     )
 
-    fun of(tone: Float): Color {
+    /**
+     * The same thermometer for a light scheme's white card (2026-12-12): the pale green, amber and blue above read at
+     * 2:1 there; these are deeper (about 4:1 and up).
+     */
+    private val lightStops = listOf(
+        -1.0f to Color(0xFF1D4FB0), // deep blue — coldest
+        -0.5f to Color(0xFF2366D1), // blue — cold
+        0.0f to Color(0xFF23893F),  // green — comfortable
+        0.5f to Color(0xFFB87300),  // amber — warm
+        1.0f to Color(0xFFCC3B1F),  // red — hottest
+    )
+
+    fun of(tone: Float, light: Boolean = false): Color {
+        val stops = if (light) lightStops else stops
         val t = tone.coerceIn(-1f, 1f)
         for (i in 0 until stops.size - 1) {
             val (lo, loColor) = stops[i]
@@ -70,4 +83,4 @@ object TempColors {
 }
 
 /** Thermometer colour for a reading, or null when the value is unknown (so a caller can keep its own default). */
-fun tempGradeColor(kind: TempKind, c: Int?): Color? = c?.let { TempColors.of(tempTone(kind, it)) }
+fun tempGradeColor(kind: TempKind, c: Int?, light: Boolean = false): Color? = c?.let { TempColors.of(tempTone(kind, it), light) }
