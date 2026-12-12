@@ -50,6 +50,8 @@ data class NavHoldInput(
     val mayTry: Boolean = true,
     val busy: Boolean = false,
     val ourStale: Set<Int> = emptySet(),
+    /** The BYD camera (reverse, 360°) is in front: nothing goes back to the main screen, where it would cover it. */
+    val cameraActive: Boolean = false,
 )
 
 /** Where the tile's display draws: the tile's own picture, or a small drained sink while the tile is off screen. */
@@ -105,11 +107,18 @@ object NavMap {
         }
         val hold = i.tileInLayout && !i.projectionActive && (i.bydmateActive || (i.always && !paused))
         val onStale = t.running && t.displayId != 0 && !onOurs && t.displayId in i.ourStale
+        // a move to the main screen brings the navigator on top: never over the BYD camera (Leopard 8, 2026-12-12)
+        val mayGiveBack = !i.cameraActive
         return when {
-            onOurs -> if (hold || i.projectionActive) d(NavMapAction.NONE, NavMapShown.LIVE) else d(NavMapAction.GIVE_BACK, NavMapShown.OPENING)
+            onOurs -> if (hold || i.projectionActive || !mayGiveBack) {
+                d(NavMapAction.NONE, NavMapShown.LIVE)
+            } else {
+                d(NavMapAction.GIVE_BACK, NavMapShown.OPENING)
+            }
             i.projectionActive -> d(NavMapAction.NONE, NavMapShown.ON_CLUSTER)
             // our own older display (car test 2026-12-09: it read as «на приборке»): take it to the current one or give it back
             onStale -> when {
+                !hold && !mayGiveBack -> d(NavMapAction.NONE, NavMapShown.OPENING)
                 !hold -> d(NavMapAction.GIVE_BACK, NavMapShown.OPENING)
                 i.mayTry || i.launchAsked -> d(NavMapAction.TAKE, NavMapShown.OPENING)
                 else -> d(NavMapAction.NONE, NavMapShown.FAILED)
