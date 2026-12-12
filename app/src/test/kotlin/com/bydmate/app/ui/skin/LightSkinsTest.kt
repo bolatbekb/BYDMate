@@ -1,7 +1,9 @@
 package com.bydmate.app.ui.skin
 
 import android.content.Context
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import com.bydmate.app.ui.home.common.TempColors
 import com.bydmate.app.ui.graphite.GrFont
 import com.bydmate.app.ui.theme.ClassicLightPalette
 import com.bydmate.app.ui.theme.DarkBydColors
@@ -97,5 +99,39 @@ class LightSkinsTest {
             val p = s.palette
             assertTrue("${s.id} strip shows on the card", p.navyDeep.luminance() < p.cardSurface.luminance())
         }
+    }
+
+    /** 2026-12-12: the accents and captions read on the white card (WCAG 4.5:1), the temperatures at 3.5:1 and up. */
+    @Test fun accentsReadOnTheCard() {
+        LIGHT_SKINS.forEach { s ->
+            val p = s.palette
+            listOf(
+                "accentGreen" to p.accentGreen, "accentTeal" to p.accentTeal, "orange" to p.accentOrange,
+                "blue" to p.accentBlue, "green" to p.socGreen, "muted" to p.textMuted,
+            ).forEach { (name, c) -> assertTrue("${s.id} $name ${contrast(c, p.cardSurface)}", contrast(c, p.cardSurface) >= 4.5f) }
+            listOf(-1f, -0.5f, 0f, 0.5f, 1f).forEach { t ->
+                val c = TempColors.of(t, light = true)
+                assertTrue("${s.id} temp $t", contrast(c, p.cardSurface) >= 3.5f)
+            }
+        }
+        assertEquals(Color(0xFF7BC47F), TempColors.of(0f)) // the dark schemes keep theirs
+    }
+
+    @Test fun typeIsAStepHeavierOnlyOnTheLightSchemes() {
+        LIGHT_SKINS.forEach { assertEquals(it.id, SkinFont.INTER_HEAVIER, it.kit.fonts.text) }
+        Skins.ALL.forEach { assertFalse(it.id, it.kit.fonts.text == SkinFont.INTER_HEAVIER) }
+        assertEquals(100, LIGHT_WEIGHT_STEP)
+    }
+
+    @Test fun theLitRailKeyIsFilledOnALightScheme() {
+        val ind = Color(0xFFC6EBE3); val content = Color(0xFF0A8170); val accent = Color(0xFF0A8170)
+        assertEquals(accent to Color.White, railKeyColors(true, true, ind, content, accent))
+        assertEquals(ind to content, railKeyColors(true, false, ind, content, accent))
+        assertEquals(ind to content, railKeyColors(false, true, ind, content, accent))
+    }
+
+    private fun contrast(a: Color, b: Color): Float {
+        val x = a.luminance(); val y = b.luminance()
+        return (maxOf(x, y) + 0.05f) / (minOf(x, y) + 0.05f)
     }
 }

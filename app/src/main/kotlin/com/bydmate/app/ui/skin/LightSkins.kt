@@ -8,6 +8,7 @@ import com.bydmate.app.ui.graphite.GrPalette
 import com.bydmate.app.ui.graphite.PhotoLook
 import com.bydmate.app.ui.theme.Skin
 import com.bydmate.app.ui.theme.SkinPalette
+import com.bydmate.app.ui.theme.SkinState
 
 // fork-local: the light colour schemes — Porcelain, Ivory, Aluminium (owner, 2026-12-09 draft; 2026-12-11: the colours of
 // the author's light theme; 2026-12-12: cleaner — white flat cards, lighter backgrounds, a short soft shadow). Each is an app skin with its own Graphite palette, so the «Graphite» brick, the cluster and
@@ -22,24 +23,24 @@ private data class LightTokens(
 )
 
 private val PORCELAIN = LightTokens(
-    bg = 0xFFEEF1F4, card = 0xFFFFFFFF, stroke = 0xFFE1E6EC, text = 0xFF18212C, text2 = 0xFF5A6575, text3 = 0xFF8792A2,
-    teal = 0xFF0E9A88, tealLight = 0xFF19BBA5, orange = 0xFFD06A10, red = 0xFFD93A3A, blue = 0xFF2C74D6,
-    green = 0xFF2F9A55, raised = 0xFFFFFFFF, sunken = 0xFFEAEEF2, track = 0xFFE4E9EF,
-    nav = 0xFFFAFBFC, navActive = 0xFFD9F1EC, shadow = 0xFF1E2A3A, shadowAlpha = 0.07f,
+    bg = 0xFFEEF1F4, card = 0xFFFFFFFF, stroke = 0xFFE1E6EC, text = 0xFF18212C, text2 = 0xFF5A6575, text3 = 0xFF6B7686,
+    teal = 0xFF0A8170, tealLight = 0xFF0A8373, orange = 0xFFB35200, red = 0xFFC62828, blue = 0xFF1F62C2,
+    green = 0xFF1D8044, raised = 0xFFFFFFFF, sunken = 0xFFEAEEF2, track = 0xFFE4E9EF,
+    nav = 0xFFFAFBFC, navActive = 0xFFC6EBE3, shadow = 0xFF1E2A3A, shadowAlpha = 0.07f,
 )
 
 private val IVORY = LightTokens(
-    bg = 0xFFF5F1EA, card = 0xFFFFFEFB, stroke = 0xFFEAE3D7, text = 0xFF2A2219, text2 = 0xFF6E6252, text3 = 0xFF9A8D7A,
-    teal = 0xFF0F8F7E, tealLight = 0xFF1DB29B, orange = 0xFFC4600C, red = 0xFFC9362E, blue = 0xFF2F6FC4,
-    green = 0xFF3A8F4C, raised = 0xFFFFFFFF, sunken = 0xFFF0EBE2, track = 0xFFECE5D9,
-    nav = 0xFFFCFAF6, navActive = 0xFFDFF0E8, shadow = 0xFF4A3A24, shadowAlpha = 0.07f,
+    bg = 0xFFF5F1EA, card = 0xFFFFFEFB, stroke = 0xFFEAE3D7, text = 0xFF2A2219, text2 = 0xFF6E6252, text3 = 0xFF7C6F5D,
+    teal = 0xFF0B7A6B, tealLight = 0xFF0A8574, orange = 0xFFA84D00, red = 0xFFB82A22, blue = 0xFF235DB0,
+    green = 0xFF277A3C, raised = 0xFFFFFFFF, sunken = 0xFFF0EBE2, track = 0xFFECE5D9,
+    nav = 0xFFFCFAF6, navActive = 0xFFCDEADF, shadow = 0xFF4A3A24, shadowAlpha = 0.07f,
 )
 
 private val ALUMINIUM = LightTokens(
-    bg = 0xFFE3E7EB, card = 0xFFFAFBFC, stroke = 0xFFD3D9E0, text = 0xFF10161E, text2 = 0xFF4C5664, text3 = 0xFF76808F,
-    teal = 0xFF0B8C7C, tealLight = 0xFF14AB95, orange = 0xFFC25C08, red = 0xFFCC2F2F, blue = 0xFF2467C9,
-    green = 0xFF278A49, raised = 0xFFFFFFFF, sunken = 0xFFDFE3E8, track = 0xFFDBE1E7,
-    nav = 0xFFEEF1F4, navActive = 0xFFCFEAE3, shadow = 0xFF0E1620, shadowAlpha = 0.09f,
+    bg = 0xFFE3E7EB, card = 0xFFFAFBFC, stroke = 0xFFD3D9E0, text = 0xFF10161E, text2 = 0xFF4C5664, text3 = 0xFF5F6977,
+    teal = 0xFF077568, tealLight = 0xFF077F71, orange = 0xFFA64B00, red = 0xFFB82424, blue = 0xFF1B58B0,
+    green = 0xFF1B763B, raised = 0xFFFFFFFF, sunken = 0xFFDFE3E8, track = 0xFFDBE1E7,
+    nav = 0xFFEEF1F4, navActive = 0xFFBFE4DA, shadow = 0xFF0E1620, shadowAlpha = 0.09f,
 )
 
 private fun c(v: Long) = Color(v)
@@ -113,9 +114,9 @@ private fun grPalette(t: LightTokens) = GrDark.copy(
     accent = c(t.teal),
 )
 
-/** A light scheme's kit: Inter, the author's corners, an outlined card, the iOS switch, the dot under the menu key. */
+/** A light scheme's kit: Inter a weight step heavier, the author's corners, an outlined card, the iOS switch, the dot under the menu key. */
 private val LIGHT_KIT = SkinKit(
-    SkinFonts(SkinFont.INTER, 0.97f),
+    SkinFonts(SkinFont.INTER_HEAVIER, 0.97f), // one weight step heavier on white (2026-12-12)
     SkinCorners(CornerStyle.ROUNDED, 1f),
     SkinControls(SwitchStyle.IOS, CardStyle.OUTLINED, SliderStyle.MATERIAL, NavStyle.DOT),
     BackgroundStyle.AUTHOR,
@@ -129,6 +130,20 @@ val LIGHT_SKINS: List<Skin> = listOf(
     lightSkin("ivory", "Ivory", IVORY),
     lightSkin("aluminium", "Aluminium", ALUMINIUM),
 )
+
+/**
+ * The side rail's lit key (2026-12-12): on a fork light scheme ([lightScheme]) the pill is filled with [accent] and the
+ * icon is white, so the menu carries colour; the author's light theme (Classic) and the dark schemes keep [indicator]
+ * and [content]. Gives the pill's colour, then the icon's.
+ */
+fun railKeyColors(lightScheme: Boolean, selected: Boolean, indicator: Color, content: Color, accent: Color): Pair<Color, Color> =
+    if (lightScheme && selected) accent to Color.White else indicator to content
+
+/** [railKeyColors] for the scheme on screen. */
+fun railKey(selected: Boolean, indicator: Color, content: Color): Pair<Color, Color> {
+    val s = SkinState.current
+    return railKeyColors(LIGHT_SKINS.any { it.id == s.id }, selected, indicator, content, s.palette.accentGreen)
+}
 
 /** A light scheme (its screen background is light): Material takes its light colour scheme, the dials dark ink. */
 val SkinPalette.isLight: Boolean get() = navyDark.luminance() > LIGHT_LUMINANCE

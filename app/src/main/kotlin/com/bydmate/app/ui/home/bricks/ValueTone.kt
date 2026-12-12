@@ -7,6 +7,7 @@ import androidx.compose.ui.graphics.Color
 import com.bydmate.app.ui.home.common.TempKind
 import com.bydmate.app.ui.home.common.tempGradeColor
 import com.bydmate.app.ui.home.common.tempTone
+import com.bydmate.app.ui.skin.isLight
 import com.bydmate.app.ui.theme.SkinState
 import com.bydmate.bricks.MetricValue
 import com.bydmate.bricks.Thresholds
@@ -34,7 +35,8 @@ internal fun tempKindOf(key: String): TempKind? = when (key) {
 
 /**
  * The thermometer colour of a temperature metric's reading — the reading furthest from its comfort band, so a
- * hot tyre or a cold pack stands out — or null for a non-temperature metric or no reading. Pure; the user's
+ * hot tyre or a cold pack stands out — or null for a non-temperature metric or no reading; deeper on a light scheme
+ * (TempColors). The user's
  * own [Thresholds] rule is layered on top by [metricColor].
  */
 internal fun tempMetricColor(key: String, v: MetricValue?): Color? {
@@ -46,7 +48,7 @@ internal fun tempMetricColor(key: String, v: MetricValue?): Color? {
         else -> emptyList()
     }
     val pick = xs.maxByOrNull { abs(tempTone(kind, it.roundToInt())) } ?: return null
-    return tempGradeColor(kind, pick.roundToInt())
+    return tempGradeColor(kind, pick.roundToInt(), light = SkinState.palette.isLight)
 }
 
 /**

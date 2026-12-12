@@ -416,6 +416,7 @@ private fun AppNavigationRail(
     val renderRailItem: @Composable (Screen, Modifier) -> Unit = { screen, itemModifier ->
         val isSelected = currentDestination?.hierarchy?.any { it.route == screen.route } == true
         val contentColor = if (isSelected) colors.accentGreen else colors.navInactive
+        val railKey = com.bydmate.app.ui.skin.railKey(isSelected, colors.navIndicator, contentColor) // fork: light schemes
         Column(
             modifier = itemModifier
                 .fillMaxWidth()
@@ -429,14 +430,14 @@ private fun AppNavigationRail(
                 modifier = Modifier
                     .size(width = 52.dp, height = 32.dp)
                     .clip(RoundedCornerShape(16.dp))
-                    .background(if (isSelected) colors.navIndicator else Color.Transparent),
+                    .background(if (isSelected) railKey.first else Color.Transparent), // fork: filled lit key on the light schemes
                 contentAlignment = Alignment.Center,
             ) {
                 NavTabIconBox(
                     icon = screen.icon,
                     contentDescription = null,
                     showDot = showSettingsBadge && screen == Screen.Settings,
-                    tint = contentColor,
+                    tint = railKey.second, // fork: white icon on the filled key
                 )
             }
             Spacer(modifier = Modifier.height(4.dp))

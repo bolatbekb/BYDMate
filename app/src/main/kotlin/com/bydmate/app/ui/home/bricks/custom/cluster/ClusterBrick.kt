@@ -44,6 +44,7 @@ import com.bydmate.app.ui.home.bricks.LocalBrickSkin
 import com.bydmate.app.ui.home.bricks.metricText
 import com.bydmate.app.ui.home.bricks.terrainName
 import com.bydmate.app.ui.skin.family
+import com.bydmate.app.ui.skin.isLight
 import com.bydmate.app.ui.theme.SkinState
 import com.bydmate.bricks.MetricValue
 import com.bydmate.bricks.tempText
@@ -154,9 +155,11 @@ private fun rememberTerrainMode(): DriveMode? {
 @Composable
 private fun Badge(label: String, color: Color, pct: Double?, toFull: String?) {
     val p = SkinState.palette
+    val light = p.isLight
     val shape = RoundedCornerShape(percent = 50)
     Row(
-        Modifier.clip(shape).background(color.copy(alpha = BADGE_FILL_ALPHA)).border(1.dp, color.copy(alpha = BADGE_LINE_ALPHA), shape)
+        Modifier.clip(shape).background(color.copy(alpha = if (light) LIGHT_BADGE_FILL_ALPHA else BADGE_FILL_ALPHA))
+            .border(1.dp, color.copy(alpha = if (light) LIGHT_BADGE_LINE_ALPHA else BADGE_LINE_ALPHA), shape)
             .padding(horizontal = 14.dp, vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -238,4 +241,8 @@ private val AIR_GAP = 18.dp
 private val BADGE_GAP = 14.dp
 private const val BADGE_FILL_ALPHA = 0.08f
 private const val BADGE_LINE_ALPHA = 0.35f
+
+/** On a light scheme the badges fill denser (2026-12-12): the faint tint vanished on the white card. */
+private const val LIGHT_BADGE_FILL_ALPHA = 0.14f
+private const val LIGHT_BADGE_LINE_ALPHA = 0.5f
 internal const val OFF_ALPHA = 0.06f
