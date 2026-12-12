@@ -115,6 +115,9 @@ object NavTileSession {
     private var tileVisible = false
     private var started = 0
     private var bydmateActive = false
+
+    /** The BYD camera's state at the last look, for the log line when it changes. */
+    private var lastCamera = false
     private var paused = false
     private var prevTask: NavTask? = null
     private var prevProjection = false
@@ -414,12 +417,17 @@ object NavTileSession {
         val pkg = a.navigatorPackage()
         val task = a.task(pkg)
         val projection = a.projectionActive()
+        val camera = a.cameraActive()
+        if (camera != lastCamera) {
+            Log.i(TAG, if (camera) "camera in front: nothing goes back to the main screen" else "camera closed")
+            lastCamera = camera
+        }
         val now = System.currentTimeMillis()
         val d = NavMap.decide(
             NavHoldInput(
                 held(), bydmateActive, always, paused, tileVisible, projection, task, prevTask, prevProjection,
                 displayId, autoLaunch, launchAsked, NavMap.mayTry(failures, lastFailMs, now), busy,
-                ourDisplays.filterTo(HashSet()) { it != displayId },
+                ourDisplays.filterTo(HashSet()) { it != displayId }, camera,
             ),
         )
         if (d.paused != paused) Log.i(TAG, if (d.paused) "opened by the driver: «always» waits for BYDMate" else "pause over")

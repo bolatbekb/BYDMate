@@ -17,9 +17,12 @@ class NavMapTest {
         task: NavTask? = onMain, prev: NavTask? = onMain, active: Boolean = true, always: Boolean = false,
         paused: Boolean = false, visible: Boolean = true, projection: Boolean = false, prevProjection: Boolean = false,
         inLayout: Boolean = true, auto: Boolean = false, asked: Boolean = false, mayTry: Boolean = true, busy: Boolean = false,
-        ourDisplay: Int? = ours, ourStale: Set<Int> = emptySet(),
+        ourDisplay: Int? = ours, ourStale: Set<Int> = emptySet(), camera: Boolean = false,
     ) = NavMap.decide(
-        NavHoldInput(inLayout, active, always, paused, visible, projection, task, prev, prevProjection, ourDisplay, auto, asked, mayTry, busy, ourStale),
+        NavHoldInput(
+            inLayout, active, always, paused, visible, projection, task, prev, prevProjection, ourDisplay, auto, asked, mayTry,
+            busy, ourStale, camera,
+        ),
     )
 
     private fun NavHoldDecision.pair() = action to shown
@@ -28,6 +31,20 @@ class NavMapTest {
         assertEquals(NavMapAction.TAKE to NavMapShown.OPENING, look().pair())
         assertEquals(NavMapAction.TAKE to NavMapShown.OPENING, look(visible = false).pair()) // any tab, the tile in the layout
         assertEquals(NavMapAction.NONE to NavMapShown.LIVE, look(onOurs).pair())
+    }
+
+    /**
+     * Reversing on a Leopard 8 (2026-12-12): the BYD camera opened over BYDMate, BYDMate stopped, and with «always» off the
+     * tile gave the navigator back — a move to the main screen brings it on top, over the camera. While the camera is in
+     * front nothing goes back to the main screen; after it closes the rules are as before.
+     */
+    @Test fun theCameraKeepsTheNavigatorOffTheMainScreen() {
+        assertEquals(NavMapAction.NONE to NavMapShown.LIVE, look(onOurs, active = false, camera = true).pair())
+        assertEquals(NavMapAction.NONE, look(onOurs, inLayout = false, camera = true).action)
+        val onOld = NavTask(7, 1, 41)
+        assertEquals(NavMapAction.NONE, look(onOld, active = false, ourStale = setOf(41), camera = true).action)
+        // the camera closed: given back as before
+        assertEquals(NavMapAction.GIVE_BACK, look(onOurs, active = false).action)
     }
 
     @Test fun noTileNoHold() {

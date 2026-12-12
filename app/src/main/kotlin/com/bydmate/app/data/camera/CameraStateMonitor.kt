@@ -72,6 +72,7 @@ class CameraStateMonitor @Inject constructor(
     // event that fired before TrackingService started — e.g. camera engaged
     // before BYDMate boot finishes.
     @Volatile private var lastForegroundPkg: String? = null
+    @Volatile private var lastForegroundCls: String? = null // fork: its window — Huawei's AVM shares its package with Huawei maps (ForkCameraApps)
     @Volatile private var lastEventTs: Long = 0L
 
     // "package/class" -> whether it names an activity of that package. The same few windows
@@ -105,6 +106,7 @@ class CameraStateMonitor @Inject constructor(
             tracedNotMain.clear()
         }
         lastForegroundPkg = null
+        lastForegroundCls = null // fork
         lastEventTs = 0L
         val s = CoroutineScope(SupervisorJob() + Dispatchers.IO)
         scope = s
@@ -136,6 +138,7 @@ class CameraStateMonitor @Inject constructor(
             tracedNotMain.clear()
         }
         lastForegroundPkg = null
+        lastForegroundCls = null // fork
         lastEventTs = 0L
     }
 
@@ -161,7 +164,7 @@ class CameraStateMonitor @Inject constructor(
             lastIgnoredHint = key
             return
         }
-        if (!acceptForeground(packageName, clock())) return
+        if (!acceptForeground(packageName, clock(), className)) return // fork: with its window
         // Before publish(): the widget reads it as the cause of the hide or show that follows.
         lastForegroundTraceId = Trace.event(TraceArea.SCREEN, "foreground", "pkg" to packageName,
             "class" to className, "src" to "a11y", "display" to (displayId ?: "unknown"))
@@ -190,11 +193,12 @@ class CameraStateMonitor @Inject constructor(
      * Returns true when the foreground package changed.
      */
     @Synchronized
-    internal fun acceptForeground(packageName: String, eventTs: Long): Boolean {
+    internal fun acceptForeground(packageName: String, eventTs: Long, className: String? = null): Boolean { // fork: className
         if (eventTs < lastEventTs) return false
         val changed = packageName != lastForegroundPkg
         if (changed) foregroundRevision++
         lastForegroundPkg = packageName
+        lastForegroundCls = className // fork: the window of that foreground (null: not known)
         lastEventTs = eventTs
         return changed
     }
@@ -242,7 +246,8 @@ class CameraStateMonitor @Inject constructor(
 
     internal fun publish() {
         // The camera surface may not be an a11y window: it follows the raw package, unconfirmed.
-        _active.value = lastForegroundPkg == CAMERA_PACKAGE
+        _active.value = lastForegroundPkg == CAMERA_PACKAGE ||
+            com.bydmate.app.fork.camera.ForkCameraApps.isCamera(lastForegroundPkg, lastForegroundCls) // fork: Huawei AVM (Leopard 8)
         val confirmed = synchronized(this) { confirmedPkg }
         _youtubeForeground.value = isYoutubePackage(confirmed)
         _foregroundPackage.value = confirmed
@@ -252,8 +257,9 @@ class CameraStateMonitor @Inject constructor(
         val now = System.currentTimeMillis()
         val beginTs = if (lastEventTs == 0L) now - INITIAL_LOOKBACK_MS else lastEventTs + 1
         try {
-            val latest = latestResumed(usm, beginTs, now + 1)
-            if (latest != null) onPolled(latest.first, latest.second)
+            var cls: String? = null // fork: the window of the newest resumed activity
+            val latest = latestResumed(usm, beginTs, now + 1) { cls = it } // fork
+            if (latest != null) onPolled(latest.first, latest.second, cls) // fork: cls
             // No new events => keep prior foreground (camera still on, etc.).
             // Forward through start() ensures the very first call has lastEventTs=0,
             // forcing the wider window above.
@@ -266,8 +272,8 @@ class CameraStateMonitor @Inject constructor(
     }
 
     /** The newest ACTIVITY_RESUMED a poll found; published by the caller. */
-    internal fun onPolled(pkg: String, ts: Long) {
-        if (!acceptForeground(pkg, ts)) return
+    internal fun onPolled(pkg: String, ts: Long, cls: String? = null) { // fork: cls
+        if (!acceptForeground(pkg, ts, cls)) return // fork: cls
         Log.i(TAG, "foreground: $pkg (poll)")
         // A restart of the poller forgets the foreground and re-reads the same app: not a change.
         if (pkg != lastTracedPkg) {
@@ -317,7 +323,10 @@ class CameraStateMonitor @Inject constructor(
         /** Latest ACTIVITY_RESUMED (package, timestamp) in [beginTs, endTs], or null when there
          *  are no such events. Shared by the continuous poller and one-shot foreground checks
          *  (agent navigate verification). Caller handles exceptions. */
-        fun latestResumed(usm: UsageStatsManager, beginTs: Long, endTs: Long): Pair<String, Long>? {
+        fun latestResumed(
+            usm: UsageStatsManager, beginTs: Long, endTs: Long,
+            onClass: ((String?) -> Unit)? = null, // fork: the newest one's window (ForkCameraApps)
+        ): Pair<String, Long>? {
             val events = usm.queryEvents(beginTs, endTs)
             val ev = UsageEvents.Event()
             // Pick latest by timestamp, not by iteration order — Android's queryEvents is
@@ -325,13 +334,16 @@ class CameraStateMonitor @Inject constructor(
             // break under future framework changes or vendor patches.
             var latestTs = -1L
             var latestPkg: String? = null
+            var latestCls: String? = null // fork
             while (events.hasNextEvent()) {
                 events.getNextEvent(ev)
                 if (ev.eventType == UsageEvents.Event.ACTIVITY_RESUMED && ev.timeStamp > latestTs) {
                     latestTs = ev.timeStamp
                     latestPkg = ev.packageName
+                    latestCls = ev.className // fork
                 }
             }
+            if (latestPkg != null) onClass?.invoke(latestCls) // fork
             return latestPkg?.let { it to latestTs }
         }
     }
