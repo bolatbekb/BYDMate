@@ -76,7 +76,10 @@ private fun surfaceModifier(look: GrLook, fill: Color, p: GrPalette, shape: Shap
     }
 }
 
-/** Edge's CardOuterGlow glow around the card; elsewhere its `0 24 48 −12` shadow. */
+/**
+ * Edge's CardOuterGlow glow around the card; elsewhere its `0 24 48 −12` shadow. A light scheme casts a short soft
+ * `0 6 24 −4` one: the long dark shadow lay as a grey cloud under the cards on a light background (2026-12-12).
+ */
 private fun cardShadow(p: GrPalette, radius: Float): Modifier = Modifier.drawWithCache {
     val u = px(1).toPx()
     val r = px(radius).toPx()
@@ -85,9 +88,10 @@ private fun cardShadow(p: GrPalette, radius: Float): Modifier = Modifier.drawWit
         val glow = blurPaint(p.cardOuterGlow, 28 * u)
         onDrawBehind { drawNativeRoundRect(box, r, glow) }
     } else {
-        val spread = 12 * u
-        val shadow = blurPaint(p.cardOuterGlow, 48 * u)
-        val rect = box.deflate(spread).translate(0f, 24 * u)
+        val light = p.isLight
+        val spread = (if (light) 4 else 12) * u
+        val shadow = blurPaint(p.cardOuterGlow, (if (light) 24 else 48) * u)
+        val rect = box.deflate(spread).translate(0f, (if (light) 6 else 24) * u)
         val rr = (r - spread).coerceAtLeast(0f)
         onDrawBehind { drawNativeRoundRect(rect, rr, shadow) }
     }

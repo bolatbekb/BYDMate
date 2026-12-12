@@ -85,4 +85,17 @@ class LightSkinsTest {
             assertEquals(s.id, s, s.live())
         }
     }
+
+    /** 2026-12-12: the cards read clean — flat, lighter than the background, a faint shadow, no grey cloud. */
+    @Test fun theCardsAreCleanAndFlat() {
+        LIGHT_SKINS.forEach { s ->
+            val g = s.grPalette
+            assertEquals("${s.id} flat card", g.cardTop, g.cardBottom)
+            assertTrue("${s.id} card lighter than the background", g.cardTop.luminance() > g.bg.luminance())
+            assertTrue("${s.id} near-white card", g.cardTop.luminance() > 0.93f)
+            assertTrue("${s.id} faint shadow", g.cardOuterGlow.alpha <= 0.1f)
+            val p = s.palette
+            assertTrue("${s.id} strip shows on the card", p.navyDeep.luminance() < p.cardSurface.luminance())
+        }
+    }
 }
