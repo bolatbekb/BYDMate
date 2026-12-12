@@ -174,12 +174,12 @@ private class EnergyChartContent(
         listOf(0f, 0.5f, 1f).forEach { k ->
             val y = f.base - f.plotH * k
             if (k > 0f) gridYs.add(y)
-            text(if (k == 0f) "0" else axisNumber(f.maxK * k), style(19f, 400, p.textTertiary), lx, y + 6, 1)
-            if (f.hasFuel) text(if (k == 0f) "0" else axisNumber(f.maxL * k), style(19f, 400, p.textTertiary), rx, y + 6, 2)
+            text(if (k == 0f) "0" else axisNumber(f.maxK * k), style(CHART_FONT, 400, p.textTertiary), lx, y + 6, 1)
+            if (f.hasFuel) text(if (k == 0f) "0" else axisNumber(f.maxL * k), style(CHART_FONT, 400, p.textTertiary), rx, y + 6, 2)
         }
         // Left-aligned at the chart edge: a wide unit (千瓦时) must not cross into the card padding.
-        text(lang.words.kwh, style(19f, 400, p.textTertiary), 0f, f.top - 12, 2)
-        if (f.hasFuel) text(lang.words.litre, style(19f, 400, p.textTertiary), rx, f.top - 12, 2)
+        text(lang.words.kwh, style(CHART_FONT, 400, p.textTertiary), 0f, f.top - 12, 2)
+        if (f.hasFuel) text(lang.words.litre, style(CHART_FONT, 400, p.textTertiary), rx, f.top - 12, 2)
     }
 
     /** Bucket [i]: its bars, the values over them when it is the current one, and its label. */
@@ -195,8 +195,8 @@ private class EnergyChartContent(
         if (f.hasFuel && hl > 0f) bar(i, pair.fuelX, pair.fuelW, hl, p.fuel)
         if (i == s.current) {
             values(
-                if (k > 0) tm.measure(grDec(k, lang = lang), style(19f, 600, p.electric)) else null,
-                if (f.hasFuel && l > 0) tm.measure(grDec(l, lang = lang), style(19f, 600, p.fuel)) else null,
+                if (k > 0) tm.measure(grDec(k, lang = lang), style(CHART_FONT, 600, p.electric)) else null,
+                if (f.hasFuel && l > 0) tm.measure(grDec(l, lang = lang), style(CHART_FONT, 600, p.fuel)) else null,
                 pair, f.base - 2 - hk - 14, f.base - 2 - hl - 14,
             )
         }
@@ -220,7 +220,7 @@ private class EnergyChartContent(
         val n = frame.n
         if (n > 12 && i % 3 != 0 && i != n - 1) return
         val cur = i == s.current
-        text(s.labels.getOrElse(i) { "" }, style(19f, if (cur) 600 else 400, if (cur) p.textPrimary else p.textTertiary), cx, frame.h - 6, 0)
+        text(s.labels.getOrElse(i) { "" }, style(CHART_FONT, if (cur) 600 else 400, if (cur) p.textPrimary else p.textTertiary), cx, frame.h - 6, 0)
     }
 
     /**
@@ -294,3 +294,6 @@ private fun DrawScope.drawLabel(l: ChartLabel, valueAlpha: Float) {
     }
     drawText(l.layout, topLeft = Offset(left, l.baseline - l.layout.firstBaseline), alpha = if (l.value) valueAlpha else Float.NaN)
 }
+
+/** The chart's axis, value and day labels, mockup px (owner 2026-12-12: larger type, was 19). */
+private const val CHART_FONT = 22f

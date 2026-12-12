@@ -64,6 +64,9 @@ private const val MAX_WIDEN = 1.25f
 private const val GAP = 20f
 private const val CENTRE_TOP_H = 404f
 
+/** The most the text grows over the mockup (a fifth): the blocks keep their mockup layout, only the type is larger. */
+private const val MAX_TEXT_BOOST = 1.2f
+
 /** The low places' share of the height the brick has over the home's row (owner 2026-12-10: the tall ones had it all). */
 private const val LOW_SHARE = 0.5f
 
@@ -85,6 +88,13 @@ internal fun graphiteTileFrame(wDp: Float, hDp: Float): TileFrame {
     if (sh < sw) return TileFrame(sh, TILE_MIN_H, (wDp / sh / K).coerceAtMost(TILE_W * MAX_WIDEN))
     return TileFrame(sw, hDp / sw / K)
 }
+
+/**
+ * How much larger the text is in rows [heightPx] tall: with the author's side rail (5.0.0) the brick is narrower and
+ * taller than the home's row, the frame scales by width and the blocks had empty space (owner 2026-12-12). The text
+ * grows with the extra height, every block alike so the type stays consistent, up to [MAX_TEXT_BOOST]; never below 1.
+ */
+internal fun textBoost(heightPx: Float): Float = (heightPx / TILE_MIN_H).coerceIn(1f, MAX_TEXT_BOOST)
 
 /**
  * The height of [slot] in rows [heightPx] tall: the home's grid at its own height; above it the low places take
@@ -183,7 +193,7 @@ internal fun GraphiteBrick(
                 }
             }
 
-            CompositionLocalProvider(LocalDensity provides Density(base.density * frame.scale, 1f)) {
+            CompositionLocalProvider(LocalDensity provides Density(base.density * frame.scale, textBoost(frame.heightPx))) {
                 Row(Modifier.size(px(frame.widthPx), px(frame.heightPx)), horizontalArrangement = Arrangement.spacedBy(px(GAP))) {
                     for (column in 0..2) {
                         val width = if (column == 1) Modifier.weight(1f) else Modifier.width(px(frame.sideColumnPx))
