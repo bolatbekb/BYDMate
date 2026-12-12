@@ -353,26 +353,29 @@ private fun RangeFooter(data: HomeData, padV: Int, modifier: Modifier) {
     }
     if (cells.isEmpty()) return
     InsetBox(22f, modifier.fillMaxWidth()) {
-        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).padding(horizontal = px(20), vertical = px(padV))) {
+        Row(
+            Modifier.fillMaxWidth().height(IntrinsicSize.Min).padding(horizontal = px(20), vertical = px(padV + STRIP_PAD_EXTRA)),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             cells.forEachIndexed { i, (icon, label, value) ->
-                // Columns are sized by their text length (like the mockup's auto columns), so the
-                // longest cell gets the most room; FitText shrinks before anything ellipsizes.
+                if (i > 0) Box(Modifier.padding(horizontal = px(18)).width(px(1)).fillMaxHeight().background(p.divider))
+                // Columns are sized by their text length (like the mockup's auto columns), so the longest cell gets the
+                // most room; the first sits at the left edge, the last at the right one (owner 2026-12-12); FitText
+                // shrinks before anything ellipsizes.
                 Row(
-                    Modifier.weight((label.length + value.length + 5).toFloat()).fillMaxHeight(),
+                    Modifier.weight((label.length + value.length + 5).toFloat()),
+                    horizontalArrangement = stripArrangement(i, cells.size),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    if (i > 0) {
-                        Box(Modifier.width(px(1)).fillMaxHeight().background(p.divider))
-                        Spacer(Modifier.width(px(18)))
-                    }
-                    GrIcon(icon, 22f, p.textTertiary)
-                    Spacer(Modifier.width(px(10)))
+                    GrIcon(icon, STRIP_ICON, p.textTertiary)
+                    Spacer(Modifier.width(px(12)))
                     FitText(
                         buildAnnotatedString {
                             append(label)
                             withStyle(SpanStyle(color = p.textPrimary, fontWeight = FontWeight(500))) { append(value) }
                         },
-                        grStyle(19f, 400, color = p.textTertiary, tnum = false), 19f, 15f, Modifier.weight(1f),
+                        grStyle(STRIP_FONT, 400, color = p.textTertiary, tnum = false), STRIP_FONT, STRIP_MIN_FONT,
+                        Modifier.weight(1f, fill = false),
                         lineBox = true,
                     )
                 }

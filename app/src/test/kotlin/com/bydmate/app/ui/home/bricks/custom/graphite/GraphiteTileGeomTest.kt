@@ -12,6 +12,17 @@ import org.junit.Test
 class GraphiteTileGeomTest {
     private val eps = 0.01f
 
+    /**
+     * With the author's side rail the brick is narrower and taller than the home's row (owner 2026-12-12: the blocks had
+     * empty space): the text grows with the extra height, every block alike, up to a fifth; never below the mockup.
+     */
+    @Test fun theTextGrowsWithTheExtraHeight() {
+        assertEquals(1f, textBoost(TILE_MIN_H), eps)
+        assertEquals(1f, textBoost(TILE_MIN_H - 100f), eps)
+        assertEquals(1.1f, textBoost(TILE_MIN_H * 1.1f), eps)
+        assertEquals(1.2f, textBoost(TILE_MIN_H * 1.5f), eps)
+    }
+
     @Test fun theFrameScalesByWidthAndGrowsInHeight() {
         val exact = graphiteTileFrame(1248f, 474f) // 2496 x 948 mockup px at K = 0.5
         assertEquals(1f, exact.scale, eps)

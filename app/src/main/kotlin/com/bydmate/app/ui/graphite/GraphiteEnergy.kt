@@ -50,7 +50,7 @@ fun EnergyCard(
             if (series?.empty == true) {
                 Text(
                     stringResource(R.string.home_gr_energy_empty), maxLines = 1, softWrap = false,
-                    style = grStyle(22f, 400, color = p.textTertiary, tnum = false),
+                    style = grStyle(24f, 400, color = p.textTertiary, tnum = false), // owner 2026-12-12: larger type (was 22)
                     modifier = Modifier.align(Alignment.Center),
                 )
             }
@@ -98,7 +98,7 @@ private fun PeriodTabs(period: ChartPeriod, onPeriod: (ChartPeriod) -> Unit) {
                     val on = value == period
                     Text(
                         stringResource(labelRes), maxLines = 1, softWrap = false,
-                        style = grStyle(22f, 400, color = if (on) p.textPrimary else p.textSecondary, tnum = false),
+                        style = grStyle(24f, 400, color = if (on) p.textPrimary else p.textSecondary, tnum = false),
                         modifier = Modifier
                             .onSizeChanged { widths[i] = it.width }
                             .then(if (on) Modifier.grPill(p.tabActive, p.tabActiveEdge, p.edgeStyle, 17f) else Modifier)
@@ -155,13 +155,13 @@ private fun TotalColumn(value: String, unit: String, sub: String?, dot: Color?, 
         Text(
             buildAnnotatedString {
                 append(value)
-                withStyle(SpanStyle(fontSize = fs(14f), letterSpacing = fs(0f))) { append(" ") }
-                withStyle(SpanStyle(fontSize = fs(22f), color = p.textSecondary, letterSpacing = fs(0f), fontWeight = FontWeight(400))) {
+                withStyle(SpanStyle(fontSize = fs(16f), letterSpacing = fs(0f))) { append(" ") }
+                withStyle(SpanStyle(fontSize = fs(26f), color = p.textSecondary, letterSpacing = fs(0f), fontWeight = FontWeight(400))) {
                     append(unit)
                 }
             },
             maxLines = 1, softWrap = false,
-            style = grStyle(46f, 300, -1.5f, p.textPrimary).copy(lineHeight = fs(46f * 1.1f)),
+            style = grStyle(VALUE_FONT, 300, -1.5f, p.textPrimary).copy(lineHeight = fs(VALUE_FONT * 1.1f)),
         )
         if (sub != null) {
             Row(Modifier.padding(top = px(6)), verticalAlignment = Alignment.CenterVertically) {
@@ -169,8 +169,11 @@ private fun TotalColumn(value: String, unit: String, sub: String?, dot: Color?, 
                     Box(Modifier.size(px(10)).clip(RoundedCornerShape(px(3))).drawBehind { drawRect(dot) })
                     Spacer(Modifier.width(px(8)))
                 }
-                FitText(sub, grStyle(19f, 400, color = p.textTertiary, tnum = false), 19f, 15f, Modifier)
+                FitText(sub, grStyle(22f, 400, color = p.textTertiary, tnum = false), 22f, 17f, Modifier)
             }
         }
     }
 }
+
+/** The totals' figures, mockup px (owner 2026-12-12: larger type, was 46). */
+private const val VALUE_FONT = 56f
