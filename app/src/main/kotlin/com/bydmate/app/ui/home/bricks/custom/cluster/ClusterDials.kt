@@ -202,23 +202,29 @@ private fun DrawScope.echoArc(b: DialBox, k: Int, p: SkinPalette) {
 private fun DrawScope.motorDisc(b: DialBox, c0: Offset, p: SkinPalette) {
     val c = b.at(c0)
     val r = b.px(RING_OUT)
-    val shadow = r + b.px(SHADOW)
-    drawCircle(
-        Brush.radialGradient(
-            0f to discShadow(p), r / shadow to discShadow(p),
-            1f to Color.Transparent, center = c, radius = shadow,
-        ),
-        shadow, c,
-    )
+    discShadowRing(b, c, r, p)
     val face = discFace(p)
     drawCircle(Brush.radialGradient(listOf(p.cardSurfaceElevated, face), b.at(c0.x, c0.y - MOTOR_FACE_LIGHT_DY), r), r, c)
+}
+
+/**
+ * The shadow ring round a disc of radius [r] at [c], fading out past its edge. On a light scheme a narrow faint one in
+ * the text's tone: the wide grey ring read as dirt round the dials on a white card (2026-12-12).
+ */
+private fun DrawScope.discShadowRing(b: DialBox, c: Offset, r: Float, p: SkinPalette) {
+    val shadow = r + b.px(if (p.isLight) LIGHT_SHADOW else SHADOW)
+    val color = discShadow(p)
+    drawCircle(
+        Brush.radialGradient(0f to color, r / shadow to color, 1f to Color.Transparent, center = c, radius = shadow),
+        shadow, c,
+    )
 }
 
 /**
  * The discs on a light scheme (mockup 2026-12-09-cluster-light): a soft shadow in the text's tone instead of black, a
  * light face (white lit from above into the sunken background) instead of a darkened card; dark ticks and needle.
  */
-private fun discShadow(p: SkinPalette): Color =
+internal fun discShadow(p: SkinPalette): Color =
     if (p.isLight) p.textPrimary.copy(alpha = LIGHT_SHADOW_ALPHA) else Color.Black.copy(alpha = SHADOW_ALPHA)
 
 private fun discFace(p: SkinPalette): Color = if (p.isLight) p.navyDeep else lerp(p.cardSurface, Color.Black, FACE_DARK)
@@ -275,14 +281,7 @@ private fun bladePath(c: Offset, r0: Float, r1: Float, w: Float): Path {
 private fun DrawScope.engineDisc(b: DialBox, p: SkinPalette) {
     val c = b.at(ICE)
     val r = b.px(ICE_R)
-    val shadow = r + b.px(SHADOW)
-    drawCircle(
-        Brush.radialGradient(
-            0f to discShadow(p), r / shadow to discShadow(p),
-            1f to Color.Transparent, center = c, radius = shadow,
-        ),
-        shadow, c,
-    )
+    discShadowRing(b, c, r, p)
     val face = discFace(p)
     drawCircle(Brush.radialGradient(listOf(p.cardSurfaceElevated, face), b.at(ICE.x, ICE.y - FACE_LIGHT_DY), r), r, c)
     drawCircle(p.accentOrange.copy(alpha = RIM_ALPHA), r, c, style = Stroke(b.px(RIM_W)))
@@ -470,8 +469,9 @@ private const val GLOW_ICE_R = 240f
 private const val GLOW_MOTOR_ALPHA = 0.08f
 private const val GLOW_ICE_ALPHA = 0.10f
 private const val SHADOW = 26f
+internal const val LIGHT_SHADOW = 8f
 private const val SHADOW_ALPHA = 0.65f
-private const val LIGHT_SHADOW_ALPHA = 0.22f
+private const val LIGHT_SHADOW_ALPHA = 0.08f
 private const val FACE_DARK = 0.45f
 private const val FACE_LIGHT_DY = 30f
 private const val MOTOR_FACE_LIGHT_DY = 20f

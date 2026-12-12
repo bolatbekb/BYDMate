@@ -4,6 +4,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -14,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -80,6 +82,7 @@ private fun TempColumn(
     val p = LocalGr.current
     Column(
         modifier
+            .fillMaxHeight()
             .drawBehind {
                 if (divider) {
                     val u = px(1).toPx()
@@ -96,7 +99,10 @@ private fun TempColumn(
                 style = grStyle(24f, 450, 0.1f, p.textSecondary, tnum = false),
             )
         }
-        Row(Modifier.padding(top = px(22)).fillMaxWidth()) {
+        // the value, its bar and note sit in the middle of the height under the title (owner 2026-12-12: with the side
+        // rail the block is taller and they stood at the top over an empty half)
+        Spacer(Modifier.weight(1f))
+        Row(Modifier.fillMaxWidth()) {
             FitText(
                 value ?: "—", grStyle(72f, 250, -3f, p.textPrimary), 72f, 52f,
                 if (value != null) Modifier.weight(1f, fill = false) else Modifier,
@@ -110,16 +116,20 @@ private fun TempColumn(
             }
         }
         TempBar(fraction, fill, Modifier.padding(top = px(26)))
-        if (note != null) {
-            Row(Modifier.padding(top = px(18)), verticalAlignment = Alignment.CenterVertically) {
-                GrIcon(note.first, 20f, note.third)
-                Spacer(Modifier.width(px(8)))
-                Text(
-                    note.second, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
-                    style = grStyle(19f, 400, color = p.textTertiary, tnum = false),
-                )
-            }
+        // every column keeps the note's line (an empty one invisible), so the three values stand on one line
+        val shown = note ?: Triple(R.drawable.gr_ic_fan, " ", Color.Transparent)
+        Row(
+            Modifier.padding(top = px(18)).alpha(if (note == null) 0f else 1f),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            GrIcon(shown.first, 20f, shown.third)
+            Spacer(Modifier.width(px(8)))
+            Text(
+                shown.second, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
+                style = grStyle(19f, 400, color = p.textTertiary, tnum = false),
+            )
         }
+        Spacer(Modifier.weight(1f))
     }
 }
 
@@ -131,23 +141,33 @@ private fun TempColumn(
 private fun Pm25Line(sides: List<Pm25Side>, modifier: Modifier) {
     val p = LocalGr.current
     val lang = LocalGrLang.current
+    val small = grStyle(STRIP_FONT, 400, color = p.textSecondary, tnum = false)
     InsetBox(18f, modifier.fillMaxWidth()) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = px(20), vertical = px(12)), verticalAlignment = Alignment.CenterVertically) {
-            GrIcon(R.drawable.gr_ic_fan, 22f, p.textTertiary)
-            Spacer(Modifier.width(px(10)))
-            Text("PM2.5", maxLines = 1, softWrap = false, style = grStyle(19f, 400, color = p.textSecondary, tnum = false))
-            Spacer(Modifier.width(px(28)))
-            FitText(
-                buildAnnotatedString {
-                    sides.forEachIndexed { i, side ->
-                        if (i > 0) append("   ")
-                        append(side.label + " ")
-                        withStyle(SpanStyle(color = p.textPrimary, fontWeight = FontWeight(500))) { append(grInt(side.value, lang)) }
-                        withStyle(SpanStyle(color = p.tone(side.tone))) { append(" " + side.quality) }
-                    }
-                },
-                grStyle(19f, 400, color = p.textSecondary, tnum = false), 19f, 15f, Modifier.weight(1f),
-            )
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = px(20), vertical = px(12 + STRIP_PAD_EXTRA)),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            // «PM2.5» at the left edge, the last side at the right one, any between centred (owner 2026-12-12)
+            val n = sides.size + 1
+            Row(Modifier.weight(PM_LABEL_WEIGHT), horizontalArrangement = stripArrangement(0, n), verticalAlignment = Alignment.CenterVertically) {
+                GrIcon(R.drawable.gr_ic_fan, STRIP_ICON, p.textTertiary)
+                Spacer(Modifier.width(px(12)))
+                Text("PM2.5", maxLines = 1, softWrap = false, style = small)
+            }
+            sides.forEachIndexed { i, side ->
+                // sized by its text, as the range strip: the longer side gets the room, both keep one type size
+                val weight = (side.label.length + side.quality.length + PM_VALUE_CHARS).toFloat()
+                Row(Modifier.weight(weight), horizontalArrangement = stripArrangement(i + 1, n)) {
+                    FitText(
+                        buildAnnotatedString {
+                            append(side.label + " ")
+                            withStyle(SpanStyle(color = p.textPrimary, fontWeight = FontWeight(500))) { append(grInt(side.value, lang)) }
+                            withStyle(SpanStyle(color = p.tone(side.tone))) { append(" " + side.quality) }
+                        },
+                        small, STRIP_FONT, STRIP_MIN_FONT, Modifier.weight(1f, fill = false),
+                    )
+                }
+            }
         }
     }
 }
@@ -194,3 +214,7 @@ private fun TempBar(fraction: Float?, fill: Color, modifier: Modifier) {
         }
     }
 }
+
+/** The PM2.5 strip's room: «PM2.5» with its icon as so many characters, and a side's value as so many. */
+private const val PM_LABEL_WEIGHT = 9f
+private const val PM_VALUE_CHARS = 5

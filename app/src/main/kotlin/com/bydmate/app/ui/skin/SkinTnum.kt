@@ -10,7 +10,7 @@ import androidx.compose.ui.text.font.FontFamily
  * have a tnum feature; the system font (Roboto) is tabular, and tnum keeps any other system font
  * still. Roboto Condensed's digits are tabular already; Rajdhani has no tnum (see numberFont).
  */
-internal fun SkinFont.needsTnum(): Boolean = this == SkinFont.INTER || this == SkinFont.EXO2 || this == SkinFont.SYSTEM
+internal fun SkinFont.needsTnum(): Boolean = this == SkinFont.INTER || this == SkinFont.INTER_HEAVIER || this == SkinFont.EXO2 || this == SkinFont.SYSTEM
 
 /** The family a numeric [SkinFont] draws in: SYSTEM is the platform default (Roboto), never the caller's Monospace. */
 internal fun SkinFont.numberFamily(): FontFamily = family() ?: FontFamily.Default
