@@ -11,6 +11,7 @@ import com.bydmate.app.data.nativestack.kindMonitor
 import com.bydmate.app.data.repository.LastSessionRepository
 import com.bydmate.app.data.repository.SettingsRepository
 import com.bydmate.app.data.repository.TripRepository
+import com.bydmate.app.data.trips.TripEnergySource
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
@@ -55,6 +56,7 @@ class HybridEnergyDataImportTest {
         val trip = import(VehicleKind.HYBRID, kwh = -0.9)
         assertEquals(-0.9, trip.kwhConsumed!!, 1e-9)
         assertEquals(-15.0, trip.kwhPer100km!!, 1e-9)
+        assertEquals(TripEnergySource.ENERGYDATA, trip.energySource)
     }
 
     @Test fun `hybrid - more than a full pack back is a broken record`() = runTest {
