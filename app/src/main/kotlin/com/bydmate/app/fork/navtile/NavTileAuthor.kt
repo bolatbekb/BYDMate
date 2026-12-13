@@ -87,20 +87,17 @@ internal class AuthorNavTile(context: Context) : NavTileAuthor {
     override suspend fun take(pkg: String, displayId: Int, width: Int, height: Int): Boolean =
         io { helper.launchAndForce(pkg, displayId, width, height) }
 
-    /**
-     * The navigator to the main screen, as the cluster projection pulls it back: moved, then fullscreen if it is not, and
-     * no bounds left from our display (a Leopard 8 showed it half-screen and shifted up after a bare move, 2026-12-12).
-     */
+    /** The navigator to the main screen, fullscreen, no bounds left from our display ([giveBackCore]). */
     override suspend fun giveBack(taskId: Int): Boolean = io {
-        val moved = helper.moveTaskToDisplay(taskId, 0)
-        if (moved) {
-            val state = helper.getTaskState(navigatorPackage())
-            if (state != null && state.taskId == taskId && state.windowingMode != WINDOWING_MODE_FULLSCREEN) {
-                helper.setTaskWindowingMode(taskId, WINDOWING_MODE_FULLSCREEN)
-            }
-            helper.setTaskBounds(taskId, 0, 0, 0, 0)
-        }
-        moved
+        giveBackCore(
+            taskId,
+            GiveBackOps(
+                move = { helper.moveTaskToDisplay(it, 0) },
+                state = { task(navigatorPackage()) },
+                fullscreen = { helper.setTaskWindowingMode(it, WINDOWING_MODE_FULLSCREEN) },
+                clearBounds = { helper.setTaskBounds(it, 0, 0, 0, 0) },
+            ),
+        )
     }
 
     override suspend fun setSurface(displayId: Int, surface: Surface?): Boolean = io { helper.navTileSetSurface(displayId, surface) }
@@ -114,6 +111,3 @@ internal class AuthorNavTile(context: Context) : NavTileAuthor {
         const val VD_PUBLIC = 1
     }
 }
-
-/** ActivityTaskManager's fullscreen windowing mode. */
-private const val WINDOWING_MODE_FULLSCREEN = 1

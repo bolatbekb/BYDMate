@@ -457,8 +457,8 @@ object NavTileSession {
         when (d.action) {
             NavMapAction.NONE -> Unit
             NavMapAction.GIVE_BACK -> if (task != null) {
-                Log.i(TAG, "navigator back to the main screen (desktop in front: ${desktopSince != null}, tile: $tileInLayout)")
-                runCatching { a.giveBack(task.taskId) }
+                val ok = runCatching { a.giveBack(task.taskId) }.getOrDefault(false)
+                Log.i(TAG, "navigator back to the main screen: ok=$ok (desktop in front: ${desktopSince != null}, tile: $tileInLayout)")
             }
             NavMapAction.TAKE -> take(context, a, pkg)
         }
@@ -530,8 +530,8 @@ object NavTileSession {
         val a = author(context)
         val task = runCatching { a.task(a.navigatorPackage()) }.getOrNull() ?: return
         if (task.running && task.displayId == id) {
-            Log.i(TAG, "navigator back to the main screen from display $id")
-            runCatching { a.giveBack(task.taskId) }
+            val ok = runCatching { a.giveBack(task.taskId) }.getOrDefault(false)
+            Log.i(TAG, "navigator back to the main screen from display $id: ok=$ok")
         }
     }
 
