@@ -17,9 +17,12 @@ class NavMapTest {
         task: NavTask? = onMain, prev: NavTask? = onMain, active: Boolean = true, always: Boolean = false,
         paused: Boolean = false, visible: Boolean = true, projection: Boolean = false, prevProjection: Boolean = false,
         inLayout: Boolean = true, auto: Boolean = false, asked: Boolean = false, mayTry: Boolean = true, busy: Boolean = false,
-        ourDisplay: Int? = ours, ourStale: Set<Int> = emptySet(),
+        ourDisplay: Int? = ours, ourStale: Set<Int> = emptySet(), desktop: Boolean = false,
     ) = NavMap.decide(
-        NavHoldInput(inLayout, active, always, paused, visible, projection, task, prev, prevProjection, ourDisplay, auto, asked, mayTry, busy, ourStale),
+        NavHoldInput(
+            inLayout, active, always, paused, visible, projection, task, prev, prevProjection, ourDisplay, auto, asked, mayTry, busy,
+            ourStale, desktop,
+        ),
     )
 
     private fun NavHoldDecision.pair() = action to shown
@@ -35,10 +38,34 @@ class NavMapTest {
         assertEquals(NavMapAction.GIVE_BACK, look(onOurs, inLayout = false).action)
     }
 
-    @Test fun bydmateLeftGivesItBackUnlessAlways() {
-        assertEquals(NavMapAction.GIVE_BACK, look(onOurs, active = false).action)
+    // owner 2026-12-13: a move to the main screen puts the navigator on top — over whatever app the driver went to
+    @Test fun bydmateLeftForAnotherAppKeepsIt() {
+        assertEquals(NavMapAction.NONE to NavMapShown.LIVE, look(onOurs, active = false).pair())
         assertEquals(NavMapAction.NONE to NavMapShown.LIVE, look(onOurs, active = false, always = true).pair())
         assertEquals(NavMapAction.NONE, look(active = false).action) // on the main screen, BYDMate away: leave it
+    }
+
+    @Test fun theDesktopGivesItBackUnlessAlways() {
+        assertEquals(NavMapAction.GIVE_BACK to NavMapShown.OPENING, look(onOurs, active = false, desktop = true).pair())
+        assertEquals(NavMapAction.NONE to NavMapShown.LIVE, look(onOurs, active = false, always = true, desktop = true).pair())
+        // BYDMate not yet counted as gone: still held
+        assertEquals(NavMapAction.NONE to NavMapShown.LIVE, look(onOurs, desktop = true).pair())
+        // the projection holds it, the desktop does not matter
+        assertEquals(NavMapAction.NONE to NavMapShown.LIVE, look(onOurs, active = false, projection = true, desktop = true).pair())
+    }
+
+    @Test fun theDesktopCountsAfterTwoSeconds() {
+        assertFalse(NavMap.desktopHeld(null, 10_000))
+        assertFalse(NavMap.desktopHeld(10_000, 11_999))
+        assertTrue(NavMap.desktopHeld(10_000, 12_000))
+    }
+
+    @Test fun desktopIsOneOfTheHomeApps() {
+        val homes = setOf("com.byd.mycar", "com.android.launcher3")
+        assertTrue(NavMap.isDesktop("com.byd.mycar", homes))
+        assertFalse(NavMap.isDesktop("com.byd.avc", homes))
+        assertFalse(NavMap.isDesktop(null, homes))
+        assertFalse(NavMap.isDesktop("com.byd.mycar", emptySet())) // no desktop known: never «on the desktop»
     }
 
     @Test fun alwaysTakesItBackFromTheMainScreenAfterTheCluster() {
@@ -148,8 +175,14 @@ class NavMapTest {
         // the tile made a new display (a new size) or the old one's release failed: the navigator is still on 41
         assertEquals(NavMapAction.TAKE to NavMapShown.OPENING, look(onOld, ourStale = setOf(41)).pair())
         assertEquals(NavMapAction.TAKE to NavMapShown.OPENING, look(onOld, ourDisplay = null, ourStale = setOf(41)).pair())
-        // nothing holds it now: back to the main screen, not left on a display nobody sees
-        assertEquals(NavMapAction.GIVE_BACK to NavMapShown.OPENING, look(onOld, active = false, ourStale = setOf(41)).pair())
+        // nothing holds it, another app in front: onto the current display (it draws), never over that app
+        assertEquals(NavMapAction.TAKE to NavMapShown.OPENING, look(onOld, active = false, ourStale = setOf(41)).pair())
+        assertEquals(NavMapAction.NONE to NavMapShown.FAILED, look(onOld, active = false, mayTry = false, ourStale = setOf(41)).pair())
+        // …the desktop in front: back to the main screen
+        assertEquals(
+            NavMapAction.GIVE_BACK to NavMapShown.OPENING,
+            look(onOld, active = false, ourStale = setOf(41), desktop = true).pair(),
+        )
         // a display that is not ours is the cluster's (or another app's): shown as such, never touched
         assertEquals(NavMapAction.NONE to NavMapShown.ON_CLUSTER, look(onOld).pair())
         // while the projection runs nothing is moved, even from our old display

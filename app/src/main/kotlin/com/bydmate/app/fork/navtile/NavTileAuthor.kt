@@ -7,20 +7,30 @@ import android.view.Surface
 import com.bydmate.app.cluster.ClusterEntryPoint
 import com.bydmate.app.cluster.ClusterProjectionManager
 import com.bydmate.app.cluster.NAVI_PACKAGE
+import com.bydmate.app.service.TrackingService
+import com.bydmate.app.ui.widget.WidgetController
 import com.bydmate.bricks.NavMap
 import com.bydmate.bricks.NavTask
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.withContext
 
 /**
  * fork: the navigator's map tile's one door to the author's code — the helper's display and task commands, the
  * cluster projection's state and the navigator chosen for it. Nothing here moves anything on its own.
  */
+@Suppress("TooManyFunctions") // one function per author API the session uses, like its implementation
 internal interface NavTileAuthor {
     /** The navigator chosen in BYDMate (the cluster projection's app). */
     fun navigatorPackage(): String
     fun projectionActive(): Boolean
+
+    /** The app in front on the main screen, as the floating widget reads it (null: not known). */
+    fun foregroundPackage(): StateFlow<String?>
+
+    /** The car's desktops (the system's HOME apps), as the widget's «only on the desktop» reads them. */
+    fun homePackages(): Set<String>
     suspend fun task(pkg: String): NavTask?
     suspend fun createDisplay(width: Int, height: Int, density: Int, surface: Surface): Int?
     suspend fun releaseDisplay(id: Int): Boolean
@@ -46,6 +56,14 @@ internal class AuthorNavTile(context: Context) : NavTileAuthor {
 
     override fun projectionActive(): Boolean = ClusterProjectionManager.isProjectionActive()
 
+    override fun foregroundPackage(): StateFlow<String?> = TrackingService.foregroundPackage
+
+    /** Read once found (empty is asked again): the same query as the widget's, without BYDMate itself. */
+    override fun homePackages(): Set<String> =
+        homes ?: WidgetController.queryHomePackages(app).also { if (it.isNotEmpty()) homes = it }
+
+    @Volatile private var homes: Set<String>? = null
+
     override suspend fun task(pkg: String): NavTask? = io {
         helper.getTaskState(pkg)?.let { NavTask(it.taskId, it.windowingMode, it.displayId, it.left, it.top, it.right, it.bottom) }
     }
@@ -69,7 +87,18 @@ internal class AuthorNavTile(context: Context) : NavTileAuthor {
     override suspend fun take(pkg: String, displayId: Int, width: Int, height: Int): Boolean =
         io { helper.launchAndForce(pkg, displayId, width, height) }
 
-    override suspend fun giveBack(taskId: Int): Boolean = io { helper.moveTaskToDisplay(taskId, 0) }
+    /** The navigator to the main screen, fullscreen, no bounds left from our display ([giveBackCore]). */
+    override suspend fun giveBack(taskId: Int): Boolean = io {
+        giveBackCore(
+            taskId,
+            GiveBackOps(
+                move = { helper.moveTaskToDisplay(it, 0) },
+                state = { task(navigatorPackage()) },
+                fullscreen = { helper.setTaskWindowingMode(it, WINDOWING_MODE_FULLSCREEN) },
+                clearBounds = { helper.setTaskBounds(it, 0, 0, 0, 0) },
+            ),
+        )
+    }
 
     override suspend fun setSurface(displayId: Int, surface: Surface?): Boolean = io { helper.navTileSetSurface(displayId, surface) }
 

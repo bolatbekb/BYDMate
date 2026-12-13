@@ -32,7 +32,9 @@ data class NavTask(
  * projection ran at the last look; [ourDisplay] — the tile's virtual display; [autoLaunch] — the tile may start the
  * navigator; [launchAsked] — «Открыть навигатор» / «Повторить» pressed; [mayTry] — the retry pacing allows a take;
  * [busy] — a take is under way; [ourStale] — our own older displays still alive (a new size made a new display, or a
- * release failed): the navigator on one of them is ours to take back or give back, never «on the cluster».
+ * release failed): the navigator on one of them is ours to take back or give back, never «on the cluster»;
+ * [desktop] — the car's desktop has been in front for [NavMap.DESKTOP_MS] ([NavMap.desktopHeld]): the only time a
+ * navigator no longer held goes back to the main screen (a move there puts it on top, over whatever app is in front).
  */
 data class NavHoldInput(
     val tileInLayout: Boolean,
@@ -50,6 +52,7 @@ data class NavHoldInput(
     val mayTry: Boolean = true,
     val busy: Boolean = false,
     val ourStale: Set<Int> = emptySet(),
+    val desktop: Boolean = false,
 )
 
 /** Where the tile's display draws: the tile's own picture, or a small drained sink while the tile is off screen. */
@@ -73,6 +76,9 @@ object NavMap {
 
     /** BYDMate stopped this long (and the screen on) → it has really left. */
     const val STOP_GRACE_MS = 1500L
+
+    /** The desktop in front this long (owner 2026-12-13: 2 s) → a navigator no longer held goes back to the main screen. */
+    const val DESKTOP_MS = 2000L
 
     /** The tile's settings in [BrickSettings.extra]: may it start the navigator itself; does it always hold it («1»). */
     const val KEY_AUTO = "auto"
@@ -105,12 +111,20 @@ object NavMap {
         }
         val hold = i.tileInLayout && !i.projectionActive && (i.bydmateActive || (i.always && !paused))
         val onStale = t.running && t.displayId != 0 && !onOurs && t.displayId in i.ourStale
+        // owner 2026-12-13: a move to the main screen puts the navigator on top, so only over the desktop (without
+        // «always»), or when the tile is gone (that happens inside BYDMate) — never over another app the driver opened
+        val mayGiveBack = !i.tileInLayout || (!i.always && i.desktop)
         return when {
-            onOurs -> if (hold || i.projectionActive) d(NavMapAction.NONE, NavMapShown.LIVE) else d(NavMapAction.GIVE_BACK, NavMapShown.OPENING)
+            onOurs -> if (hold || i.projectionActive || !mayGiveBack) {
+                d(NavMapAction.NONE, NavMapShown.LIVE)
+            } else {
+                d(NavMapAction.GIVE_BACK, NavMapShown.OPENING)
+            }
             i.projectionActive -> d(NavMapAction.NONE, NavMapShown.ON_CLUSTER)
             // our own older display (car test 2026-12-09: it read as «на приборке»): take it to the current one or give it back
             onStale -> when {
-                !hold -> d(NavMapAction.GIVE_BACK, NavMapShown.OPENING)
+                !hold && mayGiveBack -> d(NavMapAction.GIVE_BACK, NavMapShown.OPENING)
+                // not held, another app in front: onto the current display, which draws (the old one may not)
                 i.mayTry || i.launchAsked -> d(NavMapAction.TAKE, NavMapShown.OPENING)
                 else -> d(NavMapAction.NONE, NavMapShown.FAILED)
             }
@@ -151,6 +165,12 @@ object NavMap {
         displayLive -> NavSizeChange.SETTLE
         else -> NavSizeChange.NOW
     }
+
+    /** Whether [pkg], the app in front, is one of the car's desktops [homes] (none known: never). */
+    fun isDesktop(pkg: String?, homes: Set<String>): Boolean = pkg != null && pkg in homes
+
+    /** The desktop has been in front since [sinceMs] (null: it is not) for at least [DESKTOP_MS] at [nowMs]. */
+    fun desktopHeld(sinceMs: Long?, nowMs: Long): Boolean = sinceMs != null && nowMs - sinceMs >= DESKTOP_MS
 
     /** May a take be tried now: none failed yet, or the last failure is [RETRY_MS] old and fewer than [MAX_FAILURES]. */
     fun mayTry(failures: Int, lastFailMs: Long, nowMs: Long): Boolean =
