@@ -16,7 +16,7 @@
 | Плитка «Кластер» (12×6, только PHEV): приборы ДВС и моторов, запасы, ВВБ и бак, режим EV/PHEV, климат, погода | «На всю страницу» | `ui/home/bricks/custom/cluster` |
 | Плитка «Карта навигатора» (6×6, проба): навигатор на плитке, с касаниями | «Кастомные» | `ui/home/bricks/custom/navmap`, `fork/navtile` |
 | Плитка «Климат: кнопки»: обогрев руля, обогрев и обдув сидений; команда та же, что у автоматизаций | каталог «Машина» | `ui/home/bricks/ClimateKeysBrick.kt`, `fork/bricks/climate` |
-| Ретро-главные «Стойка KX» и «Стойка Integra»: кассетная дека с управлением музыкой | «Главный экран» | `ui/home/kenwood`, `ui/home/onkyo` |
+| Ретро-главные «Стойка KX» и «Стойка Integra»: кассетная дека с управлением музыкой; на электромобиле — без бака и бензина, со здоровьем батареи (SOH) | «Главный экран» | `ui/home/kenwood`, `ui/home/onkyo` |
 | Быстрое открытие: первый кадр без ожидания базы, тип машины и значения плиток — с прошлого запуска | — | `fork/startup`, `fork/bricks/BrickWarm.kt` |
 | **Запас хода и топливо** | | |
 | Честный прогноз запаса: A — по истории, B — баланс энергии, C — расход машины за 50 км + история; сравнение с машиной, выбор варианта для главной | Настройки → «Мой автомобиль» | `fork/range` (prefs `bydmate_fork_my_car`, `range_variant`) |
@@ -51,7 +51,7 @@
 | Новогодняя шапочка на виджете в декабре | Настройки → «Виджет» | `fork/widget` (`santa_hat`) |
 
 ### Своя база учёта `fork_ledger.db`
-Отдельная Room-база (`fork/ledger/data`, `LedgerDatabase`, не связана с `AppDatabase`): схема автора (25) не меняется. Версия 2 (`MIGRATION_1_2`) добавила `trip_tank` — процент бака на краях поездок на бензине. В демо — своя копия, без бэкапа. Бэкап — `LedgerBackup` (`fork/ledger/backup`): `BackupManager` кладёт снимок в zip как `fork_ledger.db`, при восстановлении проверяет его во временном файле и подменяет после базы автора. `LedgerLiveWatcher` стартует в `BYDMateApp.onCreate`, кроме демо.
+Отдельная Room-база (`fork/ledger/data`, `LedgerDatabase`, не связана с `AppDatabase`): схема автора не меняется. Версия 2 (`MIGRATION_1_2`) добавила `trip_tank` — процент бака на краях поездок на бензине. В демо — своя копия, без бэкапа. Бэкап — `LedgerBackup` (`fork/ledger/backup`): `BackupManager` кладёт снимок в zip как `fork_ledger.db`, при восстановлении проверяет его во временном файле и подменяет после базы автора. `LedgerLiveWatcher` стартует в `BYDMateApp.onCreate`, кроме демо.
 
 ### Своя база ячеек `fork_cells.db`
 Room-база `fork/cells/data` (`CellsDatabase`, схема `app/schemas/com.bydmate.app.fork.cells.data.CellsDatabase/1.json`), в демо — `fork_cells_demo.db`; prefs `bydmate_fork_cells` / `bydmate_fork_cells_demo`. В бэкап не входит, VIN не хранится, снимки удаляет только «Очистить». CSV — `Download/bydmate-cells-<yyyyMMdd-HHmmss>.csv` (UTF-8 с BOM, `;`). Запуск — `CellsStartup.start(this)` в `BYDMateApp.onCreate`.
