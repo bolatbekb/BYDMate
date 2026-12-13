@@ -207,7 +207,8 @@ private fun RangeKnob(totalKm: Int?) {
 
 /**
  * Power amplifier: the INPUT SELECTOR keys (the app's tabs) under the brand line, then two VU
- * meters (EV and fuel) around the gold-lettered centre panel.
+ * meters (EV and fuel) around the gold-lettered centre panel. An electric car has no fuel meter: its two meters
+ * show the range and the charge, and the ЗАПАС КМ / УРОВЕНЬ % keys swap their sides.
  */
 @Composable
 internal fun AmpTier(
@@ -227,7 +228,7 @@ internal fun AmpTier(
     ) {
         Row(Modifier.fillMaxWidth().height(60.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(Modifier.width(330.dp).fillMaxHeight(), verticalArrangement = Arrangement.SpaceBetween) {
-                Brand(14, "STEREO POWER AMPLIFIER")
+                Brand(14, "STEREO POWER AMPLIFIER", electric = data.electric)
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Box(Modifier.border(1.dp, Ok.Edge).padding(horizontal = 8.dp)) {
                         Label("M-2026", size = 11.sp, color = Ok.White, weight = FontWeight.Bold, spacing = 0.sp)
@@ -239,16 +240,29 @@ internal fun AmpTier(
         }
         val shape = RoundedCornerShape(4.dp)
         Row(Modifier.weight(1f).fillMaxWidth().clip(shape).border(2.dp, Ok.Shadow, shape)) {
-            if (percent) {
-                VuMeter("ЭЛЕКТРО", "УРОВЕНЬ · %", PctMarks, data.socPercent, data.socPercent.unit("%"), sway, Modifier.weight(1f).fillMaxHeight())
+            val m = Modifier.weight(1f).fillMaxHeight()
+            if (data.electric) {
+                val range: @Composable () -> Unit = {
+                    VuMeter("ЗАПАС", "ЭЛЕКТРО · КМ", ElectricMarks, data.shownEvRangeKm, data.shownEvRangeKm.unit("км"), sway, m)
+                }
+                val charge: @Composable () -> Unit = {
+                    VuMeter("ЗАРЯД", "ЭЛЕКТРО · %", PctMarks, data.socPercent, data.socPercent.unit("%"), sway, m)
+                }
+                if (percent) charge() else range()
+                CentrePanel(data, music, centre, Modifier.width(230.dp).fillMaxHeight())
+                if (percent) range() else charge()
             } else {
-                VuMeter("ЭЛЕКТРО", "ЗАПАС · КМ", EvMarks, data.shownEvRangeKm, data.shownEvRangeKm.unit("км"), sway, Modifier.weight(1f).fillMaxHeight())
-            }
-            CentrePanel(data, music, centre, Modifier.width(230.dp).fillMaxHeight())
-            if (percent) {
-                VuMeter("БЕНЗИН", "УРОВЕНЬ · %", PctMarks, data.fuelPercent, data.fuelPercent.unit("%"), sway, Modifier.weight(1f).fillMaxHeight())
-            } else {
-                VuMeter("БЕНЗИН", "ЗАПАС · КМ", FuelMarks, data.shownFuelRangeKm, data.shownFuelRangeKm.unit("км"), sway, Modifier.weight(1f).fillMaxHeight())
+                if (percent) {
+                    VuMeter("ЭЛЕКТРО", "УРОВЕНЬ · %", PctMarks, data.socPercent, data.socPercent.unit("%"), sway, m)
+                } else {
+                    VuMeter("ЭЛЕКТРО", "ЗАПАС · КМ", EvMarks, data.shownEvRangeKm, data.shownEvRangeKm.unit("км"), sway, m)
+                }
+                CentrePanel(data, music, centre, Modifier.width(230.dp).fillMaxHeight())
+                if (percent) {
+                    VuMeter("БЕНЗИН", "УРОВЕНЬ · %", PctMarks, data.fuelPercent, data.fuelPercent.unit("%"), sway, m)
+                } else {
+                    VuMeter("БЕНЗИН", "ЗАПАС · КМ", FuelMarks, data.shownFuelRangeKm, data.shownFuelRangeKm.unit("км"), sway, m)
+                }
             }
         }
     }
@@ -294,6 +308,8 @@ private fun SourceKey(label: String, icon: ImageVector, current: Boolean, onClic
 }
 
 private val EvMarks = listOf(0, 25, 50, 75, 100, 125, 150)
+/** A pure electric car's range: hundreds of km, not a hybrid's 150. */
+private val ElectricMarks = listOf(0, 100, 200, 300, 400, 500, 600)
 private val FuelMarks = listOf(0, 100, 200, 400, 600, 700, 800)
 private val PctMarks = listOf(0, 10, 20, 40, 60, 80, 100)
 
@@ -322,8 +338,10 @@ private fun CentrePanel(data: HomeData, music: NowPlaying, view: CentreView, mod
         val ev = data.driveMode == "EV" || data.driveMode == "HEV"
         val fuel = data.driveMode == "HEV"
         DriveLine("ЭЛЕКТРО", ev)
-        Box(Modifier.size(1.dp, 2.dp))
-        DriveLine("БЕНЗИН", fuel)
+        if (!data.electric) { // an electric car has no engine to light
+            Box(Modifier.size(1.dp, 2.dp))
+            DriveLine("БЕНЗИН", fuel)
+        }
     }
 }
 
