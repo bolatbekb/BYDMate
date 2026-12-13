@@ -1,6 +1,6 @@
 # Форк BYDMate
 
-Это форк [AndyShaman/BYDMate](https://github.com/AndyShaman/BYDMate): `bolatbekb/BYDMate`. Форк самостоятельный: добавляет свои функции и регулярно забирает изменения автора. Цель — головные устройства BYD DiLink машин Leopard и Denza: SoC Qualcomm SM7325 (Snapdragon 778G), Android 12 (API 31); под эту платформу оцениваются скорость, память и анимации. Основа — релиз автора 5.0.0 (`230e7fcf`); версия форка — `versionName` в `app/build.gradle.kts`. Как пользоваться приложением — [README.md](README.md); здесь — чем форк отличается от оригинала и как его поддерживать.
+Это форк [AndyShaman/BYDMate](https://github.com/AndyShaman/BYDMate): `bolatbekb/BYDMate`. Форк самостоятельный: добавляет свои функции и регулярно забирает изменения автора. Цель — головные устройства BYD DiLink машин Leopard и Denza: SoC Qualcomm SM7325 (Snapdragon 778G), Android 12 (API 31); под эту платформу оцениваются скорость, память и анимации. Основа — релиз автора 5.0.1 (`adfb6e72`); версия форка — `versionName` в `app/build.gradle.kts`. Как пользоваться приложением — [README.md](README.md); здесь — чем форк отличается от оригинала и как его поддерживать.
 
 Пути `.kt` даны от `app/src/main/kotlin/com/bydmate/app/`, `bricks-core/<Файл>.kt` — от `bricks-core/src/main/kotlin/com/bydmate/bricks/`.
 
@@ -209,7 +209,7 @@ git grep -n "fork" -- app/src/main/kotlin | grep -v "/fork/\|/demo/\|/ui/home/"
 | `ui/automation/RuleText.kt` | `yamusicCarLine` |
 | `data/trips/TripRecorder.kt` | `HybridEnergy.plausibleGain` |
 | `ui/trips/TripDetailDialog.kt` | `tripTankRow` |
-| `data/local/HistoryImporter.kt` | `saneKwh` для PHEV |
+| `data/local/HistoryImporter.kt` | `resolveEnergy`: прирост заряда PHEV (`HybridEnergy.plausibleGain`) |
 | `domain/cost/CostCalculator.kt` | `HybridEnergy.billableKwh` |
 | `data/trips/TripCounterMath.kt` | `billableKwh` |
 | `data/repository/SettingsRepository.kt` | честный запас хода: ключ `battery_reserve_pct` (резерв ВВБ, по умолчанию 18 %) и его чтение |

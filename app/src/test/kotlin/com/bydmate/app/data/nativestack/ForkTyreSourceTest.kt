@@ -5,10 +5,10 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 /**
- * fork: the author's 5.0.0 prefers the Instrument tyre-pressure symbols (#513, Di150VCP: kPa). On the owner's Leopard
- * the same symbols answer tenths of a bar (24 = 2.4 bar, seen on a Leopard 8 record), which the app read as 24 kPa and
- * alerted «0.24 бар» (2026-12-11). A tyre reading in kPa sits between 100 and 600, so a probe outside that keeps the
- * Tyre module's kPa address; a Di150VCP's Instrument in kPa still wins.
+ * fork: on the owner's Leopard the Instrument tyre-pressure symbols answer tenths of a bar (24 = 2.4 bar, seen on a
+ * Leopard 8 record), which the author's 5.0.0 read as 24 kPa and alerted «0.24 бар» (2026-12-11). Since 5.0.1 the
+ * author probes the Tyre module first and takes the Instrument only as a fallback in kPa (#539): a Leopard keeps the
+ * Tyre module, and an Instrument in kPa still serves a car whose Tyre module is silent (Di150VCP, #513).
  */
 class ForkTyreSourceTest {
     private val catalog = FidCatalog(
@@ -25,12 +25,12 @@ class ForkTyreSourceTest {
         mapOf("TYRE" to 1016, "INSTRUMENT" to 1007),
     )
 
-    /** The Instrument module answers [instrument], the Tyre module 240 kPa; every other read a plausible 5. */
-    private fun probe(instrument: Int) = FidProbe { requests ->
+    /** The Instrument module answers [instrument], the Tyre module [tyre] (null = silent); every other read a plausible 5. */
+    private fun probe(instrument: Int, tyre: Int? = TYRE_KPA) = FidProbe { requests ->
         requests.map { r ->
             when {
                 r.device == INSTRUMENT -> instrument
-                r.device == TYRE -> TYRE_KPA
+                r.device == TYRE -> tyre
                 r.transact == FLOAT_TRANSACT -> java.lang.Float.floatToRawIntBits(5.0f)
                 else -> 5
             }
@@ -47,8 +47,8 @@ class ForkTyreSourceTest {
     }
 
     @Test
-    fun `an instrument in kPa still takes the tyres`() = runTest {
-        val outcome = FidResolver.resolve(FidMap.all, catalog, probe(instrument = 245), "test")
+    fun `a silent tyre module falls back to an instrument in kPa`() = runTest {
+        val outcome = FidResolver.resolve(FidMap.all, catalog, probe(instrument = 245, tyre = null), "test")
         TYRES.forEach { field -> assertEquals("device for $field", INSTRUMENT, outcome.table.device(field)) }
     }
 

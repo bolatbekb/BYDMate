@@ -1,6 +1,7 @@
 package com.bydmate.app.ui.home
 
 import androidx.compose.runtime.Immutable
+import com.bydmate.app.data.nativestack.VehicleKind
 import com.bydmate.app.data.remote.DiParsData
 import com.bydmate.app.fork.metrics.MetricExtras
 import com.bydmate.app.fork.metrics.MetricInputs
@@ -105,7 +106,12 @@ data class HomeData(
     val sohPercent: Float? = null,
     /** Minutes to a full charge while charging, else null. */
     val chargeEtaMin: Int? = null,
+    /** A pure electric car (the type the app confirmed): the retro homes show no tank, fuel range or «Hybrid». */
+    val electric: Boolean = false,
 ) {
+    /** Battery state of health as a whole percent, null when unknown. */
+    val sohWhole: Int? get() = sohPercent?.let { kotlin.math.round(it).toInt() }
+
     /** The range a fork theme shows: our forecast, falling back to the car's own number (null only if both are). */
     val shownEvRangeKm: Int? get() = forecastEvRangeKm ?: evRangeKm
     val shownFuelRangeKm: Int? get() = forecastFuelRangeKm ?: fuelRangeKm
@@ -207,6 +213,7 @@ data class HomeData(
                 usableCapacityKwh = e.usableKwh,
                 sohPercent = e.sohPct,
                 chargeEtaMin = e.chargeEtaMin,
+                electric = s.vehicleKind == VehicleKind.EV,
             )
         }
     }
