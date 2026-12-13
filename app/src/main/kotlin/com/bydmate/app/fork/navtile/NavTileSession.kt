@@ -43,7 +43,9 @@ import kotlinx.coroutines.sync.withLock
  * fork: the navigator's map tile's session (spec 2026-12-08, stages 1–2), one per process. It owns the picture's
  * [SurfaceTexture] (the tile's TextureView only borrows it), the virtual display drawn into it, and the navigator's
  * moves, decided by [NavMap.decide]: held while a map tile is in the layout and BYDMate is on screen (any tab) — or
- * always, with the tile's «Всегда забирать» — never against the cluster or a split; given back when BYDMate leaves.
+ * always, with the tile's «Всегда забирать» — never against the cluster or a split. No longer held, it goes back to the main
+ * screen only once the car's desktop has been in front for 2 s (a move there puts it on top: never over another app the
+ * driver went to, owner 2026-12-13); until then it stays on its display, drawing, the HUD and the voice going on.
  * While the tile is away the display draws into a small drained sink instead of the tile — never into nothing: a display
  * without a surface is off and Android puts the navigator on it to sleep (car test 2026-12-09: the HUD lost its arrows
  * and the voice went quiet with «Всегда забирать»). Touches on the
@@ -115,6 +117,10 @@ object NavTileSession {
     private var tileVisible = false
     private var started = 0
     private var bydmateActive = false
+
+    /** Since when the car's desktop is in front (null: another app is) — the only place a held-no-more navigator goes back. */
+    private var desktopSince: Long? = null
+    private var desktopJob: Job? = null
     private var paused = false
     private var prevTask: NavTask? = null
     private var prevProjection = false
@@ -151,6 +157,7 @@ object NavTileSession {
             var left = STARTUP_TRIES
             while (left-- > 0 && !lock.withLock { cleanup(a) }) delay(STARTUP_RETRY_MS)
         }
+        scope.launch { author(a).foregroundPackage().collect { onForeground(a, it) } }
         scope.launch(Dispatchers.IO) {
             for (ev in touches) {
                 val vd = displayId
@@ -159,6 +166,26 @@ object NavTileSession {
             }
         }
         ensureLoop()
+    }
+
+    /**
+     * The app in front changed (the widget's reading): the desktop starts its clock, another app stops it. Once the
+     * desktop has held for [NavMap.DESKTOP_MS] the next look may give the navigator back.
+     */
+    private fun onForeground(context: Context, pkg: String?) {
+        val desktop = NavMap.isDesktop(pkg, author(context).homePackages())
+        if (!desktop) {
+            desktopSince = null
+            desktopJob?.cancel()
+            return
+        }
+        if (desktopSince != null) return
+        desktopSince = System.currentTimeMillis()
+        desktopJob?.cancel()
+        desktopJob = scope.launch {
+            delay(NavMap.DESKTOP_MS)
+            kick()
+        }
     }
 
     /** BYDMate's own windows: on screen while any is started; away only after the grace, with the screen on. */
@@ -419,7 +446,7 @@ object NavTileSession {
             NavHoldInput(
                 held(), bydmateActive, always, paused, tileVisible, projection, task, prevTask, prevProjection,
                 displayId, autoLaunch, launchAsked, NavMap.mayTry(failures, lastFailMs, now), busy,
-                ourDisplays.filterTo(HashSet()) { it != displayId },
+                ourDisplays.filterTo(HashSet()) { it != displayId }, NavMap.desktopHeld(desktopSince, now),
             ),
         )
         if (d.paused != paused) Log.i(TAG, if (d.paused) "opened by the driver: «always» waits for BYDMate" else "pause over")
@@ -430,7 +457,7 @@ object NavTileSession {
         when (d.action) {
             NavMapAction.NONE -> Unit
             NavMapAction.GIVE_BACK -> if (task != null) {
-                Log.i(TAG, "navigator back to the main screen")
+                Log.i(TAG, "navigator back to the main screen (desktop in front: ${desktopSince != null}, tile: $tileInLayout)")
                 runCatching { a.giveBack(task.taskId) }
             }
             NavMapAction.TAKE -> take(context, a, pkg)
