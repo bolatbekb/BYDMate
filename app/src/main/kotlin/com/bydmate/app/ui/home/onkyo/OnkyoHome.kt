@@ -153,7 +153,7 @@ private fun DeckTier(
     ) {
         DeckLeft(Modifier.width(84.dp).fillMaxHeight())
         Column(Modifier.width(DoorW), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-            Brand(15, "STEREO CASSETTE DRIVE DECK")
+            Brand(15, "STEREO CASSETTE DRIVE DECK", electric = data.electric)
             CassetteDoor(
                 label = music.labelLine(),
                 progress = music.progress,
@@ -163,7 +163,12 @@ private fun DeckTier(
                 caption = "AMCS · DOLBY B NR · AUTO REVERSE",
             )
         }
-        PeakPanel(data.socPercent, data.fuelPercent, Modifier.width(132.dp).fillMaxHeight())
+        // An electric car has no tank: the second column shows the battery's state of health.
+        if (data.electric) {
+            PeakPanel(data.socPercent, data.sohWhole, "SOH", Modifier.width(132.dp).fillMaxHeight())
+        } else {
+            PeakPanel(data.socPercent, data.fuelPercent, "БАК", Modifier.width(132.dp).fillMaxHeight())
+        }
         Column(Modifier.width(136.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             OperationPanel(music.isPlaying)
             ModePanel(data.driveProfile, data.driveProfiles)
@@ -174,12 +179,18 @@ private fun DeckTier(
     }
 }
 
-/** "BYDMATE Hybrid" with the model line, baseline-aligned. */
+/** "BYDMATE Hybrid" ("BYDMATE Electric" on an [electric] car) with the model line, baseline-aligned. */
 @Composable
-internal fun Brand(size: Int, line: String, modifier: Modifier = Modifier, trailing: @Composable () -> Unit = {}) {
+internal fun Brand(
+    size: Int,
+    line: String,
+    modifier: Modifier = Modifier,
+    electric: Boolean = false,
+    trailing: @Composable () -> Unit = {},
+) {
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Label("BYDMATE", Modifier.alignByBaseline(), size = size.sp, color = Ok.White, weight = FontWeight.ExtraBold)
-        Label("Hybrid", Modifier.alignByBaseline(), size = (size - 1).sp, color = Ok.White, family = FontFamily.Serif, style = FontStyle.Italic, spacing = 0.sp)
+        Label(if (electric) "Electric" else "Hybrid", Modifier.alignByBaseline(), size = (size - 1).sp, color = Ok.White, family = FontFamily.Serif, style = FontStyle.Italic, spacing = 0.sp)
         Label(line, Modifier.alignByBaseline())
         Box(Modifier.weight(1f))
         Box(Modifier.alignByBaseline()) { trailing() }
@@ -211,9 +222,9 @@ private fun DeckLeft(modifier: Modifier) {
     }
 }
 
-/** Two vertical LED columns: battery charge and fuel level. All dark when unknown. */
+/** Two vertical LED columns: battery charge and [second] (fuel level, or the battery's health on an EV). All dark when unknown. */
 @Composable
-private fun PeakPanel(soc: Int?, fuel: Int?, modifier: Modifier) {
+private fun PeakPanel(soc: Int?, second: Int?, secondLabel: String, modifier: Modifier) {
     Column(
         modifier.insetPanel().padding(horizontal = 8.dp, vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -225,22 +236,23 @@ private fun PeakPanel(soc: Int?, fuel: Int?, modifier: Modifier) {
                 for (i in 0..10) Label("${100 - i * 10}", color = Ok.Dim, spacing = 0.sp)
             }
             PeakColumn(soc, Modifier.width(30.dp).fillMaxHeight())
-            PeakColumn(fuel, Modifier.width(30.dp).fillMaxHeight())
+            // the battery's health is no level to peak: all green, no red top
+            PeakColumn(second, Modifier.width(30.dp).fillMaxHeight(), plain = secondLabel == "SOH")
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             Box(Modifier.width(22.dp))
             Label("ЗАР", Modifier.width(30.dp), color = Ok.Dim, align = TextAlign.Center, spacing = 0.5.sp)
-            Label("БАК", Modifier.width(30.dp), color = Ok.Dim, align = TextAlign.Center, spacing = 0.5.sp)
+            Label(secondLabel, Modifier.width(30.dp), color = Ok.Dim, align = TextAlign.Center, spacing = 0.5.sp)
         }
     }
 }
 
 @Composable
-private fun PeakColumn(pct: Int?, modifier: Modifier) {
+private fun PeakColumn(pct: Int?, modifier: Modifier, plain: Boolean = false) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(3.dp)) {
         for (i in 0..10) {
             val level = 100 - i * 10
-            val c = when { level >= 90 -> Ok.Red; level >= 80 -> Ok.Yellow; else -> Ok.Green }
+            val c = when { plain -> Ok.Green; level >= 90 -> Ok.Red; level >= 80 -> Ok.Yellow; else -> Ok.Green }
             LedStrip(pct != null && pct >= level, Modifier.weight(1f).fillMaxWidth(), color = c, off = Color(0xFF1A2A1E), halo = 4.dp)
         }
     }

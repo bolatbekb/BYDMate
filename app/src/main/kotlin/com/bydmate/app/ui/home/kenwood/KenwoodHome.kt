@@ -120,14 +120,14 @@ private fun DeckTier(data: HomeData, music: NowPlaying, controls: MusicControls,
             Spacer(Modifier.weight(1f))
             PowerPlate(11f, 76.dp, 38.dp, "▢ ON · ▢ OFF", Modifier.width(90.dp))
         }
-        DeckWell(music, Modifier.width(380.dp).fillMaxHeight())
+        DeckWell(music, data.electric, Modifier.width(380.dp).fillMaxHeight())
         DisplayColumn(data, music, controls, Modifier.weight(1f).fillMaxHeight())
         RangeColumn(data, Modifier.width(230.dp).fillMaxHeight())
     }
 }
 
 @Composable
-private fun DeckWell(music: NowPlaying, modifier: Modifier) {
+private fun DeckWell(music: NowPlaying, electric: Boolean, modifier: Modifier) {
     Box(
         modifier
             .window(Color(0xFF0D0E10))
@@ -149,7 +149,7 @@ private fun DeckWell(music: NowPlaying, modifier: Modifier) {
             Spacer(Modifier.weight(1f))
             Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0xFF2E3034)))
             Row(Modifier.fillMaxWidth().padding(top = 3.dp, start = 14.dp, end = 14.dp), verticalAlignment = Alignment.Bottom) {
-                KText("HYBRID", 18f, color = Color(0xFFD0D2D6), family = LogoFont, weight = FontWeight.Medium)
+                KText(if (electric) "ELECTRIC" else "HYBRID", 18f, color = Color(0xFFD0D2D6), family = LogoFont, weight = FontWeight.Medium)
                 Spacer(Modifier.weight(1f))
                 KText(
                     "STEREO DRIVE DECK KX-2026", 10f,
@@ -185,7 +185,8 @@ private fun DisplayColumn(data: HomeData, music: NowPlaying, controls: MusicCont
                 )
             }
             VfdMeter("ЗАР", data.socPercent)
-            VfdMeter("БАК", data.fuelPercent)
+            // An electric car has no tank: the second row shows the battery's state of health.
+            if (data.electric) VfdMeter("SOH", data.sohWhole, redFrom = Int.MAX_VALUE) // a healthy pack is no alarm else VfdMeter("БАК", data.fuelPercent)
             Row(
                 Modifier.fillMaxWidth().padding(start = 54.dp, end = 66.dp, top = 2.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -204,14 +205,14 @@ private fun DisplayColumn(data: HomeData, music: NowPlaying, controls: MusicCont
 
 /** One labelled fluorescent meter row: chip, 30 cells, percent. */
 @Composable
-private fun VfdMeter(label: String, percent: Int?) {
+private fun VfdMeter(label: String, percent: Int?, redFrom: Int = 24) {
     Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         KText(
             label, 12f, Modifier.width(46.dp).background(Kw.vfd).padding(horizontal = 4.dp),
             color = Kw.vfdBg, weight = FontWeight.SemiBold, align = TextAlign.Center,
         )
         Spacer(Modifier.width(8.dp))
-        VfdCells(percent, Modifier.weight(1f).height(8.dp))
+        VfdCells(percent, Modifier.weight(1f).height(8.dp), redFrom = redFrom)
         Spacer(Modifier.width(8.dp))
         KText(
             percent?.let { "$it%" } ?: "—", 16f, Modifier.width(58.dp),
@@ -391,7 +392,7 @@ private fun AmplifierTier(
         Column(Modifier.width(200.dp).fillMaxHeight()) {
             Logo(13f)
             Spacer(Modifier.height(4.dp))
-            KText("HYBRID POWER UNIT KM-2026", 10f, color = Kw.grey, spacing = 1f)
+            KText(if (data.electric) "ELECTRIC POWER UNIT KM-2026" else "HYBRID POWER UNIT KM-2026", 10f, color = Kw.grey, spacing = 1f)
             Spacer(Modifier.weight(1f))
             KText("INPUT SELECTOR", 11f, spacing = 2f)
             Spacer(Modifier.height(2.dp))
@@ -402,8 +403,14 @@ private fun AmplifierTier(
                 Modifier.fillMaxWidth().weight(1f).window().padding(horizontal = 14.dp, vertical = 5.dp),
                 verticalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterVertically),
             ) {
-                PowerMeter("ЭЛЕКТРО", data.shownEvRangeKm)
-                PowerMeter("БЕНЗИН", data.shownFuelRangeKm)
+                if (data.electric) {
+                    // No fuel meter: the car's own range and our forecast, side by side.
+                    PowerMeter("МАШИНА", data.evRangeKm)
+                    PowerMeter("ПРОГНОЗ", data.shownEvRangeKm)
+                } else {
+                    PowerMeter("ЭЛЕКТРО", data.shownEvRangeKm)
+                    PowerMeter("БЕНЗИН", data.shownFuelRangeKm)
+                }
                 Row(
                     Modifier.fillMaxWidth().padding(start = 100.dp, end = 90.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -413,7 +420,7 @@ private fun AmplifierTier(
             }
             InputSelector(tabs, onTab, Modifier.fillMaxWidth().height(60.dp))
         }
-        AmpLegend(music, Modifier.width(170.dp).fillMaxHeight())
+        AmpLegend(music, data.electric, Modifier.width(170.dp).fillMaxHeight())
     }
 }
 
@@ -487,13 +494,13 @@ private fun PowerMeter(label: String, km: Int?) {
 }
 
 @Composable
-private fun AmpLegend(music: NowPlaying, modifier: Modifier) {
+private fun AmpLegend(music: NowPlaying, electric: Boolean, modifier: Modifier) {
     val status = if (music.isPlaying) {
         "▶ ${music.artist?.takeIf { it.isNotBlank() } ?: "—"} — ${music.title?.takeIf { it.isNotBlank() } ?: "Нет музыки"}"
     } else "■ STOP"
     Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.Bottom), horizontalAlignment = Alignment.End) {
         LegendLine("WIDE DYNAMIC RANGE")
-        LegendLine("HYBRID POWER AMPLIFIER")
+        LegendLine(if (electric) "ELECTRIC POWER AMPLIFIER" else "HYBRID POWER AMPLIFIER")
         LegendLine(status, Modifier.padding(top = 6.dp))
     }
 }
