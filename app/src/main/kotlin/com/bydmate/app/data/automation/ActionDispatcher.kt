@@ -1065,8 +1065,8 @@ class ActionDispatcher @Inject @Suppress("LongParameterList") constructor( // Hi
         TOGGLE_CLIMATE -> live?.acStatus
         TOGGLE_SEAT_HEAT_DRIVER -> seatHeatToggleState(SeatGroup.DRIVER_HEAT, live?.seatHeatDriver)
         TOGGLE_SEAT_HEAT_PASSENGER -> seatHeatToggleState(SeatGroup.PASSENGER_HEAT, live?.seatHeatPassenger)
-        TOGGLE_SEAT_VENT_DRIVER -> live?.seatVentDriver
-        TOGGLE_SEAT_VENT_PASSENGER -> live?.seatVentPassenger
+        TOGGLE_SEAT_VENT_DRIVER -> seatHeatToggleState(SeatGroup.DRIVER_VENT, live?.seatVentDriver) // fork: vent reads its dev=1023 state on fallback cars (L8)
+        TOGGLE_SEAT_VENT_PASSENGER -> seatHeatToggleState(SeatGroup.PASSENGER_VENT, live?.seatVentPassenger) // fork: vent reads its dev=1023 state on fallback cars (L8)
         TOGGLE_STEERING_HEAT -> helper.read(WriteAllowlist.STEERING_HEAT_STATE_DEV, WriteAllowlist.STEERING_HEAT_STATE_FID)?.toInt()
         else -> null
     }
@@ -1081,7 +1081,7 @@ class ActionDispatcher @Inject @Suppress("LongParameterList") constructor( // Hi
             SeatChannelStorePrefs(context.getSharedPreferences("seat_channel", Context.MODE_PRIVATE)).winner()
         }.getOrDefault(SeatChannel.UNKNOWN)
         if (winner != SeatChannel.FALLBACK) return snapshotValue
-        val fid = FrontSeatHeatState.stateFid(FidCatalogManager.readCachedCatalog(context), group)
+        val fid = FidCatalogManager.readCachedCatalog(context).let { FrontSeatHeatState.stateFid(it, group) ?: com.bydmate.app.fork.seat.FrontSeatVentState.stateFid(it, group) } // fork: the vent twins
             ?: return snapshotValue
         val state = try {
             helper.read(FrontSeatHeatState.READ_DEV, fid)?.toInt()?.let(SentinelDecoder::decodeInt)
@@ -1100,6 +1100,8 @@ class ActionDispatcher @Inject @Suppress("LongParameterList") constructor( // Hi
     internal suspend fun seatHeatDriverState(live: DiParsData?): Int? = seatHeatToggleState(SeatGroup.DRIVER_HEAT, live?.seatHeatDriver) // fork: climate keys brick reads the toggle's state
 
     internal suspend fun seatHeatPassengerState(live: DiParsData?): Int? = seatHeatToggleState(SeatGroup.PASSENGER_HEAT, live?.seatHeatPassenger) // fork: climate keys brick reads the toggle's state
+    internal suspend fun seatVentDriverState(live: DiParsData?): Int? = seatHeatToggleState(SeatGroup.DRIVER_VENT, live?.seatVentDriver) // fork: climate keys brick reads the toggle's state
+    internal suspend fun seatVentPassengerState(live: DiParsData?): Int? = seatHeatToggleState(SeatGroup.PASSENGER_VENT, live?.seatVentPassenger) // fork: climate keys brick reads the toggle's state
 
     /**
      * Cluster target: the projection state is its own live reading (the manager's current mode),

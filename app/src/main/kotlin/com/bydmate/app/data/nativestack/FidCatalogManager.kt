@@ -350,6 +350,7 @@ class FidCatalogManager @Inject constructor(
                 PushStateTrace.ADAS_STATES.map { it.symbol } + com.bydmate.app.media.ClusterMusicFids.SYMBOLS +
                 com.bydmate.app.data.vehicle.RearSeatHeat.SYMBOLS +
                 com.bydmate.app.data.vehicle.FrontSeatHeatState.SYMBOLS +
+                com.bydmate.app.fork.seat.FrontSeatVentState.SYMBOLS + // fork: front seat vent state (L8)
                 BatteryCurrentProbe.SYMBOLS
         ).toSortedSet()
 

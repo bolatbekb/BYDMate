@@ -5,6 +5,9 @@ import android.util.Log
 import android.widget.Toast
 import com.bydmate.app.R
 import com.bydmate.app.data.autoservice.SentinelDecoder
+import com.bydmate.app.data.car.CarPresetId
+import com.bydmate.app.data.car.CarVisualCatalog
+import com.bydmate.app.data.dtc.CarAutoType
 import com.bydmate.app.data.automation.ActionDispatcher
 import com.bydmate.app.data.local.entity.ActionDef
 import com.bydmate.app.data.remote.DiParsData
@@ -16,6 +19,8 @@ import com.bydmate.app.fork.safeScope
 import com.bydmate.app.service.TrackingService
 import com.bydmate.app.ui.automation.LevelFamily
 import com.bydmate.app.util.appLocalizedContext
+import com.bydmate.bricks.CLIMATE_SEAT_LEVELS
+import com.bydmate.bricks.CLIMATE_SEAT_LEVELS_L8
 import com.bydmate.bricks.ClimateKey
 import com.bydmate.bricks.levelsOf
 import com.bydmate.bricks.nextLevel
@@ -65,6 +70,7 @@ class ClimateKeysController @Inject constructor(
     private val inFlight: MutableSet<ClimateKey> = ConcurrentHashMap.newKeySet()
     private val demoLevels = ConcurrentHashMap<ClimateKey, Int>()
     @Volatile private var steeringCount: Int? = null
+    @Volatile private var seatCount: Int? = null
 
     private val _state = MutableStateFlow(ClimateKey.entries.associateWith { ClimateKeyState() })
     val state: StateFlow<Map<ClimateKey, ClimateKeyState>> = _state
@@ -76,12 +82,14 @@ class ClimateKeysController @Inject constructor(
                 ClimateKey.entries.forEach { k -> set(k) { it.copy(level = demoLevels[k] ?: 0, levels = levelsOf(k, DEMO_STEERING_LEVELS)) } }
                 return@launch
             }
-            val count = guarded("count") { readSteeringCount(helper) }
+            val type = carType()
+            val count = steeringLevelsFor(type, guarded("count") { readSteeringCount(helper) })
             steeringCount = count
+            val seats = seatLevelsFor(type)
             ClimateKey.entries.forEach { k ->
                 if (k !in inFlight) {
                     val level = guarded("read $k") { readLevel(k, count) }
-                    set(k) { it.copy(level = level, levels = levelsOf(k, count)) }
+                    set(k) { it.copy(level = level, levels = levelsOf(k, count, seats)) }
                 }
             }
         }
@@ -98,12 +106,14 @@ class ClimateKeysController @Inject constructor(
             TrackingService.lastData
                 .map { snap -> guarded("follow $key") { read(snap) } }
                 .distinctUntilChanged()
-                .collect { level -> if (key !in inFlight) set(key) { it.copy(level = level, levels = levelsOf(key, null)) } }
+                .collect { level ->
+                    if (key !in inFlight) set(key) { it.copy(level = level, levels = levelsOf(key, null, seatCount ?: CLIMATE_SEAT_LEVELS)) }
+                }
         }
         launch { follow(ClimateKey.SEAT_HEAT_DRIVER) { dispatcher.seatHeatDriverState(it) } }
-        launch { follow(ClimateKey.SEAT_VENT_DRIVER) { it?.seatVentDriver } }
+        launch { follow(ClimateKey.SEAT_VENT_DRIVER) { dispatcher.seatVentDriverState(it) } }
         launch { follow(ClimateKey.SEAT_HEAT_PASSENGER) { dispatcher.seatHeatPassengerState(it) } }
-        launch { follow(ClimateKey.SEAT_VENT_PASSENGER) { it?.seatVentPassenger } }
+        launch { follow(ClimateKey.SEAT_VENT_PASSENGER) { dispatcher.seatVentPassengerState(it) } }
     }
 
     /** One tap on [key]: ignored while its previous command is in flight. */
@@ -128,11 +138,11 @@ class ClimateKeysController @Inject constructor(
     private suspend fun carTap(key: ClimateKey) {
         // one snapshot per tap: a concurrent refresh() must not switch a one-level wheel to level commands mid-tap
         val count = if (key == ClimateKey.STEERING_HEAT) {
-            (steeringCount ?: readSteeringCount(helper)).also { steeringCount = it }
+            (steeringCount ?: steeringLevelsFor(carType(), readSteeringCount(helper))).also { steeringCount = it }
         } else {
             steeringCount
         }
-        val levels = levelsOf(key, count)
+        val levels = levelsOf(key, count, seatCount ?: seatLevelsFor(carType()))
         val current = readLevel(key, count)
         set(key) { it.copy(level = current, levels = levels) }
         val target = nextLevel(current, levels)
@@ -181,9 +191,9 @@ class ClimateKeysController @Inject constructor(
     /** The key's level as the author's toggle reads it, for the wheel's level [count]; null = unknown. */
     private suspend fun readLevel(key: ClimateKey, count: Int?): Int? = when (key) {
         ClimateKey.SEAT_HEAT_DRIVER -> dispatcher.seatHeatDriverState(TrackingService.lastData.value)
-        ClimateKey.SEAT_VENT_DRIVER -> TrackingService.lastData.value?.seatVentDriver
+        ClimateKey.SEAT_VENT_DRIVER -> dispatcher.seatVentDriverState(TrackingService.lastData.value)
         ClimateKey.SEAT_HEAT_PASSENGER -> dispatcher.seatHeatPassengerState(TrackingService.lastData.value)
-        ClimateKey.SEAT_VENT_PASSENGER -> TrackingService.lastData.value?.seatVentPassenger
+        ClimateKey.SEAT_VENT_PASSENGER -> dispatcher.seatVentPassengerState(TrackingService.lastData.value)
         ClimateKey.STEERING_HEAT -> {
             val state = helper.read(WriteAllowlist.STEERING_HEAT_STATE_DEV, WriteAllowlist.STEERING_HEAT_STATE_FID)?.toInt()
             val levels = count
@@ -195,6 +205,13 @@ class ClimateKeysController @Inject constructor(
             }
             steeringLevelOf(state, gear, levels)
         }
+    }
+
+    /** The car's model code (the author's reader keeps it for the process); it also fixes the seat level count. */
+    private suspend fun carType(): Int? {
+        val type = CarAutoType.detected.value ?: guarded("autotype") { CarAutoType.read(helper) }
+        if (type != null) seatCount = seatLevelsFor(type)
+        return type
     }
 
     private fun set(key: ClimateKey, f: (ClimateKeyState) -> ClimateKeyState) =
@@ -211,6 +228,23 @@ class ClimateKeysController @Inject constructor(
 }
 
 private const val TAG = "ClimateKeys"
+
+/**
+ * How many levels the front seat keys cycle: three on a Leopard 8 (any of its model codes in the author's
+ * [CarVisualCatalog]), else two; an unknown code keeps two.
+ */
+internal fun seatLevelsFor(autoType: Int?): Int = if (isLeopard8(autoType)) CLIMATE_SEAT_LEVELS_L8 else CLIMATE_SEAT_LEVELS
+
+/**
+ * The wheel's level count: the car's own ([readSteeringCount]); a Leopard 8 whose config reads as on/off only
+ * or not at all takes three levels (its owner sets three on the car's screen). No heated wheel (0) stays 0.
+ */
+internal fun steeringLevelsFor(autoType: Int?, count: Int?): Int? =
+    if (isLeopard8(autoType) && (count == null || count == 1)) STEERING_LEVELS_L8 else count
+
+private const val STEERING_LEVELS_L8 = 3
+
+private fun isLeopard8(autoType: Int?): Boolean = CarVisualCatalog.presetForAutoType(autoType) == CarPresetId.LEOPARD_8
 
 /**
  * The config read the author's steering channel does (an unreadable config stays null, not 0); a readable
