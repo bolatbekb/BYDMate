@@ -135,6 +135,21 @@ class MetricSourcesTest {
             MetricSources.read("period.kwh100", inputs(state = DashboardUiState(totalKm = 0.0, avgConsumption = 0.0))),
         )
 
+    @Test fun tripFuelIsTheTripLitresPer100() {
+        assertEquals(MetricValue.Num(6.5), MetricSources.read("trip.fuel", inputs().copy(fuelTripL100 = 6.5)))
+        assertNull(MetricSources.read("trip.fuel", inputs()))
+    }
+
+    // the same l/100 as the author's period card: the period's litres over the km of the trips that know them
+    @Test fun periodFuelIsThePeriodLitresPer100() {
+        assertEquals(
+            MetricValue.Num(6.0),
+            MetricSources.read("period.fuel", inputs(state = DashboardUiState(periodLiters = 12.0, periodLitersKm = 200.0))),
+        )
+        assertNull(MetricSources.read("period.fuel", inputs(state = DashboardUiState(periodLitersKm = 200.0))))
+        assertNull(MetricSources.read("period.fuel", inputs(state = DashboardUiState(periodLiters = 12.0, periodLitersKm = 0.0))))
+    }
+
     @Test fun tripCostMoneyOnEvOnly() {
         val x = MetricExtras(tripRate = 0.25)
         assertEquals(
@@ -278,7 +293,7 @@ class MetricSourcesTest {
         val state = DashboardUiState(
             soc = 61, currentSoh = 97.0f, cellVoltageDelta = 0.01, tripDistanceKm = 10.0,
             consumption = 15.0, avgBatTemp = 28, insulationKohm = 950, insideTemp = 23, exteriorTemp = 11,
-            totalKm = 120.0, avgConsumption = 16.0,
+            totalKm = 120.0, avgConsumption = 16.0, periodLiters = 6.0, periodLitersKm = 100.0,
         )
         val extras = MetricExtras(
             tripRate = 0.2, range = RangeInputs(ConsumptionModel(), tankL = 60.0, capacityKwh = 60.0, reservePct = 20),

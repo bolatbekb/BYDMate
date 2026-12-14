@@ -70,6 +70,8 @@ class MetricTextTest {
         assertEquals("85°", f("phev.coolant", MetricValue.Num(85.4)))
         assertEquals("6.5 l/100 km", f("phev.fuelTrip", MetricValue.Num(6.46)))
         assertEquals("5.8 l/100 km", f("phev.fuelWeek", MetricValue.Num(5.81)))
+        assertEquals("6.5 l/100 km", f("trip.fuel", MetricValue.Num(6.46)))
+        assertEquals("5.8 l/100 km", f("period.fuel", MetricValue.Num(5.81)))
         assertEquals("38 l", f("phev.fuelLitres", MetricValue.Num(38.4)))
         assertEquals("22 l", f("phev.fuelToFull", MetricValue.Num(21.6)))
         // an estimate (no confident tank curve) carries «≈»; the number itself is unchanged
@@ -81,6 +83,8 @@ class MetricTextTest {
         assertEquals(R.string.bricks_label_phev_coolant, metricLabelRes("phev.coolant"))
         assertEquals(R.string.bricks_label_phev_fuelTrip, metricLabelRes("phev.fuelTrip"))
         assertEquals(R.string.bricks_label_phev_fuelWeek, metricLabelRes("phev.fuelWeek"))
+        assertEquals(R.string.bricks_label_trip_fuel, metricLabelRes("trip.fuel"))
+        assertEquals(R.string.bricks_label_period_fuel, metricLabelRes("period.fuel"))
         assertEquals(R.string.bricks_label_phev_fuelLitres, metricLabelRes("phev.fuelLitres"))
         assertEquals(R.string.bricks_label_phev_fuelToFull, metricLabelRes("phev.fuelToFull"))
         assertEquals(R.string.bricks_title_speedo, brickTitleRes(BrickTypes.SPEEDO))

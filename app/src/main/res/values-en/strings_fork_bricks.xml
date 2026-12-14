@@ -24,6 +24,7 @@
     <string name="bricks_label_trip_km">Distance</string>
     <string name="bricks_label_trip_kwh">Energy</string>
     <string name="bricks_label_trip_consumption">Consumption</string>
+    <string name="bricks_label_trip_fuel">Fuel use</string>
     <string name="bricks_label_trip_duration">Duration</string>
     <string name="bricks_label_trip_avgSpeed">Avg speed</string>
     <string name="bricks_label_drive_speed">Speed</string>
@@ -245,6 +246,7 @@
     <string name="bricks_label_period_cost">Period cost</string>
     <string name="bricks_label_period_km">Period distance</string>
     <string name="bricks_label_period_kwh100">Period consumption</string>
+    <string name="bricks_label_period_fuel">Period fuel use</string>
     <string name="bricks_label_period_trips">Period trips</string>
     <string name="bricks_label_health_v12">12 V battery</string>
     <string name="bricks_label_health_errors">Module errors</string>

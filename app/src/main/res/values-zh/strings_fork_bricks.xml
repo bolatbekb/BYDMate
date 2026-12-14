@@ -24,6 +24,7 @@
     <string name="bricks_label_trip_km">里程</string>
     <string name="bricks_label_trip_kwh">能耗</string>
     <string name="bricks_label_trip_consumption">电耗</string>
+    <string name="bricks_label_trip_fuel">油耗</string>
     <string name="bricks_label_trip_duration">行驶时间</string>
     <string name="bricks_label_trip_avgSpeed">平均速度</string>
     <string name="bricks_label_drive_speed">车速</string>
@@ -245,6 +246,7 @@
     <string name="bricks_label_period_cost">期间费用</string>
     <string name="bricks_label_period_km">期间里程</string>
     <string name="bricks_label_period_kwh100">期间能耗</string>
+    <string name="bricks_label_period_fuel">期间油耗</string>
     <string name="bricks_label_period_trips">期间行程</string>
     <string name="bricks_label_health_v12">12V 蓄电池</string>
     <string name="bricks_label_health_errors">模块故障</string>

@@ -24,6 +24,7 @@
     <string name="bricks_label_trip_km">Прабег</string>
     <string name="bricks_label_trip_kwh">Энергія</string>
     <string name="bricks_label_trip_consumption">Расход</string>
+    <string name="bricks_label_trip_fuel">Расход паліва</string>
     <string name="bricks_label_trip_duration">У дарозе</string>
     <string name="bricks_label_trip_avgSpeed">Сяр. хуткасць</string>
     <string name="bricks_label_drive_speed">Хуткасць</string>
@@ -245,6 +246,7 @@
     <string name="bricks_label_period_cost">Кошт за перыяд</string>
     <string name="bricks_label_period_km">Прабег за перыяд</string>
     <string name="bricks_label_period_kwh100">Расход за перыяд</string>
+    <string name="bricks_label_period_fuel">Паліва за перыяд</string>
     <string name="bricks_label_period_trips">Паездак за перыяд</string>
     <string name="bricks_label_health_v12">Батарэя 12 В</string>
     <string name="bricks_label_health_errors">Памылкі модуляў</string>

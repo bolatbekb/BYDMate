@@ -138,7 +138,7 @@ object BrickTypes {
             listOf("inside", "outside", "ac", "set", "auto", "fan", "recirc", "compressor"),
             mapOf("compressor" to "graph15"),
         ),
-        group(TRIP, "trip", CatalogGroup.TRIPS, listOf("km", "consumption", "cost", "kwh", "duration", "avgSpeed")),
+        group(TRIP, "trip", CatalogGroup.TRIPS, listOf("km", "consumption", "fuel", "cost", "kwh", "duration", "avgSpeed")),
         group(
             PHEV, "phev", CatalogGroup.PHEV,
             listOf("fuel", "fuelLitres", "fuelToFull", "mode", "rpm", "fuelRange", "evShare", "fuelTotal", "kmEv", "kmHev"),
@@ -183,7 +183,7 @@ object BrickTypes {
         group(BODY, "body", CatalogGroup.CAR, listOf("lock", "doors", "trunk", "frunk", "windows", "sunroof", "hood")),
         group(CABIN, "cabin", CatalogGroup.CAR, listOf("belts", "seats", "lowBeam", "highBeam", "drl", "wipers")),
         group(HEALTH, "health", CatalogGroup.CAR, listOf("v12", "errors", "keyBattery", "alerts")),
-        group(PERIOD, "period", CatalogGroup.TRIPS, listOf("todayKm", "cost", "km", "kwh100")),
+        group(PERIOD, "period", CatalogGroup.TRIPS, listOf("todayKm", "cost", "km", "fuel", "kwh100")),
         plain(NAVIGATOR, CatalogGroup.INFO),
         plain(PHOTOS, CatalogGroup.MEDIA, PHOTO_SIZES),
         plain(MESSAGES, CatalogGroup.CAR),
