@@ -24,6 +24,7 @@
     <string name="bricks_label_trip_km">Dystans</string>
     <string name="bricks_label_trip_kwh">Energia</string>
     <string name="bricks_label_trip_consumption">Zużycie</string>
+    <string name="bricks_label_trip_fuel">Spalanie</string>
     <string name="bricks_label_trip_duration">Czas jazdy</string>
     <string name="bricks_label_trip_avgSpeed">Śr. prędkość</string>
     <string name="bricks_label_drive_speed">Prędkość</string>
@@ -245,6 +246,7 @@
     <string name="bricks_label_period_cost">Koszt okresu</string>
     <string name="bricks_label_period_km">Dystans okresu</string>
     <string name="bricks_label_period_kwh100">Zużycie okresu</string>
+    <string name="bricks_label_period_fuel">Spalanie okresu</string>
     <string name="bricks_label_period_trips">Przejazdy okresu</string>
     <string name="bricks_label_health_v12">Akumulator 12 V</string>
     <string name="bricks_label_health_errors">Błędy modułów</string>

@@ -11,6 +11,7 @@ import com.bydmate.app.fork.range.energyToFullKwh
 import com.bydmate.app.fork.range.packEnergyKwh
 import com.bydmate.app.fork.range.usableCapacityKwh
 import com.bydmate.app.ui.dashboard.DashboardUiState
+import com.bydmate.app.ui.dashboard.periodLitersPer100
 import com.bydmate.bricks.MetricValue
 import com.bydmate.bricks.beltSeats
 import com.bydmate.bricks.tankApprox
@@ -169,6 +170,7 @@ object MetricSources {
             "trip.km" -> num(i.tripKm ?: s.tripDistanceKm)
             "trip.kwh" -> num(i.tripKwh)
             "trip.consumption" -> num(s.consumption)
+            "trip.fuel" -> num(i.fuelTripL100)
             "trip.duration" -> num(durationMin(i))
             "trip.avgSpeed" -> {
                 val d = durationMin(i)
@@ -270,6 +272,7 @@ object MetricSources {
             "period.cost" -> money(s.totalCost, i)
             "period.km" -> num(s.totalKm)
             "period.kwh100" -> if (s.totalKm > 0.0) num(s.avgConsumption) else null
+            "period.fuel" -> num(periodLitersPer100(s.periodLiters, s.periodLitersKm))
             "period.trips" -> num(s.tripCount)
             else -> null
         }

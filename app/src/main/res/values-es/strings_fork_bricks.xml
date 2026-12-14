@@ -24,6 +24,7 @@
     <string name="bricks_label_trip_km">Distancia</string>
     <string name="bricks_label_trip_kwh">Energía</string>
     <string name="bricks_label_trip_consumption">Consumo</string>
+    <string name="bricks_label_trip_fuel">Consumo de combustible</string>
     <string name="bricks_label_trip_duration">En ruta</string>
     <string name="bricks_label_trip_avgSpeed">Vel. media</string>
     <string name="bricks_label_drive_speed">Velocidad</string>
@@ -245,6 +246,7 @@
     <string name="bricks_label_period_cost">Coste del periodo</string>
     <string name="bricks_label_period_km">Distancia del periodo</string>
     <string name="bricks_label_period_kwh100">Consumo del periodo</string>
+    <string name="bricks_label_period_fuel">Combustible del periodo</string>
     <string name="bricks_label_period_trips">Viajes del periodo</string>
     <string name="bricks_label_health_v12">Batería de 12 V</string>
     <string name="bricks_label_health_errors">Errores de módulos</string>

@@ -136,11 +136,26 @@ class CatalogTest {
         val trip = BrickTypes.byId("trip")!!
         assertEquals(listOf("trip.km", "trip.consumption", "trip.cost", "trip.kwh", "trip.duration", "trip.avgSpeed"),
             enabledKeys(BrickSettings(), trip, isPhev = false))
-        assertEquals(listOf("trip.km", "trip.consumption", "trip.kwh", "trip.duration", "trip.avgSpeed"),
+        // a PHEV's trip shows its litres per 100 right after the kWh per 100
+        assertEquals(listOf("trip.km", "trip.consumption", "trip.fuel", "trip.kwh", "trip.duration", "trip.avgSpeed"),
             enabledKeys(BrickSettings(), trip, isPhev = true))
         assertEquals(listOf("range.real", "range.car", "range.consumption"),
             enabledKeys(BrickSettings(), BrickTypes.byId("range")!!, isPhev = false))
     }
+
+    @Test fun periodDefaultsByCar() {
+        val period = BrickTypes.byId("period")!!
+        assertEquals(listOf("period.todayKm", "period.cost", "period.km", "period.kwh100"),
+            enabledKeys(BrickSettings(), period, isPhev = false))
+        // the panel shows at most 4 cells: a PHEV's litres per 100 come 4th, its kWh per 100 is the 5th
+        assertEquals(listOf("period.todayKm", "period.cost", "period.km", "period.fuel", "period.kwh100"),
+            enabledKeys(BrickSettings(), period, isPhev = true))
+        assertEquals(4, periodShow(BrickSize.L)!!.cells)
+    }
+
+    @Test fun litresPer100OfTripAndPeriodArePhevOnly() =
+        assertEquals(listOf(Availability.PHEV, Availability.PHEV),
+            listOf("trip.fuel", "period.fuel").map { Metrics.byKey(it)!!.availability })
 
     @Test fun carGroupHoldsCarBricks() = assertEquals(listOf("drive", "speedo", "motors", "tyres", "body", "cabin", "health", "messages", "climateKeys"),
         BrickTypes.ALL.filter { it.group == CatalogGroup.CAR }.map { it.id })

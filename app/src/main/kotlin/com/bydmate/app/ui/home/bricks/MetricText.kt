@@ -56,6 +56,7 @@ fun metricLabelRes(key: String): Int = when (key) {
     "trip.km" -> R.string.bricks_label_trip_km
     "trip.kwh" -> R.string.bricks_label_trip_kwh
     "trip.consumption" -> R.string.bricks_label_trip_consumption
+    "trip.fuel" -> R.string.bricks_label_trip_fuel
     "trip.duration" -> R.string.bricks_label_trip_duration
     "trip.avgSpeed" -> R.string.bricks_label_trip_avgSpeed
     "drive.speed" -> R.string.bricks_label_drive_speed
@@ -112,6 +113,7 @@ fun metricLabelRes(key: String): Int = when (key) {
     "period.cost" -> R.string.bricks_label_period_cost
     "period.km" -> R.string.bricks_label_period_km
     "period.kwh100" -> R.string.bricks_label_period_kwh100
+    "period.fuel" -> R.string.bricks_label_period_fuel
     "period.trips" -> R.string.bricks_label_period_trips
     "health.v12" -> R.string.bricks_label_health_v12
     "health.errors" -> R.string.bricks_label_health_errors
@@ -300,7 +302,7 @@ private fun fmtOf3b(key: String): Fmt = when {
     key.startsWith("drive.rpm") -> Fmt("unit_rpm", 0)
     key.startsWith("drive.motorTemp") || key.startsWith("drive.invTemp") -> Fmt("unit_deg", 0)
     key == "tyre.temp" || key == "bat.diagProbes" || key == "phev.coolant" -> Fmt("unit_deg", 0)
-    key == "phev.fuelTrip" || key == "phev.fuelWeek" -> Fmt("unit_l100", 1)
+    key in setOf("phev.fuelTrip", "phev.fuelWeek", "trip.fuel", "period.fuel") -> Fmt("unit_l100", 1)
     key == "bat.diagSpread" -> Fmt("unit_mv", 0)
     key == "health.v12" -> Fmt("unit_v", 1)
     key == "charge.gained" -> Fmt("unit_kwh", 1)
