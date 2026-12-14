@@ -81,11 +81,11 @@ internal fun graphiteEdgeBorder(): BorderStroke {
 
 /**
  * The Graphite home's card under a skinned Card or dialog of [shape]: grCard in the live scheme,
- * its corner taken from [shape] (grRadiusOf). Call it inside [ProvideGraphiteLook].
+ * its corner taken from [shape] (grRadiusOf). Call it inside [ProvideGraphiteLook], or pass the [look].
  */
 @Composable
-internal fun Modifier.graphiteSkinCard(shape: Shape): Modifier =
-    grCard(SkinState.grPalette, grRadiusOf(shape, LocalDensity.current))
+internal fun Modifier.graphiteSkinCard(shape: Shape, look: GrLook = LocalGrLook.current): Modifier =
+    grCard(SkinState.grPalette, grRadiusOf(shape, LocalDensity.current), look = look)
 
 /**
  * The Graphite home's pill (grPill) under a skinned button or chip of [shape]: [fill] with the
