@@ -44,10 +44,12 @@ internal const val GR_CARD_RADIUS = 34f
  * card (the gallery) is covered by its picture: the relief lies over it and only glass shows.
  */
 @Composable
-fun Modifier.grCard(p: GrPalette, radius: Float = GR_CARD_RADIUS, photo: Boolean = false): Modifier {
-    val look = LocalGrLook.current
-    return this then remember(p, radius, look, photo) { cardModifier(p, radius, look, photo) }
-}
+fun Modifier.grCard(
+    p: GrPalette,
+    radius: Float = GR_CARD_RADIUS,
+    photo: Boolean = false,
+    look: GrLook = LocalGrLook.current,
+): Modifier = this then remember(p, radius, look, photo) { cardModifier(p, radius, look, photo) }
 
 private fun cardModifier(p: GrPalette, radius: Float, look: GrLook, photo: Boolean): Modifier =
     cardShadow(p, radius).clip(RoundedCornerShape(px(radius))).then(cardSurface(p, radius, look, photo))

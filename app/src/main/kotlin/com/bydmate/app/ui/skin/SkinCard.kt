@@ -2,6 +2,8 @@ package com.bydmate.app.ui.skin
 
 import android.view.View
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.material3.CardColors
@@ -12,11 +14,13 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogWindowProvider
+import com.bydmate.app.ui.graphite.GrLook
 import com.bydmate.app.ui.graphite.LocalGrLook
 import com.bydmate.app.ui.theme.SkinState
 import androidx.compose.material3.Card as M3Card
@@ -164,7 +168,7 @@ private fun lookBorder(look: CardLook): BorderStroke? = skinBorder(look.border, 
  * Each is remembered per its colours (and width, shape), so a recomposition keeps the cache.
  */
 @Composable
-private fun lookModifier(look: CardLook, shape: Shape): Modifier {
+private fun lookModifier(look: CardLook, shape: Shape, grLook: GrLook? = null): Modifier {
     val stripe = if (look.stripe) {
         remember(look.stripeColor, look.stripeWidth, look.stripeTop, shape) {
             stripe(look.stripeColor, look.stripeWidth, look.stripeTop, shape)
@@ -177,5 +181,25 @@ private fun lookModifier(look: CardLook, shape: Shape): Modifier {
     } else {
         Modifier
     }
-    return stripe.then(brackets).then(if (look.graphite) Modifier.graphiteSkinCard(shape) else Modifier)
+    val graphite = if (look.graphite) Modifier.graphiteSkinCard(shape, grLook ?: LocalGrLook.current) else Modifier
+    return stripe.then(brackets).then(graphite)
+}
+
+/**
+ * An outermost skinned [Card]'s own look as a Modifier on a plain layout (the side rail, skinRailCard; owner
+ * 2026-12-14: the rail changes with the scheme like the tiles): the scheme's stripe, brackets or Graphite card in the
+ * live «Оформление», the «Оформление» layer over any other style, the container at the style's alpha
+ * ([railContainer]) and the style's border, [edge] where the style draws none. No M3 surface, no elevation.
+ */
+@Composable
+internal fun Modifier.skinCardSurface(fill: Color, edge: Color, shape: Shape): Modifier {
+    val look = activeCardLook(0, LocalView.current)
+    val surface = surfaceFor(look, 0)
+    val border = lookBorder(look) ?: BorderStroke(CardBorderWidth, edge)
+    return this
+        .then(lookModifier(look, shape, grLook = graphiteLookFor(true)))
+        .then(surfaceLayer(surface, CardDefaults.cardColors(containerColor = fill), look, shape))
+        .clip(shape)
+        .background(railContainer(look, fill, layered = surface != null))
+        .border(border, shape)
 }
