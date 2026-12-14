@@ -15,7 +15,7 @@
 | Плитка «Две энергии» (12×6): объёмные батарея Blade и бак, запасы, кВт·ч и литры, температуры, обороты | «На всю страницу» | `ui/home/bricks/custom/twoenergies`, сцена `ui/home/layers` |
 | Плитка «Кластер» (12×6, только PHEV): приборы ДВС и моторов, запасы, ВВБ и бак, режим EV/PHEV, климат, погода | «На всю страницу» | `ui/home/bricks/custom/cluster` |
 | Плитка «Карта навигатора» (6×6, проба): навигатор на плитке, с касаниями | «Кастомные» | `ui/home/bricks/custom/navmap`, `fork/navtile` |
-| Плитка «Климат: кнопки»: обогрев руля, обогрев и обдув сидений; команда та же, что у автоматизаций | каталог «Машина» | `ui/home/bricks/ClimateKeysBrick.kt`, `fork/bricks/climate` |
+| Плитка «Климат: кнопки»: обогрев руля, обогрев и обдув сидений; команда та же, что у автоматизаций; Leopard 8 — 3 уровня у сидений и руля | каталог «Машина» | `ui/home/bricks/ClimateKeysBrick.kt`, `fork/bricks/climate` |
 | Ретро-главные «Стойка KX» и «Стойка Integra»: кассетная дека с управлением музыкой; на электромобиле — без бака и бензина, со здоровьем батареи (SOH) | «Главный экран» | `ui/home/kenwood`, `ui/home/onkyo` |
 | Быстрое открытие: первый кадр без ожидания базы, тип машины и значения плиток — с прошлого запуска | — | `fork/startup`, `fork/bricks/BrickWarm.kt` |
 | **Запас хода и топливо** | | |
@@ -200,6 +200,8 @@ git grep -n "fork" -- app/src/main/kotlin | grep -v "/fork/\|/demo/\|/ui/home/"
 | `data/automation/ActionDispatcher.kt` | `"yamusic_car"` → `dispatchYamusicCar` |
 | `data/automation/ActionDispatcher.kt` | `seatHeatDriverState(live)` |
 | `data/automation/ActionDispatcher.kt` | `seatHeatPassengerState(live)` |
+| `data/automation/ActionDispatcher.kt` | вентиляция сидений: состояние с dev=1023 (`FrontSeatVentState`), `seatVentDriverState` / `seatVentPassengerState` |
+| `data/nativestack/FidCatalogManager.kt` | символы `FrontSeatVentState` в каталоге |
 | `data/automation/RuleDraftValidator.kt` | проверка `"yamusic_car"` |
 | `data/automation/RuleJournal.kt` | «Я.Музыка Car» без ID |
 | `data/automation/RuleShare.kt` | `"yamusic_car"` как есть |
