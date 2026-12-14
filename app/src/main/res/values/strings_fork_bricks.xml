@@ -246,7 +246,7 @@
     <string name="bricks_label_period_cost">Стоимость за период</string>
     <string name="bricks_label_period_km">Пробег за период</string>
     <string name="bricks_label_period_kwh100">Расход за период</string>
-    <string name="bricks_label_period_fuel">Расход топлива за период</string>
+    <string name="bricks_label_period_fuel">Топливо за период</string>
     <string name="bricks_label_period_trips">Поездок за период</string>
     <string name="bricks_label_health_v12">Батарея 12 В</string>
     <string name="bricks_label_health_errors">Ошибки модулей</string>
