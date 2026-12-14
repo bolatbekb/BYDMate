@@ -2,6 +2,7 @@
 
 package com.bydmate.app.fork.bricks.data
 
+import com.bydmate.app.data.autoservice.Pm25
 import android.content.Context
 import android.util.Log
 import com.bydmate.app.data.dtc.DtcParser
@@ -73,6 +74,8 @@ class BrickExtraSources(
     val coolant: Flow<Int?> = flowOf(null),
     val fuelWeek: Flow<Double?> = flowOf(null),
     val motorTemps: Flow<MotorTemps?> = flowOf(null),
+    /** PM2.5 for the status line pill, polled once a minute while collected; null = no sensor or no reading. */
+    val pm25: Flow<Pm25?> = flowOf(null),
 ) {
     companion object {
         val NONE = BrickExtraSources(
@@ -269,7 +272,30 @@ fun bricksExtraSources(context: Context, range: HomeRangeViewModel): BrickExtraS
         // the one source of motor °C by the chosen car (Leopard 5: polled only while a page shows one); it restarts
         // empty (NONE) after 5 s unwatched, so a reopened page keeps the last reading until the first poll answers
         motorTemps = ep.motorTempsSource().temps.warmPart(ExtraNeed.MOTOR_TEMPS, pending = { it == MotorTemps.NONE }),
+        pm25 = if (DemoMode.isOn(context)) flowOf(DEMO_PM25) else pm25Flow { ep.pm25Reader().read() }.flowOn(Dispatchers.IO),
     )
+}
+
+/** The demo car's PM2.5: a clean cabin, a moderate street. */
+private val DEMO_PM25 = Pm25(inside = 12, outside = 35, levelIn = 1, levelOut = 3)
+
+/** PM2.5 is read on demand like the «Техника» screen does: once a minute; a failed read is null. */
+private const val PM25_POLL_MS = 60_000L
+
+internal fun pm25Flow(pollMs: Long = PM25_POLL_MS, read: suspend () -> Pm25?): Flow<Pm25?> = flow {
+    while (true) {
+        emit(
+            try {
+                read()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (@Suppress("TooGenericExceptionCaught") e: Exception) { // a failed read is no pill, not a crash
+                Log.w(TAG, "pm25 failed", e)
+                null
+            },
+        )
+        delay(pollMs)
+    }
 }
 
 /** Whether the cell-diagnostics metrics are offered now: cell collection is on (the model no longer gates it). */

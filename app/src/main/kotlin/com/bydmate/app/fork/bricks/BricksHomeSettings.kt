@@ -1,5 +1,8 @@
 package com.bydmate.app.fork.bricks
 
+import com.bydmate.bricks.EnergyShow
+import com.bydmate.bricks.StatusPill
+import com.bydmate.bricks.StatusPills
 import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -17,6 +20,8 @@ object BricksHomeSettings {
     private const val KEY_DRIVE = "status_drive_mode"
     private const val KEY_TERRAIN = "status_terrain"
     private const val KEY_COLOR = "color_values"
+    private const val KEY_PILLS = "status_pills"
+    private const val KEY_ENERGY = "status_energy_show"
 
     var pageDots: Boolean by mutableStateOf(false)
         private set
@@ -30,6 +35,12 @@ object BricksHomeSettings {
     var colorful: Boolean by mutableStateOf(true)
         private set
 
+    /** The pills in the middle of the status line, in the order they were switched on (at most two). */
+    var statusPills: List<StatusPill> by mutableStateOf(emptyList())
+        private set
+    var energyShow: EnergyShow by mutableStateOf(EnergyShow.LEVEL)
+        private set
+
     fun init(context: Context) {
         runCatching {
             val p = prefs(context)
@@ -38,6 +49,8 @@ object BricksHomeSettings {
             statusDriveMode = p.getBoolean(KEY_DRIVE, true)
             statusTerrain = p.getBoolean(KEY_TERRAIN, true)
             colorful = p.getBoolean(KEY_COLOR, true)
+            statusPills = StatusPills.decode(p.getString(KEY_PILLS, null))
+            energyShow = StatusPills.energyShow(p.getString(KEY_ENERGY, null))
         }
     }
 
@@ -64,6 +77,17 @@ object BricksHomeSettings {
     fun selectColorful(context: Context, on: Boolean) {
         colorful = on
         put(context, KEY_COLOR, on)
+    }
+
+    /** [pill] off when on, on when there is room for it (see [StatusPills.toggle]). */
+    fun toggleStatusPill(context: Context, pill: StatusPill) {
+        statusPills = StatusPills.toggle(statusPills, pill)
+        prefs(context).edit().putString(KEY_PILLS, StatusPills.encode(statusPills)).apply()
+    }
+
+    fun selectEnergyShow(context: Context, show: EnergyShow) {
+        energyShow = show
+        prefs(context).edit().putString(KEY_ENERGY, show.id).apply()
     }
 
     private fun put(context: Context, key: String, on: Boolean) {

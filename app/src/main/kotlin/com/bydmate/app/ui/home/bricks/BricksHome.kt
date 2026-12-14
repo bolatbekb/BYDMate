@@ -83,6 +83,7 @@ import com.bydmate.app.fork.bricks.BricksHomeSettings
 import com.bydmate.app.fork.bricks.visibleBricks
 import com.bydmate.app.fork.bricks.brickValuesFlow
 import com.bydmate.app.fork.bricks.data.BrickExtraSources
+import com.bydmate.bricks.StatusPills
 import com.bydmate.app.fork.bricks.data.bricksData
 import com.bydmate.app.fork.bricks.data.bricksExtraSources
 import com.bydmate.app.fork.bricks.BrickWarm
@@ -298,7 +299,9 @@ fun BricksHome(
             }
         }
     }
-    val shown = rememberPageValues(state, pager, pages, isPhev, cellDiag, sources)
+    // the status line's pills read their car values with the page on screen (one subscription)
+    val pillKeys = StatusPills.keys(BricksHomeSettings.statusPills, BricksHomeSettings.energyShow, isPhev)
+    val shown = rememberPageValues(state, pager, pages, isPhev, cellDiag, sources, pillKeys)
     // «Fully drawn» in the system log once the page has its values: the open lag, measurable (am start -W).
     ReportDrawnWhen { shown.value.page >= 0 }
     val deps by rememberUpdatedState(
@@ -342,7 +345,10 @@ fun BricksHome(
                         )
                     }
                 } else if (statusShown()) {
-                    BricksStatusBar(graphiteCards, Modifier.padding(horizontal = GAP / 2), brickData.alertsStatus)
+                    BricksStatusBar(
+                        graphiteCards, Modifier.padding(horizontal = GAP / 2), brickData.alertsStatus,
+                        pills = { shown.value.values }, pm25 = sources.pm25, isPhev = isPhev,
+                    )
                 }
                 // A composed page is not recomposed when only the captures of the page lambda change, so the
                 // pages read what changes from state ([shownLayout], [session], [shown], [deps]); the pager
@@ -551,21 +557,22 @@ private fun rememberPageValues(
     isPhev: Boolean,
     cellDiag: Boolean,
     sources: BrickExtraSources,
+    pillKeys: Set<String> = emptySet(),
 ): State<PageValues> {
     // What the page showed last in this process (BrickWarm), so a new screen opens with values, not «—».
     val out = remember {
         mutableStateOf(warmPage(pager.currentPage.coerceIn(0, pages.lastIndex)) ?: PageValues(-1, emptyMap()))
     }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    LaunchedEffect(state, pager, pages, isPhev, cellDiag, sources, lifecycle) {
+    LaunchedEffect(state, pager, pages, isPhev, cellDiag, sources, pillKeys, lifecycle) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             snapshotFlow { pager.currentPage.coerceIn(0, pages.lastIndex) }
                 .distinctUntilChanged()
                 .collectLatest { page ->
                     if (out.value.page != page) out.value = warmPage(page) ?: PageValues(page, emptyMap())
                     brickValuesFlow(
-                        state, pageKeys(pages[page], isPhev, cellDiag), sources,
-                        extraKeys = pageExtraKeys(pages[page], isPhev, cellDiag),
+                        state, pageKeys(pages[page], isPhev, cellDiag) + pillKeys, sources,
+                        extraKeys = pageExtraKeys(pages[page], isPhev, cellDiag) + pillKeys,
                     ).collect {
                         out.value = PageValues(page, it)
                         BrickWarm.keepPage(page, it)

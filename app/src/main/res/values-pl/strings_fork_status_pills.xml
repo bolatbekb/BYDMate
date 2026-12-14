@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fork: the «Моя панель» status line pills -->
+<resources>
+    <string name="status_pills_title">Wskaźniki w górnym pasku</string>
+    <string name="status_pills_desc">Na środku paska, najwyżej dwa. Aby wybrać inny, wyłącz jeden z wybranych.</string>
+    <string name="status_pill_temps">Temperatury</string>
+    <string name="status_pill_temps_desc">Kabina / Na zewnątrz</string>
+    <string name="status_pill_pm25">PM2.5</string>
+    <string name="status_pill_pm25_desc">Kabina / Na zewnątrz — jeśli auto ma czujnik (wymaga pomocnika ADB)</string>
+    <string name="status_pill_energy">Bateria / Bak</string>
+    <string name="status_pill_energy_desc">Bak — tylko PHEV</string>
+    <string name="status_pill_range">Zasięg</string>
+    <string name="status_pill_range_desc">Nasza prognoza, jak w kafelku «Zasięg»</string>
+    <string name="status_energy_show">Co pokazuje «Bateria / Bak»</string>
+    <string name="status_energy_level">Poziom, %</string>
+    <string name="status_energy_remain">Pozostało, kWh i l</string>
+    <string name="status_energy_to_full">Do pełna zmieści się</string>
+    <string name="status_energy_to_full_pct">Do pełna, %</string>
+    <string name="status_pill_cabin">Kabina</string>
+    <string name="status_pill_outside">Na zewnątrz</string>
+    <string name="status_pill_bat">Bateria</string>
+    <string name="status_pill_tank">Bak</string>
+</resources>

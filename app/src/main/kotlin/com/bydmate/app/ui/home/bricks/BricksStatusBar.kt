@@ -6,6 +6,7 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -33,6 +34,8 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.bydmate.app.R
+import com.bydmate.app.data.autoservice.Pm25
+import com.bydmate.bricks.MetricValue
 import com.bydmate.app.data.vehicle.DriveMode
 import com.bydmate.app.fork.DriveModeSupport
 import com.bydmate.app.fork.alerts.center.AlertsStatus
@@ -77,6 +80,9 @@ internal fun BricksStatusBar(
     graphite: Boolean,
     modifier: Modifier = Modifier,
     alerts: Flow<AlertsStatus> = flowOf(AlertsStatus.Loading),
+    pills: () -> Map<String, MetricValue?> = { emptyMap() },
+    pm25: Flow<Pm25?> = flowOf(null),
+    isPhev: Boolean = false,
 ) {
     val modeFlow = remember { TrackingService.lastData.map { DriveModeSupport.current(it) }.distinctUntilChanged() }
     val mode by modeFlow.collectAsStateWithLifecycle(remember { currentMode() })
@@ -85,23 +91,26 @@ internal fun BricksStatusBar(
     val status by alerts.collectAsStateWithLifecycle(AlertsStatus.Loading)
     val active = (status as? AlertsStatus.Ok)?.alerts.orEmpty()
     val worst = active.maxOfOrNull { it.severity }
-    Row(modifier.fillMaxWidth().height(STATUS_HEIGHT), verticalAlignment = Alignment.CenterVertically) {
-        if (date != null) {
-            Text(date, maxLines = 1, softWrap = false, style = dateStyle(graphite))
-            Spacer(Modifier.width(px(20)))
+    Box(modifier.fillMaxWidth().height(STATUS_HEIGHT)) {
+        Row(Modifier.align(Alignment.CenterStart), verticalAlignment = Alignment.CenterVertically) {
+            if (date != null) {
+                Text(date, maxLines = 1, softWrap = false, style = dateStyle(graphite))
+                Spacer(Modifier.width(px(20)))
+            }
+            // Right after the date: the alerts badge, only for WARNING / CRITICAL (otherwise it takes no room).
+            if (worst != null && worst >= Severity.WARNING) {
+                AlertsBadge(active.size, worst)
+                Spacer(Modifier.width(px(20)))
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(px(14)), verticalAlignment = Alignment.CenterVertically) {
+                shown.everyday?.let { ModeChip(it.name, everydayIcon(it), graphite) }
+                shown.terrain?.let { ModeChip(stringResource(terrainName(it)), terrainIcon(it), graphite) }
+            }
         }
-        // Right after the date: the alerts badge, only for WARNING / CRITICAL (otherwise it takes no room).
-        if (worst != null && worst >= Severity.WARNING) {
-            AlertsBadge(active.size, worst)
-            Spacer(Modifier.width(px(20)))
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(px(14)), verticalAlignment = Alignment.CenterVertically) {
-            shown.everyday?.let { ModeChip(it.name, everydayIcon(it), graphite) }
-            shown.terrain?.let { ModeChip(stringResource(terrainName(it)), terrainIcon(it), graphite) }
-        }
+        // the middle: the chosen pills, at most two (owner 2026-12-15)
+        StatusPillsRow(graphite, pills, pm25, isPhev, Modifier.align(Alignment.Center))
         // the far right: the car link, «Онлайн» / «Нет связи» (owner 2026-12-09, as on the classic home)
-        Spacer(Modifier.weight(1f))
-        OnlineChip(graphite)
+        OnlineChip(graphite, Modifier.align(Alignment.CenterEnd))
     }
 }
 
@@ -110,7 +119,8 @@ private fun currentMode(): DriveMode? = DriveModeSupport.current(TrackingService
 
 /** Whether the status line has a place at all: at least one of its parts is switched on. */
 internal fun statusShown(): Boolean =
-    BricksHomeSettings.statusDate || BricksHomeSettings.statusDriveMode || BricksHomeSettings.statusTerrain
+    BricksHomeSettings.statusDate || BricksHomeSettings.statusDriveMode || BricksHomeSettings.statusTerrain ||
+        BricksHomeSettings.statusPills.isNotEmpty()
 
 @Composable
 private fun dateStyle(graphite: Boolean) = if (graphite) {
