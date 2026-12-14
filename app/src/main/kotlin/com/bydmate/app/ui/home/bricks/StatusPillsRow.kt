@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -64,17 +65,27 @@ internal fun StatusPillsRow(
     val pmFlow = remember(pm25, wantPm) { if (wantPm) pm25 else flowOf(null) }
     val pm by pmFlow.collectAsStateWithLifecycle(null)
     val v = values()
-    Row(modifier, horizontalArrangement = Arrangement.spacedBy(px(14)), verticalAlignment = Alignment.CenterVertically) {
-        for (pill in pills) {
-            when (pill) {
-                StatusPill.TEMPS -> TempsPill(graphite, v)
-                StatusPill.PM25 -> pm?.let { Pm25Pill(graphite, it) }
-                StatusPill.ENERGY -> EnergyPill(graphite, v, BricksHomeSettings.energyShow, isPhev)
-                StatusPill.RANGE -> Pill(graphite, R.drawable.gr_ic_route) {
-                    Label(stringResource(R.string.status_pill_range), graphite)
-                    Value(metricText(StatusPills.RANGE, v[StatusPills.RANGE]), graphite)
-                }
+    // a PM2.5 pill without a reading takes no place: the other one then stands on the middle line alone
+    val shown = pills.filter { it != StatusPill.PM25 || pm?.let { p -> p.inside != null || p.outside != null } == true }
+    val pill: @Composable (StatusPill) -> Unit = { p ->
+        when (p) {
+            StatusPill.TEMPS -> TempsPill(graphite, v)
+            StatusPill.PM25 -> pm?.let { Pm25Pill(graphite, it) }
+            StatusPill.ENERGY -> EnergyPill(graphite, v, BricksHomeSettings.energyShow, isPhev)
+            StatusPill.RANGE -> Pill(graphite, R.drawable.gr_ic_route) {
+                Label(stringResource(R.string.status_pill_range), graphite)
+                Value(metricText(StatusPills.RANGE, v[StatusPills.RANGE]), graphite)
             }
+        }
+    }
+    // The page's middle line (between cells 6 and 7) is the anchor (owner 2026-12-15): two pills meet on it, one
+    // stands centred on it; the date and the mode chips on the left never move them.
+    when (shown.size) {
+        0 -> Unit
+        1 -> Box(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { pill(shown[0]) }
+        else -> Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f).padding(end = px(7)), contentAlignment = Alignment.CenterEnd) { pill(shown[0]) }
+            Box(Modifier.weight(1f).padding(start = px(7)), contentAlignment = Alignment.CenterStart) { pill(shown[1]) }
         }
     }
 }
