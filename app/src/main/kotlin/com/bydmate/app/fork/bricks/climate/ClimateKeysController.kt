@@ -5,8 +5,6 @@ import android.util.Log
 import android.widget.Toast
 import com.bydmate.app.R
 import com.bydmate.app.data.autoservice.SentinelDecoder
-import com.bydmate.app.data.car.CarPresetId
-import com.bydmate.app.data.car.CarVisualCatalog
 import com.bydmate.app.data.dtc.CarAutoType
 import com.bydmate.app.data.automation.ActionDispatcher
 import com.bydmate.app.data.local.entity.ActionDef
@@ -20,7 +18,6 @@ import com.bydmate.app.service.TrackingService
 import com.bydmate.app.ui.automation.LevelFamily
 import com.bydmate.app.util.appLocalizedContext
 import com.bydmate.bricks.CLIMATE_SEAT_LEVELS
-import com.bydmate.bricks.CLIMATE_SEAT_LEVELS_L8
 import com.bydmate.bricks.ClimateKey
 import com.bydmate.bricks.levelsOf
 import com.bydmate.bricks.nextLevel
@@ -79,7 +76,11 @@ class ClimateKeysController @Inject constructor(
     fun refresh() {
         scope.launch {
             if (isDemo(context)) {
-                ClimateKey.entries.forEach { k -> set(k) { it.copy(level = demoLevels[k] ?: 0, levels = levelsOf(k, DEMO_STEERING_LEVELS)) } }
+                // the demo car takes the head unit's model: on a Leopard 8 its seats show three levels
+                val seats = seatLevelsFor(carType())
+                ClimateKey.entries.forEach { k ->
+                    set(k) { it.copy(level = demoLevels[k] ?: 0, levels = levelsOf(k, DEMO_STEERING_LEVELS, seats)) }
+                }
                 return@launch
             }
             val type = carType()
@@ -182,7 +183,7 @@ class ClimateKeysController @Inject constructor(
 
     private suspend fun demoTap(key: ClimateKey) {
         delay(DEMO_DELAY_MS)
-        val levels = levelsOf(key, DEMO_STEERING_LEVELS)
+        val levels = levelsOf(key, DEMO_STEERING_LEVELS, seatCount ?: CLIMATE_SEAT_LEVELS)
         val next = nextLevel(demoLevels[key] ?: 0, levels) ?: return
         demoLevels[key] = next
         set(key) { it.copy(level = next, levels = levels) }
@@ -229,22 +230,6 @@ class ClimateKeysController @Inject constructor(
 
 private const val TAG = "ClimateKeys"
 
-/**
- * How many levels the front seat keys cycle: three on a Leopard 8 (any of its model codes in the author's
- * [CarVisualCatalog]), else two; an unknown code keeps two.
- */
-internal fun seatLevelsFor(autoType: Int?): Int = if (isLeopard8(autoType)) CLIMATE_SEAT_LEVELS_L8 else CLIMATE_SEAT_LEVELS
-
-/**
- * The wheel's level count: the car's own ([readSteeringCount]); a Leopard 8 whose config reads as on/off only
- * or not at all takes three levels (its owner sets three on the car's screen). No heated wheel (0) stays 0.
- */
-internal fun steeringLevelsFor(autoType: Int?, count: Int?): Int? =
-    if (isLeopard8(autoType) && (count == null || count == 1)) STEERING_LEVELS_L8 else count
-
-private const val STEERING_LEVELS_L8 = 3
-
-private fun isLeopard8(autoType: Int?): Boolean = CarVisualCatalog.presetForAutoType(autoType) == CarPresetId.LEOPARD_8
 
 /**
  * The config read the author's steering channel does (an unreadable config stays null, not 0); a readable
