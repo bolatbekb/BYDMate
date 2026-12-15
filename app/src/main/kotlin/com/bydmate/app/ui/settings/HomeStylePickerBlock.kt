@@ -13,6 +13,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.bydmate.app.R
 import com.bydmate.app.fork.bricks.BricksHomeSettings
+import com.bydmate.bricks.EnergyShow
+import com.bydmate.bricks.MAX_STATUS_PILLS
+import com.bydmate.bricks.StatusPill
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import com.bydmate.app.ui.skin.Card
 import com.bydmate.app.ui.skin.RoundedCornerShape
 import com.bydmate.app.ui.home.HomeStyle
@@ -85,6 +90,51 @@ private fun BricksHomeRows() {
         checked = s.statusTerrain,
         onCheckedChange = { s.selectStatusTerrain(context, it) },
     )
+    StatusPillRows()
+}
+
+/** «Показатели в верхней строке»: up to two pills in the middle of the status line; the rest wait for a free place. */
+@Composable
+private fun StatusPillRows() {
+    val context = LocalContext.current
+    val s = BricksHomeSettings
+    SettingDivider()
+    Text(stringResource(R.string.status_pills_title), style = MaterialTheme.typography.titleSmall)
+    Text(
+        stringResource(R.string.status_pills_desc),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    val rows = listOf(
+        Triple(StatusPill.TEMPS, R.string.status_pill_temps, R.string.status_pill_temps_desc),
+        Triple(StatusPill.PM25, R.string.status_pill_pm25, R.string.status_pill_pm25_desc),
+        Triple(StatusPill.ENERGY, R.string.status_pill_energy, R.string.status_pill_energy_desc),
+        Triple(StatusPill.RANGE, R.string.status_pill_range, R.string.status_pill_range_desc),
+    )
+    for ((pill, title, desc) in rows) {
+        val on = pill in s.statusPills
+        SettingToggleRow(
+            title = stringResource(title),
+            description = stringResource(desc),
+            checked = on,
+            onCheckedChange = { s.toggleStatusPill(context, pill) },
+            enabled = on || s.statusPills.size < MAX_STATUS_PILLS,
+        )
+        if (pill == StatusPill.ENERGY && on) {
+            val shows = EnergyShow.entries
+            SettingChipRow(
+                title = stringResource(R.string.status_energy_show),
+                options = listOf(
+                    stringResource(R.string.status_energy_level),
+                    stringResource(R.string.status_energy_remain),
+                    stringResource(R.string.status_energy_to_full),
+                    stringResource(R.string.status_energy_to_full_pct),
+                ),
+                selectedIndex = shows.indexOf(s.energyShow),
+                onSelect = { s.selectEnergyShow(context, shows[it]) },
+            )
+        }
+    }
 }
 
 /**

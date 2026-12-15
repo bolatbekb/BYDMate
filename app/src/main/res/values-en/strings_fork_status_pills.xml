@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fork: the «Моя панель» status line pills -->
+<resources>
+    <string name="status_pills_title">Status line readings</string>
+    <string name="status_pills_desc">In the middle of the line, two at most. To pick another, switch one of the chosen off.</string>
+    <string name="status_pill_temps">Temperatures</string>
+    <string name="status_pill_temps_desc">Cabin / Outside</string>
+    <string name="status_pill_pm25">PM2.5</string>
+    <string name="status_pill_pm25_desc">Cabin / Outside — if the car has the sensor (needs the ADB helper)</string>
+    <string name="status_pill_energy">Battery / Tank</string>
+    <string name="status_pill_energy_desc">Tank — PHEV only</string>
+    <string name="status_pill_range">Range</string>
+    <string name="status_pill_range_desc">Our estimate, as in the «Range» tile</string>
+    <string name="status_energy_show">What «Battery / Tank» shows</string>
+    <string name="status_energy_level">Level, %</string>
+    <string name="status_energy_remain">Left, kWh and L</string>
+    <string name="status_energy_to_full">Fits to full</string>
+    <string name="status_energy_to_full_pct">To full, %</string>
+    <string name="status_pill_cabin">Cabin</string>
+    <string name="status_pill_outside">Outside</string>
+    <string name="status_pill_bat">Battery</string>
+    <string name="status_pill_tank">Tank</string>
+</resources>

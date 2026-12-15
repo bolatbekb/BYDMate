@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fork: the «Моя панель» status line pills -->
+<resources>
+    <string name="status_pills_title">Indicadores de la barra superior</string>
+    <string name="status_pills_desc">En el centro de la barra, dos como máximo. Para elegir otro, desactive uno de los elegidos.</string>
+    <string name="status_pill_temps">Temperaturas</string>
+    <string name="status_pill_temps_desc">Habitáculo / Exterior</string>
+    <string name="status_pill_pm25">PM2.5</string>
+    <string name="status_pill_pm25_desc">Habitáculo / Exterior — si el coche tiene el sensor (necesita el asistente ADB)</string>
+    <string name="status_pill_energy">Batería / Depósito</string>
+    <string name="status_pill_energy_desc">Depósito — solo PHEV</string>
+    <string name="status_pill_range">Autonomía</string>
+    <string name="status_pill_range_desc">Nuestra estimación, como en el bloque «Autonomía»</string>
+    <string name="status_energy_show">Qué muestra «Batería / Depósito»</string>
+    <string name="status_energy_level">Nivel, %</string>
+    <string name="status_energy_remain">Restante, kWh y l</string>
+    <string name="status_energy_to_full">Cabe hasta lleno</string>
+    <string name="status_energy_to_full_pct">Hasta lleno, %</string>
+    <string name="status_pill_cabin">Habitáculo</string>
+    <string name="status_pill_outside">Exterior</string>
+    <string name="status_pill_bat">Batería</string>
+    <string name="status_pill_tank">Depósito</string>
+</resources>

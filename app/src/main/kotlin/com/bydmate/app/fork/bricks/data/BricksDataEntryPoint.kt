@@ -1,5 +1,6 @@
 package com.bydmate.app.fork.bricks.data
 
+import com.bydmate.app.data.autoservice.Pm25Reader
 import com.bydmate.app.data.dtc.DtcScanRepository
 import com.bydmate.app.data.repository.ChargeRepository
 import com.bydmate.app.data.repository.SettingsRepository
@@ -31,4 +32,5 @@ interface BricksDataEntryPoint {
     fun coolantReader(): CoolantReader
     fun motorTempsSource(): MotorTempsSource
     fun frontierResolverManager(): FrontierResolverManager
+    fun pm25Reader(): Pm25Reader
 }

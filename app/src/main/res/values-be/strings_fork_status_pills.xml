@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fork: the «Моя панель» status line pills -->
+<resources>
+    <string name="status_pills_title">Паказчыкі ў верхнім радку</string>
+    <string name="status_pills_desc">Пасярэдзіне радка, не больш за два. Каб выбраць іншы, зніміце адзін з выбраных.</string>
+    <string name="status_pill_temps">Тэмпературы</string>
+    <string name="status_pill_temps_desc">Салон / Звонку</string>
+    <string name="status_pill_pm25">PM2.5</string>
+    <string name="status_pill_pm25_desc">Салон / Звонку — калі ў машыне ёсць датчык (патрэбны памочнік ADB)</string>
+    <string name="status_pill_energy">ВВБ / Бак</string>
+    <string name="status_pill_energy_desc">Бак — толькі ў PHEV</string>
+    <string name="status_pill_range">Запас ходу</string>
+    <string name="status_pill_range_desc">Наш разліковы, як у плітцы «Запас ходу»</string>
+    <string name="status_energy_show">Што паказваць у «ВВБ / Бак»</string>
+    <string name="status_energy_level">Узровень, %</string>
+    <string name="status_energy_remain">Рэшта, кВт·г і л</string>
+    <string name="status_energy_to_full">Улезе да поўнага</string>
+    <string name="status_energy_to_full_pct">Да поўнага, %</string>
+    <string name="status_pill_cabin">Салон</string>
+    <string name="status_pill_outside">Звонку</string>
+    <string name="status_pill_bat">ВВБ</string>
+    <string name="status_pill_tank">Бак</string>
+</resources>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fork: the «Моя панель» status line pills -->
+<resources>
+    <string name="status_pills_title">Indicadores da barra superior</string>
+    <string name="status_pills_desc">No centro da barra, no máximo dois. Para escolher outro, desligue um dos escolhidos.</string>
+    <string name="status_pill_temps">Temperaturas</string>
+    <string name="status_pill_temps_desc">Cabine / Exterior</string>
+    <string name="status_pill_pm25">PM2.5</string>
+    <string name="status_pill_pm25_desc">Cabine / Exterior — se o carro tiver o sensor (precisa do assistente ADB)</string>
+    <string name="status_pill_energy">Bateria / Tanque</string>
+    <string name="status_pill_energy_desc">Tanque — só PHEV</string>
+    <string name="status_pill_range">Autonomia</string>
+    <string name="status_pill_range_desc">A nossa estimativa, como no bloco «Autonomia»</string>
+    <string name="status_energy_show">O que «Bateria / Tanque» mostra</string>
+    <string name="status_energy_level">Nível, %</string>
+    <string name="status_energy_remain">Restante, kWh e L</string>
+    <string name="status_energy_to_full">Cabe até cheio</string>
+    <string name="status_energy_to_full_pct">Até cheio, %</string>
+    <string name="status_pill_cabin">Cabine</string>
+    <string name="status_pill_outside">Exterior</string>
+    <string name="status_pill_bat">Bateria</string>
+    <string name="status_pill_tank">Tanque</string>
+</resources>

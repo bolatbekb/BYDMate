@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fork: the «Моя панель» status line pills -->
+<resources>
+    <string name="status_pills_title">Показатели в верхней строке</string>
+    <string name="status_pills_desc">По центру строки, не больше двух. Чтобы выбрать другой, снимите один из выбранных.</string>
+    <string name="status_pill_temps">Температуры</string>
+    <string name="status_pill_temps_desc">Салон / Снаружи</string>
+    <string name="status_pill_pm25">PM2.5</string>
+    <string name="status_pill_pm25_desc">Салон / Снаружи — если в машине есть датчик (нужен помощник ADB)</string>
+    <string name="status_pill_energy">ВВБ / Бак</string>
+    <string name="status_pill_energy_desc">Бак — только у PHEV</string>
+    <string name="status_pill_range">Запас хода</string>
+    <string name="status_pill_range_desc">Наш расчётный, как в плитке «Запас хода»</string>
+    <string name="status_energy_show">Что показывать в «ВВБ / Бак»</string>
+    <string name="status_energy_level">Уровень, %</string>
+    <string name="status_energy_remain">Остаток, кВт·ч и л</string>
+    <string name="status_energy_to_full">Влезет до полного</string>
+    <string name="status_energy_to_full_pct">До полного, %</string>
+    <string name="status_pill_cabin">Салон</string>
+    <string name="status_pill_outside">Снаружи</string>
+    <string name="status_pill_bat">ВВБ</string>
+    <string name="status_pill_tank">Бак</string>
+</resources>
