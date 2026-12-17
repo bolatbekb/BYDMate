@@ -153,8 +153,10 @@ data class SettingsUiState(
     val lastLogSent: Boolean = false,
     /** «Отправить в Telegram» for the saved log is uploading (#324). */
     val logSending: Boolean = false,
-    /** The fid recorder row is a diagnostic tool: shown on -test and local debug builds only. */
-    val fidRecorderVisible: Boolean = fidRecorderEnabled(BuildConfig.VERSION_NAME, BuildConfig.DEBUG),
+    /** The fid recorder row is a diagnostic tool: shown wherever the recorder answers (see fidRecorderEnabled). */
+    val fidRecorderVisible: Boolean = fidRecorderEnabled( // fork: + the release flag FID_RECORDER_ENABLED
+        BuildConfig.VERSION_NAME, BuildConfig.DEBUG, BuildConfig.FID_RECORDER_ENABLED, // fork: release flag
+    ),
     val fidRecorderRunning: Boolean = false,
     /** Path of the file the current or last run wrote, with its size; null before the first run. */
     val fidRecorderFile: String? = null,

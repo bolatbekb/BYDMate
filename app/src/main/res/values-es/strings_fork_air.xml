@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fork: PM2.5 conditions of the automation (fork/air/AirAutomation.kt) -->
+<resources>
+    <string name="fork_auto_param_pm25_out">PM2.5 exterior</string>
+    <string name="fork_auto_param_pm25_in">PM2.5 en la cabina</string>
+    <string name="fork_auto_unit_ugm3">µg/m³</string>
+</resources>

@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.bydmate.app.data.autoservice.Pm25
 import com.bydmate.app.fork.bricks.visibleBricks
 import com.bydmate.app.ui.home.MusicControls
 import com.bydmate.app.ui.home.NowPlaying
@@ -36,6 +37,7 @@ import com.bydmate.bricks.groupView
 import com.bydmate.bricks.shape
 import com.bydmate.bricks.sizeOf
 import com.bydmate.bricks.sizedLayout
+import kotlinx.coroutines.flow.Flow
 
 /**
  * What bricks other than the metric groups need from the home: the music, the app's tabs, and
@@ -47,6 +49,7 @@ data class BrickDeps(
     val tabs: List<RetroTab>,
     val onTab: (RetroTab) -> Unit,
     val launchApp: (String) -> Unit,
+    val pm25: Flow<Pm25?>,
 )
 
 /** Every enabled metric of the visible bricks of [page]: the value snapshot, so a drawn value never dashes. */

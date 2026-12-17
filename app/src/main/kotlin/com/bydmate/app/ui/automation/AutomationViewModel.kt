@@ -1024,6 +1024,7 @@ class AutomationViewModel @Inject @Suppress("LongParameterList") constructor( //
     private suspend fun insertStarterTemplatesIfNeeded() {
         val prefs = context.getSharedPreferences(AutomationEngine.PREFS_NAME, Context.MODE_PRIVATE)
         val lang = currentLang(context)
+        com.bydmate.app.fork.air.AirRuleTemplates.insertOnce(context, ruleDao, lang, MAX_RULES) // fork: PM2.5 templates
         if (!prefs.getBoolean("templates_inserted", false)) {
             if (RuleInserts.insertAllWithinLimit(ruleDao, starterTemplates(lang), MAX_RULES) == null) {
                 Log.i("AutomationViewModel", "starter templates refused: limit of $MAX_RULES rules reached")

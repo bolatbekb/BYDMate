@@ -39,18 +39,6 @@ internal fun tripForToday(stored: StoredTrip?, today: String): TripCardModel? {
     return if (s.model.mode == TripCardMode.CURRENT) s.model.copy(mode = TripCardMode.LAST) else s.model
 }
 
-/**
- * The PM2.5 memo after one more read. A null read also happens while the autoservice is not connected yet, so
- * "no sensor" is stored only after two nulls in a row; one null keeps [current]. A null while the car link is
- * down ([linkUp] false) counts as nothing. Returns the memo and the new count.
- */
-internal fun nextPmMemo(current: Pm25Memo, read: Pm25?, nullsInARow: Int, linkUp: Boolean = true): Pair<Pm25Memo, Int> {
-    if (read != null) return Pm25Memo.Reading(read) to 0
-    if (!linkUp) return current to nullsInARow // a null from a dead car link is a failed read, not "no sensor"
-    val nulls = nullsInARow + 1
-    return (if (nulls >= 2) Pm25Memo.None else current) to nulls
-}
-
 /** Key of a warm energy series: its labels depend on the app language. */
 internal data class EnergyKey(val period: ChartPeriod, val lang: GrLang)
 
@@ -148,12 +136,6 @@ object GraphiteWarm {
     private var started = false
     private var saved: String? = null
 
-    @Volatile internal var pm25: Pm25Memo = Pm25Memo.Unknown
-        set(value) = change { if (field != value) { field = value; true } else false }
-
-    /** Consecutive empty PM2.5 reads in this process (see [nextPmMemo]). */
-    @Volatile internal var pmNullsInARow: Int = 0
-
     internal val energy: MutableMap<EnergyKey, EnergySeries> = java.util.concurrent.ConcurrentHashMap()
 
     private var storedTrip: StoredTrip? = null
@@ -176,13 +158,6 @@ object GraphiteWarm {
     /** The period the chart showed last in this process; the chart grows in only when it changes. */
     @Volatile var lastShownPeriod: ChartPeriod? = null
 
-    /** Applies one more PM2.5 read to the memo. */
-    internal fun onPmRead(read: Pm25?, linkUp: Boolean) = synchronized(lock) {
-        val (memo, nulls) = nextPmMemo(pm25, read, pmNullsInARow, linkUp)
-        pmNullsInARow = nulls
-        pm25 = memo
-    }
-
     fun init(context: Context): Unit = synchronized(lock) {
         if (started) return
         started = true
@@ -193,7 +168,6 @@ object GraphiteWarm {
         saved = raw
         // prefs is still null here, so the assignments do not write; one save at the end.
         // Values already recorded before init win over the stored ones.
-        if (pm25 == Pm25Memo.Unknown) pm25 = w.pm25
         if (storedTrip == null) storedTrip = w.trip
         prefs = p
         save()
@@ -205,7 +179,7 @@ object GraphiteWarm {
     private fun save(): Unit = synchronized(lock) {
         val p = prefs ?: return
         // the tank and capacity slots stay empty: those values are the honest range's (RangeLive), read from their settings
-        val text = GraphiteWarmCodec.encode(WarmPrefs(pm25, null, null, storedTrip))
+        val text = GraphiteWarmCodec.encode(WarmPrefs(Pm25Memo.Unknown, null, null, storedTrip)) // PM2.5 is never kept: a failed read is «—»
         if (text == saved) return
         saved = text
         runCatching { p.edit().putString(KEY, text).apply() }

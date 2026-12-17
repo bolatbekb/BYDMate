@@ -46,9 +46,9 @@
 
 ### Схемы для тёмной темы
 
-Classic (цвета автора), Cockpit, Graphite Pro, Volt, Telemetry, OLED, а также семейство Graphite: Soft, Dark, Edge, Mocha, Hub, One, Code, DiLink.
+Classic (цвета автора), Cockpit, Graphite Pro, Volt, Telemetry, OLED, Arctic, Desert, Rally, Aurora, Sakura, Moss, Lagoon, Plum, Ember, а также семейство Graphite: Soft, Dark, Edge, Mocha, Hub, One, Code, DiLink.
 
-Все 14 на одном экране, слева направо и сверху вниз в этом же порядке:
+Все 23 на одном экране, слева направо и сверху вниз в этом же порядке:
 
 ![Тёмные схемы](img/themes/05-dark-schemes.jpg)
 
@@ -62,7 +62,7 @@ Classic (цвета автора), Cockpit, Graphite Pro, Volt, Telemetry, OLED,
 
 ### Схемы для светлой темы
 
-Classic (светлый вид автора), Porcelain, Ivory, Aluminium:
+Classic (светлый вид автора), Porcelain, Ivory, Aluminium, Paper:
 
 ![Светлые схемы](img/themes/09-light-schemes.jpg)
 
@@ -72,7 +72,7 @@ Classic (светлый вид автора), Porcelain, Ivory, Aluminium:
 
 ![Оформление](img/themes/10-look.jpg)
 
-- **Шрифт:** «По схеме» (у каждой схемы свой), Inter или DiLink.
+- **Шрифт:** «По схеме» (у каждой схемы свой), Inter, DiLink, Exo 2, Manrope, Roboto Condensed или Rajdhani.
 - **Материал:** Без материала, Стекло, Матовое стекло, Рояльный лак, Металл, Титан, Песок мелкий, Бетон, Сота, Тёмное дерево. Ряд листается вбок.
 - **Рельеф:** Плоский, Выпуклый, Вогнутый.
 - **Края 2.5D:** скруглённый скос по краю карточек, как у стекла 2.5D.

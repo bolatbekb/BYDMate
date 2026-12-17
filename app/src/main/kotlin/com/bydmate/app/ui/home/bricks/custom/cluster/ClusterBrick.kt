@@ -131,15 +131,23 @@ private fun rangeTail(ours: Double?, car: Double?, km: String): String =
 @Composable
 private fun Badges(values: Map<String, MetricValue?>, modifier: Modifier) {
     val p = SkinState.palette
-    Row(modifier, horizontalArrangement = Arrangement.spacedBy(BADGE_GAP)) {
-        Badge(
-            stringResource(R.string.bricks_cluster_pack), p.accentTeal, clusterNum(values, "bat.soc"),
-            values["bat.toFull"]?.let { clusterToFull(metricText("bat.toFull", it)) },
-        )
-        Badge(
-            stringResource(R.string.bricks_cluster_tank), p.accentOrange, clusterNum(values, "phev.fuel"),
-            values["phev.fuelToFull"]?.let { clusterToFull(metricText("phev.fuelToFull", it)) },
-        )
+    Row(
+        modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
+            Badge(
+                stringResource(R.string.bricks_cluster_pack), p.accentTeal, clusterNum(values, "bat.soc"),
+                values["bat.toFull"]?.let { clusterToFull(metricText("bat.toFull", it)) },
+            )
+        }
+        Spacer(Modifier.width(BADGE_GAP))
+        Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+            Badge(
+                stringResource(R.string.bricks_cluster_tank), p.accentOrange, clusterNum(values, "phev.fuel"),
+                values["phev.fuelToFull"]?.let { clusterToFull(metricText("phev.fuelToFull", it)) },
+            )
+        }
     }
 }
 

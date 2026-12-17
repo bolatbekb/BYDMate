@@ -99,7 +99,7 @@ internal fun BricksStatusBar(
             }
             // Right after the date: the alerts badge, only for WARNING / CRITICAL (otherwise it takes no room).
             if (worst != null && worst >= Severity.WARNING) {
-                AlertsBadge(active.size, worst)
+                AlertsBadge(active.size, worst, graphite)
                 Spacer(Modifier.width(px(20)))
             }
             Row(horizontalArrangement = Arrangement.spacedBy(px(14)), verticalAlignment = Alignment.CenterVertically) {

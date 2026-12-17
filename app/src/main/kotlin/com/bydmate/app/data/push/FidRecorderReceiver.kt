@@ -27,7 +27,8 @@ class FidRecorderReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != ACTION_RECORD) return
-        if (!fidRecorderEnabled(BuildConfig.VERSION_NAME, BuildConfig.DEBUG)) return
+        // fork: + the build-type flag FID_RECORDER_ENABLED
+        if (!fidRecorderEnabled(BuildConfig.VERSION_NAME, BuildConfig.DEBUG, BuildConfig.FID_RECORDER_ENABLED)) return
         val cmd = intent.getStringExtra(EXTRA_CMD).orEmpty()
         val devices = parseDevices(intent.getStringExtra(EXTRA_DEVICES))
         val helper = EntryPointAccessors
@@ -91,6 +92,7 @@ class FidRecorderReceiver : BroadcastReceiver() {
     }
 }
 
-/** The recorder answers on `-test` builds and on local debug builds; a public APK ignores it. */
-internal fun fidRecorderEnabled(versionName: String, debug: Boolean): Boolean =
-    versionName.endsWith("-test") || debug
+/** The recorder answers on `-test` builds, on local debug builds and on builds that set FID_RECORDER_ENABLED. */
+// fork: third gate — the build-type flag FID_RECORDER_ENABLED (the fork's release turns it on)
+internal fun fidRecorderEnabled(versionName: String, debug: Boolean, releaseEnabled: Boolean = false): Boolean =
+    versionName.endsWith("-test") || debug || releaseEnabled // fork: || releaseEnabled

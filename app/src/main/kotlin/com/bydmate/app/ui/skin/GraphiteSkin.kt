@@ -112,6 +112,10 @@ fun graphiteKit(font: GrFont): SkinKit = SkinKit(
 fun graphiteFonts(font: GrFont): SkinFonts = when (font) {
     GrFont.SKIN, GrFont.INTER -> SkinFonts(SkinFont.INTER, INTER_SIZE_FACTOR, numeric = SkinFont.INTER)
     GrFont.DILINK -> SkinFonts(SkinFont.SYSTEM, 1f, numeric = SkinFont.RAJDHANI)
+    GrFont.EXO2 -> SkinFonts(SkinFont.EXO2, 0.97f, numeric = SkinFont.EXO2)
+    GrFont.MANROPE -> SkinFonts(SkinFont.MANROPE, 0.97f, numeric = SkinFont.MANROPE)
+    GrFont.CONDENSED -> SkinFonts(SkinFont.ROBOTO_CONDENSED, 1f, numeric = SkinFont.RAJDHANI)
+    GrFont.RAJDHANI -> SkinFonts(SkinFont.RAJDHANI, 1f, numeric = SkinFont.RAJDHANI)
 }
 
 /** How far a card's bottom leans to the background in a derived palette (the Graphite card's gradient). */

@@ -5,4 +5,13 @@
     <string name="fork_trips_export_button">Сохранить</string>
     <string name="fork_trips_export_empty">Пока нет поездок для выгрузки</string>
     <string name="fork_trips_export_failed">Не удалось выгрузить: %1$s</string>
+    <string name="fork_air_record_title">Записывать PM2.5 снаружи в поездках</string>
+    <string name="fork_air_record_desc">Раз в минуту во время поездки сохраняет показание уличного датчика PM2.5 вместе с координатами GPS. Данные остаются в машине, пока вы их не выгрузите.</string>
+    <string name="fork_air_export_title">Выгрузить замеры PM2.5</string>
+    <string name="fork_air_export_desc">Замеров: %1$d. CSV и GeoJSON с координатами, временем, мкг/м³ и уровнем AQI — откроются на любой карте.</string>
+    <string name="fork_air_export_empty">Пока нет замеров PM2.5</string>
+    <string name="fork_air_cleared">Замеры PM2.5 удалены</string>
+    <string name="fork_air_clear_title">Удалить замеры PM2.5</string>
+    <string name="fork_air_clear_desc">Стирает все сохранённые замеры с координатами.</string>
+    <string name="fork_air_clear_button">Удалить</string>
 </resources>

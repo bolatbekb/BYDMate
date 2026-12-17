@@ -30,36 +30,6 @@ class GraphiteWarmTest {
 
     private val pm = Pm25(12, 35, 1, 2)
 
-    @Test fun oneNullKeepsReading() {
-        assertEquals(Pm25Memo.Reading(pm) to 1, nextPmMemo(Pm25Memo.Reading(pm), null, 0))
-    }
-
-    @Test fun twoNullsMakeNone() {
-        assertEquals(Pm25Memo.None to 2, nextPmMemo(Pm25Memo.Reading(pm), null, 1))
-    }
-
-    @Test fun oneNullKeepsUnknown() {
-        assertEquals(Pm25Memo.Unknown to 1, nextPmMemo(Pm25Memo.Unknown, null, 0))
-    }
-
-    @Test fun readingAfterNoneAndResetsCounter() {
-        assertEquals(Pm25Memo.Reading(pm) to 0, nextPmMemo(Pm25Memo.None, pm, 5))
-        assertEquals(Pm25Memo.Reading(pm) to 1, nextPmMemo(Pm25Memo.Reading(pm), null, 0))
-    }
-
-    @Test fun nullOnDeadLinkKeepsMemoAndCounter() {
-        assertEquals(Pm25Memo.Reading(pm) to 1, nextPmMemo(Pm25Memo.Reading(pm), null, 1, linkUp = false))
-        assertEquals(Pm25Memo.Unknown to 0, nextPmMemo(Pm25Memo.Unknown, null, 0, linkUp = false))
-    }
-
-    @Test fun twoNullsOnLiveLinkMakeNone() {
-        assertEquals(Pm25Memo.None to 2, nextPmMemo(Pm25Memo.Reading(pm), null, 1, linkUp = true))
-    }
-
-    @Test fun readingOnDeadLinkStillCounts() {
-        assertEquals(Pm25Memo.Reading(pm) to 0, nextPmMemo(Pm25Memo.None, pm, 3, linkUp = false))
-    }
-
     private val card = TripCardModel(TripCardMode.LAST, 12.4, 25, 8, 2.15, 0.5, 0.3, 0.0)
     private val day = "2026-11-17"
 

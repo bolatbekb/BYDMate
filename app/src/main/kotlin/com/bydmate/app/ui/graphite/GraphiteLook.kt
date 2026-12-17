@@ -72,13 +72,17 @@ enum class GrRelief(val id: String) {
 
 /**
  * The type of the app and the Graphite homes: [SKIN] — the colour scheme's own (the default; for the Graphite schemes
- * that is Inter), Inter everywhere, or DiLink — Roboto text with Rajdhani numerals. [id] is stored; [SKIN]'s title is a
+ * that is Inter), or a selected app-wide font. [id] is stored; [SKIN]'s title is a
  * translated string (Settings), the other two are names.
  */
 enum class GrFont(val id: String, val title: String) {
     SKIN("skin", ""),
     INTER("inter", "Inter"),
     DILINK("dilink", "DiLink"),
+    EXO2("exo2", "Exo 2"),
+    MANROPE("manrope", "Manrope"),
+    CONDENSED("condensed", "Roboto Condensed"),
+    RAJDHANI("rajdhani", "Rajdhani"),
     ;
 
     companion object {

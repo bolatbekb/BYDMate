@@ -230,8 +230,125 @@ object Skins {
         SkinKit(SkinFonts(SkinFont.INTER, 0.97f), SkinCorners(CornerStyle.ROUNDED, 1f), SkinControls(SwitchStyle.OUTLINE, CardStyle.BORDER_ONLY, SliderStyle.MATERIAL, NavStyle.OUTLINE), BackgroundStyle.AUTHOR),
     )
 
+    /** Arctic: cool slate with a clear ice-blue accent and quiet, technical surfaces. */
+    val ARCTIC = Skin(
+        "arctic", "Arctic",
+        SkinPalette(
+            navyDark = Color(0xFF09131C), navyDeep = Color(0xFF0B1721), navyMid = Color(0xFF102330),
+            cardSurface = Color(0xFF11212D), cardSurfaceElevated = Color(0xFF172C39), cardBorder = Color(0xFF29404E),
+            accentGreen = Color(0xFF6EDCFF), accentBlue = Color(0xFF8BAEFF), accentOrange = Color(0xFFFFBD72), accentTeal = Color(0xFF78E6D1),
+            textPrimary = Color(0xFFEAF5FA), textSecondary = Color(0xFFA1B8C4), textMuted = Color(0xFF718895),
+            chartGrid = Color(0xFF1A303D), navBarBackground = Color(0xFF09131C), navIndicator = Color(0xFF173B4A),
+        ),
+        SkinKit(SkinFonts(SkinFont.INTER, 0.98f), SkinCorners(CornerStyle.ROUNDED, 1f), SkinControls(SwitchStyle.OUTLINE, CardStyle.OUTLINED, SliderStyle.THIN, NavStyle.DOT), BackgroundStyle.AUTHOR),
+    )
+
+    /** Desert: warm charcoal, sand surfaces and copper controls. */
+    val DESERT = Skin(
+        "desert", "Desert",
+        SkinPalette(
+            navyDark = Color(0xFF17130F), navyDeep = Color(0xFF1B1611), navyMid = Color(0xFF282018),
+            cardSurface = Color(0xFF241D16), cardSurfaceElevated = Color(0xFF30271D), cardBorder = Color(0xFF493A2B),
+            accentGreen = Color(0xFFE9B66E), accentBlue = Color(0xFF89B8C4), accentOrange = Color(0xFFFF965C), accentTeal = Color(0xFFB8C77A),
+            textPrimary = Color(0xFFF4EBDD), textSecondary = Color(0xFFC1AF98), textMuted = Color(0xFF8E7D68),
+            chartGrid = Color(0xFF34291E), navBarBackground = Color(0xFF17130F), navIndicator = Color(0xFF45321E),
+        ),
+        SkinKit(SkinFonts(SkinFont.MANROPE, 0.98f), SkinCorners(CornerStyle.ROUNDED, 1.5f), SkinControls(SwitchStyle.PILL, CardStyle.FLAT, SliderStyle.GRADIENT, NavStyle.UNDERLINE), BackgroundStyle.AUTHOR),
+    )
+
+    /** Rally: deep racing blue with red timing accents and high-visibility yellow signals. */
+    val RALLY = Skin(
+        "rally", "Rally",
+        SkinPalette(
+            navyDark = Color(0xFF080E19), navyDeep = Color(0xFF0B1422), navyMid = Color(0xFF101E30),
+            cardSurface = Color(0xFF111B29), cardSurfaceElevated = Color(0xFF192638), cardBorder = Color(0xFF2A3A4E),
+            accentGreen = Color(0xFFFF4D55), accentBlue = Color(0xFF58B8FF), accentOrange = Color(0xFFFFC247), accentTeal = Color(0xFFE8F04A),
+            textPrimary = Color(0xFFF2F4F7), textSecondary = Color(0xFFA5B0BE), textMuted = Color(0xFF717D8D),
+            chartGrid = Color(0xFF1B2939), navBarBackground = Color(0xFF080E19), navIndicator = Color(0xFF48242B),
+        ),
+        SkinKit(SkinFonts(SkinFont.ROBOTO_CONDENSED, 1f, SkinFont.RAJDHANI), SkinCorners(CornerStyle.CUT, 0.7f), SkinControls(SwitchStyle.SQUARE, CardStyle.STRIPE, SliderStyle.SEGMENTED, NavStyle.CUT, CheckStyle.SQUARE), BackgroundStyle.CARBON),
+    )
+
+    /** Aurora: deep blue-green night with a soft mint-to-violet glow. */
+    val AURORA = Skin(
+        "aurora", "Aurora",
+        SkinPalette(
+            navyDark = Color(0xFF071319), navyDeep = Color(0xFF0A1B20), navyMid = Color(0xFF10272B),
+            cardSurface = Color(0xFF102126), cardSurfaceElevated = Color(0xFF173034), cardBorder = Color(0xFF294548),
+            accentGreen = Color(0xFF78E6C0), accentBlue = Color(0xFF86B8FF), accentOrange = Color(0xFFFFC18B), accentTeal = Color(0xFFB5A1FF),
+            textPrimary = Color(0xFFE8F4F0), textSecondary = Color(0xFF9EB8B2), textMuted = Color(0xFF708C86),
+            chartGrid = Color(0xFF1A3436), navBarBackground = Color(0xFF071319), navIndicator = Color(0xFF183A3B),
+        ),
+        SkinKit(SkinFonts(SkinFont.INTER, 0.98f, SkinFont.RAJDHANI), SkinCorners(CornerStyle.ROUNDED, 1.2f), SkinControls(SwitchStyle.GLOW, CardStyle.GLASS, SliderStyle.GLOW, NavStyle.DOCK), BackgroundStyle.GLOW),
+    )
+
+    /** Sakura: dusky plum and warm cherry blossom pink, kept low contrast at the surfaces. */
+    val SAKURA = Skin(
+        "sakura", "Sakura",
+        SkinPalette(
+            navyDark = Color(0xFF160F19), navyDeep = Color(0xFF1B1220), navyMid = Color(0xFF281A2B),
+            cardSurface = Color(0xFF241827), cardSurfaceElevated = Color(0xFF302033), cardBorder = Color(0xFF49304A),
+            accentGreen = Color(0xFFFF91B8), accentBlue = Color(0xFFA7C5FF), accentOrange = Color(0xFFFFC18E), accentTeal = Color(0xFFB7E4D0),
+            textPrimary = Color(0xFFF8EDF3), textSecondary = Color(0xFFC2AAB9), textMuted = Color(0xFF927C8D),
+            chartGrid = Color(0xFF38253A), navBarBackground = Color(0xFF160F19), navIndicator = Color(0xFF422538),
+        ),
+        SkinKit(SkinFonts(SkinFont.MANROPE, 0.98f, SkinFont.MANROPE, glow = true), SkinCorners(CornerStyle.ROUNDED, 1.7f), SkinControls(SwitchStyle.PILL, CardStyle.GLASS, SliderStyle.GRADIENT, NavStyle.DOT), BackgroundStyle.GLOW),
+    )
+
+    /** Moss: a quiet forest palette with pale sage and weathered brass accents. */
+    val MOSS = Skin(
+        "moss", "Moss",
+        SkinPalette(
+            navyDark = Color(0xFF0B130F), navyDeep = Color(0xFF101A14), navyMid = Color(0xFF17231A),
+            cardSurface = Color(0xFF151F18), cardSurfaceElevated = Color(0xFF1E2A20), cardBorder = Color(0xFF344333),
+            accentGreen = Color(0xFFA8D18B), accentBlue = Color(0xFF8EC6D4), accentOrange = Color(0xFFE5B978), accentTeal = Color(0xFF72D4B6),
+            textPrimary = Color(0xFFEDF2E8), textSecondary = Color(0xFFAAB7A3), textMuted = Color(0xFF788574),
+            chartGrid = Color(0xFF263329), navBarBackground = Color(0xFF0B130F), navIndicator = Color(0xFF28382B),
+        ),
+        SkinKit(SkinFonts(SkinFont.INTER, 0.98f, SkinFont.ROBOTO_CONDENSED), SkinCorners(CornerStyle.ROUNDED, 1.4f), SkinControls(SwitchStyle.IOS, CardStyle.OUTLINED, SliderStyle.MATERIAL, NavStyle.DOT), BackgroundStyle.AUTHOR),
+    )
+
+    /** Lagoon: dark ocean teal, sea-glass highlights and a small coral signal. */
+    val LAGOON = Skin(
+        "lagoon", "Lagoon",
+        SkinPalette(
+            navyDark = Color(0xFF071419), navyDeep = Color(0xFF091B21), navyMid = Color(0xFF0E2830),
+            cardSurface = Color(0xFF0E2229), cardSurfaceElevated = Color(0xFF153039), cardBorder = Color(0xFF24464D),
+            accentGreen = Color(0xFF53D8C5), accentBlue = Color(0xFF78B9F2), accentOrange = Color(0xFFFF987F), accentTeal = Color(0xFF9CE6D2),
+            textPrimary = Color(0xFFE8F5F4), textSecondary = Color(0xFF9BB9BA), textMuted = Color(0xFF6D8D91),
+            chartGrid = Color(0xFF19363D), navBarBackground = Color(0xFF071419), navIndicator = Color(0xFF164044),
+        ),
+        SkinKit(SkinFonts(SkinFont.MANROPE, 0.98f, SkinFont.RAJDHANI), SkinCorners(CornerStyle.ROUNDED, 1.3f), SkinControls(SwitchStyle.OUTLINE, CardStyle.GLASS, SliderStyle.THIN, NavStyle.DOCK), BackgroundStyle.AUTHOR),
+    )
+
+    /** Plum: muted violet ink with lavender, rose and antique-gold details. */
+    val PLUM = Skin(
+        "plum", "Plum",
+        SkinPalette(
+            navyDark = Color(0xFF111019), navyDeep = Color(0xFF171522), navyMid = Color(0xFF211E30),
+            cardSurface = Color(0xFF1C1A28), cardSurfaceElevated = Color(0xFF272438), cardBorder = Color(0xFF3B374F),
+            accentGreen = Color(0xFFB8A5FF), accentBlue = Color(0xFF91C8F4), accentOrange = Color(0xFFE9C37B), accentTeal = Color(0xFFFF91C7),
+            textPrimary = Color(0xFFF0EDF8), textSecondary = Color(0xFFB3ADC6), textMuted = Color(0xFF817B96),
+            chartGrid = Color(0xFF2A273A), navBarBackground = Color(0xFF111019), navIndicator = Color(0xFF302B43),
+        ),
+        SkinKit(SkinFonts(SkinFont.EXO2, 0.97f, SkinFont.RAJDHANI), SkinCorners(CornerStyle.CUT, 0.8f), SkinControls(SwitchStyle.OUTLINE, CardStyle.BRACKETS, SliderStyle.SEGMENTED, NavStyle.OUTLINE), BackgroundStyle.SCANLINES),
+    )
+
+    /** Ember: warm charcoal, oxblood and ember-orange with soft gold indicators. */
+    val EMBER = Skin(
+        "ember", "Ember",
+        SkinPalette(
+            navyDark = Color(0xFF160E0D), navyDeep = Color(0xFF1C1210), navyMid = Color(0xFF2A1916),
+            cardSurface = Color(0xFF241613), cardSurfaceElevated = Color(0xFF321E19), cardBorder = Color(0xFF4A3028),
+            accentGreen = Color(0xFFFF805D), accentBlue = Color(0xFF86BCE0), accentOrange = Color(0xFFFFC46B), accentTeal = Color(0xFFE9A0A0),
+            textPrimary = Color(0xFFF7ECE5), textSecondary = Color(0xFFC4AAA0), textMuted = Color(0xFF92786F),
+            chartGrid = Color(0xFF392520), navBarBackground = Color(0xFF160E0D), navIndicator = Color(0xFF48241C),
+        ),
+        SkinKit(SkinFonts(SkinFont.EXO2, 0.97f, SkinFont.EXO2, glow = true), SkinCorners(CornerStyle.ROUNDED, 0.8f), SkinControls(SwitchStyle.SQUARE, CardStyle.STRIPE, SliderStyle.GRADIENT, NavStyle.UNDERLINE), BackgroundStyle.CARBON),
+    )
+
     /** «Цвета приложения»: the app-wide colour schemes; the Graphite ones last (owner, 2026-12-09). */
-    val ALL = listOf(CLASSIC, COCKPIT, GRAPHITE, VOLT, TELEMETRY, OLED) + GRAPHITE_SCHEMES
+    val ALL = listOf(CLASSIC, COCKPIT, GRAPHITE, VOLT, TELEMETRY, OLED, ARCTIC, DESERT, RALLY, AURORA, SAKURA, MOSS, LAGOON, PLUM, EMBER) + GRAPHITE_SCHEMES
 
     fun byId(id: String?): Skin = ALL.firstOrNull { it.id == id } ?: CLASSIC
 

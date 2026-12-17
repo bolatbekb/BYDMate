@@ -33,9 +33,9 @@ class LightSkinsTest {
         AppLook.selectFont(ctx, GrFont.SKIN)
     }
 
-    @Test fun theLightChoicesAreClassicAndTheThreeLightOnes() {
-        assertEquals(listOf("classic", "porcelain", "ivory", "aluminium"), Skins.LIGHT.map { it.id })
-        assertEquals(listOf("Porcelain", "Ivory", "Aluminium"), LIGHT_SKINS.map { it.title })
+    @Test fun theLightChoicesAreClassicAndTheLightOnes() {
+        assertEquals(listOf("classic", "porcelain", "ivory", "aluminium", "paper"), Skins.LIGHT.map { it.id })
+        assertEquals(listOf("Porcelain", "Ivory", "Aluminium", "Paper"), LIGHT_SKINS.map { it.title })
         LIGHT_SKINS.forEach { assertTrue(it.id, it.palette.isLight) }
         LIGHT_SKINS.forEach { assertFalse("${it.id} is not a Graphite scheme", it.isGraphite) }
         Skins.ALL.forEach { assertFalse("${it.id}: the dark theme's choices are all dark", it.palette.isLight) }
@@ -118,7 +118,9 @@ class LightSkinsTest {
     }
 
     @Test fun typeIsAStepHeavierOnlyOnTheLightSchemes() {
-        LIGHT_SKINS.forEach { assertEquals(it.id, SkinFont.INTER_HEAVIER, it.kit.fonts.text) }
+        // Paper sets its own type (Manrope); the other light schemes take Inter a step heavier
+        LIGHT_SKINS.filter { it.id != "paper" }.forEach { assertEquals(it.id, SkinFont.INTER_HEAVIER, it.kit.fonts.text) }
+        assertEquals(SkinFont.MANROPE, LIGHT_SKINS.first { it.id == "paper" }.kit.fonts.text)
         Skins.ALL.forEach { assertFalse(it.id, it.kit.fonts.text == SkinFont.INTER_HEAVIER) }
         assertEquals(100, LIGHT_WEIGHT_STEP)
     }

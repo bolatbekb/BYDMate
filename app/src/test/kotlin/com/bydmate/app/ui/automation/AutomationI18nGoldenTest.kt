@@ -430,14 +430,17 @@ class AutomationI18nGoldenTest {
         assertEquals(actName.size, commandOptions.size)
     }
 
+    // fork: the baseline is the author's catalog; the fork's PM2.5 conditions (AIR_TRIGGER_PARAMS) are checked in AirTrackTest
+    private val authorParams = TRIGGER_PARAMS - com.bydmate.app.fork.air.AIR_TRIGGER_PARAMS.toSet()
+
     @Test fun param_names_and_categories_match_baseline_all_locales() {
-        for (t in TRIGGER_PARAMS) {
+        for (t in authorParams) { // fork: was TRIGGER_PARAMS
             val n = parName.getValue(t.param); val c = parCat.getValue(t.param)
             lang("ru"); assertEquals("pname ru ${t.param}", n.first,  t.localizedName(ctx)); assertEquals("pcat ru ${t.param}", c.first,  t.localizedCategory(ctx))
             lang("en"); assertEquals("pname en ${t.param}", n.second, t.localizedName(ctx)); assertEquals("pcat en ${t.param}", c.second, t.localizedCategory(ctx))
             lang("zh"); assertEquals("pname zh ${t.param}", n.third,  t.localizedName(ctx)); assertEquals("pcat zh ${t.param}", c.third,  t.localizedCategory(ctx))
         }
-        assertEquals(parName.size, TRIGGER_PARAMS.size)
+        assertEquals(parName.size, authorParams.size) // fork: was TRIGGER_PARAMS
     }
 
     // Toggle targets are picked in the editor and printed in the failure reason,
@@ -485,7 +488,7 @@ class AutomationI18nGoldenTest {
 
     @Test fun param_units_and_enum_labels_match_baseline_ru() {
         lang("ru")
-        for (t in TRIGGER_PARAMS) {
+        for (t in authorParams) { // fork: was TRIGGER_PARAMS
             assertEquals("unit ru ${t.param}", parUnitRu.getValue(t.param), t.localizedUnit(ctx))
             val enums = parEnumRu[t.param] ?: emptyList()
             for ((value, ruLabel) in enums) {

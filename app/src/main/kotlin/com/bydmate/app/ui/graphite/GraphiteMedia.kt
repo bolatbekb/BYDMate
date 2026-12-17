@@ -130,7 +130,9 @@ fun MediaCard(musicState: State<NowPlaying>, controls: MusicControls, compact: B
                 }
             }
         }
-        Spacer(Modifier.height(px(if (compact) 18 else 24)))
+        // owner 2026-12-17: the progress bar and the keys sit midway between the cover and the volume (they were
+        // pressed to the cover): the free height is split above and below them
+        Spacer(Modifier.weight(1f).heightIn(min = px(if (compact) 18 else 24)))
         Progress(music)
         Spacer(Modifier.height(px(6)))
         Controls(music, controls, compact)

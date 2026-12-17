@@ -3,11 +3,7 @@ package com.bydmate.app.ui.graphite
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.bydmate.app.data.autoservice.AdbOnDeviceClient
-import com.bydmate.app.data.autoservice.Pm25
-import com.bydmate.app.data.autoservice.Pm25Reader
 import com.bydmate.app.data.local.dao.TripDao
-import com.bydmate.app.demo.DemoMode
 import com.bydmate.app.fork.trips.ChartBuckets
 import com.bydmate.app.fork.trips.ChartPeriod
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -42,12 +38,9 @@ import com.bydmate.app.fork.trips.toRow
 @Suppress("LongParameterList") // Hilt constructor injection
 class GraphiteViewModel @Inject constructor(
     private val tripDao: TripDao,
-    private val pm25Reader: Pm25Reader,
-    private val adb: AdbOnDeviceClient,
     @ApplicationContext ctx: Context,
 ) : ViewModel() {
     private val prefs = ctx.getSharedPreferences("bydmate_home", Context.MODE_PRIVATE)
-    private val demo = DemoMode.isOn(ctx)
 
     private val _period = MutableStateFlow(
         runCatching { ChartPeriod.valueOf(prefs.getString(KEY, null) ?: "") }.getOrDefault(ChartPeriod.WEEK)
@@ -125,31 +118,10 @@ class GraphiteViewModel @Inject constructor(
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), GraphiteWarm.trip ?: TripCardModel.EMPTY)
 
-    /**
-     * PM2.5, read at once and every minute; null = no sensor. Demo shows a fixed reading. Starts from the last
-     * known reading; a failed read keeps it.
-     */
-    val pm25: StateFlow<Pm25?> = flow {
-        while (true) {
-            val read = if (demo) Result.success(DEMO_PM25) else runCatching { pm25Reader.read() }
-            val linkUp = demo || runCatching { adb.isConnected() }.getOrDefault(false)
-            read.onSuccess { GraphiteWarm.onPmRead(it, linkUp) }
-            emit(warmPm())
-            delay(PM25_POLL_MS)
-        }
-    }
-        .distinctUntilChanged()
-        .flowOn(Dispatchers.IO)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), warmPm())
-
-    private fun warmPm(): Pm25? = (GraphiteWarm.pm25 as? Pm25Memo.Reading)?.pm
-
     // The honest-range inputs (consumption / capacity / reserve / tank size / the litres-by-tank-% curve)
     // now live in the one source every fork home shares: fork.range.ui.HomeRangeViewModel.
 
     private companion object {
         const val KEY = "graphite_chart_period"
-        const val PM25_POLL_MS = 60_000L
-        val DEMO_PM25 = Pm25(inside = 12, outside = 35, levelIn = 1, levelOut = 2)
     }
 }

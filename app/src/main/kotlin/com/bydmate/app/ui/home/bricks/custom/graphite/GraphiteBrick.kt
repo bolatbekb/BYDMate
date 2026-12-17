@@ -1,5 +1,6 @@
 package com.bydmate.app.ui.home.bricks.custom.graphite
 
+import com.bydmate.app.fork.air.AirTrackSettings
 import com.bydmate.app.ui.skin.AppLook
 import com.bydmate.app.ui.theme.SkinState
 import androidx.compose.foundation.layout.Arrangement
@@ -156,13 +157,14 @@ internal fun GraphiteBrick(
     val period by vm.period.collectAsStateWithLifecycle()
     val energy by vm.energy.collectAsStateWithLifecycle()
     val trip by vm.trip.collectAsStateWithLifecycle()
-    val pm25 by vm.pm25.collectAsStateWithLifecycle()
+    val pm25 by deps.pm25.collectAsStateWithLifecycle(null)
     val tankL by rng.tankL.collectAsStateWithLifecycle()
     val tankCurve by rng.tankCurve.collectAsStateWithLifecycle()
     val lang = rememberGrLang()
     // The week chart's day labels are built in the view model, in this language.
     LaunchedEffect(lang) { vm.setLang(lang) }
-    val pmSides = remember(pm25, lang) { pm25Sides(pm25, lang) }
+    val pmSeen by AirTrackSettings.sensorSeen.collectAsStateWithLifecycle()
+    val pmSides = remember(pm25, lang, pmSeen) { pm25Sides(pm25, lang, pmSeen) }
     val pm = pmSides != null
     val hasFuelTank = data.fuelPercent != null || tankL != null
 

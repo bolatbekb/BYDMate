@@ -13,6 +13,7 @@ import com.bydmate.app.fork.metrics.MetricExtras
 import com.bydmate.app.fork.metrics.CellsReading
 import com.bydmate.app.fork.metrics.ChargeLite
 import com.bydmate.app.demo.DemoMode
+import com.bydmate.app.fork.air.AirTrackSettings
 import com.bydmate.app.fork.bricks.warmPart
 import com.bydmate.app.fork.cells.data.CellsConfig
 import com.bydmate.app.fork.cells.data.SnapshotSummary
@@ -40,6 +41,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.retryWhen
 
 /** The clock ticker's beat (Ruling 17): trip duration and average speed advance while the car is quiet. */
@@ -272,7 +274,12 @@ fun bricksExtraSources(context: Context, range: HomeRangeViewModel): BrickExtraS
         // the one source of motor °C by the chosen car (Leopard 5: polled only while a page shows one); it restarts
         // empty (NONE) after 5 s unwatched, so a reopened page keeps the last reading until the first poll answers
         motorTemps = ep.motorTempsSource().temps.warmPart(ExtraNeed.MOTOR_TEMPS, pending = { it == MotorTemps.NONE }),
-        pm25 = if (DemoMode.isOn(context)) flowOf(DEMO_PM25) else pm25Flow { ep.pm25Reader().read() }.flowOn(Dispatchers.IO),
+        // one PM2.5 poll for the status pill and the Graphite tile, once a minute; a failed or empty read is null
+        // (the pill / tile then write «—» on a car whose sensor has answered before); no reading is kept
+        pm25 = if (DemoMode.isOn(context)) flowOf(DEMO_PM25) else pm25Flow { ep.pm25Reader().read() }
+            .onEach { AirTrackSettings.onReading(context, it) } // marks the sensor as present for good
+            .distinctUntilChanged()
+            .flowOn(Dispatchers.IO),
     )
 }
 
