@@ -210,7 +210,7 @@ class CellCollector(
 
     private suspend fun measure(s: LiveSample, due: Due, profile: CarProfile, sch: CellSchedule) {
         sch.onHelperContact(s.elapsedMs)
-        val read = link.read(if (due.load) due.windowStartMs else 0L, s.elapsedMs) ?: return
+        val read = link.read(if (due.load) due.windowStartMs else 0L, s.elapsedMs, s.packV) ?: return
         if (!read.listening) link.listen(true)
         val reading = read.reading as? CellReading.Complete ?: return
         if (!saneReading(reading)) return
@@ -233,7 +233,7 @@ class CellCollector(
     private suspend fun manualAttempt(profile: CarProfile): ManualResult.Stored? {
         cellsStep("manual") {
             val now = elapsed()
-            val read = link.read(0L, now) ?: return null
+            val read = link.read(0L, now, live.value?.hvVoltage) ?: return null
             if (!read.listening) link.listen(true)
             val reading = read.reading as? CellReading.Complete ?: return null
             if (!saneReading(reading)) return null
@@ -279,7 +279,7 @@ class CellCollector(
                         lastListen = now
                         link.listen(true)
                     }
-                    if (link.mayRequest(now)) link.read(0L, now)?.let { if (!it.listening) link.listen(true) }
+                    if (link.mayRequest(now)) link.read(0L, now, live.value?.hvVoltage)?.let { if (!it.listening) link.listen(true) }
                 }
             }
             delay(WINDOW_POLL_MS)

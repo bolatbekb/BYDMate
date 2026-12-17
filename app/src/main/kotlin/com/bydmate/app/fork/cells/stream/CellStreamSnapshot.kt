@@ -90,12 +90,16 @@ private fun readable(s: CellStreamSnapshot, cells: Int, probes: Int): Boolean {
  * The pack as the car declares it in 0x43A: that many cells (pages of three) and probes (pages of six), every page
  * fresher than [FRESH_MS] and not before [windowStartMs], every value plausible.
  */
-fun readingOf(s: CellStreamSnapshot, windowStartMs: Long = 0L): CellReading {
+fun readingOf(s: CellStreamSnapshot, windowStartMs: Long = 0L, packV: Int? = null): CellReading {
     if (s.lastFrameMs == 0L) return CellReading.NoFrames
-    val cells = s.declaredCells
+    val declared = s.declaredCells
     val probes = s.declaredProbes
-    if (cells < 0 || probes < 0) return CellReading.WaitingForCount
-    if (!readable(s, cells, probes)) return CellReading.Unsupported(cells, probes)
+    if (declared < 0 || probes < 0) return CellReading.WaitingForCount
+    // A pack of more than 255 cells (BYD Han, 83.2 kWh: 264) cannot say so in the one-byte count: it sends 255. Then the
+    // count comes from the stream itself, and the reading stands only if the cells add up to the pack voltage.
+    val fromStream = if (declared == SATURATED_COUNT) streamCells(s) else null
+    val cells = fromStream ?: declared
+    if (!readable(s, cells, probes)) return CellReading.Unsupported(declared, probes)
     val cellPages = pagesFor(cells, CELLS_PER_PAGE)
     val probePages = pagesFor(probes, PROBES_PER_PAGE)
 
@@ -109,6 +113,22 @@ fun readingOf(s: CellStreamSnapshot, windowStartMs: Long = 0L): CellReading {
     val badProbes = badPages(probesC, PROBES_PER_PAGE, MIN_PROBE_C..MAX_PROBE_C)
     if (badCells > 0 || badProbes > 0) return CellReading.Incomplete(badCells, badProbes)
 
+    if (fromStream != null && !addsUpToPack(cellsMv, packV)) return CellReading.Unsupported(declared, probes)
     val times = (0 until cellPages).map { s.cellPageMs[it] } + (0 until probePages).map { s.probePageMs[it] }
     return CellReading.Complete(cellsMv, probesC, times.min(), times.max())
+}
+
+/** The one-byte cell count at its ceiling: the pack may have more cells than it can declare. */
+const val SATURATED_COUNT = 255
+
+/**
+ * The cell count the stream shows: up to the last fresh page holding a value, and in it up to the last value; null
+ * when it is not above [SATURATED_COUNT] (then the declared 255 stands) or past the arrays.
+ */
+internal fun streamCells(s: CellStreamSnapshot): Int? {
+    val lastPage = (s.cellPageMs.indices).lastOrNull { fresh(s, s.cellPageMs[it], 0L) && cellPageHolds(s, it) } ?: return null
+    val lastCell = (lastPage * CELLS_PER_PAGE until minOf(s.cellMv.size, (lastPage + 1) * CELLS_PER_PAGE))
+        .last { s.cellMv[it] != NO_VALUE }
+    val count = lastCell + 1
+    return count.takeIf { it > SATURATED_COUNT && it <= MAX_CELLS }
 }

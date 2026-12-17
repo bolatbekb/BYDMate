@@ -46,12 +46,15 @@ internal class CellLink(private val source: CellSource) {
         return nowMs < last || nowMs - last >= gapMs()
     }
 
-    /** One snapshot read of the pack as the car declares it; null when the helper did not answer. [windowStartMs]: pages before it are stale. */
-    suspend fun read(windowStartMs: Long, nowMs: Long): LinkRead? {
+    /**
+     * One snapshot read of the pack as the car declares it; null when the helper did not answer. [windowStartMs]: pages
+     * before it are stale. [packV]: the pack voltage now, the proof of a cell count the car cannot declare (over 255).
+     */
+    suspend fun read(windowStartMs: Long, nowMs: Long, packV: Int? = null): LinkRead? {
         lastRequestMs = nowMs
         val r = source.snapshot()
         val snap = (r as? SourceReply.Ok)?.value
-        val reading = snap?.let { readingOf(it, windowStartMs) }
+        val reading = snap?.let { readingOf(it, windowStartMs, packV) }
         status.value = health.onSnapshot(r, reading)
         if (snap == null || reading == null) return null
         if (snap.lastFrameMs > frameMs.value) frameMs.value = snap.lastFrameMs

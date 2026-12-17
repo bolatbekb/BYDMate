@@ -31,9 +31,12 @@ internal fun feedFixture(clock: FakeClock = FakeClock(), a: CellStreamAssembler 
 private fun envelope(can: Int, payload: ByteArray): ByteArray =
     byteArrayOf((can ushr 24).toByte(), (can ushr 16).toByte(), (can ushr 8).toByte(), can.toByte(), 0, 2, 0, 0, 0, 1) + payload
 
-/** A synthetic pack of [cells] cells (3300 + i % 5 mV) and [probes] probes (20 + i % 3 °C), every page once, counts first. */
-internal fun feedPack(a: CellStreamAssembler, cells: Int, probes: Int) {
-    a.onBuffer(GB_STREAM_FID, envelope(0x43A, byteArrayOf(cells.toByte(), probes.toByte(), 0, 0, 0, 0, 0, 0)))
+/**
+ * A synthetic pack of [cells] cells (3300 + i % 5 mV) and [probes] probes (20 + i % 3 °C), every page once, counts first;
+ * [declared] is the cell count 0x43A says (a pack over 255 says 255).
+ */
+internal fun feedPack(a: CellStreamAssembler, cells: Int, probes: Int, declared: Int = cells) {
+    a.onBuffer(GB_STREAM_FID, envelope(0x43A, byteArrayOf(declared.toByte(), probes.toByte(), 0, 0, 0, 0, 0, 0)))
     for (page in 0 until (cells + 2) / 3) {
         val p = ByteArray(8)
         p[0] = page.toByte()
