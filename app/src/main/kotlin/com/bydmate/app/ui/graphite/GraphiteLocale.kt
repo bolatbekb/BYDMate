@@ -59,7 +59,7 @@ internal data class GrWords(
     val acAuto: String,
     val climate: String,
     val ice: String,
-    /** PM2.5 grades: excellent, good, fair, poor. */
+    /** PM2.5 words by AqiGrade: good, moderate, elevated (sensitive groups), unhealthy, very unhealthy, hazardous. */
     val pm25: List<String>,
     val cabin: String,
     val outside: String,
@@ -88,7 +88,7 @@ private val WORDS_RU = GrWords(
     hour = "ч", minute = "мин", unitGap = " ",
     km = "км", kwh = "кВт·ч", litre = "л", kmh = "км/ч", rpm = "об/мин", kohm = "кОм", mohm = "МОм",
     acAuto = "Авто", climate = "Климат", ice = "Гололёд",
-    pm25 = listOf("отлично", "хорошо", "средне", "плохо"),
+    pm25 = listOf("хорошо", "умеренно", "повышено", "вредно", "очень вредно", "опасно"),
     cabin = "Салон", outside = "Снаружи",
     onTheRoad = "в пути", parked = "стоянка", onDriveSuffix = "в пути", onParkSuffix = "на стоянке",
     materials = listOf(
@@ -110,7 +110,7 @@ private val WORDS_EN = GrWords(
     hour = "h", minute = "min", unitGap = " ",
     km = "km", kwh = "kWh", litre = "l", kmh = "km/h", rpm = "rpm", kohm = "kΩ", mohm = "MΩ",
     acAuto = "Auto", climate = "Climate", ice = "Ice risk",
-    pm25 = listOf("excellent", "good", "moderate", "poor"),
+    pm25 = listOf("good", "moderate", "elevated", "unhealthy", "very unhealthy", "hazardous"),
     cabin = "Cabin", outside = "Outside",
     onTheRoad = "on the road", parked = "parked", onDriveSuffix = "on the road", onParkSuffix = "parked",
     materials = listOf(
@@ -129,7 +129,7 @@ private val WORDS_ZH = GrWords(
     hour = "小时", minute = "分钟", unitGap = "",
     km = "公里", kwh = "千瓦时", litre = "升", kmh = "公里/小时", rpm = "转/分", kohm = "kΩ", mohm = "MΩ",
     acAuto = "自动", climate = "空调", ice = "路面结冰",
-    pm25 = listOf("优", "良", "中", "差"),
+    pm25 = listOf("优", "良", "轻度污染", "中度污染", "重度污染", "严重污染"),
     cabin = "车内", outside = "车外",
     onTheRoad = "行驶时长", parked = "停车时长", onDriveSuffix = "行驶", onParkSuffix = "停车",
     materials = listOf(
@@ -151,7 +151,7 @@ private val WORDS_PT = GrWords(
     hour = "h", minute = "min", unitGap = " ",
     km = "km", kwh = "kWh", litre = "l", kmh = "km/h", rpm = "rpm", kohm = "kΩ", mohm = "MΩ",
     acAuto = "Auto", climate = "Clima", ice = "Risco de gelo",
-    pm25 = listOf("ótimo", "bom", "médio", "ruim"),
+    pm25 = listOf("bom", "moderado", "elevado", "insalubre", "muito insalubre", "perigoso"),
     cabin = "Interior", outside = "Exterior",
     onTheRoad = "em viagem", parked = "parado", onDriveSuffix = "em viagem", onParkSuffix = "parado",
     materials = listOf(
@@ -173,7 +173,7 @@ private val WORDS_PL = GrWords(
     hour = "godz.", minute = "min", unitGap = " ",
     km = "km", kwh = "kWh", litre = "l", kmh = "km/h", rpm = "obr./min", kohm = "kΩ", mohm = "MΩ",
     acAuto = "Auto", climate = "Klima", ice = "Gołoledź",
-    pm25 = listOf("świetnie", "dobrze", "średnio", "źle"),
+    pm25 = listOf("dobrze", "umiarkowanie", "podwyższone", "niezdrowo", "bardzo niezdrowo", "niebezpiecznie"),
     cabin = "Wnętrze", outside = "Na zewnątrz",
     onTheRoad = "w drodze", parked = "postój", onDriveSuffix = "w drodze", onParkSuffix = "na postoju",
     materials = listOf(
@@ -195,7 +195,7 @@ private val WORDS_BE = GrWords(
     hour = "гадз", minute = "хв", unitGap = " ",
     km = "км", kwh = "кВт·г", litre = "л", kmh = "км/г", rpm = "аб/хв", kohm = "кОм", mohm = "МОм",
     acAuto = "Аўта", climate = "Клімат", ice = "Галалёд",
-    pm25 = listOf("выдатна", "добра", "сярэдне", "дрэнна"),
+    pm25 = listOf("добра", "умерана", "павышана", "шкодна", "вельмі шкодна", "небяспечна"),
     cabin = "Салон", outside = "Звонку",
     onTheRoad = "у дарозе", parked = "стаянка", onDriveSuffix = "у дарозе", onParkSuffix = "на стаянцы",
     materials = listOf(
@@ -217,7 +217,7 @@ private val WORDS_ES = GrWords(
     hour = "h", minute = "min", unitGap = " ",
     km = "km", kwh = "kWh", litre = "l", kmh = "km/h", rpm = "rpm", kohm = "kΩ", mohm = "MΩ",
     acAuto = "Auto", climate = "Clima", ice = "Riesgo de hielo",
-    pm25 = listOf("excelente", "bueno", "regular", "malo"),
+    pm25 = listOf("bueno", "moderado", "elevado", "insalubre", "muy insalubre", "peligroso"),
     cabin = "Interior", outside = "Exterior",
     onTheRoad = "en marcha", parked = "aparcado", onDriveSuffix = "en marcha", onParkSuffix = "aparcado",
     materials = listOf(

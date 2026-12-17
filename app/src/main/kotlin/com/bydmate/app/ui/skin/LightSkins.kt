@@ -43,9 +43,10 @@ private val ALUMINIUM = LightTokens(
     nav = 0xFFEEF1F4, navActive = 0xFFBFE4DA, shadow = 0xFF0E1620, shadowAlpha = 0.09f,
 )
 
+// Paper: text3, tealLight and orange darkened a step to read on the white card (WCAG 4.5:1, LightSkinsTest)
 private val PAPER = LightTokens(
-    bg = 0xFFF3F0EA, card = 0xFFFFFEFC, stroke = 0xFFE5DED3, text = 0xFF28231F, text2 = 0xFF675D55, text3 = 0xFF82766D,
-    teal = 0xFF397C71, tealLight = 0xFF4B8D7E, orange = 0xFFB9683E, red = 0xFFB84D48, blue = 0xFF5273B8,
+    bg = 0xFFF3F0EA, card = 0xFFFFFEFC, stroke = 0xFFE5DED3, text = 0xFF28231F, text2 = 0xFF675D55, text3 = 0xFF7E726A,
+    teal = 0xFF397C71, tealLight = 0xFF447F72, orange = 0xFFAC613A, red = 0xFFB84D48, blue = 0xFF5273B8,
     green = 0xFF34794B, raised = 0xFFFFFFFF, sunken = 0xFFECE7DE, track = 0xFFE9E3D9,
     nav = 0xFFFAF8F4, navActive = 0xFFD9E8DD, shadow = 0xFF493B31, shadowAlpha = 0.07f,
 )

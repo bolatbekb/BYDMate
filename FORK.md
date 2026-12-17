@@ -113,7 +113,7 @@ git grep -n "fork" -- app/src/main/kotlin | grep -v "/fork/\|/demo/\|/ui/home/"
 | Файл автора | Что меняет форк |
 |---|---|
 | `gradle.properties` | `org.gradle.caching`, `org.gradle.parallel`, `org.gradle.configuration-cache` |
-| `app/build.gradle.kts` | версии форка (конфликт при каждом релизе автора); тесты в UTC; `robolectric.dependency.repo.url`; `:bricks-core` |
+| `app/build.gradle.kts` | версии форка (конфликт при каждом релизе автора); тесты в UTC; `robolectric.dependency.repo.url`; `:bricks-core`; `FID_RECORDER_ENABLED` |
 | `BYDMateApp.kt` | `SkinState.init`, `HomeStyleState.init`, `DisplayInfo.init`, `HudCustomIcons.init`, `LedgerBackup.provider`, `ledgerLiveWatcher`, `CellsStartup.start(this)` |
 | `ui/theme/Theme.kt` | `skinBydColors` (схема → `LocalBydColors`, Material), `SkinState.dark`; `skinTypography`, `skinShapes`, `LocalUserFontScale` |
 | `ui/settings/SettingsScreen.kt` | разделы `MY_CAR`, `LEDGER`, `ALERTS`; `ConsumeSettingsSection`; кнопка пожертвований скрыта; скины, фон |
@@ -132,7 +132,7 @@ git grep -n "fork" -- app/src/main/kotlin | grep -v "/fork/\|/demo/\|/ui/home/"
 | `di/NativeModule.kt` | `DemoAwareParsReader` |
 | `service/TrackingService.kt` | `AlertWatcher.start`/`stop` |
 | `service/UpdateChecker.kt` | `ForkConfig.UPDATE_REPO`, `nightly_enabled`, `ReleasePicker` |
-| `ui/settings/SettingsViewModel.kt` | `nightlyUpdates` |
+| `ui/settings/SettingsViewModel.kt` | `nightlyUpdates`; `FID_RECORDER_ENABLED` |
 | `res/xml/file_paths.xml` | `update_apks` |
 | `ui/settings/DiagnosticDumpWriter.kt` | `DisplayInfo.lines()`, `LiveTripDiagnostics.lines()` |
 | `data/autoservice/AdbOnDeviceClient.kt` | `screencap()` |
@@ -175,9 +175,16 @@ git grep -n "fork" -- app/src/main/kotlin | grep -v "/fork/\|/demo/\|/ui/home/"
 | `data/vehicle/HelperBootstrap.kt` | `HelperReinstall` |
 | `data/nativestack/VehicleKindMonitor.kt` | `VehicleKindSeed` |
 | `BYDMateApp.kt` | `VehicleKindSeed.init(this)` |
+| `BYDMateApp.kt` | `AirTrackRecorder.start(this)` |
+| `ui/automation/AutomationCatalog.kt` | `AIR_TRIGGER_PARAMS` (условия PM2.5) |
+| `data/automation/AutomationEngine.kt` | `AirNow.value` (условия PM2.5) |
+| `ui/automation/AutomationViewModel.kt` | `AirRuleTemplates.insertOnce` (шаблоны PM2.5) |
+| `test/.../AutomationI18nGoldenTest.kt` | эталон — только условия автора (без PM2.5) |
 | `ui/navigation/AppNavigation.kt` | `knownStart(context)` |
 | `ui/settings/SettingsService.kt` | `FidScanBlock()` |
 | `helper/push/FidRecorder.kt` | `FidRawTap` |
+| `data/push/FidRecorderReceiver.kt` | `FID_RECORDER_ENABLED` (запись в релизе) |
+| `test/.../FidRecorderReceiverGateTest.kt` | тест флага `FID_RECORDER_ENABLED` |
 | `ui/settings/SetupPresetDialogs.kt` | скины |
 | `ui/settings/SettingsSplit.kt` | скины |
 | `ui/settings/UpdateDialog.kt` | скины |

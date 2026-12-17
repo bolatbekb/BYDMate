@@ -35,6 +35,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -115,10 +116,12 @@ import com.bydmate.app.fork.bricks.photos.PhotoCache
 import com.bydmate.app.fork.bricks.photos.PhotoFolder
 import com.bydmate.app.fork.bricks.photos.PhotoPick
 import com.bydmate.bricks.PhotoExtra
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.shareIn
 
 /** Whether the car is a PHEV, for the bricks that hide what an EV has not got. */
 internal val LocalBricksPhev = staticCompositionLocalOf { false }
@@ -253,6 +256,11 @@ fun BricksHome(
     LaunchedEffect(saved, editLayout, isPhev, cellDiag) {
         BrickHistory.track(trackedGraphKeys(saved, editLayout, isPhev, cellDiag))
     }
+    // One PM2.5 poll shared by the status pill and the Graphite tile (they used to poll each on its own).
+    val homeScope = rememberCoroutineScope()
+    val sharedPm25 = remember(sources.pm25, homeScope) {
+        sources.pm25.shareIn(homeScope, SharingStarted.WhileSubscribed(5_000), replay = 1)
+    }
     // Weather (ruling 19): the cache once, then the network only while a weather brick is in the saved or
     // the edited layout and the home is started. Templates, the catalog and previews never fetch.
     val appContext = context.applicationContext
@@ -306,7 +314,7 @@ fun BricksHome(
     ReportDrawnWhen { shown.value.page >= 0 }
     val deps by rememberUpdatedState(
         remember(music, controls, tabs, onTab, context) {
-            BrickDeps(music, controls, tabs, onTab, appLauncher(context))
+            BrickDeps(music, controls, tabs, onTab, appLauncher(context), sharedPm25)
         },
     )
 
@@ -347,7 +355,7 @@ fun BricksHome(
                 } else if (statusShown()) {
                     BricksStatusBar(
                         graphiteCards, Modifier.padding(horizontal = GAP / 2), brickData.alertsStatus,
-                        pills = { shown.value.values }, pm25 = sources.pm25, isPhev = isPhev,
+                        pills = { shown.value.values }, pm25 = sharedPm25, isPhev = isPhev,
                     )
                 }
                 // A composed page is not recomposed when only the captures of the page lambda change, so the

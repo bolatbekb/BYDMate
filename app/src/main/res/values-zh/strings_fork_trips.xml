@@ -5,4 +5,13 @@
     <string name="fork_trips_export_button">保存</string>
     <string name="fork_trips_export_empty">暂无可导出的行程</string>
     <string name="fork_trips_export_failed">导出失败：%1$s</string>
+    <string name="fork_air_record_title">行程中记录车外 PM2.5</string>
+    <string name="fork_air_record_desc">行驶时每分钟保存一次车外 PM2.5 传感器读数及 GPS 位置。数据保存在车内，直到您导出。</string>
+    <string name="fork_air_export_title">导出 PM2.5 记录</string>
+    <string name="fork_air_export_desc">记录数：%1$d。CSV 和 GeoJSON，含坐标、时间、µg/m³ 和 AQI 等级，可在任意地图中打开。</string>
+    <string name="fork_air_export_empty">暂无 PM2.5 记录</string>
+    <string name="fork_air_cleared">PM2.5 记录已删除</string>
+    <string name="fork_air_clear_title">删除 PM2.5 记录</string>
+    <string name="fork_air_clear_desc">清除所有已保存的带坐标记录。</string>
+    <string name="fork_air_clear_button">删除</string>
 </resources>

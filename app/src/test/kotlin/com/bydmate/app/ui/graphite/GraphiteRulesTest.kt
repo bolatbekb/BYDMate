@@ -1,5 +1,7 @@
 package com.bydmate.app.ui.graphite
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import com.bydmate.app.data.autoservice.Pm25
 import com.bydmate.bricks.TankCurve
 import com.bydmate.bricks.tankApproxMark
@@ -40,27 +42,71 @@ class GraphiteRulesTest {
             assertEquals("$t L at $p %", (p / 100.0 * t).roundToInt(), litresFromPercent(p, t, null))
         }
     }
-    @Test fun pm25QualityByLevel() {
-        assertEquals("отлично" to Tone.ELECTRIC, pm25Quality(1))
-        assertEquals("хорошо" to Tone.ELECTRIC, pm25Quality(2))
-        assertEquals("средне" to Tone.FUEL, pm25Quality(3))
-        listOf(4, 5, 6).forEach { assertEquals("плохо" to Tone.HEAT, pm25Quality(it)) }
-        assertNull(pm25Quality(null))
-        assertNull(pm25Quality(0))
-        assertNull(pm25Quality(7))
+    /** US AQI by µg/m³ (EPA 2024): 0–9 good … 225.5+ hazardous; the sensor gives whole µg/m³. */
+    @Test fun pm25GradeByConcentration() {
+        val cases = listOf(
+            0 to AqiGrade.GOOD, 9 to AqiGrade.GOOD, 10 to AqiGrade.MODERATE, 35 to AqiGrade.MODERATE,
+            36 to AqiGrade.SENSITIVE, 55 to AqiGrade.SENSITIVE, 56 to AqiGrade.UNHEALTHY, 125 to AqiGrade.UNHEALTHY,
+            126 to AqiGrade.VERY_UNHEALTHY, 225 to AqiGrade.VERY_UNHEALTHY, 226 to AqiGrade.HAZARDOUS,
+            3000 to AqiGrade.HAZARDOUS,
+        )
+        for ((v, g) in cases) assertEquals("$v", g, AqiGrade.of(v))
+        assertEquals("хорошо" to AqiGrade.GOOD, pm25Quality(5))
+        assertEquals("умеренно" to AqiGrade.MODERATE, pm25Quality(20))
+        assertEquals("повышено" to AqiGrade.SENSITIVE, pm25Quality(40))
+        assertEquals("вредно" to AqiGrade.UNHEALTHY, pm25Quality(80))
+        assertEquals("очень вредно" to AqiGrade.VERY_UNHEALTHY, pm25Quality(150))
+        assertEquals("опасно" to AqiGrade.HAZARDOUS, pm25Quality(300))
     }
-    @Test fun pm25SidesNeedLevelAndValue() {
+
+    @Test fun pm25SidesNeedASensorAndAValue() {
         assertNull(pm25Sides(null))
         assertNull(pm25Sides(Pm25(inside = null, outside = null, levelIn = 1, levelOut = 2)))
         assertNull(pm25Sides(Pm25(inside = 12, outside = 35, levelIn = 0, levelOut = null)))
         assertEquals(
-            listOf(Pm25Side("Салон", 12, "отлично", Tone.ELECTRIC), Pm25Side("Снаружи", 35, "хорошо", Tone.ELECTRIC)),
+            listOf(Pm25Side("Салон", 12, "умеренно", AqiGrade.MODERATE), Pm25Side("Снаружи", 35, "умеренно", AqiGrade.MODERATE)),
             pm25Sides(Pm25(inside = 12, outside = 35, levelIn = 1, levelOut = 2)),
         )
+        // the SDK level only says the side is there; the grade comes from the µg/m³
         assertEquals(
-            listOf(Pm25Side("Снаружи", 80, "плохо", Tone.HEAT)),
-            pm25Sides(Pm25(inside = 12, outside = 80, levelIn = null, levelOut = 4)),
+            listOf(Pm25Side("Снаружи", 80, "вредно", AqiGrade.UNHEALTHY)),
+            pm25Sides(Pm25(inside = 12, outside = 80, levelIn = null, levelOut = 1)),
         )
+    }
+
+    /** Owner 2026-12-17: a failed or empty read is «—», never an old value — on a car whose sensor has answered. */
+    @Test fun aFailedReadIsADashOnlyWhereTheSensorAnswered() {
+        val dash = listOf(PmSide.CABIN to null, PmSide.OUTSIDE to null)
+        assertEquals(dash, pm25SideValues(null, sensorSeen = true))
+        assertEquals(dash, pm25SideValues(Pm25(null, null, null, null), sensorSeen = true))
+        assertNull(pm25SideValues(null, sensorSeen = false))
+        // the side that answered keeps its value, the other one is «—»
+        assertEquals(
+            listOf(PmSide.CABIN to null, PmSide.OUTSIDE to 40),
+            pm25SideValues(Pm25(inside = null, outside = 40, levelIn = 2, levelOut = 3), sensorSeen = true),
+        )
+        // both sides served, no values: «—» on both
+        assertEquals(dash, pm25SideValues(Pm25(null, null, 1, 1), sensorSeen = true))
+        assertEquals(
+            listOf(Pm25Side("Салон", null, null, null), Pm25Side("Снаружи", null, null, null)),
+            pm25Sides(null, GrLang.RU, sensorSeen = true),
+        )
+    }
+
+    /** Each grade's colour reads on its card: dark cards (Graphite / skins) and white light-scheme cards, 4.5:1. */
+    @Test fun aqiColorsReadOnTheirCards() {
+        val darkCards = listOf(Color(0xFF0B0F17), Color(0xFF121316), Color(0xFF1A2333))
+        val lightCards = listOf(Color(0xFFFFFFFF), Color(0xFFFAFBFC))
+        for (g in AqiGrade.entries) {
+            darkCards.forEach { assertTrue("$g dark", contrast(aqiColor(g, light = false), it) >= 4.5f) }
+            lightCards.forEach { assertTrue("$g light", contrast(aqiColor(g, light = true), it) >= 4.5f) }
+        }
+        assertEquals(AqiGrade.entries.size, AqiGrade.entries.map { aqiColor(it, false) }.toSet().size)
+    }
+
+    private fun contrast(a: Color, b: Color): Float {
+        val x = a.luminance(); val y = b.luminance()
+        return (maxOf(x, y) + 0.05f) / (minOf(x, y) + 0.05f)
     }
     @Test fun footerValues() {
         assertEquals("97 %", sohText(96.6f))

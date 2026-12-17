@@ -15,4 +15,9 @@ class FidRecorderReceiverGateTest {
         assertTrue(fidRecorderEnabled("3.15.5-test", debug = false))
         assertTrue(fidRecorderEnabled("3.15.5", debug = true))
     }
+
+    // fork: the build-type flag FID_RECORDER_ENABLED
+    @Test fun `a release build with the recorder flag answers it`() {
+        assertTrue(fidRecorderEnabled("3.15.5", debug = false, releaseEnabled = true))
+    }
 }

@@ -135,12 +135,13 @@ private fun TempColumn(
 
 /**
  * The PM2.5 line under the temperatures (InsetBox 18, padding 12 × 20): fan + «PM2.5», then
- * «Салон 12 отлично» / «Снаружи 35 хорошо», µg/m³, the word coloured by its grade.
+ * «Салон 12 умеренно» / «Снаружи 35 умеренно», µg/m³, the word coloured by its US AQI grade (AqiGrade).
  */
 @Composable
 private fun Pm25Line(sides: List<Pm25Side>, modifier: Modifier) {
     val p = LocalGr.current
     val lang = LocalGrLang.current
+    val light = p.isLight
     val small = grStyle(STRIP_FONT, 400, color = p.textSecondary, tnum = false)
     InsetBox(18f, modifier.fillMaxWidth()) {
         Row(
@@ -156,13 +157,16 @@ private fun Pm25Line(sides: List<Pm25Side>, modifier: Modifier) {
             }
             sides.forEachIndexed { i, side ->
                 // sized by its text, as the range strip: the longer side gets the room, both keep one type size
-                val weight = (side.label.length + side.quality.length + PM_VALUE_CHARS).toFloat()
+                val weight = (side.label.length + (side.quality?.length ?: 0) + PM_VALUE_CHARS).toFloat()
                 Row(Modifier.weight(weight), horizontalArrangement = stripArrangement(i + 1, n)) {
                     FitText(
                         buildAnnotatedString {
                             append(side.label + " ")
-                            withStyle(SpanStyle(color = p.textPrimary, fontWeight = FontWeight(500))) { append(grInt(side.value, lang)) }
-                            withStyle(SpanStyle(color = p.tone(side.tone))) { append(" " + side.quality) }
+                            withStyle(SpanStyle(color = p.textPrimary, fontWeight = FontWeight(500))) {
+                                append(side.value?.let { grInt(it, lang) } ?: NO_DATA)
+                            }
+                            val grade = side.grade
+                            if (grade != null) withStyle(SpanStyle(color = aqiColor(grade, light))) { append(" " + side.quality) }
                         },
                         small, STRIP_FONT, STRIP_MIN_FONT, Modifier.weight(1f, fill = false),
                     )
@@ -170,12 +174,6 @@ private fun Pm25Line(sides: List<Pm25Side>, modifier: Modifier) {
             }
         }
     }
-}
-
-private fun GrPalette.tone(t: Tone): Color = when (t) {
-    Tone.ELECTRIC -> electric
-    Tone.FUEL -> fuel
-    Tone.HEAT -> heat
 }
 
 /** Thermometer colour for a temperature bar, tinted to the active scheme: coldDeep/cold (blue) → electric
@@ -218,3 +216,6 @@ private fun TempBar(fraction: Float?, fill: Color, modifier: Modifier) {
 /** The PM2.5 strip's room: «PM2.5» with its icon as so many characters, and a side's value as so many. */
 private const val PM_LABEL_WEIGHT = 9f
 private const val PM_VALUE_CHARS = 5
+
+/** A PM2.5 side with no data: a failed or empty read of a sensor that has answered before. */
+private const val NO_DATA = "—"

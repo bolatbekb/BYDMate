@@ -127,7 +127,7 @@ val TRIGGER_PARAMS = listOf(
         TriggerParamOption("LightLow", "近光灯", R.string.auto_param_lightlow, R.string.auto_cat_light, enumValues = listOf("0" to R.string.auto_enum_off, "1" to R.string.auto_enum_on)),
         TriggerParamOption("DRL", "日行灯", R.string.auto_param_drl, R.string.auto_cat_light, enumValues = listOf("0" to R.string.auto_enum_none, "1" to R.string.auto_enum_on, "2" to R.string.auto_enum_off)),
         TriggerParamOption("LightLevel", "光照等级", R.string.auto_param_lightlevel, R.string.auto_cat_light, R.string.auto_unit_light_hint),
-)
+) + com.bydmate.app.fork.air.AIR_TRIGGER_PARAMS // fork: PM2.5 conditions
 
 val ACTION_COMMANDS = listOf(
         ActionOption("车窗通风", R.string.auto_act_vent_windows, R.string.auto_cat_windows),

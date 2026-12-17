@@ -28,6 +28,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bydmate.app.R
 import com.bydmate.app.data.autoservice.Pm25
+import com.bydmate.app.fork.air.AirTrackSettings
+import com.bydmate.app.ui.graphite.AqiGrade
+import com.bydmate.app.ui.graphite.PmSide
+import com.bydmate.app.ui.graphite.aqiColor
+import com.bydmate.app.ui.graphite.pm25SideValues
 import com.bydmate.app.fork.bricks.BricksHomeSettings
 import com.bydmate.app.ui.graphite.LocalGr
 import com.bydmate.app.ui.graphite.grPill
@@ -64,13 +69,16 @@ internal fun StatusPillsRow(
     val wantPm = StatusPill.PM25 in pills
     val pmFlow = remember(pm25, wantPm) { if (wantPm) pm25 else flowOf(null) }
     val pm by pmFlow.collectAsStateWithLifecycle(null)
+    val pmSeen by AirTrackSettings.sensorSeen.collectAsStateWithLifecycle()
+    val pmSides = remember(pm, pmSeen) { pm25SideValues(pm, pmSeen) }
     val v = values()
-    // a PM2.5 pill without a reading takes no place: the other one then stands on the middle line alone
-    val shown = pills.filter { it != StatusPill.PM25 || pm?.let { p -> p.inside != null || p.outside != null } == true }
+    // no PM2.5 sensor on this car: the pill takes no place, the other one stands on the middle line alone;
+    // a sensor that has answered before shows «—» on a failed read
+    val shown = pills.filter { it != StatusPill.PM25 || pmSides != null }
     val pill: @Composable (StatusPill) -> Unit = { p ->
         when (p) {
             StatusPill.TEMPS -> TempsPill(graphite, v)
-            StatusPill.PM25 -> pm?.let { Pm25Pill(graphite, it) }
+            StatusPill.PM25 -> pmSides?.let { Pm25Pill(graphite, it) }
             StatusPill.ENERGY -> EnergyPill(graphite, v, BricksHomeSettings.energyShow, isPhev)
             StatusPill.RANGE -> Pill(graphite, R.drawable.gr_ic_route) {
                 Label(stringResource(R.string.status_pill_range), graphite)
@@ -103,20 +111,15 @@ private fun TempsPill(graphite: Boolean, v: Map<String, MetricValue?>) {
 }
 
 @Composable
-private fun Pm25Pill(graphite: Boolean, pm: Pm25) {
-    val inside = pm.inside
-    val outside = pm.outside
-    if (inside == null && outside == null) return
+private fun Pm25Pill(graphite: Boolean, sides: List<Pair<PmSide, Int?>>) {
+    val light = SkinState.palette.isLight
     Pill(graphite, R.drawable.gr_ic_fan) {
         Label("PM2.5:", graphite)
-        if (inside != null) {
-            Label(stringResource(R.string.status_pill_cabin), graphite)
-            Value(inside.toString(), graphite, pmColor(pm.levelIn))
-        }
-        if (inside != null && outside != null) Divider(graphite)
-        if (outside != null) {
-            Label(stringResource(R.string.status_pill_outside), graphite)
-            Value(outside.toString(), graphite, pmColor(pm.levelOut))
+        sides.forEachIndexed { i, (side, v) ->
+            if (i > 0) Divider(graphite)
+            val label = if (side == PmSide.CABIN) R.string.status_pill_cabin else R.string.status_pill_outside
+            Label(stringResource(label), graphite)
+            Value(v?.toString() ?: "—", graphite, v?.let { aqiColor(AqiGrade.of(it), light) })
         }
     }
 }
@@ -195,17 +198,5 @@ private fun accent(graphite: Boolean): Color = if (graphite) LocalGr.current.ele
 
 private fun tempColor(kind: TempKind, v: MetricValue?, light: Boolean): Color? =
     (v as? MetricValue.Num)?.let { tempGradeColor(kind, it.v.roundToInt(), light) }
-
-/** The SDK's PM2.5 grades: 1–2 good (green), 3 moderate (amber), 4–6 poor (red). */
-@Composable
-private fun pmColor(level: Int?): Color? {
-    val p = SkinState.palette
-    return when (level) {
-        1, 2 -> p.accentGreen
-        3 -> p.socYellow
-        4, 5, 6 -> p.socRed
-        else -> null
-    }
-}
 
 private const val DIVIDER_ALPHA = 0.5f

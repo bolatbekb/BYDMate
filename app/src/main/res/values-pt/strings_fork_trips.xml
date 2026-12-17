@@ -5,4 +5,13 @@
     <string name="fork_trips_export_button">Guardar</string>
     <string name="fork_trips_export_empty">Ainda não há viagens para exportar</string>
     <string name="fork_trips_export_failed">Falha ao exportar: %1$s</string>
+    <string name="fork_air_record_title">Registrar PM2.5 externo nas viagens</string>
+    <string name="fork_air_record_desc">A cada minuto durante a viagem, salva a leitura do sensor externo de PM2.5 com a posição GPS. Os dados ficam no carro até você exportá-los.</string>
+    <string name="fork_air_export_title">Exportar leituras de PM2.5</string>
+    <string name="fork_air_export_desc">Leituras: %1$d. CSV e GeoJSON com coordenadas, hora, µg/m³ e nível AQI — abrem em qualquer mapa.</string>
+    <string name="fork_air_export_empty">Ainda não há leituras de PM2.5</string>
+    <string name="fork_air_cleared">Leituras de PM2.5 apagadas</string>
+    <string name="fork_air_clear_title">Apagar leituras de PM2.5</string>
+    <string name="fork_air_clear_desc">Apaga todas as leituras salvas com coordenadas.</string>
+    <string name="fork_air_clear_button">Apagar</string>
 </resources>

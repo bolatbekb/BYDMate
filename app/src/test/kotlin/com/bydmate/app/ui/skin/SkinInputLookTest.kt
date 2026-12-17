@@ -74,7 +74,9 @@ class SkinInputLookTest {
         assertEquals(CheckStyle.MATERIAL, Skins.CLASSIC.kit.controls.check)
         assertEquals(CheckStyle.SQUARE, Skins.TELEMETRY.kit.controls.check)
         assertEquals(CheckStyle.SQUARE, Skins.COCKPIT.kit.controls.check)
-        Skins.ALL.filter { it.id != Skins.TELEMETRY.id && it.id != Skins.COCKPIT.id }.forEach {
+        assertEquals(CheckStyle.SQUARE, Skins.RALLY.kit.controls.check)
+        val square = setOf(Skins.TELEMETRY.id, Skins.COCKPIT.id, Skins.RALLY.id)
+        Skins.ALL.filter { it.id !in square }.forEach {
             assertEquals(it.id, CheckStyle.MATERIAL, it.kit.controls.check)
         }
     }

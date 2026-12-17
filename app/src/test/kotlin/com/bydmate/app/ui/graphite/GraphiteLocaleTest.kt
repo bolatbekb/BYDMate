@@ -109,10 +109,11 @@ class GraphiteLocaleTest {
 
     @Test fun pm25InEnglish() {
         assertEquals(
-            listOf(Pm25Side("Cabin", 12, "excellent", Tone.ELECTRIC), Pm25Side("Outside", 35, "good", Tone.ELECTRIC)),
-            pm25Sides(Pm25(inside = 12, outside = 35, levelIn = 1, levelOut = 2), GrLang.EN),
+            listOf(Pm25Side("Cabin", 8, "good", AqiGrade.GOOD), Pm25Side("Outside", 35, "moderate", AqiGrade.MODERATE)),
+            pm25Sides(Pm25(inside = 8, outside = 35, levelIn = 1, levelOut = 2), GrLang.EN),
         )
-        assertEquals("poor" to Tone.HEAT, pm25Quality(5, GrLang.EN))
+        assertEquals("hazardous" to AqiGrade.HAZARDOUS, pm25Quality(500, GrLang.EN))
+        GrLang.entries.forEach { assertEquals("$it", AqiGrade.entries.size, it.words.pm25.size) }
     }
 
     @Test fun footerUnits() {
@@ -157,7 +158,7 @@ class GraphiteLocaleTest {
                 grDate(d, lang), grDuration(72, lang),
                 cabinNote(true, true, 22, lang), cabinNote(false, true, 22, lang), outsideNote(0, lang),
                 insulationText(3_500, lang), insulationText(12_000, lang),
-            ) + (1..4).mapNotNull { pm25Quality(it, lang)?.first } +
+            ) + AqiGrade.entries.map { pm25Quality(it.upTo.coerceAtMost(3000), lang).first } +
                 GrMaterial.entries.map { it.title(lang) } + GrRelief.entries.map { it.title(lang) } +
                 tripCells(TripCardModel.EMPTY, true, Color.White, lang).flatMap { listOf(it.value, it.label) } +
                 lang.words.let { listOf(it.km, it.kwh, it.litre, it.kmh, it.rpm, it.cabin, it.outside) }

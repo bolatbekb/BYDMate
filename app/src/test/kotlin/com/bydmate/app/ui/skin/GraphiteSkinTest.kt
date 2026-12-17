@@ -106,13 +106,14 @@ class GraphiteSkinTest {
         assertEquals(graphiteKit(GrFont.INTER).copy(fonts = k.fonts), k)
     }
 
-    @Test fun theSixSkinsThenTheEightGraphiteSchemes() {
+    @Test fun theSkinsThenTheEightGraphiteSchemes() {
         // owner 2026-12-09: the Graphite schemes are app colour schemes like any other, listed last
         assertEquals(
-            listOf("classic", "cockpit", "graphite", "volt", "telemetry", "oled") + GrScheme.entries.map { graphiteSkinId(it) },
+            listOf("classic", "cockpit", "graphite", "volt", "telemetry", "oled") + NEW_DARK +
+                GrScheme.entries.map { graphiteSkinId(it) },
             Skins.ALL.map { it.id },
         )
-        assertEquals(GrScheme.entries.map { it.title }, Skins.ALL.drop(6).map { it.title })
+        assertEquals(GrScheme.entries.map { it.title }, Skins.ALL.drop(6 + NEW_DARK.size).map { it.title })
         assertEquals(Skins.ALL.size, Skins.ALL.map { it.id }.toSet().size)
         assertSame(Skins.CLASSIC, Skins.byId("graphite_home")) // the old single skin is moved by SkinState.init, never read
     }
@@ -247,5 +248,10 @@ class GraphiteSkinTest {
         assertEquals(0.16f, graphiteNestedEdge(Color.White.copy(alpha = 0.08f)).alpha, 0.005f)
         assertEquals(1f, graphiteNestedEdge(Color.White.copy(alpha = 0.7f)).alpha, 0.001f)
         assertEquals(Color.White.copy(alpha = 0.16f).red, graphiteNestedEdge(Color.White.copy(alpha = 0.08f)).red, 0.001f)
+    }
+
+    private companion object {
+        /** The dark schemes added after the six (owner 2026-12-16), before the Graphite ones. */
+        val NEW_DARK = listOf("arctic", "desert", "rally", "aurora", "sakura", "moss", "lagoon", "plum", "ember")
     }
 }

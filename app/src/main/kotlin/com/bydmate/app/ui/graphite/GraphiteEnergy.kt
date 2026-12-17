@@ -117,7 +117,8 @@ private fun EnergyTotals(s: EnergySeries, hasFuelTank: Boolean) {
     val lang = LocalGrLang.current
     val w = lang.words
     val evShare = s.electricShare?.let { stringResource(R.string.home_gr_energy_ev_share, "$it") }
-    Row(Modifier.fillMaxWidth().padding(top = px(22), bottom = px(18))) {
+    // owner 2026-12-17: the totals a step lower under the header (top 22 → 34); the chart keeps its place, bottom 18 → 12
+    Row(Modifier.fillMaxWidth().padding(top = px(34), bottom = px(12))) {
         TotalColumn(
             if (s.empty) "0" else grDec(s.totalKwh, lang = lang), w.kwh, s.kwhPer100?.let { per100(it, w.kwh, lang) }, p.electric,
             Modifier.weight(1.1f), first = true,

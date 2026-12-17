@@ -5,4 +5,13 @@
     <string name="fork_trips_export_button">Zapisz</string>
     <string name="fork_trips_export_empty">Brak przejazdów do eksportu</string>
     <string name="fork_trips_export_failed">Nie udało się wyeksportować: %1$s</string>
+    <string name="fork_air_record_title">Zapisuj zewnętrzne PM2.5 w trasach</string>
+    <string name="fork_air_record_desc">Co minutę podczas jazdy zapisuje odczyt zewnętrznego czujnika PM2.5 wraz z pozycją GPS. Dane zostają w aucie, dopóki ich nie wyeksportujesz.</string>
+    <string name="fork_air_export_title">Eksportuj pomiary PM2.5</string>
+    <string name="fork_air_export_desc">Pomiarów: %1$d. CSV i GeoJSON ze współrzędnymi, czasem, µg/m³ i poziomem AQI — otworzysz na dowolnej mapie.</string>
+    <string name="fork_air_export_empty">Brak pomiarów PM2.5</string>
+    <string name="fork_air_cleared">Pomiary PM2.5 usunięte</string>
+    <string name="fork_air_clear_title">Usuń pomiary PM2.5</string>
+    <string name="fork_air_clear_desc">Kasuje wszystkie zapisane pomiary ze współrzędnymi.</string>
+    <string name="fork_air_clear_button">Usuń</string>
 </resources>
