@@ -76,6 +76,9 @@ private val WIRE_NUMBERS: Map<String, Int> by lazy {
         "TX_DUMP_DIAG_EXTRAS" to 76,
         "TX_READ_HU_METRICS" to 77,
         "TX_READ_TOP_PROCS" to 78,
+        "TX_CELL_STREAM_LISTEN" to 79,
+        "TX_CELL_STREAM_SNAPSHOT" to 80,
+        "TX_ACTIVATE_CLUSTER_DISPLAY" to 81,
         // fork: navigator map tile — the fork's verbs live from 1001 on, clear of the author's next numbers
         "TX_NAVTILE_SET_SURFACE" to 1001, "TX_NAVTILE_TOUCH" to 1002, // fork: navigator map tile
     )

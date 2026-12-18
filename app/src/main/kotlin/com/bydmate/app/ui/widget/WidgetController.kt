@@ -199,9 +199,6 @@ private fun localizedContext(appCtx: Context): Context {
     return appCtx.createConfigurationContext(config)
 }
 
-private fun dp(context: Context, dp: Int): Int =
-    (dp * context.resources.displayMetrics.density).toInt()
-
 private fun dpFromMetrics(metrics: DisplayMetrics, dp: Int): Int =
     (dp * metrics.density).toInt()
 
@@ -226,8 +223,6 @@ object WidgetController {
     // width, so it stays proportional across the 70-200% widget size range.
     private const val LEFT_TAP_FRACTION = 1f / 3f
     private const val DOUBLE_TAP_MS = 250L
-    private const val BUTTON_DP = WidgetButtonLayout.BUTTON_DP
-    private const val GAP_DP = WidgetButtonLayout.GAP_DP
     private const val SUPPRESSED_PREFIX = "suppressed:"
 
     @Volatile private var appForegrounded: Boolean = false
@@ -321,8 +316,8 @@ object WidgetController {
         val initialScale = prefs.getScale()
         scaleState.value = initialScale
         val hat = com.bydmate.app.fork.widget.SantaHatWindow.decide(viewCtx, initialScale, metrics.density) // fork: new-year hat
-        val widgetWpx = (dp(viewCtx, WIDGET_WIDTH_DP) * initialScale).toInt() + hat.dx // fork: new-year hat: window = card + hat margin
-        val widgetHpx = (dp(viewCtx, WIDGET_HEIGHT_DP) * initialScale).toInt() + hat.dy // fork: new-year hat
+        val widgetWpx = WidgetButtonLayout.scaledPx(WIDGET_WIDTH_DP, metrics.density, initialScale) + hat.dx // fork: new-year hat: window = card + hat margin
+        val widgetHpx = WidgetButtonLayout.scaledPx(WIDGET_HEIGHT_DP, metrics.density, initialScale) + hat.dy // fork: new-year hat
         currentWidgetWpx = widgetWpx
         currentWidgetHpx = widgetHpx
         val (startX, startY) = resolveStartPosition(prefs, metrics, widgetWpx, widgetHpx)
@@ -656,8 +651,8 @@ object WidgetController {
         val metrics = ctx.resources.displayMetrics
         val hatBefore = com.bydmate.app.fork.widget.SantaHatWindow.geometry.value // fork: new-year hat
         val hat = com.bydmate.app.fork.widget.SantaHatWindow.rescale(scale, metrics.density) // fork: new-year hat
-        val widgetWpx = (dp(ctx, WIDGET_WIDTH_DP) * scale).toInt() + hat.dx // fork: new-year hat
-        val widgetHpx = (dp(ctx, WIDGET_HEIGHT_DP) * scale).toInt() + hat.dy // fork: new-year hat
+        val widgetWpx = WidgetButtonLayout.scaledPx(WIDGET_WIDTH_DP, metrics.density, scale) + hat.dx // fork: new-year hat
+        val widgetHpx = WidgetButtonLayout.scaledPx(WIDGET_HEIGHT_DP, metrics.density, scale) + hat.dy // fork: new-year hat
         currentWidgetWpx = widgetWpx
         currentWidgetHpx = widgetHpx
         // Force-fit the explicit pixel size so WindowManager respects the new
@@ -705,12 +700,8 @@ object WidgetController {
         collapsedX = params.x
         collapsedY = params.y
         val box = WidgetButtonLayout.expandedWindow(
-            collapsedX = params.x,
-            collapsedY = params.y,
-            panelWpx = currentWidgetWpx,
-            panelHpx = currentWidgetHpx,
-            buttonPx = dp(ctx, (BUTTON_DP * scaleState.value).toInt()),
-            gapPx = dp(ctx, (GAP_DP * scaleState.value).toInt()),
+            collapsed = WidgetButtonLayout.WindowBox(params.x, params.y, currentWidgetWpx, currentWidgetHpx),
+            expandedHeightPx = WidgetButtonLayout.expandedHeightPx(metrics.density, scaleState.value),
             screenW = metrics.widthPixels,
             screenH = metrics.heightPixels,
         )

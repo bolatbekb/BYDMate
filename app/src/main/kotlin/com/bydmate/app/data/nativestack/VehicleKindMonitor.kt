@@ -93,6 +93,7 @@ class VehicleKindMonitor @Inject constructor(
                 )
                 com.bydmate.app.fork.startup.VehicleKindSeed.confirmed(confirmed) // fork: remembered for the next first frame
                 _kind.value = confirmed
+                if (confirmed == VehicleKind.EV) HybridMotorTemps.reset()
                 synchronized(lock) {
                     roundDone = true
                     roundConfirmed = true
