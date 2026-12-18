@@ -339,7 +339,7 @@
     <string name="fork_cells_eq_low_title">Ніжэй за ўсе</string>
     <string name="fork_cells_eq_low_sub">адхіленне ад сярэдзіны ў гэтым замеры</string>
     <string name="fork_cells_coolant_label">Тэмпература АЖ</string>
-    <string name="fork_cells_btn_diag">Дыягностыка ВВБ</string>
+    <string name="fork_cells_btn_diag">Дыягностыка ВВБ: замеры і гісторыя</string>
     <string name="fork_cells_stream_unsupported">Склад батарэі не чытаецца: машына паведамляе %1$d ячэек і %2$d датчыкаў, але даныя з гэтым не сыходзяцца. Высноў няма.</string>
     <string name="fork_cells_entry_unsupported">склад батарэі не чытаецца</string>
     <string name="fork_cells_stats_note">Здымкі — сырыя даныя: па іх лічыцца, колькі машына стаяла, правяраецца, ці супакоіліся ячэйкі пасля зарадкі, і будуецца графік «Выраўноўванне»; усе яны трапляюць у CSV. Выснова пра батарэю робіцца толькі па замерах.</string>

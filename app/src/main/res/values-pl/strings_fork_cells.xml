@@ -339,7 +339,7 @@
     <string name="fork_cells_eq_low_title">Najniżej ze wszystkich</string>
     <string name="fork_cells_eq_low_sub">odchylenie od środka w tym pomiarze</string>
     <string name="fork_cells_coolant_label">Temperatura płynu chłodniczego</string>
-    <string name="fork_cells_btn_diag">Diagnostyka baterii wysokonapięciowej</string>
+    <string name="fork_cells_btn_diag">Diagnostyka baterii: pomiary i historia</string>
     <string name="fork_cells_stream_unsupported">Nie da się odczytać układu baterii: auto zgłasza %1$d ogniw i %2$d czujników, ale dane do tego nie pasują. Bez wniosków.</string>
     <string name="fork_cells_entry_unsupported">układ baterii nieczytelny</string>
     <string name="fork_cells_stats_note">Zapisy to surowe dane: z nich wiadomo, jak długo auto stało i czy ogniwa uspokoiły się po ładowaniu, z nich powstaje wykres „Wyrównywanie”; wszystkie trafiają do CSV. Werdykt o baterii opiera się tylko na pomiarach.</string>
