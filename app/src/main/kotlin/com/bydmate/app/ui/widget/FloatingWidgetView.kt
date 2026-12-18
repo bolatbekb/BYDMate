@@ -166,7 +166,13 @@ fun FloatingWidgetView(
         showFuel = showFuel,
         socText = soc?.let { "$it%" } ?: "—",
         socColor = socColor(soc, colors),
-        rangeNumberText = rangeKm?.let { "~${"%.0f".format(it)}" } ?: "~—",
+        // fork: a PHEV shows the total (battery + fuel) big in the centre, both parts at the right
+        rangeNumberText = if (showFuel) { // fork: PHEV total
+            com.bydmate.app.fork.widget.widgetPhevTotalText(rangeKm, fuelRangeKm) // fork
+        } else { // fork
+            rangeKm?.let { "~${"%.0f".format(it)}" } ?: "~—"
+        }, // fork
+        evRightText = if (showFuel) com.bydmate.app.fork.widget.widgetKmText(rangeKm) else null, // fork: PHEV battery
         unitKmText = stringResource(R.string.widget_unit_km),
         trend = effectiveTrend,
         midRightText = if (showFuel) {
@@ -222,6 +228,8 @@ private data class WidgetRowData(
     val unitKmText: String,
     val trend: Trend,
     val midRightText: String,
+    /** fork: PHEV — the battery km on the line above the fuel km at the right; null = the author's one fuel line */
+    val evRightText: String? = null,
     val insideTempText: String,
     val batTempText: String,
     val voltageText: String,
@@ -489,6 +497,10 @@ private fun RowEnergy(
             )
         }
         if (data.showFuel) {
+            Column(horizontalAlignment = Alignment.End) { // fork: PHEV — battery km above the fuel km
+            data.evRightText?.let { // fork: ⚡ battery km
+                com.bydmate.app.fork.widget.WidgetEvLine(it, colors.accentGreen, colors.textPrimary) // fork
+            } // fork
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     imageVector = Icons.Outlined.LocalGasStation,
@@ -499,7 +511,7 @@ private fun RowEnergy(
                 Spacer(Modifier.width(3.dp))
                 Text(
                     text = data.midRightText,
-                    fontSize = 18.sp,
+                    fontSize = if (data.evRightText != null) 15.sp else 18.sp, // fork: two lines on a PHEV
                     fontWeight = FontWeight.SemiBold,
                     fontFamily = FontFamily.Monospace,
                     color = colors.textPrimary,
@@ -507,6 +519,7 @@ private fun RowEnergy(
                     softWrap = false,
                 )
             }
+            } // fork: PHEV column
         } else {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (data.trend != Trend.NONE) {
