@@ -339,7 +339,7 @@
     <string name="fork_cells_eq_low_title">Lowest of all</string>
     <string name="fork_cells_eq_low_sub">deviation from the middle in this measurement</string>
     <string name="fork_cells_coolant_label">Coolant temperature</string>
-    <string name="fork_cells_btn_diag">HV battery diagnostics</string>
+    <string name="fork_cells_btn_diag">HV battery check: tests and history</string>
     <string name="fork_cells_stream_unsupported">The battery layout cannot be read: the car reports %1$d cells and %2$d probes, but the data does not fit that. No conclusions.</string>
     <string name="fork_cells_entry_unsupported">battery layout not readable</string>
     <string name="fork_cells_stats_note">Snapshots are raw data: they tell how long the car stood and whether the cells settled after a charge, and they draw the “Balancing” chart; all of them go to the CSV. The battery verdict comes from the measurements only.</string>

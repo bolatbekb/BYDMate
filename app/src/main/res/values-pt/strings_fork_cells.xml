@@ -339,7 +339,7 @@
     <string name="fork_cells_eq_low_title">As mais baixas</string>
     <string name="fork_cells_eq_low_sub">desvio em relação ao meio nesta medição</string>
     <string name="fork_cells_coolant_label">Temperatura do líquido de arrefecimento</string>
-    <string name="fork_cells_btn_diag">Diagnóstico da bateria de alta tensão</string>
+    <string name="fork_cells_btn_diag">Diagnóstico da bateria: medições e histórico</string>
     <string name="fork_cells_stream_unsupported">A composição da bateria não pode ser lida: o carro informa %1$d células e %2$d sensores, mas os dados não batem com isso. Sem conclusões.</string>
     <string name="fork_cells_entry_unsupported">composição da bateria ilegível</string>
     <string name="fork_cells_stats_note">Os registros são dados brutos: mostram quanto tempo o carro ficou parado e se as células se acomodaram após a carga, e desenham o gráfico «Equalização»; todos vão para o CSV. O veredito da bateria vem só das medições.</string>

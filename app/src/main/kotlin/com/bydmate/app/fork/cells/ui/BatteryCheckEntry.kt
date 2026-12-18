@@ -12,12 +12,15 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.BatteryChargingFull
 import androidx.compose.material3.Icon
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -37,7 +40,8 @@ import com.bydmate.app.fork.cells.ui.views.ChosenView
 import com.bydmate.app.fork.cells.verdict.Level
 import com.bydmate.app.ui.skin.RoundedCornerShape
 import com.bydmate.app.ui.skin.Text
-import com.bydmate.app.ui.tech.DialogButton
+import com.bydmate.app.ui.skin.Button
+import com.bydmate.app.ui.theme.BydTheme
 import com.bydmate.app.ui.theme.AccentOrange
 import com.bydmate.app.ui.theme.TextSecondary
 
@@ -55,14 +59,22 @@ fun BatteryDiagButton(vm: BatteryCheckViewModel = hiltViewModel()) {
     val row by vm.entry.collectAsStateWithLifecycle()
     if (row.kind == EntryKind.HIDDEN) return
     Column(Modifier.fillMaxWidth().padding(top = 12.dp)) {
-        DialogButton(
-            text = stringResource(R.string.fork_cells_btn_diag),
-            icon = { Icon(Icons.Outlined.BatteryChargingFull, contentDescription = null, modifier = Modifier.size(20.dp)) },
-            enabled = true,
-            accent = false,
+        // owner 2026-12-19: filled in the scheme's accent, so it stands apart from the author's cells window that a tap
+        // on this same card opens
+        val colors = BydTheme.colors
+        Button(
             onClick = vm::openWindow,
-            modifier = Modifier.fillMaxWidth(),
-        )
+            modifier = Modifier.fillMaxWidth().height(48.dp),
+            shape = RoundedCornerShape(12.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = colors.accentGreen, contentColor = colors.navyDark),
+        ) {
+            Icon(Icons.Outlined.BatteryChargingFull, contentDescription = null, modifier = Modifier.size(20.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(
+                stringResource(R.string.fork_cells_btn_diag), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
+            )
+        }
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center,

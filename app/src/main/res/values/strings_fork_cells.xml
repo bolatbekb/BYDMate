@@ -339,7 +339,7 @@
     <string name="fork_cells_eq_low_title">Ниже всех</string>
     <string name="fork_cells_eq_low_sub">отклонение от середины в этом замере</string>
     <string name="fork_cells_coolant_label">Температура ОЖ</string>
-    <string name="fork_cells_btn_diag">Диагностика ВВБ</string>
+    <string name="fork_cells_btn_diag">Диагностика ВВБ: замеры и история</string>
     <string name="fork_cells_stream_unsupported">Состав батареи не читается: машина сообщает %1$d ячеек и %2$d датчиков, но данные с этим не сходятся. Выводов нет.</string>
     <string name="fork_cells_entry_unsupported">состав батареи не читается</string>
     <string name="fork_cells_stats_note">Снимки — сырые данные: по ним считается, сколько машина стояла, проверяется, успокоились ли ячейки после зарядки, и строится график «Выравнивание»; все они уходят в CSV. Вывод о батарее делается только по замерам.</string>
