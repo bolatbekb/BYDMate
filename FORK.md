@@ -140,11 +140,12 @@ git grep -n "fork" -- app/src/main/kotlin | grep -v "/fork/\|/demo/\|/ui/home/"
 | `data/automation/AutomationEngine.kt` | кеш условий |
 | `data/local/EnergyDataReader.kt` | кеш `isAvailable()` |
 | `domain/calculator/OdometerConsumptionBuffer.kt` | кеш строк окна |
-| `ui/widget/WidgetController.kt` | `throttleLatest`; `WithSantaHat` |
+| `ui/widget/WidgetController.kt` | `throttleLatest`; `WithSantaHat`; `widgetRangeSlots` (запас хода: машина или прогноз) |
+| `ui/widget/FloatingWidgetView.kt` | без тени при неполной непрозрачности |
 | `test/.../OdometerConsumptionBufferTest.kt` | тесты кеша |
 | `hud/HudPushLoop.kt` | `HudCustomIcons.pickIcon` |
 | `hud/HudCheck.kt` | свой значок первым |
-| `ui/settings/SettingsWidgetDisplay.kt` | `HudCustomIconsSwitch()`, `WidgetSantaHatSwitch`; скины |
+| `ui/settings/SettingsWidgetDisplay.kt` | `HudCustomIconsSwitch()`, `WidgetSantaHatSwitch`, `WidgetRangeSourceRow`; скины |
 | `data/loop/SharedAdaptiveLoop.kt` | `screenOn`, `nextInterval()` |
 | `test/.../SettingsViewModelTest.kt` | эталон лога без строк форка |
 | `test/.../ThemeColorGuardTest.kt` | проверяет только файлы автора (`ForkAuthorFiles.kt`) |

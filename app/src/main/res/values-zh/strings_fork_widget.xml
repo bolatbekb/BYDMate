@@ -2,4 +2,8 @@
 <resources>
     <string name="fork_widget_santa_hat">新年帽</string>
     <string name="fork_widget_santa_hat_hint">十二月显示</string>
+    <string name="fork_widget_range_title">小组件续航</string>
+    <string name="fork_widget_range_desc">「BYDMate 预测」与主页显示的续航相同，按「我的车辆」中选择的方案计算。</string>
+    <string name="fork_widget_range_car">车辆</string>
+    <string name="fork_widget_range_bydmate">BYDMate 预测</string>
 </resources>

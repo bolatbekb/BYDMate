@@ -2,4 +2,8 @@
 <resources>
     <string name="fork_widget_santa_hat">New Year hat</string>
     <string name="fork_widget_santa_hat_hint">Shown in December</string>
+    <string name="fork_widget_range_title">Widget range</string>
+    <string name="fork_widget_range_desc">«BYDMate forecast» is the range the home shows, by the variant chosen in «My car».</string>
+    <string name="fork_widget_range_car">Car</string>
+    <string name="fork_widget_range_bydmate">BYDMate forecast</string>
 </resources>

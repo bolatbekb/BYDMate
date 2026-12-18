@@ -351,10 +351,14 @@ object WidgetController {
             setContent {
                 BYDMateOverlayTheme(context = viewCtx, applyFontScale = false) {
                     val hybrid = hybridState.value
+                    // fork: widget range — the car's number or the BYDMate forecast, per the widget setting
+                    val (forkRangeKm, forkFuelKm) = com.bydmate.app.fork.widget.widgetRangeSlots( // fork: widget range
+                        hybrid.kind, hybrid.rangeKm(rangeState.value), hybrid.fuelRangeKm, // fork: widget range
+                    ) // fork: widget range
                     com.bydmate.app.fork.widget.WithSantaHat(alphaState.value) { // fork: new-year hat
                     FloatingWidgetView(
                         soc = socState.value,
-                        rangeKm = hybrid.rangeKm(rangeState.value),
+                        rangeKm = forkRangeKm, // fork: widget range
                         consumption = consumptionState.value,
                         trend = trendState.value,
                         sessionStartedAt = sessionStartedAtState.value,
@@ -367,7 +371,7 @@ object WidgetController {
                         listening = listeningState.value,
                         kind = hybrid.kind,
                         fuelPercent = hybrid.fuelPercent,
-                        fuelRangeKm = hybrid.fuelRangeKm,
+                        fuelRangeKm = forkFuelKm, // fork: widget range
                     )
                     } // fork: new-year hat
                 }

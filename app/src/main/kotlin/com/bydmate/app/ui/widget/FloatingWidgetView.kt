@@ -184,7 +184,9 @@ fun FloatingWidgetView(
             modifier = Modifier
                 .alpha(alpha.coerceIn(0.3f, 1.0f))
                 .size(width = WidgetButtonLayout.PANEL_WIDTH_DP.dp, height = WidgetButtonLayout.PANEL_HEIGHT_DP.dp)
-                .shadow(elevation = 8.dp, shape = RoundedCornerShape(14.dp))
+                // fork: no shadow on a see-through card: inside the alpha layer it is clipped to the card's rectangle
+                // and showed as square dark corners outside the rounded ones (bottom corners most, the shadow falls down)
+                .shadow(elevation = if (alpha >= 1f) 8.dp else 0.dp, shape = RoundedCornerShape(14.dp)) // fork: see above
                 .background(colors.cardSurface, RoundedCornerShape(14.dp))
                 .then(borderModifier)
                 .padding(horizontal = 14.dp, vertical = 8.dp),

@@ -44,8 +44,9 @@ private const val RATE_W = 2.6f
 /**
  * «Мой автомобиль» › «Прогноз запаса хода»: variants A, B and C side by side with the car, each one's divergence
  * from the car's forecast, the history behind them, the car's own 50-km consumption C uses, and the home's choice.
- * [hasFuelCar] false → only the electric column, and only A and C to choose from (B is a fuel method).
- * fork-local.
+ * [hasFuelCar] false (an EV) → only the electric column and one row, «Прогноз BYDMate»: on an EV the variants give
+ * the same number (A and B differ only in fuel, C needs the engine share an EV has not), so there is no choice and the
+ * home uses A (owner, 2026-12-18). fork-local.
  */
 @Composable
 fun RangeForecastBlock(
@@ -59,6 +60,9 @@ fun RangeForecastBlock(
     val variant by vm.variant.collectAsStateWithLifecycle()
     val locale = LocalConfiguration.current.locales[0]
     val fuel = hasFuelCar || table?.liveFuelPercent != null
+    // an EV has nothing to choose: a C kept from before shows the same number as A, so the home goes back to A
+    LaunchedEffect(fuel, variant) { if (!fuel && variant != RangeVariant.A) vm.select(RangeVariant.A) }
+    val rowA = stringResource(if (fuel) R.string.range_forecast_row_a else R.string.range_forecast_row_bydmate)
 
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         SettingInfoRow(
@@ -76,30 +80,31 @@ fun RangeForecastBlock(
         val recent = table?.recent ?: RecentConsumption.NONE
         // C as the home uses it: the car's recent 50-km consumption mixed into A's history
         val modelC = raw?.let { RecentBlend.forHome(it.forVariant(RangeVariant.C), recent, RangeVariant.C) }
-        RangeRow(stringResource(R.string.range_forecast_row_a), c?.a, fuel, rate(kwh, RangeTableText.per100(raw?.lPerKm, locale), fuel))
+        RangeRow(rowA, c?.a, fuel, rate(kwh, RangeTableText.per100(raw?.lPerKm, locale), fuel))
         if (fuel) {
             RangeRow(stringResource(R.string.range_forecast_row_b), c?.b, fuel, rate(kwh, RangeTableText.per100(raw?.lPerKmB, locale), fuel))
+            RangeRow(
+                stringResource(R.string.range_forecast_row_c), c?.c, fuel,
+                rate(RangeTableText.per100(modelC?.kwhPerKm, locale), RangeTableText.per100(modelC?.lPerKm, locale), fuel),
+            )
         }
-        RangeRow(
-            stringResource(R.string.range_forecast_row_c), c?.c, fuel,
-            rate(RangeTableText.per100(modelC?.kwhPerKm, locale), RangeTableText.per100(modelC?.lPerKm, locale), fuel),
-        )
         RangeRow(stringResource(R.string.range_forecast_row_car), c?.car, fuel, "")
         Text(
             stringResource(R.string.range_forecast_divergence), color = TextMuted, fontSize = 12.sp,
             fontWeight = FontWeight.Medium, modifier = Modifier.padding(top = 6.dp),
         )
         // every variant against the car's own forecast (owner: no A-vs-B line)
-        DeltaRow(stringResource(R.string.range_forecast_row_a), c?.aVsCar, fuel)
+        DeltaRow(rowA, c?.aVsCar, fuel)
         if (fuel) {
             DeltaRow(stringResource(R.string.range_forecast_row_b), c?.bVsCar, fuel)
+            DeltaRow(stringResource(R.string.range_forecast_row_c), c?.cVsCar, fuel)
         }
-        DeltaRow(stringResource(R.string.range_forecast_row_c), c?.cVsCar, fuel)
         Text(
             history(raw?.evKmSeen, raw?.iceKmSeen, raw?.iceKmSeenB, fuel),
             color = TextMuted, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(top = 6.dp),
         )
-        Text(recentLine(recent, fuel, locale), color = TextMuted, fontSize = 12.sp, lineHeight = 16.sp)
+        // the car's 50-km consumption is what C mixes in: no C on an EV, no line
+        if (fuel) Text(recentLine(recent, fuel, locale), color = TextMuted, fontSize = 12.sp, lineHeight = 16.sp)
         // the car gave figures, but the driving was mixed: C takes none of them and shows A (owner, 2026-12-11)
         val share = raw?.engineShare50
         val carGave = recent.electricKwh100 != null || recent.fuelL100 != null
@@ -109,14 +114,16 @@ fun RangeForecastBlock(
                 color = TextMuted, fontSize = 12.sp, lineHeight = 16.sp,
             )
         }
-        // B is a fuel method: a car without fuel chooses between A and C only
-        val options = if (fuel) RangeVariant.entries else listOf(RangeVariant.A, RangeVariant.C)
-        SettingChipRow(
-            title = stringResource(R.string.range_forecast_show_on_home),
-            options = options.map { stringResource(variantLabel(it)) },
-            selectedIndex = options.indexOf(variant),
-            onSelect = { vm.select(options[it]) },
-        )
+        // the choice is a PHEV's only (owner, 2026-12-18): on an EV every variant is the same number
+        if (fuel) {
+            val options = RangeVariant.entries
+            SettingChipRow(
+                title = stringResource(R.string.range_forecast_show_on_home),
+                options = options.map { stringResource(variantLabel(it)) },
+                selectedIndex = options.indexOf(variant),
+                onSelect = { vm.select(options[it]) },
+            )
+        }
     }
 }
 
