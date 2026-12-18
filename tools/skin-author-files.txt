@@ -311,6 +311,7 @@ app/src/main/kotlin/com/bydmate/app/domain/calculator/ManualRangeCalculator.kt
 app/src/main/kotlin/com/bydmate/app/domain/calculator/OdometerConsumptionBuffer.kt
 app/src/main/kotlin/com/bydmate/app/domain/calculator/RangeAvgSource.kt
 app/src/main/kotlin/com/bydmate/app/domain/calculator/RangeCalculator.kt
+app/src/main/kotlin/com/bydmate/app/domain/calculator/RangeHistoryMath.kt
 app/src/main/kotlin/com/bydmate/app/domain/calculator/SocInterpolator.kt
 app/src/main/kotlin/com/bydmate/app/domain/calculator/SocInterpolatorPrefsImpl.kt
 app/src/main/kotlin/com/bydmate/app/domain/cost/CostCalculator.kt
@@ -479,6 +480,7 @@ app/src/main/kotlin/com/bydmate/app/ui/automation/RuleOrder.kt
 app/src/main/kotlin/com/bydmate/app/ui/automation/RuleTemplates.kt
 app/src/main/kotlin/com/bydmate/app/ui/automation/RuleText.kt
 app/src/main/kotlin/com/bydmate/app/ui/charges/ChargeEditDialog.kt
+app/src/main/kotlin/com/bydmate/app/ui/charges/ChargeEditResolution.kt
 app/src/main/kotlin/com/bydmate/app/ui/charges/ChargesScreen.kt
 app/src/main/kotlin/com/bydmate/app/ui/charges/ChargesViewModel.kt
 app/src/main/kotlin/com/bydmate/app/ui/components/AdbVerdictDialog.kt
