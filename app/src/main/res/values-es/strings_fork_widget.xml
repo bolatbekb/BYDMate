@@ -2,4 +2,8 @@
 <resources>
     <string name="fork_widget_santa_hat">Gorro de Papá Noel</string>
     <string name="fork_widget_santa_hat_hint">Se muestra en diciembre</string>
+    <string name="fork_widget_range_title">Autonomía en el widget</string>
+    <string name="fork_widget_range_desc">«Previsión BYDMate» es la misma autonomía que la pantalla principal, según la variante elegida en «Mi coche».</string>
+    <string name="fork_widget_range_car">Coche</string>
+    <string name="fork_widget_range_bydmate">Previsión BYDMate</string>
 </resources>

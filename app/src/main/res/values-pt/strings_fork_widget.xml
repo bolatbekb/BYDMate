@@ -2,4 +2,8 @@
 <resources>
     <string name="fork_widget_santa_hat">Gorro de Ano Novo</string>
     <string name="fork_widget_santa_hat_hint">Aparece em dezembro</string>
+    <string name="fork_widget_range_title">Autonomia no widget</string>
+    <string name="fork_widget_range_desc">«Previsão BYDMate» é a mesma autonomia da tela inicial, pela variante escolhida em «Meu carro».</string>
+    <string name="fork_widget_range_car">Carro</string>
+    <string name="fork_widget_range_bydmate">Previsão BYDMate</string>
 </resources>

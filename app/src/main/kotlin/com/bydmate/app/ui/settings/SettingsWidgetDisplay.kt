@@ -240,6 +240,7 @@ internal fun WidgetSection() {
                 enabled = enabled,
             )
             WidgetSantaHatSwitch(enabled) // fork: new-year hat
+            WidgetRangeSourceRow(enabled) // fork: widget range — car or the BYDMate forecast
         }
     }
 

@@ -2,4 +2,8 @@
 <resources>
     <string name="fork_widget_santa_hat">Noworoczna czapka</string>
     <string name="fork_widget_santa_hat_hint">Widoczna w grudniu</string>
+    <string name="fork_widget_range_title">Zasięg w widżecie</string>
+    <string name="fork_widget_range_desc">«Prognoza BYDMate» to ten sam zasięg co na ekranie głównym, według wariantu wybranego w «Mój samochód».</string>
+    <string name="fork_widget_range_car">Samochód</string>
+    <string name="fork_widget_range_bydmate">Prognoza BYDMate</string>
 </resources>

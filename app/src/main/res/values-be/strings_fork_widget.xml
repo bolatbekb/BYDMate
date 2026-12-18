@@ -2,4 +2,8 @@
 <resources>
     <string name="fork_widget_santa_hat">Навагодняя шапачка</string>
     <string name="fork_widget_santa_hat_hint">Паказваецца ў снежні</string>
+    <string name="fork_widget_range_title">Запас ходу ў віджэце</string>
+    <string name="fork_widget_range_desc">«Прагноз BYDMate» — той жа запас, што на галоўнай: па варыянце, выбраным у «Мой аўтамабіль».</string>
+    <string name="fork_widget_range_car">Машына</string>
+    <string name="fork_widget_range_bydmate">Прагноз BYDMate</string>
 </resources>
