@@ -70,8 +70,18 @@ class LedgerStateBuilder @Inject constructor(
             tankCapacityL = repo.tankCapacityL(),
             detectThresholdPp = repo.detectThresholdPp(),
             mismatchThresholdPct = repo.mismatchThresholdPct(),
+            iceLitersPer100 = repo.iceLitersPer100(),
+            icePricePerLiter = repo.icePricePerLiter(),
+            lastRefuelPrice = lastPrice(refuels),
         )
     }
+
+    /** Price per litre of the newest confirmed refuel that has one (stated, or cost ÷ litres). */
+    private fun lastPrice(refuels: List<RefuelEntity>): Double? = refuels.asSequence()
+        .filter { it.status == "confirmed" }
+        .sortedByDescending { it.date }
+        .mapNotNull { r -> r.pricePerLiter ?: r.totalCost?.takeIf { r.liters > 0.0 }?.div(r.liters) }
+        .firstOrNull { it > 0.0 }
 
     /** From the earliest refuel, expense or charge to the current month, newest first. */
     private suspend fun monthRange(refuels: List<RefuelEntity>, expenses: List<ExpenseEntity>): List<YearMonth> {

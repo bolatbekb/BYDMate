@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fork-local: «Расходы» → «Сводка»: плашки, графики, сравнение с бензиновой машиной. -->
+<resources>
+    <string name="ledger_period_month">Mes</string>
+    <string name="ledger_period_year">Año</string>
+    <string name="ledger_period_all">Todo</string>
+    <string name="ledger_tile_total">Total</string>
+    <string name="ledger_tile_prev_month">Mes anterior</string>
+    <string name="ledger_tile_avg_month">Media mensual</string>
+    <string name="ledger_tile_months">meses: %1$d</string>
+    <string name="ledger_tile_per_km">Coste por km</string>
+    <string name="ledger_tile_forecast">Previsión anual</string>
+    <string name="ledger_tile_forecast_hint">según los últimos 3 meses</string>
+    <string name="ledger_tile_saved">Ahorro vs coche de gasolina</string>
+    <string name="ledger_tile_saved_no_km">Sin kilometraje en este periodo.</string>
+    <string name="ledger_tile_saved_no_price">Indique el precio de la gasolina en «Ajustes del registro» o añada un repostaje.</string>
+    <string name="ledger_tile_saved_hint">energía %1$s vs %2$s de gasolina</string>
+    <string name="ledger_saved_show">Ver gráfico ›</string>
+    <string name="ledger_saved_hide">Ocultar gráfico</string>
+    <string name="ledger_cum_title">Acumulado: energía vs coche de gasolina</string>
+    <string name="ledger_cum_ours">Su energía (electricidad + combustible)</string>
+    <string name="ledger_cum_ice">Coche de gasolina</string>
+    <string name="ledger_saved_note">Solo energía: seguro, mantenimiento y lo demás los tiene cualquier coche y no se comparan.</string>
+    <string name="ledger_chart_months">Gastos por mes</string>
+    <string name="ledger_chart_years">Gastos por año</string>
+    <string name="ledger_chart_tap_hint">Toque una barra para ver sus cifras</string>
+    <string name="ledger_chart_per_km">Coste por km, %1$s</string>
+    <string name="ledger_table_title">Tabla</string>
+    <string name="ledger_settings_ice_title">Comparación con un coche de gasolina</string>
+    <string name="ledger_settings_ice_l100">Consumo del coche de gasolina, l/100 km</string>
+    <string name="ledger_settings_ice_l100_desc">El «Ahorro» del resumen se calcula frente a él.</string>
+    <string name="ledger_settings_ice_price">Precio de la gasolina por litro, %1$s</string>
+    <string name="ledger_settings_ice_price_desc">Vacío — precio del último repostaje (%1$s).</string>
+    <string name="ledger_settings_ice_price_desc_none">Vacío — precio del último repostaje.</string>
+    <string name="ledger_cum_last12">en los últimos 12 meses</string>
+</resources>

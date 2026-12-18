@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fork-local: «Расходы» → «Сводка»: плашки, графики, сравнение с бензиновой машиной. -->
+<resources>
+    <string name="ledger_period_month">Miesiąc</string>
+    <string name="ledger_period_year">Rok</string>
+    <string name="ledger_period_all">Cały okres</string>
+    <string name="ledger_tile_total">Razem</string>
+    <string name="ledger_tile_prev_month">Poprzedni miesiąc</string>
+    <string name="ledger_tile_avg_month">Średnio miesięcznie</string>
+    <string name="ledger_tile_months">miesięcy: %1$d</string>
+    <string name="ledger_tile_per_km">Koszt kilometra</string>
+    <string name="ledger_tile_forecast">Prognoza roczna</string>
+    <string name="ledger_tile_forecast_hint">z ostatnich 3 miesięcy</string>
+    <string name="ledger_tile_saved">Oszczędność vs auto benzynowe</string>
+    <string name="ledger_tile_saved_no_km">Brak przebiegu w tym okresie.</string>
+    <string name="ledger_tile_saved_no_price">Podaj cenę benzyny w «Ustawienia ewidencji» lub dodaj tankowanie.</string>
+    <string name="ledger_tile_saved_hint">energia %1$s vs %2$s benzyny</string>
+    <string name="ledger_saved_show">Pokaż wykres ›</string>
+    <string name="ledger_saved_hide">Ukryj wykres</string>
+    <string name="ledger_cum_title">Narastająco: energia vs auto benzynowe</string>
+    <string name="ledger_cum_ours">Twoja energia (prąd + paliwo)</string>
+    <string name="ledger_cum_ice">Auto benzynowe</string>
+    <string name="ledger_saved_note">Tylko energia: ubezpieczenie, serwis i reszta są w każdym aucie i nie wchodzą do porównania.</string>
+    <string name="ledger_chart_months">Wydatki według miesięcy</string>
+    <string name="ledger_chart_years">Wydatki według lat</string>
+    <string name="ledger_chart_tap_hint">Dotknij słupka, aby zobaczyć liczby</string>
+    <string name="ledger_chart_per_km">Koszt kilometra, %1$s</string>
+    <string name="ledger_table_title">Tabela</string>
+    <string name="ledger_settings_ice_title">Porównanie z autem benzynowym</string>
+    <string name="ledger_settings_ice_l100">Spalanie auta benzynowego, l/100 km</string>
+    <string name="ledger_settings_ice_l100_desc">Z nim porównywana jest «Oszczędność» w podsumowaniu.</string>
+    <string name="ledger_settings_ice_price">Cena benzyny za litr, %1$s</string>
+    <string name="ledger_settings_ice_price_desc">Puste — cena ostatniego tankowania (%1$s).</string>
+    <string name="ledger_settings_ice_price_desc_none">Puste — cena ostatniego tankowania.</string>
+    <string name="ledger_cum_last12">z ostatnich 12 miesięcy</string>
+</resources>

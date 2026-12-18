@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fork-local: «Расходы» → «Сводка»: плашки, графики, сравнение с бензиновой машиной. -->
+<resources>
+    <string name="ledger_period_month">Месяц</string>
+    <string name="ledger_period_year">Год</string>
+    <string name="ledger_period_all">Увесь час</string>
+    <string name="ledger_tile_total">Усяго</string>
+    <string name="ledger_tile_prev_month">Мінулы месяц</string>
+    <string name="ledger_tile_avg_month">У сярэднім за месяц</string>
+    <string name="ledger_tile_months">месяцаў: %1$d</string>
+    <string name="ledger_tile_per_km">Кошт кіламетра</string>
+    <string name="ledger_tile_forecast">Прагноз на год</string>
+    <string name="ledger_tile_forecast_hint">па апошніх 3 месяцах</string>
+    <string name="ledger_tile_saved">Зэканомілі супраць бензінавай</string>
+    <string name="ledger_tile_saved_no_km">Няма прабегу за гэты перыяд.</string>
+    <string name="ledger_tile_saved_no_price">Укажыце кошт бензіну ў «Налады ўліку» або дадайце запраўку.</string>
+    <string name="ledger_tile_saved_hint">энергія %1$s супраць %2$s бензіну</string>
+    <string name="ledger_saved_show">Паказаць графік ›</string>
+    <string name="ledger_saved_hide">Схаваць графік</string>
+    <string name="ledger_cum_title">Наростам: энергія супраць бензінавай машыны</string>
+    <string name="ledger_cum_ours">Ваша энергія (электрычнасць + бензін)</string>
+    <string name="ledger_cum_ice">Бензінавая машына</string>
+    <string name="ledger_saved_note">Толькі энергія: страхоўка, ТА і іншае ёсць у любой машыны і ў параўнанне не ўваходзяць.</string>
+    <string name="ledger_chart_months">Выдаткі па месяцах</string>
+    <string name="ledger_chart_years">Выдаткі па гадах</string>
+    <string name="ledger_chart_tap_hint">Націсніце на слупок — лічбы за месяц</string>
+    <string name="ledger_chart_per_km">Кошт кіламетра, %1$s</string>
+    <string name="ledger_table_title">Табліца</string>
+    <string name="ledger_settings_ice_title">Параўнанне з бензінавай машынай</string>
+    <string name="ledger_settings_ice_l100">Расход бензінавай машыны, л/100 км</string>
+    <string name="ledger_settings_ice_l100_desc">З ёй параўноўваецца «Зэканомілі» ў зводцы.</string>
+    <string name="ledger_settings_ice_price">Кошт бензіну за літр, %1$s</string>
+    <string name="ledger_settings_ice_price_desc">Пуста — кошт апошняй запраўкі (%1$s).</string>
+    <string name="ledger_settings_ice_price_desc_none">Пуста — кошт апошняй запраўкі.</string>
+    <string name="ledger_cum_last12">за апошнія 12 месяцаў</string>
+</resources>

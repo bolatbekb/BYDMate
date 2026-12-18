@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fork-local: «Расходы» → «Сводка»: плашки, графики, сравнение с бензиновой машиной. -->
+<resources>
+    <string name="ledger_period_month">Month</string>
+    <string name="ledger_period_year">Year</string>
+    <string name="ledger_period_all">All time</string>
+    <string name="ledger_tile_total">Total</string>
+    <string name="ledger_tile_prev_month">Last month</string>
+    <string name="ledger_tile_avg_month">Monthly average</string>
+    <string name="ledger_tile_months">months: %1$d</string>
+    <string name="ledger_tile_per_km">Cost per km</string>
+    <string name="ledger_tile_forecast">Yearly forecast</string>
+    <string name="ledger_tile_forecast_hint">from the last 3 months</string>
+    <string name="ledger_tile_saved">Saved vs a petrol car</string>
+    <string name="ledger_tile_saved_no_km">No distance in this period.</string>
+    <string name="ledger_tile_saved_no_price">Set the petrol price in «Ledger settings» or add a refuel.</string>
+    <string name="ledger_tile_saved_hint">energy %1$s vs %2$s of petrol</string>
+    <string name="ledger_saved_show">Show chart ›</string>
+    <string name="ledger_saved_hide">Hide chart</string>
+    <string name="ledger_cum_title">Running total: energy vs a petrol car</string>
+    <string name="ledger_cum_ours">Your energy (electricity + fuel)</string>
+    <string name="ledger_cum_ice">Petrol car</string>
+    <string name="ledger_saved_note">Energy only: insurance, service and the rest come with any car and are not compared.</string>
+    <string name="ledger_chart_months">Costs by month</string>
+    <string name="ledger_chart_years">Costs by year</string>
+    <string name="ledger_chart_tap_hint">Tap a bar to see its figures</string>
+    <string name="ledger_chart_per_km">Cost per km, %1$s</string>
+    <string name="ledger_table_title">Table</string>
+    <string name="ledger_settings_ice_title">Comparison with a petrol car</string>
+    <string name="ledger_settings_ice_l100">Petrol car consumption, l/100 km</string>
+    <string name="ledger_settings_ice_l100_desc">«Saved» in the summary compares against it.</string>
+    <string name="ledger_settings_ice_price">Petrol price per litre, %1$s</string>
+    <string name="ledger_settings_ice_price_desc">Empty — the last refuel\'s price (%1$s).</string>
+    <string name="ledger_settings_ice_price_desc_none">Empty — the last refuel\'s price.</string>
+    <string name="ledger_cum_last12">over the last 12 months</string>
+</resources>

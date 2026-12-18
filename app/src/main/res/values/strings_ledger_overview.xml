@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fork-local: «Расходы» → «Сводка»: плашки, графики, сравнение с бензиновой машиной. -->
+<resources>
+    <string name="ledger_period_month">Месяц</string>
+    <string name="ledger_period_year">Год</string>
+    <string name="ledger_period_all">Всё время</string>
+    <string name="ledger_tile_total">Всего</string>
+    <string name="ledger_tile_prev_month">Прошлый месяц</string>
+    <string name="ledger_tile_avg_month">В среднем в месяц</string>
+    <string name="ledger_tile_months">месяцев: %1$d</string>
+    <string name="ledger_tile_per_km">Стоимость километра</string>
+    <string name="ledger_tile_forecast">Прогноз на год</string>
+    <string name="ledger_tile_forecast_hint">по последним 3 месяцам</string>
+    <string name="ledger_tile_saved">Сэкономили против бензиновой</string>
+    <string name="ledger_tile_saved_no_km">Нет пробега за этот период.</string>
+    <string name="ledger_tile_saved_no_price">Укажите цену бензина в «Настройки учёта» или добавьте заправку.</string>
+    <string name="ledger_tile_saved_hint">энергия %1$s против %2$s бензина</string>
+    <string name="ledger_saved_show">Показать график ›</string>
+    <string name="ledger_saved_hide">Скрыть график</string>
+    <string name="ledger_cum_title">Нарастающим итогом: энергия против бензиновой машины</string>
+    <string name="ledger_cum_ours">Ваша энергия (электричество + бензин)</string>
+    <string name="ledger_cum_ice">Бензиновая машина</string>
+    <string name="ledger_saved_note">Только энергия: страховка, ТО и прочее есть у любой машины и в сравнение не входят.</string>
+    <string name="ledger_chart_months">Расходы по месяцам</string>
+    <string name="ledger_chart_years">Расходы по годам</string>
+    <string name="ledger_chart_tap_hint">Нажмите на столбец — цифры за месяц</string>
+    <string name="ledger_chart_per_km">Стоимость километра, %1$s</string>
+    <string name="ledger_table_title">Таблица</string>
+    <string name="ledger_settings_ice_title">Сравнение с бензиновой машиной</string>
+    <string name="ledger_settings_ice_l100">Расход бензиновой машины, л/100 км</string>
+    <string name="ledger_settings_ice_l100_desc">С ней сравнивается «Сэкономили» в сводке.</string>
+    <string name="ledger_settings_ice_price">Цена бензина за литр, %1$s</string>
+    <string name="ledger_settings_ice_price_desc">Пусто — цена последней заправки (%1$s).</string>
+    <string name="ledger_settings_ice_price_desc_none">Пусто — цена последней заправки.</string>
+    <string name="ledger_cum_last12">за последние 12 месяцев</string>
+</resources>
