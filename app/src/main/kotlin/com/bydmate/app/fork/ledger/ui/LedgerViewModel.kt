@@ -10,6 +10,7 @@ import com.bydmate.app.fork.ledger.data.ExpenseEntity
 import com.bydmate.app.fork.ledger.data.LedgerRepository
 import com.bydmate.app.fork.ledger.data.RefuelEntity
 import com.bydmate.app.fork.ledger.data.unlessDbFails
+import com.bydmate.app.fork.ledger.domain.IceBaseline
 import com.bydmate.app.fork.ledger.domain.LedgerParking
 import com.bydmate.app.fork.ledger.domain.LedgerPrefill
 import com.bydmate.app.fork.ledger.domain.MonthRow
@@ -54,9 +55,18 @@ data class LedgerUiState(
     val tankCapacityL: Double? = null,
     val detectThresholdPp: Int = LedgerRepository.DEFAULT_DETECT_THRESHOLD_PP,
     val mismatchThresholdPct: Double = LedgerRepository.DEFAULT_MISMATCH_THRESHOLD_PCT,
-)
+    /** The summary's petrol car: consumption, the price set by the user (null = last refuel's) and that last price. */
+    val iceLitersPer100: Double = LedgerRepository.DEFAULT_ICE_L_PER_100,
+    val icePricePerLiter: Double? = null,
+    val lastRefuelPrice: Double? = null,
+) {
+    /** The petrol car to compare against; null while no price is known. */
+    val iceBaseline: IceBaseline?
+        get() = (icePricePerLiter ?: lastRefuelPrice)?.let { IceBaseline(iceLitersPer100, it) }
+}
 
 /** Settings › Expenses. Every write is ignored while the car is moving. */
+@Suppress("TooManyFunctions") // one write per user action on the screen
 @HiltViewModel
 class LedgerViewModel @Inject constructor(
     private val repo: LedgerRepository,
@@ -136,6 +146,13 @@ class LedgerViewModel @Inject constructor(
     fun setThresholds(detectPp: Int, mismatchPct: Double): Job = write {
         if (detectPp > 0) repo.setDetectThresholdPp(detectPp)
         if (mismatchPct > 0.0) repo.setMismatchThresholdPct(mismatchPct)
+        settingsVersion.update { it + 1 }
+    }
+
+    /** The summary's petrol car; [pricePerLiter] null = take the last refuel's price. */
+    fun setIceBaseline(litersPer100: Double?, pricePerLiter: Double?): Job = write {
+        litersPer100?.takeIf { it > 0.0 }?.let { repo.setIceLitersPer100(it) }
+        repo.setIcePricePerLiter(pricePerLiter?.takeIf { it > 0.0 })
         settingsVersion.update { it + 1 }
     }
 

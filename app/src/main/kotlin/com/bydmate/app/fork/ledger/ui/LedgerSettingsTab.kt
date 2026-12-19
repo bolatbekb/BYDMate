@@ -56,6 +56,24 @@ internal fun LedgerSettingsTab(state: LedgerUiState, vm: LedgerViewModel) {
         parked = state.parked,
     ) { v -> v?.let { vm.setThresholds(state.detectThresholdPp, it) } }
 
+    SettingSubhead(stringResource(R.string.ledger_settings_ice_title))
+    NumberSetting(
+        title = stringResource(R.string.ledger_settings_ice_l100),
+        description = stringResource(R.string.ledger_settings_ice_l100_desc),
+        current = LedgerEditorState.plain(state.iceLitersPer100),
+        parked = state.parked,
+    ) { v -> v?.let { vm.setIceBaseline(it, state.icePricePerLiter) } }
+    SettingDivider()
+    NumberSetting(
+        title = stringResource(R.string.ledger_settings_ice_price, state.currencySymbol),
+        description = state.lastRefuelPrice?.let {
+            stringResource(R.string.ledger_settings_ice_price_desc, LedgerEditorState.plain(it))
+        } ?: stringResource(R.string.ledger_settings_ice_price_desc_none),
+        current = state.icePricePerLiter?.let(LedgerEditorState::plain).orEmpty(),
+        parked = state.parked,
+        allowEmpty = true,
+    ) { vm.setIceBaseline(state.iceLitersPer100, it) }
+
     SettingSubhead(stringResource(R.string.ledger_settings_categories))
     var renaming by remember { mutableStateOf<ExpenseCategoryEntity?>(null) }
     state.categories.forEach { c ->

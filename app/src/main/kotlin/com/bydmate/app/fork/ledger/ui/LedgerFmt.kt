@@ -14,11 +14,16 @@ import java.time.format.TextStyle
 import java.util.Locale
 
 /** Number and date formatting for the ledger screens, in the app language. */
+@Suppress("TooManyFunctions") // one formatter per kind of value
 internal class LedgerFmt(private val locale: Locale) {
     private val date = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale)
     private val time = DateTimeFormatter.ofPattern("HH:mm", locale)
 
     fun money(v: Double): String = String.format(locale, "%,.2f", v)
+    /** Whole currency units with grouping: tiles and chart axes. */
+    fun whole(v: Double): String = String.format(locale, "%,.0f", v)
+    fun shortMonth(m: YearMonth): String =
+        m.month.getDisplayName(TextStyle.SHORT_STANDALONE, locale).trimEnd('.').replaceFirstChar { it.titlecase(locale) }
     fun two(v: Double): String = String.format(locale, "%.2f", v)
     fun one(v: Double): String = String.format(locale, "%.1f", v)
     fun km(v: Double): String = String.format(locale, "%,.0f", v)

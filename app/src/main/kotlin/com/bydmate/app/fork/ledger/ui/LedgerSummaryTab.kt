@@ -21,6 +21,7 @@ import com.bydmate.app.R
 import com.bydmate.app.fork.ledger.domain.MonthTotals
 import com.bydmate.app.ui.settings.SettingDivider
 import com.bydmate.app.ui.settings.SettingHint
+import com.bydmate.app.ui.settings.SettingSubhead
 import com.bydmate.app.ui.theme.TextMuted
 import com.bydmate.app.ui.theme.TextPrimary
 import com.bydmate.app.ui.theme.TextSecondary
@@ -34,6 +35,8 @@ internal fun SummaryTab(state: LedgerUiState, fmt: LedgerFmt) {
         SettingHint(stringResource(R.string.ledger_summary_empty))
         return
     }
+    LedgerOverviewSection(state, fmt)
+    SettingSubhead(stringResource(R.string.ledger_table_title))
     SettingHint(stringResource(R.string.ledger_amounts_in, state.currencySymbol))
     TableRow(header = true) {
         Cell(stringResource(R.string.ledger_col_month), 1.6f, start = true)

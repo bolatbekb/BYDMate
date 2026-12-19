@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fork-local: «Расходы» → «Сводка»: плашки, графики, сравнение с бензиновой машиной. -->
+<resources>
+    <string name="ledger_period_month">Mês</string>
+    <string name="ledger_period_year">Ano</string>
+    <string name="ledger_period_all">Todo o período</string>
+    <string name="ledger_tile_total">Total</string>
+    <string name="ledger_tile_prev_month">Mês passado</string>
+    <string name="ledger_tile_avg_month">Média mensal</string>
+    <string name="ledger_tile_months">meses: %1$d</string>
+    <string name="ledger_tile_per_km">Custo por km</string>
+    <string name="ledger_tile_forecast">Previsão anual</string>
+    <string name="ledger_tile_forecast_hint">pelos últimos 3 meses</string>
+    <string name="ledger_tile_saved">Economia vs carro a gasolina</string>
+    <string name="ledger_tile_saved_no_km">Sem quilometragem neste período.</string>
+    <string name="ledger_tile_saved_no_price">Informe o preço da gasolina em «Config. do registro» ou adicione um abastecimento.</string>
+    <string name="ledger_tile_saved_hint">energia %1$s vs %2$s de gasolina</string>
+    <string name="ledger_saved_show">Mostrar gráfico ›</string>
+    <string name="ledger_saved_hide">Ocultar gráfico</string>
+    <string name="ledger_cum_title">Acumulado: energia vs carro a gasolina</string>
+    <string name="ledger_cum_ours">Sua energia (eletricidade + combustível)</string>
+    <string name="ledger_cum_ice">Carro a gasolina</string>
+    <string name="ledger_saved_note">Só energia: seguro, revisão e o resto existem em qualquer carro e não entram na comparação.</string>
+    <string name="ledger_chart_months">Gastos por mês</string>
+    <string name="ledger_chart_years">Gastos por ano</string>
+    <string name="ledger_chart_tap_hint">Toque numa barra para ver os valores</string>
+    <string name="ledger_chart_per_km">Custo por km, %1$s</string>
+    <string name="ledger_table_title">Tabela</string>
+    <string name="ledger_settings_ice_title">Comparação com carro a gasolina</string>
+    <string name="ledger_settings_ice_l100">Consumo do carro a gasolina, l/100 km</string>
+    <string name="ledger_settings_ice_l100_desc">A «Economia» do resumo é calculada contra ele.</string>
+    <string name="ledger_settings_ice_price">Preço da gasolina por litro, %1$s</string>
+    <string name="ledger_settings_ice_price_desc">Vazio — preço do último abastecimento (%1$s).</string>
+    <string name="ledger_settings_ice_price_desc_none">Vazio — preço do último abastecimento.</string>
+    <string name="ledger_cum_last12">nos últimos 12 meses</string>
+</resources>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fork-local: «Расходы» → «Сводка»: плашки, графики, сравнение с бензиновой машиной. -->
+<resources>
+    <string name="ledger_period_month">月</string>
+    <string name="ledger_period_year">年</string>
+    <string name="ledger_period_all">全部</string>
+    <string name="ledger_tile_total">合计</string>
+    <string name="ledger_tile_prev_month">上月</string>
+    <string name="ledger_tile_avg_month">月均</string>
+    <string name="ledger_tile_months">月数：%1$d</string>
+    <string name="ledger_tile_per_km">每公里成本</string>
+    <string name="ledger_tile_forecast">全年预测</string>
+    <string name="ledger_tile_forecast_hint">按最近 3 个月</string>
+    <string name="ledger_tile_saved">比燃油车节省</string>
+    <string name="ledger_tile_saved_no_km">此期间无里程。</string>
+    <string name="ledger_tile_saved_no_price">请在“账本设置”中填写油价或添加加油记录。</string>
+    <string name="ledger_tile_saved_hint">能源 %1$s，对比汽油 %2$s</string>
+    <string name="ledger_saved_show">显示图表 ›</string>
+    <string name="ledger_saved_hide">隐藏图表</string>
+    <string name="ledger_cum_title">累计：能源对比燃油车</string>
+    <string name="ledger_cum_ours">您的能源（电 + 油）</string>
+    <string name="ledger_cum_ice">燃油车</string>
+    <string name="ledger_saved_note">仅比较能源：保险、保养等任何车都有，不计入比较。</string>
+    <string name="ledger_chart_months">按月支出</string>
+    <string name="ledger_chart_years">按年支出</string>
+    <string name="ledger_chart_tap_hint">点击柱形查看当月数据</string>
+    <string name="ledger_chart_per_km">每公里成本，%1$s</string>
+    <string name="ledger_table_title">表格</string>
+    <string name="ledger_settings_ice_title">与燃油车对比</string>
+    <string name="ledger_settings_ice_l100">燃油车油耗，升/100 公里</string>
+    <string name="ledger_settings_ice_l100_desc">摘要中的“节省”以此为准。</string>
+    <string name="ledger_settings_ice_price">每升油价，%1$s</string>
+    <string name="ledger_settings_ice_price_desc">留空 — 使用最近一次加油的价格（%1$s）。</string>
+    <string name="ledger_settings_ice_price_desc_none">留空 — 使用最近一次加油的价格。</string>
+    <string name="ledger_cum_last12">最近 12 个月</string>
+</resources>
