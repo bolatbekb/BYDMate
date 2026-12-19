@@ -73,6 +73,8 @@ class CellTapDaemonTest {
 
     @Test fun `watchdog unregisters after two minutes without app contact`() {
         now = 0; CellTapDaemon.listen(true)
+        // A frame settles the listener kind, so the 10 s fallback stays out of this test.
+        device.fire(GB_STREAM_FID, hex(FRAME))
         now = 119_999; CellTapDaemon.tick()
         assertEquals(0, device.unregisterCalls)
 
@@ -84,6 +86,7 @@ class CellTapDaemonTest {
 
     @Test fun `snapshot counts as contact`() {
         now = 0; CellTapDaemon.listen(true)
+        device.fire(GB_STREAM_FID, hex(FRAME))
         now = 100_000; CellTapDaemon.snapshot()
         now = 200_000; CellTapDaemon.tick()
         assertEquals(0, device.unregisterCalls)
@@ -175,5 +178,8 @@ class CellTapDaemonTest {
 
     private companion object {
         const val LOCK_PROBE_MS = 1000L
+
+        /** A cell page (0x43D, sub 0, channel 2). */
+        const val FRAME = "0000043D000200045D6D37CE0CCE0CCE0C46"
     }
 }

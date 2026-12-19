@@ -12,6 +12,7 @@ import com.bydmate.app.fork.cells.data.CellsSettings
 import com.bydmate.app.fork.cells.data.StreamState
 import com.bydmate.app.fork.cells.data.StreamStatus
 import com.bydmate.app.fork.cells.stream.CellReading
+import com.bydmate.app.fork.cells.stream.CellStreamSnapshot
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
@@ -79,6 +80,9 @@ class CellCollector(
      * listen; 0 = none. With NO_STREAM it tells «the stream stopped» (> 0) from «it never came» (0).
      */
     val lastFrameMs: StateFlow<Long> = link.lastFrameMs
+
+    /** The helper's last answered snapshot (listener kind, frame counts): the diagnostic dump reads it. */
+    val lastSnapshot: CellStreamSnapshot? get() = link.lastSnapshot
 
     /** Idempotent. Collects the live samples with the settings, and the window flag. */
     fun start() {

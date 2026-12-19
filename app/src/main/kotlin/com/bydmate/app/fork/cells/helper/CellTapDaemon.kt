@@ -19,6 +19,7 @@ import com.bydmate.app.helper.push.confirmRegistration
 import com.bydmate.app.helper.push.deviceInstance
 import com.bydmate.app.helper.push.findListenerMethod
 import java.lang.reflect.Method
+import java.util.concurrent.atomic.AtomicLong
 
 private const val TAG = "CellTap"
 
@@ -30,13 +31,22 @@ private const val TAG = "CellTap"
  * The app keeps the listener alive: every LISTEN and SNAPSHOT is a contact, and the watchdog takes
  * the listener off once no contact came for [CONTACT_TIMEOUT_MS] (app gone, collection switched off).
  *
+ * Two kinds of listener (DiLink 3/4 fallback): the [CellGbListener] subclass first, as always; when
+ * it gets no frame for [FALLBACK_AFTER_MS], the [cellProxyListener] Proxy instead, and back again
+ * while neither gets one. The first frame settles the kind for the daemon's life; a Proxy the
+ * firmware refuses is not tried again. Never two listeners at once: the old one goes off first.
+ *
  * Locking rule, as FidPushRegistry: [lock] guards our own fields and nothing else; no vendor call
  * runs while it is held. The firmware dispatches events under its listener-map monitor, so a vendor
  * call under [lock] would be a lock-order inversion with a frame arriving at the same moment.
  */
+@Suppress("TooManyFunctions") // the listener-kind fallback splits into lock-free vendor steps, as CellStreamTap
 internal object CellTapDaemon {
     const val CONTACT_TIMEOUT_MS = 120_000L
     const val TICK_MS = 5_000L
+
+    /** No frame on a listener this long (stream fid registered): try the other kind. */
+    const val FALLBACK_AFTER_MS = 10_000L
 
     /** Internal rather than private so the tests can assert it is free during a vendor call. */
     internal val lock = Any()
@@ -44,10 +54,18 @@ internal object CellTapDaemon {
     /** Test seams: the daemon always uses the real vendor device, the real listener and the real clock. */
     @Volatile internal var deviceFactory: (String) -> Any = ::deviceInstance
     @Volatile internal var listenerFactory: ((Int, ByteArray?) -> Unit) -> Any = ::CellGbListener
+    @Volatile internal var proxyFactory: ((Int, ByteArray?) -> Unit) -> Any = ::cellProxyListener
     @Volatile internal var clock: () -> Long = SystemClock::elapsedRealtime
     @Volatile internal var autoTick: Boolean = true
 
     private val assembler = CellStreamAssembler { clock() }
+
+    /** Stream buffers that reached a listener since the last registration, whatever their CAN id. */
+    private val buffers = AtomicLong()
+    private val sink: (Int, ByteArray?) -> Unit = { fid, bytes ->
+        if (fid == GB_STREAM_FID && bytes != null) buffers.incrementAndGet()
+        assembler.onBuffer(fid, bytes)
+    }
 
     // All guarded by [lock].
     private var tap: GbTap? = null
@@ -56,6 +74,13 @@ internal object CellTapDaemon {
     private var listeningSinceMs = 0L
     private var lastContactMs = 0L
     private var registering = false
+    private var kind = ListenerKind.SUBCLASS
+    /** A frame came on [kind]: it stays for the daemon's life. */
+    private var kindLocked = false
+    /** The firmware refused the Proxy once: subclass only from then on. */
+    private var proxyRefused = false
+    /** When the current listener was adopted (elapsed); the fallback counts from here. */
+    private var kindSinceMs = 0L
 
     /** Bumped by every take-down, so a registration that finishes after one is undone, not adopted. */
     private var generation = 0
@@ -103,23 +128,99 @@ internal object CellTapDaemon {
 
     /** The assembler's state with the listening flags; a contact too. */
     fun snapshot(): CellStreamSnapshot {
-        val (on, code, since) = synchronized(lock) {
+        val (state, bits) = synchronized(lock) {
             lastContactMs = clock()
-            Triple(tap != null, regCode, listeningSinceMs)
+            Triple(tap != null, regCode, listeningSinceMs) to listenerBitsLocked()
         }
-        return assembler.snapshot(on, code, since)
+        val (on, code, since) = state
+        return assembler.snapshot(on, code, since).copy(listener = bits, buffers = buffers.get())
     }
 
-    /** Watchdog step: no app contact for over [CONTACT_TIMEOUT_MS] takes the listener off. Never throws. */
+    private fun listenerBitsLocked(): Int =
+        (if (kind == ListenerKind.PROXY) CellTx.LISTENER_PROXY else 0) or
+            (if (proxyRefused) CellTx.LISTENER_PROXY_REFUSED else 0) or
+            (if (kindLocked) CellTx.LISTENER_LOCKED else 0)
+
+    /**
+     * Watchdog step: no app contact for over [CONTACT_TIMEOUT_MS] takes the listener off; otherwise
+     * the listener-kind fallback gets its turn. Never throws.
+     */
     internal fun tick() {
         runCatching {
             val expired = synchronized(lock) {
-                if (tap == null || clock() - lastContactMs <= CONTACT_TIMEOUT_MS) return@runCatching
-                takeDownLocked()
+                if (tap == null || clock() - lastContactMs <= CONTACT_TIMEOUT_MS) null else takeDownLocked()
             }
-            Log.i(TAG, "no app contact for ${CONTACT_TIMEOUT_MS / 1000} s -> unregister")
-            expired?.close()
+            if (expired != null) {
+                Log.i(TAG, "no app contact for ${CONTACT_TIMEOUT_MS / 1000} s -> unregister")
+                expired.close()
+                return@runCatching
+            }
+            fallbackStep()
         }
+    }
+
+    /**
+     * The first frame settles the listener kind; no frame for [FALLBACK_AFTER_MS] swaps it (subclass
+     * <-> Proxy, Proxy only while not refused). The old listener goes off before the new one comes:
+     * never two. Vendor calls with [lock] free; a take-down meanwhile undoes the new listener.
+     */
+    internal fun fallbackStep() {
+        val plan = synchronized(lock) {
+            if (tap == null || registering || kindLocked) return
+            if (assembler.frameCount() > 0) {
+                kindLocked = true
+                Log.i(TAG, "frames on the ${kind.name.lowercase()} listener -> kept")
+                return
+            }
+            if (clock() - kindSinceMs < FALLBACK_AFTER_MS) return
+            val next = when {
+                kind == ListenerKind.PROXY -> ListenerKind.SUBCLASS
+                proxyRefused -> return
+                else -> ListenerKind.PROXY
+            }
+            registering = true
+            val old = takeDownLocked()
+            SwapPlan(old, next, generation)
+        }
+        Log.i(TAG, "no frame for ${FALLBACK_AFTER_MS / 1000} s -> ${plan.next.name.lowercase()} listener")
+        plan.old?.close()
+        val (used, opened) = openKind(plan.next)
+        val orphan = adopt(plan.generation, used, opened)
+        orphan?.close()
+    }
+
+    private class SwapPlan(val old: GbTap?, val next: ListenerKind, val generation: Int)
+
+    /**
+     * Registers a listener of kind [k]. A refused Proxy (nothing registered) is remembered and the
+     * subclass registered in its place. Vendor calls only: never with [lock] held.
+     */
+    private fun openKind(k: ListenerKind): Pair<ListenerKind, GbTap.Opened> {
+        val opened = GbTap.open(deviceFactory, factoryFor(k), sink)
+        if (k != ListenerKind.PROXY || opened.tap != null) return k to opened
+        Log.i(TAG, "proxy listener refused: ${opened.reply.registration} ${opened.reply.detail}")
+        synchronized(lock) { proxyRefused = true }
+        return ListenerKind.SUBCLASS to GbTap.open(deviceFactory, factoryFor(ListenerKind.SUBCLASS), sink)
+    }
+
+    private fun factoryFor(k: ListenerKind) = when (k) {
+        ListenerKind.SUBCLASS -> listenerFactory
+        ListenerKind.PROXY -> proxyFactory
+    }
+
+    /** Takes [opened] as the live listener, unless a take-down came meanwhile: then hands it back to undo. */
+    private fun adopt(gen: Int, used: ListenerKind, opened: GbTap.Opened): GbTap? = synchronized(lock) {
+        registering = false
+        if (gen != generation) return@synchronized opened.tap
+        tap = opened.tap
+        regCode = opened.reply.registration
+        detail = opened.reply.detail
+        kind = used
+        val now = clock()
+        listeningSinceMs = if (opened.tap != null) now else 0L
+        kindSinceMs = now
+        if (opened.tap != null) startWatchdogLocked()
+        null
     }
 
     internal fun resetForTest() {
@@ -132,8 +233,16 @@ internal object CellTapDaemon {
         }
         taken?.close()
         assembler.reset()
+        buffers.set(0)
+        synchronized(lock) {
+            kind = ListenerKind.SUBCLASS
+            kindLocked = false
+            proxyRefused = false
+            kindSinceMs = 0L
+        }
         deviceFactory = ::deviceInstance
         listenerFactory = ::CellGbListener
+        proxyFactory = ::cellProxyListener
         clock = SystemClock::elapsedRealtime
         autoTick = true
     }
@@ -150,20 +259,12 @@ internal object CellTapDaemon {
             registering = true
             // Before the listener exists, so no frame of the new registration is lost.
             assembler.reset()
-            generation
+            buffers.set(0)
+            generation to kind
         }
-        val opened = GbTap.open(deviceFactory, listenerFactory) { fid, bytes -> assembler.onBuffer(fid, bytes) }
-        val orphan = synchronized(lock) {
-            registering = false
-            if (gen != generation) return@synchronized opened.tap
-            tap = opened.tap
-            regCode = opened.reply.registration
-            detail = opened.reply.detail
-            listeningSinceMs = if (opened.tap != null) clock() else 0L
-            if (opened.tap != null) startWatchdogLocked()
-            null
-        }
-        Log.i(TAG, "listen dev=$GB_DEVICE -> ${opened.reply.registration} ${opened.reply.detail}")
+        val (used, opened) = openKind(gen.second)
+        val orphan = adopt(gen.first, used, opened)
+        Log.i(TAG, "listen dev=$GB_DEVICE ${used.name.lowercase()} -> ${opened.reply.registration} ${opened.reply.detail}")
         if (orphan == null) return opened.reply
         // Taken down while we were registering: undo instead of leaving a listener nobody owns.
         orphan.close()
@@ -208,6 +309,9 @@ internal object CellTapDaemon {
         }
     }
 }
+
+/** The two listeners of the GB stream: the firmware base-class subclass, and the fallback Proxy. */
+internal enum class ListenerKind { SUBCLASS, PROXY }
 
 /** One live listener on the GB device. Built and undone with no lock of ours held. */
 private class GbTap(private val device: Any, private val listener: Any, private val unregister: Method) {

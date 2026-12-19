@@ -93,6 +93,10 @@ class CellStreamAssembler(private val clock: () -> Long) {
             hottest = hottest, hottestC = hottestC, coldest = coldest, coldestC = coldestC,
         )
 
+    /** Accepted BMS frames since the last [reset]: the daemon's cheap "does this listener get anything". */
+    @Synchronized
+    fun frameCount(): Long = frames
+
     @Synchronized
     fun reset() {
         cellMv.fill(NO_VALUE); cellPageMs.fill(0L)

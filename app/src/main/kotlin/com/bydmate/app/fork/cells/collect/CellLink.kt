@@ -6,6 +6,7 @@ import com.bydmate.app.fork.cells.data.StreamHealth
 import com.bydmate.app.fork.cells.data.StreamState
 import com.bydmate.app.fork.cells.data.StreamStatus
 import com.bydmate.app.fork.cells.stream.CellReading
+import com.bydmate.app.fork.cells.stream.CellStreamSnapshot
 import com.bydmate.app.fork.cells.stream.readingOf
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -28,6 +29,10 @@ internal class CellLink(private val source: CellSource) {
 
     /** Helper clock (elapsedRealtime) of the newest frame seen since we began to listen; 0 = none yet. */
     val lastFrameMs: StateFlow<Long> = frameMs.asStateFlow()
+
+    /** The helper's last answered snapshot, for the diagnostic dump only; null = none yet. */
+    @Volatile var lastSnapshot: CellStreamSnapshot? = null
+        private set
 
     /** We asked the helper to listen and did not let go since. */
     var listening = false
@@ -54,6 +59,7 @@ internal class CellLink(private val source: CellSource) {
         lastRequestMs = nowMs
         val r = source.snapshot()
         val snap = (r as? SourceReply.Ok)?.value
+        if (snap != null) lastSnapshot = snap
         val reading = snap?.let { readingOf(it, windowStartMs, packV) }
         status.value = health.onSnapshot(r, reading)
         if (snap == null || reading == null) return null

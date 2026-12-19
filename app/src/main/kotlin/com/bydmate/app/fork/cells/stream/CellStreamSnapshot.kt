@@ -19,6 +19,10 @@ data class CellStreamSnapshot(
     val hottestC: Int,
     val coldest: Int,
     val coldestC: Int,
+    /** Bits of CellTx.LISTENER_*: which listener the daemon uses; LISTENER_UNKNOWN from an older daemon. */
+    val listener: Int = CellTx.LISTENER_UNKNOWN,
+    /** Stream buffers that reached the listener (any CAN id); -1 from an older daemon. */
+    val buffers: Long = -1L,
 )
 
 sealed interface CellReading {
