@@ -1,6 +1,6 @@
 # Форк BYDMate
 
-Это форк [AndyShaman/BYDMate](https://github.com/AndyShaman/BYDMate): `bolatbekb/BYDMate`. Форк самостоятельный: добавляет свои функции и регулярно забирает изменения автора. Цель — головные устройства BYD DiLink машин Leopard и Denza: SoC Qualcomm SM7325 (Snapdragon 778G), Android 12 (API 31); под эту платформу оцениваются скорость, память и анимации. Основа — релиз автора 5.0.1 (`adfb6e72`); версия форка — `versionName` в `app/build.gradle.kts`. Как пользоваться приложением — [README.md](README.md); здесь — чем форк отличается от оригинала и как его поддерживать.
+Это форк [AndyShaman/BYDMate](https://github.com/AndyShaman/BYDMate): `bolatbekb/BYDMate`. Форк самостоятельный: добавляет свои функции и регулярно забирает изменения автора. Цель — головные устройства BYD DiLink машин Leopard и Denza: SoC Qualcomm SM7325 (Snapdragon 778G), Android 12 (API 31); под эту платформу оцениваются скорость, память и анимации. Основа — релиз автора 5.1.1 (`80539ffb`); версия форка — `versionName` в `app/build.gradle.kts`. Как пользоваться приложением — [README.md](README.md); здесь — чем форк отличается от оригинала и как его поддерживать.
 
 Пути `.kt` даны от `app/src/main/kotlin/com/bydmate/app/`, `bricks-core/<Файл>.kt` — от `bricks-core/src/main/kotlin/com/bydmate/bricks/`.
 
@@ -172,7 +172,8 @@ git grep -n "fork" -- app/src/main/kotlin | grep -v "/fork/\|/demo/\|/ui/home/"
 | `helper/HelperBinderProtocol.kt` | `TX_NAVTILE_SET_SURFACE`, `TX_NAVTILE_TOUCH` |
 | `data/vehicle/HelperClient.kt` | `navTileSetSurface`, `navTileTouch` |
 | `BYDMateApp.kt` | `NavTileSession.startup(this)` |
-| `helper/HelperDaemon.kt` | причина `SecurityException` в журнале |
+| `helper/ClusterDisplayDaemon.kt` | причина `SecurityException` в журнале |
+| `helper/HelperBroadcastRegistration.kt` | `NavTileDaemon.onClientDied()` |
 | `data/vehicle/HelperBootstrap.kt` | `HelperReinstall` |
 | `data/nativestack/VehicleKindMonitor.kt` | `VehicleKindSeed` |
 | `BYDMateApp.kt` | `VehicleKindSeed.init(this)` |
@@ -200,7 +201,7 @@ git grep -n "fork" -- app/src/main/kotlin | grep -v "/fork/\|/demo/\|/ui/home/"
 | `ui/debug/VoiceJournalScreen.kt` | скины |
 | `ui/places/*` | скины: `PlaceEditDialog`, `PlacesInline` |
 | `ui/restore/PostRestoreDialog.kt` | скины |
-| `ui/tech/*` | скины: `DtcEraseDialog`, `DtcScanDialog`, `DtcSupportLine`, `EcuFirmwareDialog`, `TechDtcCard`, `TechPanelCards`, `TechTyres`, `TyreIdsDialog`; `BatteryDiagButton()`, `CoolantTempRow()` |
+| `ui/tech/*` | скины: `BatteryCellsDialog`, `DtcEraseDialog`, `DtcScanDialog`, `DtcSupportLine`, `EcuFirmwareDialog`, `TechDtcCard`, `TechPanelCards`, `TechTyres`, `TyreIdsDialog`; `BatteryDiagButton()`, `CoolantTempRow()` |
 | `ui/trips/*` | скины: `TripDetailDialog`, `TripScrubUi` |
 | `res/values/themes.xml` | `fork_window_background` |
 | `.gitignore` | `/tmp/` |
