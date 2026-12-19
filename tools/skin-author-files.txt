@@ -340,9 +340,12 @@ app/src/main/kotlin/com/bydmate/app/helper/AutoserviceTransact.kt
 app/src/main/kotlin/com/bydmate/app/helper/ClusterActivation.kt
 app/src/main/kotlin/com/bydmate/app/helper/ClusterCoverPolicy.kt
 app/src/main/kotlin/com/bydmate/app/helper/ClusterCoverWriter.kt
+app/src/main/kotlin/com/bydmate/app/helper/ClusterDisplayDaemon.kt
 app/src/main/kotlin/com/bydmate/app/helper/ClusterDisplayDiag.kt
+app/src/main/kotlin/com/bydmate/app/helper/DiagnosticsDaemon.kt
 app/src/main/kotlin/com/bydmate/app/helper/HelperBinderProtocol.kt
 app/src/main/kotlin/com/bydmate/app/helper/HelperBinderReceiver.kt
+app/src/main/kotlin/com/bydmate/app/helper/HelperBroadcastRegistration.kt
 app/src/main/kotlin/com/bydmate/app/helper/HelperDaemon.kt
 app/src/main/kotlin/com/bydmate/app/helper/HudDaemon.kt
 app/src/main/kotlin/com/bydmate/app/helper/LaunchFreeform.kt
@@ -353,6 +356,7 @@ app/src/main/kotlin/com/bydmate/app/helper/SettingsDaemon.kt
 app/src/main/kotlin/com/bydmate/app/helper/ShellExec.kt
 app/src/main/kotlin/com/bydmate/app/helper/ShellUser.kt
 app/src/main/kotlin/com/bydmate/app/helper/Split37Daemon.kt
+app/src/main/kotlin/com/bydmate/app/helper/TaskWindowDaemon.kt
 app/src/main/kotlin/com/bydmate/app/helper/cells/CellStreamTap.kt
 app/src/main/kotlin/com/bydmate/app/helper/cells/CellStreamWire.kt
 app/src/main/kotlin/com/bydmate/app/helper/dtc/DiagLink.kt
@@ -630,6 +634,7 @@ app/src/main/kotlin/com/bydmate/app/ui/widget/WidgetController.kt
 app/src/main/kotlin/com/bydmate/app/ui/widget/WidgetGestureLogic.kt
 app/src/main/kotlin/com/bydmate/app/ui/widget/WidgetPreferences.kt
 app/src/main/kotlin/com/bydmate/app/ui/widget/WidgetSplitTap.kt
+app/src/main/kotlin/com/bydmate/app/ui/widget/WidgetTheme.kt
 app/src/main/kotlin/com/bydmate/app/ui/yearinreview/HolidayJinglePlayer.kt
 app/src/main/kotlin/com/bydmate/app/ui/yearinreview/HolidayPersonaUnlockOverlay.kt
 app/src/main/kotlin/com/bydmate/app/ui/yearinreview/SeasonalSnowflakeButton.kt
