@@ -19,13 +19,15 @@ private const val TAG = "CellTap"
  * forward the stream buffers, so the subclass registers fine and never gets a frame. A third-party
  * app reads the cells on DiLink 3 with exactly this kind of listener.
  *
- * On DiLink 5 the firmware may refuse the Proxy: [CellTapDaemon] then goes back to the subclass.
+ * Used below Android 12 only ([CellTapDaemon.fallbackAllowed]); a Proxy the firmware refuses sends
+ * [CellTapDaemon] back to the subclass.
  * Runs on a vendor binder thread under the firmware's listener-map monitor: hands the buffer to
  * [sink] and returns; nothing escapes into the vendor stack.
  */
 internal fun cellProxyListener(sink: (Int, ByteArray?) -> Unit): Any {
     val iface = IBYDAutoListener::class.java
-    return Proxy.newProxyInstance(iface.classLoader ?: CellProxyHandler::class.java.classLoader, arrayOf(iface), CellProxyHandler(sink))
+    // Our own class loader, as the app known to work on DiLink 3 does; it sees the framework interface through its parent.
+    return Proxy.newProxyInstance(CellProxyHandler::class.java.classLoader, arrayOf(iface), CellProxyHandler(sink))
 }
 
 internal class CellProxyHandler(private val sink: (Int, ByteArray?) -> Unit) : InvocationHandler {

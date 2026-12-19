@@ -29,6 +29,7 @@ class CellTapFallbackTest {
         CellTapDaemon.resetForTest()
         CellTapDaemon.autoTick = false
         CellTapDaemon.clock = { now }
+        CellTapDaemon.fallbackAllowed = { true } // DiLink 3/4 (Android 10/11)
     }
 
     @After fun tearDown() = CellTapDaemon.resetForTest()
@@ -176,6 +177,71 @@ class CellTapFallbackTest {
         CellTapDaemon.listen(true)
 
         assertTrue(isProxy(device.listeners.single()))
+    }
+
+    @Test fun `on Android 12 the subclass is the only listener ever`() {
+        CellTapDaemon.fallbackAllowed = { false }
+        val device = use(FakeGbDevice(subclassDeaf = true))
+        now = 0; CellTapDaemon.listen(true)
+        for (step in 1..12) {
+            now = step * 10_000L
+            CellTapDaemon.snapshot()
+            CellTapDaemon.tick()
+        }
+
+        assertEquals(1, device.registerCalls)
+        assertEquals(0, device.unregisterCalls)
+        assertTrue(device.listeners.single() is CellGbListener)
+        assertEquals(0, CellTapDaemon.snapshot().listener)
+    }
+
+    @Test fun `at most three proxy tries per listen session, then the subclass stays`() {
+        val device = use(FakeGbDevice())
+        now = 0; CellTapDaemon.listen(true)
+        var proxies = 0
+        for (step in 1..20) {
+            now = step * 10_000L
+            CellTapDaemon.snapshot()
+            CellTapDaemon.tick()
+            if (isProxy(device.listeners.single())) proxies++
+        }
+
+        assertEquals(CellTapDaemon.MAX_PROXY_TRIES, proxies)
+        assertTrue(device.listeners.single() is CellGbListener)
+        assertEquals(1 + 2 * CellTapDaemon.MAX_PROXY_TRIES, device.registerCalls)
+    }
+
+    @Test fun `a fresh listen session starts from the subclass and may try the proxy again`() {
+        val device = use(FakeGbDevice())
+        now = 0; CellTapDaemon.listen(true)
+        now = 10_000; CellTapDaemon.tick()
+        assertTrue(isProxy(device.listeners.single()))
+
+        CellTapDaemon.listen(false)
+        now = 15_000; CellTapDaemon.listen(true)
+        assertTrue(device.listeners.single() is CellGbListener)
+
+        now = 25_000; CellTapDaemon.tick()
+        assertTrue(isProxy(device.listeners.single()))
+    }
+
+    @Test fun `a refused proxy and a failing subclass re-register leave the daemon answering`() {
+        var failSubclass = false
+        val device = use(FakeGbDevice(refuseProxy = true))
+        CellTapDaemon.listenerFactory = { sink -> if (failSubclass) error("no listener class") else CellGbListener(sink) }
+        now = 0; CellTapDaemon.listen(true)
+
+        failSubclass = true
+        now = 10_000; CellTapDaemon.tick()
+
+        val s = CellTapDaemon.snapshot()
+        assertFalse(s.listening)
+        assertEquals(CellTx.REG_FAILED, s.registration)
+        assertTrue(device.listeners.isEmpty())
+        // The next LISTEN of the app registers again.
+        failSubclass = false
+        assertEquals(CellTx.REG_OK, CellTapDaemon.listen(true).registration)
+        assertTrue(device.listeners.single() is CellGbListener)
     }
 
     private companion object {

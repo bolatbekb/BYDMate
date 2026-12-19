@@ -1,5 +1,6 @@
 package com.bydmate.app.fork.cells.helper
 
+import android.os.Build
 import android.os.Parcel
 import android.os.SystemClock
 import android.util.Log
@@ -36,6 +37,12 @@ private const val TAG = "CellTap"
  * while neither gets one. The first frame settles the kind for the daemon's life; a Proxy the
  * firmware refuses is not tried again. Never two listeners at once: the old one goes off first.
  *
+ * Safety of the battery check that works today: the fallback runs only below Android 12
+ * ([fallbackAllowed]) — DiLink 5 (Leopard, Android 12) never registers anything but the subclass,
+ * exactly as before. The firmware there refuses a Proxy in a way nobody pinned down, so it is not
+ * even tried. Below Android 12, at most [MAX_PROXY_TRIES] Proxy registrations per listen session,
+ * then the subclass stays.
+ *
  * Locking rule, as FidPushRegistry: [lock] guards our own fields and nothing else; no vendor call
  * runs while it is held. The firmware dispatches events under its listener-map monitor, so a vendor
  * call under [lock] would be a lock-order inversion with a frame arriving at the same moment.
@@ -48,6 +55,9 @@ internal object CellTapDaemon {
     /** No frame on a listener this long (stream fid registered): try the other kind. */
     const val FALLBACK_AFTER_MS = 10_000L
 
+    /** Proxy registrations per listen session (fresh LISTEN) before the subclass stays for good. */
+    const val MAX_PROXY_TRIES = 3
+
     /** Internal rather than private so the tests can assert it is free during a vendor call. */
     internal val lock = Any()
 
@@ -57,6 +67,9 @@ internal object CellTapDaemon {
     @Volatile internal var proxyFactory: ((Int, ByteArray?) -> Unit) -> Any = ::cellProxyListener
     @Volatile internal var clock: () -> Long = SystemClock::elapsedRealtime
     @Volatile internal var autoTick: Boolean = true
+
+    /** DiLink 3/4 only (Android 10/11): DiLink 5 (Android 12) keeps the subclass and nothing else. */
+    @Volatile internal var fallbackAllowed: () -> Boolean = { Build.VERSION.SDK_INT < Build.VERSION_CODES.S }
 
     private val assembler = CellStreamAssembler { clock() }
 
@@ -81,6 +94,8 @@ internal object CellTapDaemon {
     private var proxyRefused = false
     /** When the current listener was adopted (elapsed); the fallback counts from here. */
     private var kindSinceMs = 0L
+    /** Proxy registrations since the last fresh LISTEN. */
+    private var proxyTries = 0
 
     /** Bumped by every take-down, so a registration that finishes after one is undone, not adopted. */
     private var generation = 0
@@ -166,7 +181,7 @@ internal object CellTapDaemon {
      */
     internal fun fallbackStep() {
         val plan = synchronized(lock) {
-            if (tap == null || registering || kindLocked) return
+            if (tap == null || registering || kindLocked || !fallbackAllowed()) return
             if (assembler.frameCount() > 0) {
                 kindLocked = true
                 Log.i(TAG, "frames on the ${kind.name.lowercase()} listener -> kept")
@@ -175,9 +190,10 @@ internal object CellTapDaemon {
             if (clock() - kindSinceMs < FALLBACK_AFTER_MS) return
             val next = when {
                 kind == ListenerKind.PROXY -> ListenerKind.SUBCLASS
-                proxyRefused -> return
+                proxyRefused || proxyTries >= MAX_PROXY_TRIES -> return
                 else -> ListenerKind.PROXY
             }
+            if (next == ListenerKind.PROXY) proxyTries++
             registering = true
             val old = takeDownLocked()
             SwapPlan(old, next, generation)
@@ -239,10 +255,12 @@ internal object CellTapDaemon {
             kindLocked = false
             proxyRefused = false
             kindSinceMs = 0L
+            proxyTries = 0
         }
         deviceFactory = ::deviceInstance
         listenerFactory = ::CellGbListener
         proxyFactory = ::cellProxyListener
+        fallbackAllowed = { Build.VERSION.SDK_INT < Build.VERSION_CODES.S }
         clock = SystemClock::elapsedRealtime
         autoTick = true
     }
@@ -260,6 +278,9 @@ internal object CellTapDaemon {
             // Before the listener exists, so no frame of the new registration is lost.
             assembler.reset()
             buffers.set(0)
+            proxyTries = 0
+            // A kind not settled by a frame starts over from the subclass, the path that works on DiLink 5.
+            if (!kindLocked) kind = ListenerKind.SUBCLASS
             generation to kind
         }
         val (used, opened) = openKind(gen.second)
