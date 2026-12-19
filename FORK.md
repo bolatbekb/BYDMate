@@ -151,6 +151,7 @@ git grep -n "fork" -- app/src/main/kotlin | grep -v "/fork/\|/demo/\|/ui/home/"
 | `test/.../ThemeColorGuardTest.kt` | проверяет только файлы автора (`ForkAuthorFiles.kt`) |
 | `test/.../SettingsSearchIndexTest.kt` | + три раздела форка |
 | `test/.../CarAuditBatch1CoreTest.kt` | ожидание условия не короче 15 с (медленный CI) |
+| `test/.../AutomationEngineVoiceFireTest.kt` | ожидание ответов моков через `CountDownLatch` (гонка на CI) |
 | `test/.../LogDownloadServerTest.kt` | закрытый порт ждётся до 5 с (JDK закрывает его не сразу) |
 | `ui/automation/AutomationScreen.kt` | скины, фон |
 | `ui/charges/ChargesScreen.kt` | скины, фон |

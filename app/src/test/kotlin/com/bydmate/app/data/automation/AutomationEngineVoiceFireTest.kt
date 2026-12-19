@@ -18,6 +18,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue // fork: latch waits
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -73,11 +74,14 @@ class AutomationEngineVoiceFireTest {
             coJustRun { updateLastTriggered(any(), any()) }
         }
         val ran = java.util.Collections.synchronizedList(mutableListOf<String>())
+        // fork: mockk records a call before its answer runs, so waiting on the 20 calls could see 19 names (CI race)
+        val done = java.util.concurrent.CountDownLatch(actions.size) // fork: wait for the answers themselves
         val dispatcher = mockk<ActionDispatcher> {
-            coEvery { dispatch(any(), any()) } answers { ran += firstArg<ActionDef>().displayName; DispatchResult(true, null) }
+            coEvery { dispatch(any(), any()) } answers { ran += firstArg<ActionDef>().displayName; done.countDown(); DispatchResult(true, null) } // fork: counted
         }
         engine(ruleDao, dispatcher).fireVoiceRule(7, diParsData())
-        coVerify(timeout = 2000, exactly = 20) { dispatcher.dispatch(any(), any()) }
+        assertTrue(done.await(10, java.util.concurrent.TimeUnit.SECONDS)) // fork: all 20 answers ran
+        coVerify(exactly = 20) { dispatcher.dispatch(any(), any()) } // fork: no timeout needed after the latch
         assertEquals(actions.map { it.displayName }, ran.toList())
     }
 
@@ -112,6 +116,7 @@ class AutomationEngineVoiceFireTest {
             coJustRun { updateLastTriggered(any(), any()) }
         }
         val bDispatched = AtomicInteger(0)
+        val bDone = java.util.concurrent.CountDownLatch(1) // fork: wait for B's answer, not only its recorded call
         val dispatcher = mockk<ActionDispatcher> {
             coEvery { dispatch(match { it.kind == "delay" }, any()) } coAnswers {
                 delay(50) // simulates the pause the tester hit "Кондёр включится и идёт пауза"
@@ -119,6 +124,7 @@ class AutomationEngineVoiceFireTest {
             }
             coEvery { dispatch(match { it.kind == "app_launch" && it.displayName == "B" }, any()) } coAnswers {
                 bDispatched.incrementAndGet()
+                bDone.countDown() // fork: B's answer ran
                 DispatchResult(true, null)
             }
             coEvery { dispatch(match { it.displayName == "A" }, any()) } returns DispatchResult(true, null)
@@ -133,7 +139,8 @@ class AutomationEngineVoiceFireTest {
 
         // Action B is after the delay; it must still run in the engine's own scope even
         // though the caller that fired the rule is gone.
-        coVerify(timeout = 2000) { dispatcher.dispatch(match { it.displayName == "B" }, any()) }
+        assertTrue(bDone.await(10, java.util.concurrent.TimeUnit.SECONDS)) // fork: B ran, its counter included
+        coVerify { dispatcher.dispatch(match { it.displayName == "B" }, any()) } // fork: no timeout needed after the latch
         assertEquals(1, bDispatched.get())
     }
 
