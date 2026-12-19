@@ -181,7 +181,8 @@ internal object CellTapDaemon {
      */
     internal fun fallbackStep() {
         val plan = synchronized(lock) {
-            if (tap == null || registering || kindLocked || !fallbackAllowed()) return
+            if (!fallbackAllowed()) return // DiLink 5: the subclass and nothing else
+            if (tap == null || registering || kindLocked) return
             if (assembler.frameCount() > 0) {
                 kindLocked = true
                 Log.i(TAG, "frames on the ${kind.name.lowercase()} listener -> kept")
