@@ -30,12 +30,36 @@ object CellTx {
     const val REG_SENT = 2
     const val REG_NOT_IN_MAP = 3
     const val REG_FAILED = 4
+
+    /** [CellStreamSnapshot.listener] from a daemon too old to send it. */
+    const val LISTENER_UNKNOWN = -1
+
+    /** Bits of [CellStreamSnapshot.listener]: none set = the GB listener subclass, not yet settled. */
+    const val LISTENER_PROXY = 1
+    const val LISTENER_PROXY_REFUSED = 2
+    const val LISTENER_LOCKED = 4
+
+    /** Bytes the listener fields add after the extremes: an int and a long. */
+    const val LISTENER_TRAILER_BYTES = Int.SIZE_BYTES + Long.SIZE_BYTES
+}
+
+/** The diagnostic dump's words for [CellStreamSnapshot.listener]. */
+fun listenerText(v: Int): String {
+    if (v < 0) return "unknown"
+    val kind = if (v and CellTx.LISTENER_PROXY != 0) "proxy" else "subclass"
+    val refused = if (v and CellTx.LISTENER_PROXY_REFUSED != 0) " proxy_refused" else ""
+    val locked = if (v and CellTx.LISTENER_LOCKED != 0) " locked" else ""
+    return kind + refused + locked
 }
 
 /** The LISTEN answer: a REG_* code and the daemon's text for it (the root cause on REG_FAILED). */
 data class CellListenReply(val registration: Int, val detail: String)
 
-/** Wire order: scalars, the four arrays, the extremes. [readCellSnapshot] reads the same order. */
+/**
+ * Wire order: scalars, the four arrays, the extremes, then the listener trailer (listener bits,
+ * raw stream buffers). [readCellSnapshot] reads the same order; the trailer is optional there, so a
+ * newer app still reads an older daemon.
+ */
 fun writeCellSnapshot(p: Parcel, s: CellStreamSnapshot) {
     p.writeLong(s.nowMs)
     p.writeInt(if (s.listening) 1 else 0)
@@ -54,9 +78,15 @@ fun writeCellSnapshot(p: Parcel, s: CellStreamSnapshot) {
     p.writeInt(s.hottestC)
     p.writeInt(s.coldest)
     p.writeInt(s.coldestC)
+    p.writeInt(s.listener)
+    p.writeLong(s.buffers)
 }
 
-/** Null on any short read, and when an array is not exactly the assembler's size. Never throws. */
+/**
+ * Null on any short read of the core, and when an array is not exactly the assembler's size. The
+ * listener trailer is optional: missing, it reads as [CellTx.LISTENER_UNKNOWN] and -1 buffers.
+ * Never throws.
+ */
 fun readCellSnapshot(p: Parcel): CellStreamSnapshot? = runCatching {
     val r = SafeReader(p)
     // Named arguments are evaluated in the order written: this is the wire order.
@@ -79,7 +109,10 @@ fun readCellSnapshot(p: Parcel): CellStreamSnapshot? = runCatching {
         coldest = r.int(),
         coldestC = r.int(),
     )
-    s.takeIf { r.ok }
+    if (!r.ok) return@runCatching null
+    val listener = if (p.dataAvail() >= Int.SIZE_BYTES) p.readInt() else CellTx.LISTENER_UNKNOWN
+    val buffers = if (p.dataAvail() >= Long.SIZE_BYTES) p.readLong() else -1L
+    s.copy(listener = listener, buffers = buffers)
 }.getOrNull()
 
 fun writeListenReply(p: Parcel, r: CellListenReply) {

@@ -27,10 +27,15 @@ interface CellsEntryPoint {
 object CellsStartup {
     private const val TAG = "CellsStartup"
 
+    /** The Hilt entry of the started app; the diagnostic dump reads the collector through it. Null before [start]. */
+    @Volatile internal var entry: CellsEntryPoint? = null
+        private set
+
     /** Never throws: a failure only leaves the battery check without its collector until the next start. */
     fun start(app: Application) {
         runCatching {
             val entry = EntryPointAccessors.fromApplication(app, CellsEntryPoint::class.java)
+            this.entry = entry
             if (DemoMode.isOn(app)) {
                 CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
                     runCatching { DemoCellsSeeder.seedIfEmpty(entry.repository(), entry.settings(), System.currentTimeMillis()) }

@@ -57,6 +57,7 @@
 
 ### Своя база ячеек `fork_cells.db`
 Room-база `fork/cells/data` (`CellsDatabase`, схема `app/schemas/com.bydmate.app.fork.cells.data.CellsDatabase/1.json`), в демо — `fork_cells_demo.db`; prefs `bydmate_fork_cells` / `bydmate_fork_cells_demo`. В бэкап не входит, VIN не хранится, снимки удаляет только «Очистить». CSV — `Download/bydmate-cells-<yyyyMMdd-HHmmss>.csv` (UTF-8 с BOM, `;`). Запуск — `CellsStartup.start(this)` в `BYDMateApp.onCreate`.
+Поток ячеек (`fork/cells/helper/CellTapDaemon.kt`): слушатель-наследник `AbsBYDAutoGBListener`. Только на Android 10/11 (DiLink 3/4): если 10 с нет кадров — прокси `IBYDAutoListener` (`CellProxyListener.kt`, ловит и `onDataChanged`), попеременно до первого кадра, не больше 3 попыток прокси за сеанс; отвергнутый прошивкой прокси больше не пробуется. На Android 12 (DiLink 5) — только наследник, как раньше. Состояние потока — раздел `cells stream (fork)` в «Записать лог» (`fork/cells/CellsDiagnostics.kt`).
 
 ### Картинки ретро-стоек
 Фото кассет — `res/drawable-nodpi/cassette_*.webp` (WebP без потерь). Из PNG: `CWEBP_DIR=<папка с cwebp и dwebp> tools/webp.sh` — сверяет каждый пиксель и удаляет PNG.

@@ -8,7 +8,7 @@ object LiveTripDiagnostics {
 
     fun lines(): List<String> = runCatching {
         lines(LiveTrip.state.value, TripLog.readLines(), ZoneId.systemDefault()) + rangeCompareLines() +
-            com.bydmate.app.fork.hud.HudCustomIcons.lines()
+            com.bydmate.app.fork.hud.HudCustomIcons.lines() + com.bydmate.app.fork.cells.CellsDiagnostics.lines()
     }.getOrElse { listOf("--- live trip (fork) ---", "(unavailable: ${it.javaClass.simpleName})") }
 
     /** The range forecast comparison CSV (one row per finished trip), next to the trip log. */

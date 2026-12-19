@@ -59,7 +59,8 @@ class CellWireTest {
     @Test fun `truncated parcel reads as null`() {
         val full = Parcel.obtain()
         writeCellSnapshot(full, feedFixture().snapshot(true, CellTx.REG_OK, 0L))
-        full.setDataSize(full.dataSize() - 4)
+        // Past the optional listener trailer, into the core.
+        full.setDataSize(full.dataSize() - CellTx.LISTENER_TRAILER_BYTES - 4)
         full.setDataPosition(0)
         assertNull(readCellSnapshot(full))
         full.recycle()
@@ -78,6 +79,39 @@ class CellWireTest {
         reply.recycle()
 
         assertNull(readListenReply(Parcel.obtain()))
+    }
+
+    @Test fun `listener trailer survives the round trip`() {
+        val sent = feedFixture().snapshot(true, CellTx.REG_OK, 0L)
+            .copy(listener = CellTx.LISTENER_PROXY or CellTx.LISTENER_LOCKED, buffers = 1_234L)
+        val p = Parcel.obtain()
+        writeCellSnapshot(p, sent)
+        p.setDataPosition(0)
+        val got = readCellSnapshot(p)!!
+        p.recycle()
+
+        assertEquals(CellTx.LISTENER_PROXY or CellTx.LISTENER_LOCKED, got.listener)
+        assertEquals(1_234L, got.buffers)
+    }
+
+    @Test fun `an older daemon without the trailer still reads`() {
+        val p = Parcel.obtain()
+        writeCellSnapshot(p, feedFixture().snapshot(true, CellTx.REG_OK, 0L).copy(listener = 1, buffers = 9L))
+        p.setDataSize(p.dataSize() - CellTx.LISTENER_TRAILER_BYTES)
+        p.setDataPosition(0)
+        val got = readCellSnapshot(p)!!
+        p.recycle()
+
+        assertEquals(CellTx.LISTENER_UNKNOWN, got.listener)
+        assertEquals(-1L, got.buffers)
+        assertEquals(184, got.declaredCells)
+    }
+
+    @Test fun `listener text names kind and flags`() {
+        assertEquals("unknown", listenerText(CellTx.LISTENER_UNKNOWN))
+        assertEquals("subclass", listenerText(0))
+        assertEquals("proxy locked", listenerText(CellTx.LISTENER_PROXY or CellTx.LISTENER_LOCKED))
+        assertEquals("subclass proxy_refused", listenerText(CellTx.LISTENER_PROXY_REFUSED))
     }
 
     @Test fun `arrays of another size read as null`() {
