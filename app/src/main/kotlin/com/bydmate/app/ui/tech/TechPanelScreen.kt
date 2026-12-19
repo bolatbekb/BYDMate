@@ -128,7 +128,7 @@ fun TechPanelScreen(
             onOpenDtc = viewModel::openDtcDialog,
             onOpenTyres = { tyreViewModel.openDialog(state.gear, state.serviceRunning, state.diagBusy) },
             onOpenFirmware = firmwareViewModel::openDialog,
-            onOpenCells = { cellsOpen = true },
+            onOpenCells = com.bydmate.app.fork.cells.ui.BatteryChoice::show, // fork: battery cards ask which check to open (author cells / fork check)
         )
     }
 
@@ -173,7 +173,7 @@ fun TechPanelScreen(
             onDismiss = firmwareViewModel::closeDialog,
         )
     }
-    com.bydmate.app.fork.cells.ui.BatteryCheckHost() // fork: battery check window (opened by «Диагностика ВВБ» in «Лимиты BMS»)
+    com.bydmate.app.fork.cells.ui.BatteryCheckHost(onAuthorCells = { cellsOpen = true }) // fork: the battery choice and the battery check window
 }
 
 /** Columns of the card grid: the screen is 15.6" landscape, three cards fit across it. */

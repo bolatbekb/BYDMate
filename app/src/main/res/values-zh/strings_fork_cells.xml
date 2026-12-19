@@ -43,7 +43,7 @@
     <string name="fork_cells_btn_enable">开启采集</string>
     <string name="fork_cells_btn_close">关闭</string>
     <string name="fork_cells_btn_help">阈值与评估说明</string>
-    <string name="fork_cells_off_text">电芯数据采集已关闭。开启后，应用会在车辆启动期间保存快照。设置位于“服务与数据”→“电池检测”。</string>
+    <string name="fork_cells_off_text">电芯数据采集已关闭。开启后，应用会在车辆启动期间保存快照，用于历史记录和电芯对比。设置位于“状态与监控”→“电池检测”。</string>
     <string name="fork_cells_empty">还没有测量。第一次可靠的测量将在停车之后。</string>
     <string name="fork_cells_chip_soc">电量 %1$s</string>
     <string name="fork_cells_chip_pack">电池 %1$s</string>
@@ -339,11 +339,16 @@
     <string name="fork_cells_eq_low_title">最低的电芯</string>
     <string name="fork_cells_eq_low_sub">本次测量中相对中位数的偏差</string>
     <string name="fork_cells_coolant_label">冷却液温度</string>
-    <string name="fork_cells_btn_diag">高压电池诊断：测量与历史</string>
     <string name="fork_cells_stream_unsupported">无法读取电池组成：车辆报告 %1$d 个电芯和 %2$d 个探头，但数据与此不符。不作结论。</string>
     <string name="fork_cells_entry_unsupported">无法读取电池组成</string>
     <string name="fork_cells_stats_note">快照是原始数据：用于计算停放时长、判断充电后电芯是否已稳定、绘制“均衡”图表，并全部导出到 CSV。电池结论只依据测量。</string>
     <string name="fork_cells_norm_load_note">负载下的测量：这些正常值适用于静置，因此没有“您在这里”的点。</string>
     <string name="fork_cells_error_not_found">在本车未找到电池单体数据 — 已停止采集。请联系开发者。</string>
     <string name="fork_cells_error_malformed">电池单体数据异常 — 已停止采集。请联系开发者。</string>
+    <string name="fork_cells_off_hint">数据采集已关闭——不会有新快照。开启：设置 →“状态与监控”→“电池检测”。</string>
+    <string name="fork_cells_choice_title">电池：打开哪个？</string>
+    <string name="fork_cells_choice_author">当前电芯</string>
+    <string name="fork_cells_choice_author_desc">原版 BYDMate 窗口：实时显示每节电芯电压和温度</string>
+    <string name="fork_cells_choice_fork">电池检测</string>
+    <string name="fork_cells_choice_fork_desc">BYDMate 分支检测：车辆启动期间的快照、历史记录和电芯对比</string>
 </resources>

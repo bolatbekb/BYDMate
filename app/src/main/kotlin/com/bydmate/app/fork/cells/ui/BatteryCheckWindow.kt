@@ -152,21 +152,26 @@ private fun Notices(ui: BatteryCheckUi) {
     manualText(ui.manual)?.let {
         Text(it.text(), color = manualColor(ui.manual), fontSize = 15.sp, modifier = Modifier.padding(top = 12.dp))
     }
+    val notice: @Composable (String) -> Unit = { text ->
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(top = 12.dp).fillMaxWidth()
+                .background(CardSurfaceElevated, RoundedCornerShape(12.dp))
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+        ) {
+            Box(Modifier.width(4.dp).height(22.dp).background(AccentOrange, RoundedCornerShape(2.dp)))
+            Spacer(Modifier.width(14.dp))
+            Text(text, color = TextPrimary, fontSize = 15.sp, lineHeight = 21.sp)
+        }
+    }
+    // Collection off but old snapshots to show: where to turn it on (with nothing stored, the body says it instead)
+    if (!ui.loading && !ui.config.collect && ui.picker.isNotEmpty()) notice(stringResource(R.string.fork_cells_off_hint))
     val stream = streamText(ui.stream, ui.framesSeen) ?: return
     if (ui.stream.state == StreamState.CONNECTING) {
         Text(stream.text(), color = TextMuted, fontSize = 14.sp, modifier = Modifier.padding(top = 12.dp))
         return
     }
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.padding(top = 12.dp).fillMaxWidth()
-            .background(CardSurfaceElevated, RoundedCornerShape(12.dp))
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-    ) {
-        Box(Modifier.width(4.dp).height(22.dp).background(AccentOrange, RoundedCornerShape(2.dp)))
-        Spacer(Modifier.width(14.dp))
-        Text(stream.text(), color = TextPrimary, fontSize = 15.sp, lineHeight = 21.sp)
-    }
+    notice(stream.text())
 }
 
 /** The chosen view, or why there is none yet: collection off (with «Включить сбор»), no measurements. */

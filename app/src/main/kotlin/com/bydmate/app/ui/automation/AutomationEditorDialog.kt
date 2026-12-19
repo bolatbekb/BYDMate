@@ -831,14 +831,15 @@ private fun TriggerRow(
             Box(Modifier.weight(1f)) {
                 if (trigger.kind == "param") {
                     val option = TRIGGER_PARAMS.find { it.param == trigger.param }
+                    val offered = remember { com.bydmate.app.fork.automation.PowertrainTriggers.visible(TRIGGER_PARAMS) } // fork: no PHEV conditions on an EV
                     CatalogDropdown(
                         selected = option?.localizedName(context) ?: "",
                         placeholder = stringResource(R.string.auto_ui_pick_param),
                         highlight = Missing.Param(n) in missing,
-                        items = TRIGGER_PARAMS.map { it.localizedName(context) },
-                        categories = TRIGGER_PARAMS.map { it.localizedCategory(context) },
+                        items = offered.map { it.localizedName(context) }, // fork: offered
+                        categories = offered.map { it.localizedCategory(context) }, // fork: offered
                         modifier = Modifier.fillMaxWidth(),
-                        onSelect = { idx -> onUpdate(withParam(trigger, TRIGGER_PARAMS[idx], context)) }
+                        onSelect = { idx -> onUpdate(withParam(trigger, offered[idx], context)) } // fork: offered
                     )
                 } else {
                     Row(Modifier.heightIn(min = MIN_TOUCH), verticalAlignment = Alignment.CenterVertically) {

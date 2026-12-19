@@ -43,7 +43,7 @@
     <string name="fork_cells_btn_enable">Activar recogida</string>
     <string name="fork_cells_btn_close">Cerrar</string>
     <string name="fork_cells_btn_help">Umbrales y cómo leer la valoración</string>
-    <string name="fork_cells_off_text">La recogida de datos de las celdas está desactivada. Actívala y la app guardará instantáneas mientras el coche esté encendido. Ajuste: «Servicio y datos» → «Diagnóstico de la batería».</string>
+    <string name="fork_cells_off_text">La recogida de datos de las celdas está desactivada. Actívala y la app guardará instantáneas mientras el coche esté encendido: con ellas se hacen el historial y la comparación de celdas. Ajuste: «Estado y monitor» → «Diagnóstico de la batería».</string>
     <string name="fork_cells_empty">Aún no hay mediciones. La primera medición fiable llegará tras un aparcamiento.</string>
     <string name="fork_cells_chip_soc">Carga %1$s</string>
     <string name="fork_cells_chip_pack">Batería %1$s</string>
@@ -339,11 +339,16 @@
     <string name="fork_cells_eq_low_title">Las más bajas</string>
     <string name="fork_cells_eq_low_sub">desviación respecto al centro en esta medición</string>
     <string name="fork_cells_coolant_label">Temperatura del refrigerante</string>
-    <string name="fork_cells_btn_diag">Diagnóstico de batería: mediciones e historial</string>
     <string name="fork_cells_stream_unsupported">No se puede leer la composición de la batería: el coche informa de %1$d celdas y %2$d sensores, pero los datos no cuadran. Sin conclusiones.</string>
     <string name="fork_cells_entry_unsupported">no se puede leer la composición de la batería</string>
     <string name="fork_cells_stats_note">Las instantáneas son datos en bruto: con ellas se calcula cuánto tiempo estuvo aparcado el coche, se comprueba si las celdas se estabilizaron tras la carga y se construye el gráfico «Ecualización»; todas se incluyen en el CSV. La conclusión sobre la batería se saca solo de las mediciones.</string>
     <string name="fork_cells_norm_load_note">Medición bajo carga: estas normas son para reposo, por eso no hay punto «Estás aquí».</string>
     <string name="fork_cells_error_not_found">No se encontraron las celdas de la batería en este coche — recopilación detenida. Contacta con el desarrollador.</string>
     <string name="fork_cells_error_malformed">Los datos de las celdas son incorrectos — recopilación detenida. Contacta con el desarrollador.</string>
+    <string name="fork_cells_off_hint">La recogida de datos está desactivada: no habrá nuevas instantáneas. Activar: Ajustes → «Estado y monitor» → «Diagnóstico de la batería».</string>
+    <string name="fork_cells_choice_title">Batería: ¿qué abrir?</string>
+    <string name="fork_cells_choice_author">Celdas ahora</string>
+    <string name="fork_cells_choice_author_desc">Ventana del BYDMate original: tensión de cada celda y temperaturas en tiempo real</string>
+    <string name="fork_cells_choice_fork">Diagnóstico de la batería</string>
+    <string name="fork_cells_choice_fork_desc">Comprobación del fork BYDMate: instantáneas con el coche encendido, historial y comparación de celdas</string>
 </resources>

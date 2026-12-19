@@ -4,4 +4,8 @@
     <string name="fork_auto_param_pm25_out">PM2.5 снаружи</string>
     <string name="fork_auto_param_pm25_in">PM2.5 в салоне</string>
     <string name="fork_auto_unit_ugm3">мкг/м³</string>
+    <string name="fork_auto_param_ev_hev">Режим EV/HEV</string>
+    <string name="fork_auto_enum_ev" translatable="false">EV</string>
+    <string name="fork_auto_enum_hev" translatable="false">HEV</string>
+    <string name="fork_auto_param_coolant">Температура ОЖ</string>
 </resources>

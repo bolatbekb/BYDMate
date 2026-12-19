@@ -43,7 +43,7 @@
     <string name="fork_cells_btn_enable">Уключыць збор</string>
     <string name="fork_cells_btn_close">Закрыць</string>
     <string name="fork_cells_btn_help">Парогі і як чытаць ацэнку</string>
-    <string name="fork_cells_off_text">Збор даных ячэек выключаны. Уключыце яго — праграма будзе захоўваць здымкі, пакуль машына ўключана. Налада — «Сэрвіс і даныя» → «Дыягностыка батарэі».</string>
+    <string name="fork_cells_off_text">Збор даных ячэек выключаны. Уключыце яго — праграма будзе захоўваць здымкі, пакуль машына ўключана: па іх будуюцца гісторыя і параўнанне ячэек. Налада — «Статус і манітор» → «Дыягностыка батарэі».</string>
     <string name="fork_cells_empty">Замераў яшчэ няма. Першы сумленны замер будзе пасля стаянкі.</string>
     <string name="fork_cells_chip_soc">Зарад %1$s</string>
     <string name="fork_cells_chip_pack">Батарэя %1$s</string>
@@ -339,11 +339,16 @@
     <string name="fork_cells_eq_low_title">Ніжэй за ўсе</string>
     <string name="fork_cells_eq_low_sub">адхіленне ад сярэдзіны ў гэтым замеры</string>
     <string name="fork_cells_coolant_label">Тэмпература АЖ</string>
-    <string name="fork_cells_btn_diag">Дыягностыка ВВБ: замеры і гісторыя</string>
     <string name="fork_cells_stream_unsupported">Склад батарэі не чытаецца: машына паведамляе %1$d ячэек і %2$d датчыкаў, але даныя з гэтым не сыходзяцца. Высноў няма.</string>
     <string name="fork_cells_entry_unsupported">склад батарэі не чытаецца</string>
     <string name="fork_cells_stats_note">Здымкі — сырыя даныя: па іх лічыцца, колькі машына стаяла, правяраецца, ці супакоіліся ячэйкі пасля зарадкі, і будуецца графік «Выраўноўванне»; усе яны трапляюць у CSV. Выснова пра батарэю робіцца толькі па замерах.</string>
     <string name="fork_cells_norm_load_note">Замер пад нагрузкай: гэтыя нормы — для спакою, таму пункта «Вы тут» няма.</string>
     <string name="fork_cells_error_not_found">Ячэйкі батарэі на гэтай машыне не знойдзены — збор спынены. Звярніцеся да распрацоўшчыка.</string>
     <string name="fork_cells_error_malformed">Даныя ячэек некарэктныя — збор спынены. Звярніцеся да распрацоўшчыка.</string>
+    <string name="fork_cells_off_hint">Збор даных выключаны — новых здымкаў не будзе. Уключыць: Налады → «Статус і манітор» → «Дыягностыка батарэі».</string>
+    <string name="fork_cells_choice_title">Батарэя: што адкрыць?</string>
+    <string name="fork_cells_choice_author">Ячэйкі зараз</string>
+    <string name="fork_cells_choice_author_desc">Акно арыгінальнага BYDMate: напружанне кожнай ячэйкі і тэмпературы ў рэальным часе</string>
+    <string name="fork_cells_choice_fork">Дыягностыка ВВБ</string>
+    <string name="fork_cells_choice_fork_desc">Праверка BYDMate-форка: здымкі, пакуль машына ўключана, гісторыя і параўнанне ячэек</string>
 </resources>

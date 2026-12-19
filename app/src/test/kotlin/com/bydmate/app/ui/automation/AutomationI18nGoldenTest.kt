@@ -430,8 +430,10 @@ class AutomationI18nGoldenTest {
         assertEquals(actName.size, commandOptions.size)
     }
 
-    // fork: the baseline is the author's catalog; the fork's PM2.5 conditions (AIR_TRIGGER_PARAMS) are checked in AirTrackTest
-    private val authorParams = TRIGGER_PARAMS - com.bydmate.app.fork.air.AIR_TRIGGER_PARAMS.toSet()
+    // fork: the baseline is the author's catalog; the fork's PM2.5 conditions (AIR_TRIGGER_PARAMS) are checked in AirTrackTest,
+    // fork: the PHEV ones (EV/HEV mode, coolant) in PowertrainTriggersTest
+    private val authorParams = TRIGGER_PARAMS - com.bydmate.app.fork.air.AIR_TRIGGER_PARAMS.toSet() -
+        com.bydmate.app.fork.automation.PowertrainTriggers.TRIGGER_PARAMS.toSet() // fork: PHEV conditions
 
     @Test fun param_names_and_categories_match_baseline_all_locales() {
         for (t in authorParams) { // fork: was TRIGGER_PARAMS

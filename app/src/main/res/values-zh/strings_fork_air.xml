@@ -4,4 +4,6 @@
     <string name="fork_auto_param_pm25_out">车外 PM2.5</string>
     <string name="fork_auto_param_pm25_in">车内 PM2.5</string>
     <string name="fork_auto_unit_ugm3">µg/m³</string>
+    <string name="fork_auto_param_ev_hev">EV/HEV 模式</string>
+    <string name="fork_auto_param_coolant">冷却液温度</string>
 </resources>

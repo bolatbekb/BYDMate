@@ -32,7 +32,8 @@
 | Карточка плеера: тап открывает играющее приложение, «Мне нравится», «Перемешать» | плитка «Graphite» | `ui/graphite/GraphiteMedia*.kt` |
 | Действие «Я.Музыка Car»: 22 команды плеера `app.yamusic.car`; в журнал — только команда | Автоматизация → «Приложения» | `fork/automation/YamusicCar*.kt` |
 | **Диагностика** | | |
-| Проверка батареи по ячейкам (поток GB, только чтение): честные замеры, вердикт «норма / следить / в сервис», история, CSV | «Сервис и данные» → «Диагностика батареи»; «Машина» → «Лимиты BMS» | `fork/cells` |
+| Проверка батареи по ячейкам (поток GB, только чтение): честные замеры, вердикт «норма / следить / в сервис», история, CSV | «Статус и монитор» → «Диагностика батареи»; «Машина» → нажатие на «Батарея сейчас» или «Лимиты BMS» → выбор «Ячейки сейчас» (окно автора) или «Диагностика ВВБ» | `fork/cells` |
+| Условия сценариев на PHEV: «Режим EV/HEV» (равен / не равен EV или HEV) и «Температура ОЖ» (где найден датчик) | Сценарии → условие | `fork/automation/PowertrainTriggers.kt` |
 | Температуры моторов, инверторов и ОЖ по fid, найденным автоподбором без выбора модели | «Машина» → «Моторы», «Топливо» | `fork/cells/motors`, `fork/cells/coolant`, `fork/fidprobe` |
 | Запись параметров по списку (fid scan), только чтение | «Сервис и данные» | `fork/fidscan` |
 | Предупреждения: важность, гистерезис, слежение в фоне и карточка поверх окон, плитка «Центр сообщений» | Настройки → «Предупреждения» | `fork/alerts` |
@@ -157,7 +158,7 @@ git grep -n "fork" -- app/src/main/kotlin | grep -v "/fork/\|/demo/\|/ui/home/"
 | `ui/charges/ChargesScreen.kt` | скины, фон |
 | `ui/dashboard/DashboardScreen.kt` | скины, фон; `FilterChip` с полным именем |
 | `ui/debug/AgentChatScreen.kt` | скины, фон |
-| `ui/tech/TechPanelScreen.kt` | скины, фон; `BatteryCheckHost()`, `motorsCardState` |
+| `ui/tech/TechPanelScreen.kt` | скины, фон; `BatteryChoice::show` в `onOpenCells`, `BatteryCheckHost(onAuthorCells)`, `motorsCardState` |
 | `ui/trips/TripTemperatureScreen.kt` | скины, фон |
 | `ui/trips/TripsScreen.kt` | скины, фон |
 | `ui/welcome/WelcomeScreen.kt` | скины, фон |
@@ -178,11 +179,11 @@ git grep -n "fork" -- app/src/main/kotlin | grep -v "/fork/\|/demo/\|/ui/home/"
 | `data/vehicle/HelperBootstrap.kt` | `HelperReinstall` |
 | `data/nativestack/VehicleKindMonitor.kt` | `VehicleKindSeed` |
 | `BYDMateApp.kt` | `VehicleKindSeed.init(this)` |
-| `BYDMateApp.kt` | `AirTrackRecorder.start(this)` |
-| `ui/automation/AutomationCatalog.kt` | `AIR_TRIGGER_PARAMS` (условия PM2.5) |
-| `data/automation/AutomationEngine.kt` | `AirNow.value` (условия PM2.5) |
+| `BYDMateApp.kt` | `AirTrackRecorder.start(this)`, `CoolantNow.start(this)` |
+| `ui/automation/AutomationCatalog.kt` | `AIR_TRIGGER_PARAMS` (условия PM2.5), `PowertrainTriggers.TRIGGER_PARAMS` (режим EV/HEV, ОЖ) |
+| `data/automation/AutomationEngine.kt` | `AirNow.value` (условия PM2.5), `PowertrainTriggers.value` |
 | `ui/automation/AutomationViewModel.kt` | `AirRuleTemplates.insertOnce` (шаблоны PM2.5) |
-| `test/.../AutomationI18nGoldenTest.kt` | эталон — только условия автора (без PM2.5) |
+| `test/.../AutomationI18nGoldenTest.kt` | эталон — только условия автора (без PM2.5, режима EV/HEV и ОЖ) |
 | `ui/navigation/AppNavigation.kt` | `knownStart(context)` |
 | `ui/settings/SettingsService.kt` | `FidScanBlock()` |
 | `helper/push/FidRecorder.kt` | `FidRawTap` |
@@ -193,7 +194,7 @@ git grep -n "fork" -- app/src/main/kotlin | grep -v "/fork/\|/demo/\|/ui/home/"
 | `ui/settings/UpdateDialog.kt` | скины |
 | `ui/settings/TariffPeriodsScreen.kt` | скины, фон |
 | `ui/automation/*` | скины: `AutomationActionControls`, `AutomationActionRow`, `AutomationCallNavControls`, `AutomationJournalDialog`, `AutomationPickers`, `AutomationShareDialogs`, `AutomationShared`, `AutomationSplitControls` |
-| `ui/automation/AutomationEditorDialog.kt` | скины; `FIELD_SHAPE` |
+| `ui/automation/AutomationEditorDialog.kt` | скины; `FIELD_SHAPE`; список условий через `PowertrainTriggers.visible` |
 | `ui/automation/AutomationRuleList.kt` | скины; `RULE_CARD_SHAPE` |
 | `ui/charges/ChargeEditDialog.kt` | скины |
 | `ui/components/*` | скины: `AdbVerdictDialog`, `AppLaunchPicker`, `CardDetailDialog`, `Components`, `HelpHint` |
@@ -202,7 +203,7 @@ git grep -n "fork" -- app/src/main/kotlin | grep -v "/fork/\|/demo/\|/ui/home/"
 | `ui/debug/VoiceJournalScreen.kt` | скины |
 | `ui/places/*` | скины: `PlaceEditDialog`, `PlacesInline` |
 | `ui/restore/PostRestoreDialog.kt` | скины |
-| `ui/tech/*` | скины: `BatteryCellsDialog`, `DtcEraseDialog`, `DtcScanDialog`, `DtcSupportLine`, `EcuFirmwareDialog`, `TechDtcCard`, `TechPanelCards`, `TechTyres`, `TyreIdsDialog`; `BatteryDiagButton()`, `CoolantTempRow()` |
+| `ui/tech/*` | скины: `BatteryCellsDialog`, `DtcEraseDialog`, `DtcScanDialog`, `DtcSupportLine`, `EcuFirmwareDialog`, `TechDtcCard`, `TechPanelCards`, `TechTyres`, `TyreIdsDialog`; `CoolantTempRow()` |
 | `ui/trips/*` | скины: `TripDetailDialog`, `TripScrubUi` |
 | `res/values/themes.xml` | `fork_window_background` |
 | `.gitignore` | `/tmp/` |
@@ -241,7 +242,7 @@ git grep -n "fork" -- app/src/main/kotlin | grep -v "/fork/\|/demo/\|/ui/home/"
 | Скины | `ui/theme/Skins.kt`, `ui/theme/SkinBydColors.kt`, `ui/theme/SkinTokens.kt`, `ui/skin/*`, `tools/skin-imports.*`, `tools/skin-author-files.txt` |
 | Запас хода, топливо, деньги | `fork/range/*`, `fork/tank/*`, `fork/ledger/*`, `fork/hybrid/*`, `app/schemas/…LedgerDatabase/*.json` |
 | Диагностика | `fork/cells/*`, `fork/fidprobe/*`, `fork/fidscan/*`, `fork/alerts/*`, `fork/nav/ForkNavRequest.kt`, `app/schemas/…CellsDatabase/1.json` |
-| Поездки, обновления, HUD, автоматизация | `fork/trips/*`, `fork/update/*`, `fork/hud/*`, `assets/navi_fork/*`, `tools/hud-icons/*`, `fork/automation/YamusicCar*.kt`, `ui/automation/YamusicCarActionControls.kt` |
+| Поездки, обновления, HUD, автоматизация | `fork/trips/*`, `fork/update/*`, `fork/hud/*`, `assets/navi_fork/*`, `tools/hud-icons/*`, `fork/automation/YamusicCar*.kt`, `fork/automation/PowertrainTriggers.kt`, `ui/automation/YamusicCarActionControls.kt` |
 | Прочее | `fork/ForkConfig.kt`, `fork/DisplayInfo.kt`, `fork/DriveModeSupport.kt`, `fork/ScreenshotTaker.kt`, `fork/widget/*`, `demo/*`, блоки и разделы настроек `ui/settings/*Block.kt`, `*Section.kt`, `*Switch.kt` форка |
 | Сборка, релиз, инструменты | `.github/workflows/fork-release.yml`, `release-notes/*`, `tools/fork-marks.sh`, `tools/webp.sh`, `tools/SamePixels.java` |
 | Тесты | `app/src/test/…` в тех же пакетах, тесты `bricks-core` |

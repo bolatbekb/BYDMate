@@ -85,6 +85,7 @@ class BYDMateApp : Application(), Configuration.Provider {
         if (!com.bydmate.app.demo.DemoMode.isOn(this)) ledgerLiveWatcher.start() // fork: refuel drafts from the tank level
         com.bydmate.app.fork.cells.collect.CellsStartup.start(this) // fork: battery check — cell collector (idle until cell collection is on)
         com.bydmate.app.fork.air.AirTrackRecorder.start(this) // fork: outside PM2.5 with GPS on trips (idle until switched on)
+        com.bydmate.app.fork.automation.CoolantNow.start(this) // fork: coolant condition of the automation (polls only while a rule asks)
         com.bydmate.app.fork.update.BackgroundUpdateStartup.start(this) // fork: start the silent update download at process start, not only when the window opens
         com.bydmate.app.fork.navtile.NavTileSession.startup(this) // fork: navigator map tile — give the navigator back from a display a killed process left
         Trace.install(traceJournal)

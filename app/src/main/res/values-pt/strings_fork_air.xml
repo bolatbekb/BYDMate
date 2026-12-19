@@ -4,4 +4,6 @@
     <string name="fork_auto_param_pm25_out">PM2.5 externo</string>
     <string name="fork_auto_param_pm25_in">PM2.5 na cabine</string>
     <string name="fork_auto_unit_ugm3">µg/m³</string>
+    <string name="fork_auto_param_ev_hev">Modo EV/HEV</string>
+    <string name="fork_auto_param_coolant">Temperatura do líquido de arrefecimento</string>
 </resources>

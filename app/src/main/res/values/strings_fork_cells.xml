@@ -43,7 +43,7 @@
     <string name="fork_cells_btn_enable">Включить сбор</string>
     <string name="fork_cells_btn_close">Закрыть</string>
     <string name="fork_cells_btn_help">Пороги и как читать оценку</string>
-    <string name="fork_cells_off_text">Сбор данных ячеек выключен. Включите его — приложение будет сохранять снимки, пока машина включена. Настройка — «Сервис и данные» → «Диагностика батареи».</string>
+    <string name="fork_cells_off_text">Сбор данных ячеек выключен. Включите его — приложение будет сохранять снимки, пока машина включена: по ним строятся история и сравнение ячеек. Настройка — «Статус и монитор» → «Диагностика батареи».</string>
     <string name="fork_cells_empty">Замеров ещё нет. Первый честный замер будет после стоянки.</string>
     <string name="fork_cells_chip_soc">Заряд %1$s</string>
     <string name="fork_cells_chip_pack">Батарея %1$s</string>
@@ -339,11 +339,16 @@
     <string name="fork_cells_eq_low_title">Ниже всех</string>
     <string name="fork_cells_eq_low_sub">отклонение от середины в этом замере</string>
     <string name="fork_cells_coolant_label">Температура ОЖ</string>
-    <string name="fork_cells_btn_diag">Диагностика ВВБ: замеры и история</string>
     <string name="fork_cells_stream_unsupported">Состав батареи не читается: машина сообщает %1$d ячеек и %2$d датчиков, но данные с этим не сходятся. Выводов нет.</string>
     <string name="fork_cells_entry_unsupported">состав батареи не читается</string>
     <string name="fork_cells_stats_note">Снимки — сырые данные: по ним считается, сколько машина стояла, проверяется, успокоились ли ячейки после зарядки, и строится график «Выравнивание»; все они уходят в CSV. Вывод о батарее делается только по замерам.</string>
     <string name="fork_cells_norm_load_note">Замер под нагрузкой: эти нормы — для покоя, поэтому точки «Вы здесь» нет.</string>
     <string name="fork_cells_error_not_found">Ячейки батареи не найдены на этой машине — сбор остановлен. Обратитесь к разработчику.</string>
     <string name="fork_cells_error_malformed">Данные ячеек некорректны — сбор остановлен. Обратитесь к разработчику.</string>
+    <string name="fork_cells_off_hint">Сбор данных выключен — новых снимков не будет. Включить: Настройки → «Статус и монитор» → «Диагностика батареи».</string>
+    <string name="fork_cells_choice_title">Батарея: что открыть?</string>
+    <string name="fork_cells_choice_author">Ячейки сейчас</string>
+    <string name="fork_cells_choice_author_desc">Окно оригинального BYDMate: напряжение каждой ячейки и температуры в реальном времени</string>
+    <string name="fork_cells_choice_fork">Диагностика ВВБ</string>
+    <string name="fork_cells_choice_fork_desc">Проверка BYDMate-форка: снимки, пока машина включена, история и сравнение ячеек</string>
 </resources>

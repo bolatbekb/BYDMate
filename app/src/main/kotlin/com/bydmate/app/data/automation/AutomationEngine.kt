@@ -810,7 +810,7 @@ class AutomationEngine @Inject @Suppress("LongParameterList") constructor( // Hi
         "MinCellVoltage" -> data.minCellVoltage
         "MaxCellVoltage" -> data.maxCellVoltage
         "RangeKm" -> rangeKm()
-        in com.bydmate.app.fork.air.AirNow.PARAMS -> com.bydmate.app.fork.air.AirNow.value(param) // fork: PM2.5 conditions
+        in com.bydmate.app.fork.automation.ForkConditions.PARAMS -> com.bydmate.app.fork.automation.ForkConditions.value(param, data) // fork: PM2.5 and PHEV conditions
         else -> null
     }
 

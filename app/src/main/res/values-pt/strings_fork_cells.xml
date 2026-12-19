@@ -43,7 +43,7 @@
     <string name="fork_cells_btn_enable">Ligar a coleta</string>
     <string name="fork_cells_btn_close">Fechar</string>
     <string name="fork_cells_btn_help">Limites e como ler a avaliação</string>
-    <string name="fork_cells_off_text">A coleta de dados das células está desligada. Ligue-a e o app salvará registros enquanto o carro estiver ligado. A configuração fica em «Serviço e dados» → «Diagnóstico da bateria».</string>
+    <string name="fork_cells_off_text">A coleta de dados das células está desligada. Ligue-a e o app salvará registros enquanto o carro estiver ligado: com eles se fazem o histórico e a comparação das células. A configuração fica em «Estado e monitor» → «Diagnóstico da bateria».</string>
     <string name="fork_cells_empty">Ainda não há medições. A primeira medição confiável virá depois de o carro ficar estacionado.</string>
     <string name="fork_cells_chip_soc">Carga %1$s</string>
     <string name="fork_cells_chip_pack">Bateria %1$s</string>
@@ -339,11 +339,16 @@
     <string name="fork_cells_eq_low_title">As mais baixas</string>
     <string name="fork_cells_eq_low_sub">desvio em relação ao meio nesta medição</string>
     <string name="fork_cells_coolant_label">Temperatura do líquido de arrefecimento</string>
-    <string name="fork_cells_btn_diag">Diagnóstico da bateria: medições e histórico</string>
     <string name="fork_cells_stream_unsupported">A composição da bateria não pode ser lida: o carro informa %1$d células e %2$d sensores, mas os dados não batem com isso. Sem conclusões.</string>
     <string name="fork_cells_entry_unsupported">composição da bateria ilegível</string>
     <string name="fork_cells_stats_note">Os registros são dados brutos: mostram quanto tempo o carro ficou parado e se as células se acomodaram após a carga, e desenham o gráfico «Equalização»; todos vão para o CSV. O veredito da bateria vem só das medições.</string>
     <string name="fork_cells_norm_load_note">Medição sob carga: estas normas são para repouso, por isso não há o ponto «Você está aqui».</string>
     <string name="fork_cells_error_not_found">As células da bateria não foram encontradas neste carro — coleta interrompida. Contate o desenvolvedor.</string>
     <string name="fork_cells_error_malformed">Os dados das células estão inválidos — coleta interrompida. Contate o desenvolvedor.</string>
+    <string name="fork_cells_off_hint">A coleta de dados está desligada — não haverá novos registros. Ligar: Configurações → «Estado e monitor» → «Diagnóstico da bateria».</string>
+    <string name="fork_cells_choice_title">Bateria: o que abrir?</string>
+    <string name="fork_cells_choice_author">Células agora</string>
+    <string name="fork_cells_choice_author_desc">Janela do BYDMate original: tensão de cada célula e temperaturas em tempo real</string>
+    <string name="fork_cells_choice_fork">Diagnóstico da bateria</string>
+    <string name="fork_cells_choice_fork_desc">Verificação do fork BYDMate: registros com o carro ligado, histórico e comparação das células</string>
 </resources>

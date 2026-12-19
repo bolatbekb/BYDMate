@@ -207,7 +207,6 @@ internal fun LimitsAndCellsCard(
             }
         }
         Hint(state.openHint, "cells", R.string.tech_hint_cells)
-        com.bydmate.app.fork.cells.ui.BatteryDiagButton() // fork: battery check — «Диагностика ВВБ» opens the battery check
     }
 }
 

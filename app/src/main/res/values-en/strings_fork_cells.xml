@@ -43,7 +43,7 @@
     <string name="fork_cells_btn_enable">Turn collection on</string>
     <string name="fork_cells_btn_close">Close</string>
     <string name="fork_cells_btn_help">Thresholds and how to read the verdict</string>
-    <string name="fork_cells_off_text">Cell data collection is off. Turn it on and the app will save snapshots while the car is on. The setting is in “Service &amp; Data” → “Battery check”.</string>
+    <string name="fork_cells_off_text">Cell data collection is off. Turn it on and the app will save snapshots while the car is on: they build the history and the cell comparison. The setting is in “Status &amp; Monitor” → “Battery check”.</string>
     <string name="fork_cells_empty">No measurements yet. The first honest one comes after the car has been parked.</string>
     <string name="fork_cells_chip_soc">Charge %1$s</string>
     <string name="fork_cells_chip_pack">Battery %1$s</string>
@@ -339,11 +339,16 @@
     <string name="fork_cells_eq_low_title">Lowest of all</string>
     <string name="fork_cells_eq_low_sub">deviation from the middle in this measurement</string>
     <string name="fork_cells_coolant_label">Coolant temperature</string>
-    <string name="fork_cells_btn_diag">HV battery check: tests and history</string>
     <string name="fork_cells_stream_unsupported">The battery layout cannot be read: the car reports %1$d cells and %2$d probes, but the data does not fit that. No conclusions.</string>
     <string name="fork_cells_entry_unsupported">battery layout not readable</string>
     <string name="fork_cells_stats_note">Snapshots are raw data: they tell how long the car stood and whether the cells settled after a charge, and they draw the “Balancing” chart; all of them go to the CSV. The battery verdict comes from the measurements only.</string>
     <string name="fork_cells_norm_load_note">A measurement under load: these norms are for rest, so there is no “You are here” point.</string>
     <string name="fork_cells_error_not_found">Battery cells were not found on this car — collection stopped. Please contact the developer.</string>
     <string name="fork_cells_error_malformed">Cell data looks malformed — collection stopped. Please contact the developer.</string>
+    <string name="fork_cells_off_hint">Data collection is off — no new snapshots. Turn it on: Settings → “Status &amp; Monitor” → “Battery check”.</string>
+    <string name="fork_cells_choice_title">Battery: what to open?</string>
+    <string name="fork_cells_choice_author">Cells now</string>
+    <string name="fork_cells_choice_author_desc">Original BYDMate window: every cell’s voltage and the temperatures in real time</string>
+    <string name="fork_cells_choice_fork">Battery check</string>
+    <string name="fork_cells_choice_fork_desc">BYDMate fork check: snapshots while the car is on, history and cell comparison</string>
 </resources>
