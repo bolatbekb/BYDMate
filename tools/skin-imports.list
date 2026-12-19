@@ -61,6 +61,7 @@ app/src/main/kotlin/com/bydmate/app/ui/restore/PostRestoreDialog.kt             
 app/src/main/kotlin/com/bydmate/app/ui/tech/DtcEraseDialog.kt                   # Text
 app/src/main/kotlin/com/bydmate/app/ui/tech/DtcScanDialog.kt                    # Card, OutlinedButton, Text, RoundedCornerShape
 app/src/main/kotlin/com/bydmate/app/ui/tech/DtcSupportLine.kt                   # OutlinedButton, Text, RoundedCornerShape
+app/src/main/kotlin/com/bydmate/app/ui/tech/BatteryCellsDialog.kt               # Card, Text, RoundedCornerShape
 app/src/main/kotlin/com/bydmate/app/ui/tech/EcuFirmwareDialog.kt               # Card, Text, RoundedCornerShape (4.5.0)
 app/src/main/kotlin/com/bydmate/app/ui/tech/TechDtcCard.kt                      # Text
 app/src/main/kotlin/com/bydmate/app/ui/tech/TechPanelCards.kt                   # Text

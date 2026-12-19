@@ -157,9 +157,11 @@ app/src/main/kotlin/com/bydmate/app/data/local/LocaleBootstrap.kt
 app/src/main/kotlin/com/bydmate/app/data/local/LocalePreferences.kt
 app/src/main/kotlin/com/bydmate/app/data/local/TripEnergySanity.kt
 app/src/main/kotlin/com/bydmate/app/data/local/dao/BatterySnapshotDao.kt
+app/src/main/kotlin/com/bydmate/app/data/local/dao/CellSnapshotDao.kt
 app/src/main/kotlin/com/bydmate/app/data/local/dao/ChargeDao.kt
 app/src/main/kotlin/com/bydmate/app/data/local/dao/ChargePointDao.kt
 app/src/main/kotlin/com/bydmate/app/data/local/dao/CounterSnapshotDao.kt
+app/src/main/kotlin/com/bydmate/app/data/local/dao/DailyBatterySnapshotDao.kt
 app/src/main/kotlin/com/bydmate/app/data/local/dao/IdleDrainDao.kt
 app/src/main/kotlin/com/bydmate/app/data/local/dao/LastStateDao.kt
 app/src/main/kotlin/com/bydmate/app/data/local/dao/OdometerSampleDao.kt
@@ -174,6 +176,7 @@ app/src/main/kotlin/com/bydmate/app/data/local/dao/TripTombstoneDao.kt
 app/src/main/kotlin/com/bydmate/app/data/local/dao/VehicleWriteLogDao.kt
 app/src/main/kotlin/com/bydmate/app/data/local/database/AppDatabase.kt
 app/src/main/kotlin/com/bydmate/app/data/local/entity/BatterySnapshotEntity.kt
+app/src/main/kotlin/com/bydmate/app/data/local/entity/CellSnapshotEntity.kt
 app/src/main/kotlin/com/bydmate/app/data/local/entity/ChargeEntity.kt
 app/src/main/kotlin/com/bydmate/app/data/local/entity/ChargePointEntity.kt
 app/src/main/kotlin/com/bydmate/app/data/local/entity/CounterSnapshotEntity.kt
@@ -201,6 +204,7 @@ app/src/main/kotlin/com/bydmate/app/data/nativestack/FidResolveDiagnostics.kt
 app/src/main/kotlin/com/bydmate/app/data/nativestack/FidResolver.kt
 app/src/main/kotlin/com/bydmate/app/data/nativestack/FieldGuards.kt
 app/src/main/kotlin/com/bydmate/app/data/nativestack/HvCurrent.kt
+app/src/main/kotlin/com/bydmate/app/data/nativestack/HybridMotorTemps.kt
 app/src/main/kotlin/com/bydmate/app/data/nativestack/MotorPresence.kt
 app/src/main/kotlin/com/bydmate/app/data/nativestack/MotorSplit.kt
 app/src/main/kotlin/com/bydmate/app/data/nativestack/NativeParsReader.kt
@@ -232,7 +236,9 @@ app/src/main/kotlin/com/bydmate/app/data/remote/OpenRouterClient.kt
 app/src/main/kotlin/com/bydmate/app/data/remote/SendTally.kt
 app/src/main/kotlin/com/bydmate/app/data/remote/WebhookTelemetryClient.kt
 app/src/main/kotlin/com/bydmate/app/data/repository/BatteryHealthRepository.kt
+app/src/main/kotlin/com/bydmate/app/data/repository/CellSnapshotCoordinator.kt
 app/src/main/kotlin/com/bydmate/app/data/repository/ChargeRepository.kt
+app/src/main/kotlin/com/bydmate/app/data/repository/DailyBatteryRecorder.kt
 app/src/main/kotlin/com/bydmate/app/data/repository/LastSessionRepository.kt
 app/src/main/kotlin/com/bydmate/app/data/repository/OdometerMarks.kt
 app/src/main/kotlin/com/bydmate/app/data/repository/PlaceRepository.kt
@@ -304,6 +310,10 @@ app/src/main/kotlin/com/bydmate/app/domain/battery/AvgSocCalculator.kt
 app/src/main/kotlin/com/bydmate/app/domain/battery/AvgSocProvider.kt
 app/src/main/kotlin/com/bydmate/app/domain/battery/BatteryCalibration.kt
 app/src/main/kotlin/com/bydmate/app/domain/battery/BatteryStateRepository.kt
+app/src/main/kotlin/com/bydmate/app/domain/battery/CellAnalyzer.kt
+app/src/main/kotlin/com/bydmate/app/domain/battery/CellAutoSnapshotScheduler.kt
+app/src/main/kotlin/com/bydmate/app/domain/battery/CellBlobCodec.kt
+app/src/main/kotlin/com/bydmate/app/domain/battery/DailyBatteryTracker.kt
 app/src/main/kotlin/com/bydmate/app/domain/calculator/BigNumberCalculator.kt
 app/src/main/kotlin/com/bydmate/app/domain/calculator/ConsumptionAggregator.kt
 app/src/main/kotlin/com/bydmate/app/domain/calculator/LiveTripBuffer.kt
@@ -327,11 +337,15 @@ app/src/main/kotlin/com/bydmate/app/helper/A11yDaemon.kt
 app/src/main/kotlin/com/bydmate/app/helper/AtmTasks.kt
 app/src/main/kotlin/com/bydmate/app/helper/AutoVoiceState.kt
 app/src/main/kotlin/com/bydmate/app/helper/AutoserviceTransact.kt
+app/src/main/kotlin/com/bydmate/app/helper/ClusterActivation.kt
 app/src/main/kotlin/com/bydmate/app/helper/ClusterCoverPolicy.kt
 app/src/main/kotlin/com/bydmate/app/helper/ClusterCoverWriter.kt
+app/src/main/kotlin/com/bydmate/app/helper/ClusterDisplayDaemon.kt
 app/src/main/kotlin/com/bydmate/app/helper/ClusterDisplayDiag.kt
+app/src/main/kotlin/com/bydmate/app/helper/DiagnosticsDaemon.kt
 app/src/main/kotlin/com/bydmate/app/helper/HelperBinderProtocol.kt
 app/src/main/kotlin/com/bydmate/app/helper/HelperBinderReceiver.kt
+app/src/main/kotlin/com/bydmate/app/helper/HelperBroadcastRegistration.kt
 app/src/main/kotlin/com/bydmate/app/helper/HelperDaemon.kt
 app/src/main/kotlin/com/bydmate/app/helper/HudDaemon.kt
 app/src/main/kotlin/com/bydmate/app/helper/LaunchFreeform.kt
@@ -342,6 +356,9 @@ app/src/main/kotlin/com/bydmate/app/helper/SettingsDaemon.kt
 app/src/main/kotlin/com/bydmate/app/helper/ShellExec.kt
 app/src/main/kotlin/com/bydmate/app/helper/ShellUser.kt
 app/src/main/kotlin/com/bydmate/app/helper/Split37Daemon.kt
+app/src/main/kotlin/com/bydmate/app/helper/TaskWindowDaemon.kt
+app/src/main/kotlin/com/bydmate/app/helper/cells/CellStreamTap.kt
+app/src/main/kotlin/com/bydmate/app/helper/cells/CellStreamWire.kt
 app/src/main/kotlin/com/bydmate/app/helper/dtc/DiagLink.kt
 app/src/main/kotlin/com/bydmate/app/helper/dtc/DtcScanner.kt
 app/src/main/kotlin/com/bydmate/app/helper/dtc/DtcVendorDevice.kt
@@ -481,6 +498,7 @@ app/src/main/kotlin/com/bydmate/app/ui/automation/RuleTemplates.kt
 app/src/main/kotlin/com/bydmate/app/ui/automation/RuleText.kt
 app/src/main/kotlin/com/bydmate/app/ui/charges/ChargeEditDialog.kt
 app/src/main/kotlin/com/bydmate/app/ui/charges/ChargeEditResolution.kt
+app/src/main/kotlin/com/bydmate/app/ui/charges/ChargeTypeLabel.kt
 app/src/main/kotlin/com/bydmate/app/ui/charges/ChargesScreen.kt
 app/src/main/kotlin/com/bydmate/app/ui/charges/ChargesViewModel.kt
 app/src/main/kotlin/com/bydmate/app/ui/components/AdbVerdictDialog.kt
@@ -568,6 +586,8 @@ app/src/main/kotlin/com/bydmate/app/ui/setup/RecognitionPanel.kt
 app/src/main/kotlin/com/bydmate/app/ui/setup/SetupComponents.kt
 app/src/main/kotlin/com/bydmate/app/ui/setup/TestPanel.kt
 app/src/main/kotlin/com/bydmate/app/ui/setup/VoiceChooser.kt
+app/src/main/kotlin/com/bydmate/app/ui/tech/BatteryCellsDialog.kt
+app/src/main/kotlin/com/bydmate/app/ui/tech/BatteryCellsViewModel.kt
 app/src/main/kotlin/com/bydmate/app/ui/tech/DtcEraseDialog.kt
 app/src/main/kotlin/com/bydmate/app/ui/tech/DtcEraseText.kt
 app/src/main/kotlin/com/bydmate/app/ui/tech/DtcNoRowsText.kt
@@ -614,6 +634,7 @@ app/src/main/kotlin/com/bydmate/app/ui/widget/WidgetController.kt
 app/src/main/kotlin/com/bydmate/app/ui/widget/WidgetGestureLogic.kt
 app/src/main/kotlin/com/bydmate/app/ui/widget/WidgetPreferences.kt
 app/src/main/kotlin/com/bydmate/app/ui/widget/WidgetSplitTap.kt
+app/src/main/kotlin/com/bydmate/app/ui/widget/WidgetTheme.kt
 app/src/main/kotlin/com/bydmate/app/ui/yearinreview/HolidayJinglePlayer.kt
 app/src/main/kotlin/com/bydmate/app/ui/yearinreview/HolidayPersonaUnlockOverlay.kt
 app/src/main/kotlin/com/bydmate/app/ui/yearinreview/SeasonalSnowflakeButton.kt
