@@ -58,8 +58,10 @@ class PowertrainTriggersTest {
 
     @Test fun `each category is one run, the fork's conditions inside the author's groups`() {
         val shown = PowertrainTriggers.visible(TRIGGER_PARAMS, VehicleKind.HYBRID, coolantFound = true)
-        val runs = shown.map { it.categoryRes }.fold(mutableListOf<Int>()) { acc, c -> if (acc.lastOrNull() != c) acc += c; acc }
+        val runs = shown.map { it.categoryRes }.zipWithNext().filter { (a, b) -> a != b }.map { it.second }
         assertEquals(runs.distinct(), runs)
+        // and the first group is not repeated later either
+        assertFalse(shown.first().categoryRes in runs)
         assertEquals(TRIGGER_PARAMS.size, shown.size)
     }
 }
