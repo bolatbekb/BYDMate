@@ -43,7 +43,7 @@
     <string name="fork_cells_btn_enable">Włącz zbieranie</string>
     <string name="fork_cells_btn_close">Zamknij</string>
     <string name="fork_cells_btn_help">Progi i jak czytać ocenę</string>
-    <string name="fork_cells_off_text">Zbieranie danych ogniw jest wyłączone. Włącz je — aplikacja będzie zapisywać dane, gdy auto jest włączone. Ustawienie: „Serwis i dane” → „Diagnostyka baterii”.</string>
+    <string name="fork_cells_off_text">Zbieranie danych ogniw jest wyłączone. Włącz je — aplikacja będzie zapisywać dane, gdy auto jest włączone: z nich powstaje historia i porównanie ogniw. Ustawienie: „Status i monitor” → „Diagnostyka baterii”.</string>
     <string name="fork_cells_empty">Nie ma jeszcze pomiarów. Pierwszy rzetelny pomiar będzie po postoju.</string>
     <string name="fork_cells_chip_soc">Naładowanie %1$s</string>
     <string name="fork_cells_chip_pack">Bateria %1$s</string>
@@ -339,11 +339,16 @@
     <string name="fork_cells_eq_low_title">Najniżej ze wszystkich</string>
     <string name="fork_cells_eq_low_sub">odchylenie od środka w tym pomiarze</string>
     <string name="fork_cells_coolant_label">Temperatura płynu chłodniczego</string>
-    <string name="fork_cells_btn_diag">Diagnostyka baterii: pomiary i historia</string>
     <string name="fork_cells_stream_unsupported">Nie da się odczytać układu baterii: auto zgłasza %1$d ogniw i %2$d czujników, ale dane do tego nie pasują. Bez wniosków.</string>
     <string name="fork_cells_entry_unsupported">układ baterii nieczytelny</string>
     <string name="fork_cells_stats_note">Zapisy to surowe dane: z nich wiadomo, jak długo auto stało i czy ogniwa uspokoiły się po ładowaniu, z nich powstaje wykres „Wyrównywanie”; wszystkie trafiają do CSV. Werdykt o baterii opiera się tylko na pomiarach.</string>
     <string name="fork_cells_norm_load_note">Pomiar pod obciążeniem: te normy dotyczą spoczynku, więc nie ma punktu „Jesteś tutaj”.</string>
     <string name="fork_cells_error_not_found">Nie znaleziono ogniw baterii w tym samochodzie — zbieranie zatrzymane. Skontaktuj się z deweloperem.</string>
     <string name="fork_cells_error_malformed">Dane ogniw są nieprawidłowe — zbieranie zatrzymane. Skontaktuj się z deweloperem.</string>
+    <string name="fork_cells_off_hint">Zbieranie danych jest wyłączone — nowych pomiarów nie będzie. Włącz: Ustawienia → „Status i monitor” → „Diagnostyka baterii”.</string>
+    <string name="fork_cells_choice_title">Bateria: co otworzyć?</string>
+    <string name="fork_cells_choice_author">Ogniwa teraz</string>
+    <string name="fork_cells_choice_author_desc">Okno oryginalnego BYDMate: napięcie każdego ogniwa i temperatury na żywo</string>
+    <string name="fork_cells_choice_fork">Diagnostyka baterii</string>
+    <string name="fork_cells_choice_fork_desc">Sprawdzenie forka BYDMate: pomiary przy włączonym aucie, historia i porównanie ogniw</string>
 </resources>

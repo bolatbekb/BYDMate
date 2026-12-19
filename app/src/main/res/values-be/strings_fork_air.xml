@@ -4,4 +4,6 @@
     <string name="fork_auto_param_pm25_out">PM2.5 звонку</string>
     <string name="fork_auto_param_pm25_in">PM2.5 у салоне</string>
     <string name="fork_auto_unit_ugm3">мкг/м³</string>
+    <string name="fork_auto_param_ev_hev">Рэжым EV/HEV</string>
+    <string name="fork_auto_param_coolant">Тэмпература ахаладжальнай вадкасці</string>
 </resources>

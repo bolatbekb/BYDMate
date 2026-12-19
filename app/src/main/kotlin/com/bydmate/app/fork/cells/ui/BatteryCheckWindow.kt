@@ -152,11 +152,19 @@ private fun Notices(ui: BatteryCheckUi) {
     manualText(ui.manual)?.let {
         Text(it.text(), color = manualColor(ui.manual), fontSize = 15.sp, modifier = Modifier.padding(top = 12.dp))
     }
+    // Collection off but old snapshots to show: where to turn it on (with nothing stored, the body says it instead)
+    if (!ui.loading && !ui.config.collect && ui.picker.isNotEmpty()) NoticeRow(stringResource(R.string.fork_cells_off_hint))
     val stream = streamText(ui.stream, ui.framesSeen) ?: return
     if (ui.stream.state == StreamState.CONNECTING) {
         Text(stream.text(), color = TextMuted, fontSize = 14.sp, modifier = Modifier.padding(top = 12.dp))
         return
     }
+    NoticeRow(stream.text())
+}
+
+/** One notice under the head: an orange bar and the text. */
+@Composable
+private fun NoticeRow(text: String) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.padding(top = 12.dp).fillMaxWidth()
@@ -165,7 +173,7 @@ private fun Notices(ui: BatteryCheckUi) {
     ) {
         Box(Modifier.width(4.dp).height(22.dp).background(AccentOrange, RoundedCornerShape(2.dp)))
         Spacer(Modifier.width(14.dp))
-        Text(stream.text(), color = TextPrimary, fontSize = 15.sp, lineHeight = 21.sp)
+        Text(text, color = TextPrimary, fontSize = 15.sp, lineHeight = 21.sp)
     }
 }
 
