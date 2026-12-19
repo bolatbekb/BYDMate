@@ -41,6 +41,17 @@ import com.bydmate.app.ui.theme.CardSurfaceElevated
 import com.bydmate.app.ui.theme.ScaledDialogContent
 import com.bydmate.app.ui.theme.TextPrimary
 import com.bydmate.app.ui.theme.TextSecondary
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+
+/** The «what to open» question, raised by the author's battery cards (their onOpenCells). */
+object BatteryChoice {
+    private val state = MutableStateFlow(false)
+    val open: StateFlow<Boolean> = state.asStateFlow()
+    fun show() { state.value = true }
+    fun close() { state.value = false }
+}
 
 /**
  * «Батарея: что открыть?» — the author's live cells window or the fork's battery check, asked on a tap on the

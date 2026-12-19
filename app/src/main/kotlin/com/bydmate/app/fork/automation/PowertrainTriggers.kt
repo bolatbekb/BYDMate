@@ -74,6 +74,15 @@ object PowertrainTriggers {
     private const val WORK_MODE_HEV = 3
 }
 
+/** The fork's automation conditions the author's engine asks for (one fork line in getParamValue). fork-local. */
+object ForkConditions {
+    val PARAMS: Set<String> = com.bydmate.app.fork.air.AirNow.PARAMS + PowertrainTriggers.PARAMS
+
+    fun value(param: String, data: DiParsData): Double? =
+        if (param in com.bydmate.app.fork.air.AirNow.PARAMS) com.bydmate.app.fork.air.AirNow.value(param)
+        else PowertrainTriggers.value(param, data)
+}
+
 /**
  * Coolant °C for the automation, read through the shared [CoolantTemps] poll only while a rule asks (the engine
  * evaluates every few seconds) plus [WANT_HOLD_MS] after the last ask; otherwise the poll stays off. fork-local.

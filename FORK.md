@@ -182,7 +182,7 @@ git grep -n "fork" -- app/src/main/kotlin | grep -v "/fork/\|/demo/\|/ui/home/"
 | `ui/automation/AutomationCatalog.kt` | `AIR_TRIGGER_PARAMS` (условия PM2.5), `PowertrainTriggers.TRIGGER_PARAMS` (режим EV/HEV, ОЖ) |
 | `data/automation/AutomationEngine.kt` | `AirNow.value` (условия PM2.5), `PowertrainTriggers.value` |
 | `ui/automation/AutomationViewModel.kt` | `AirRuleTemplates.insertOnce` (шаблоны PM2.5) |
-| `test/.../AutomationI18nGoldenTest.kt` | эталон — только условия автора (без PM2.5) |
+| `test/.../AutomationI18nGoldenTest.kt` | эталон — только условия автора (без PM2.5, режима EV/HEV и ОЖ) |
 | `ui/navigation/AppNavigation.kt` | `knownStart(context)` |
 | `ui/settings/SettingsService.kt` | `FidScanBlock()` |
 | `helper/push/FidRecorder.kt` | `FidRawTap` |

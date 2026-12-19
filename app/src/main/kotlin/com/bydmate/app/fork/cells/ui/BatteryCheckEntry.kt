@@ -12,21 +12,10 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bydmate.app.fork.cells.ui.views.ChosenView
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 
 // The entry of the battery check on «Машина»: a tap on «Батарея сейчас» or «Лимиты BMS» asks which check to open — the
 // author's live cells window or the fork's battery check (owner 2026-12-20) — and the host of both. Each is one marked
 // line in an author file. fork-local.
-
-/** The «what to open» question, raised by the author's battery cards (their onOpenCells). */
-object BatteryChoice {
-    private val state = MutableStateFlow(false)
-    val open: StateFlow<Boolean> = state.asStateFlow()
-    fun show() { state.value = true }
-    fun close() { state.value = false }
-}
 
 /**
  * The window while it is open. Leaving «Машина» closes it, so it never listens behind the driver's back; a
