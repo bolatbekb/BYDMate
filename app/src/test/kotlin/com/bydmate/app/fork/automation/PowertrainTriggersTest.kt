@@ -55,4 +55,11 @@ class PowertrainTriggersTest {
         val mode = PowertrainTriggers.TRIGGER_PARAMS.first { it.param == PowertrainTriggers.PARAM_MODE }
         assertEquals(listOf(PowertrainTriggers.MODE_EV, PowertrainTriggers.MODE_HEV), mode.enumValues!!.map { it.first })
     }
+
+    @Test fun `each category is one run, the fork's conditions inside the author's groups`() {
+        val shown = PowertrainTriggers.visible(TRIGGER_PARAMS, VehicleKind.HYBRID, coolantFound = true)
+        val runs = shown.map { it.categoryRes }.fold(mutableListOf<Int>()) { acc, c -> if (acc.lastOrNull() != c) acc += c; acc }
+        assertEquals(runs.distinct(), runs)
+        assertEquals(TRIGGER_PARAMS.size, shown.size)
+    }
 }

@@ -60,7 +60,9 @@ object PowertrainTriggers {
     }
 
     /** The conditions the editor offers on this car: none of the PHEV ones on an electric car; coolant only where
-     *  its sensor was found. An unknown car type shows the mode (the first run before the car answers). */
+     *  its sensor was found. An unknown car type shows the mode (the first run before the car answers). Grouped by
+     *  category in the author's order, so the fork's conditions (appended at the end) join the author's groups
+     *  instead of a second «Движение» / «Климат» at the bottom of the menu. */
     fun visible(all: List<TriggerParamOption>, kind: VehicleKind = VehicleKindSeed.initial(),
                 coolantFound: Boolean = CoolantNow.found()): List<TriggerParamOption> =
         all.filter {
@@ -69,7 +71,7 @@ object PowertrainTriggers {
                 PARAM_COOLANT -> kind != VehicleKind.EV && coolantFound
                 else -> true
             }
-        }
+        }.groupBy { it.categoryRes }.values.flatten()
 
     private const val WORK_MODE_HEV = 3
 }
