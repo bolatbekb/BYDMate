@@ -2,6 +2,7 @@ package com.bydmate.app.fork.fidscan
 
 import android.hardware.bydauto.BYDAutoEventValue
 import android.util.Log
+import com.bydmate.app.fork.cells.stream.gbEnvelopeBytes
 import com.bydmate.app.helper.push.FidRecLog
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -69,19 +70,21 @@ internal object FidRawTap {
     }
 }
 
-/** Envelope of a stream record: CAN id, sub, channel; [payloadLen] = buffer size minus [ENVELOPE_BYTES]. */
-internal data class RawRecord(val can: Int, val sub: Int, val ch: Int, val payloadLen: Int)
+/** Envelope of a stream record: CAN id, sub, channel; [envelope] = its length, [payloadLen] = the rest of the buffer. */
+internal data class RawRecord(val can: Int, val sub: Int, val ch: Int, val payloadLen: Int, val envelope: Int = ENVELOPE_BYTES)
 
 /**
  * The 10-byte envelope of a stream callback buffer (denza-lab, DiLink 5.1): CAN id 4 bytes BE,
- * sub, channel, counter 4 bytes BE, then the CAN payload. Only fids of the stream callbacks
+ * sub, channel, counter 4 bytes BE, then the CAN payload; a 14-byte buffer (DiLink 3/4) has the
+ * 6-byte envelope without the counter ([gbEnvelopeBytes]). Only fids of the stream callbacks
  * (`*_DYNAMIC_DATA_CALLBACK`, top byte 0x99) are read this way; null for anything else.
  */
 internal fun parseEnvelope(fid: Int, b: ByteArray): RawRecord? {
     if (fid ushr 24 != STREAM_FID_TOP || b.size < ENVELOPE_BYTES) return null
     val can = (u(b[0]) shl 24) or (u(b[1]) shl 16) or (u(b[2]) shl 8) or u(b[3])
     if (can !in 0..MAX_CAN_ID) return null
-    return RawRecord(can, u(b[4]), u(b[5]), b.size - ENVELOPE_BYTES)
+    val envelope = gbEnvelopeBytes(b.size)
+    return RawRecord(can, u(b[4]), u(b[5]), b.size - envelope, envelope)
 }
 
 /** BMS frames: at most one line per FAST_GAP_MS and key; the paged frames (0x43C, 0x43D) per page. */
@@ -137,7 +140,7 @@ internal class RawTap(
     fun describe() = synchronized(this) {
         write(
             "fidscan raw: buffers of stream callbacks (fid 0x99xxxxxx: envelope can 4B BE, sub, ch, " +
-                "counter 4B BE, then payload) and of any other fid. buf = first sighting or change " +
+                "counter 4B BE, then payload; 14-byte buffers: no counter) and of any other fid. buf = first sighting or change " +
                 "(counter ignored), BMS frames 0x%X-0x%X every change (>= %d ms; 0x43C/0x43D per page), others >= %d s; "
                     .format(BATTERY_CAN_FIRST, BATTERY_CAN_LAST, FAST_GAP_MS, SLOW_GAP_MS / 1000) +
                 "win = every buffer for %d s every %d min; bufstat = per route counts every %d min"
@@ -183,14 +186,14 @@ internal class RawTap(
 
     private fun keyOf(fid: Int, rec: RawRecord?, bytes: ByteArray): Key = when {
         rec == null -> Key(fid, -1, -1, -1, -1)
-        isPagedFrame(rec.can) && rec.payloadLen > 0 -> Key(fid, rec.can, rec.sub, rec.ch, u(bytes[ENVELOPE_BYTES]))
+        isPagedFrame(rec.can) && rec.payloadLen > 0 -> Key(fid, rec.can, rec.sub, rec.ch, u(bytes[rec.envelope]))
         else -> Key(fid, rec.can, rec.sub, rec.ch, -1)
     }
 
     /** The buffer with the counter bytes zeroed, so a counter-only change is no change. */
     private fun contentOf(rec: RawRecord?, bytes: ByteArray): ByteArray {
         val copy = bytes.copyOf()
-        if (rec != null) for (i in COUNTER_FIRST until ENVELOPE_BYTES) copy[i] = 0
+        if (rec != null) for (i in COUNTER_FIRST until rec.envelope) copy[i] = 0
         return copy
     }
 
