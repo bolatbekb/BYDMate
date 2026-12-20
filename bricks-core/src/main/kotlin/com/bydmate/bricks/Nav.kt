@@ -56,7 +56,7 @@ fun navDistance(m: Int): NavDistance? {
 data class NavShow(val street: Boolean, val eta: Boolean)
 
 fun navShow(size: BrickSize): NavShow = when (size) {
-    BrickSize.C1x1, BrickSize.C2x1, BrickSize.S -> NavShow(street = false, eta = false)
+    BrickSize.C1x1, BrickSize.C1x2, BrickSize.C2x1, BrickSize.S -> NavShow(street = false, eta = false)
     BrickSize.C3x1, BrickSize.C5x1, BrickSize.C4x2, BrickSize.C3x3, BrickSize.M -> NavShow(street = true, eta = false)
     BrickSize.C3x4, BrickSize.C4x4, BrickSize.L, BrickSize.C12x6, BrickSize.C6x6 -> NavShow(street = true, eta = true)
 }

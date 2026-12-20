@@ -209,7 +209,7 @@ object BrickTypes {
         BrickTypeSpec(NAV_MAP, emptyList(), emptyList(), standard, CatalogGroup.INFO, sizes = listOf(BrickSize.C6x6), custom = true),
         // the hydraulic suspension, read only (owner 2026-12-19): its own design (like the weather/clock tiles,
         // custom = false), so it sits in the «Машина» group of the catalog, two sizes
-        BrickTypeSpec(DISUS, emptyList(), emptyList(), standard, CatalogGroup.CAR, sizes = listOf(BrickSize.C4x2, BrickSize.M)),
+        BrickTypeSpec(DISUS, emptyList(), emptyList(), standard, CatalogGroup.CAR, sizes = listOf(BrickSize.C1x1, BrickSize.C1x2, BrickSize.C4x2)),
     )
 
     private val index = ALL.associateBy { it.id }

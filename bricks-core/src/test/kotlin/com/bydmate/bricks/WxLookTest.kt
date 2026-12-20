@@ -179,7 +179,7 @@ class WxLookTest {
             BrickSize.C3x4 to WxArrangement.TALL_HOURS, BrickSize.C3x3 to WxArrangement.TALL,
             BrickSize.C4x2 to WxArrangement.MAIN_PANEL, BrickSize.S to WxArrangement.COMPACT,
             BrickSize.C3x1 to WxArrangement.ROW, BrickSize.C5x1 to WxArrangement.ROW, BrickSize.C2x1 to WxArrangement.ROW,
-            BrickSize.C1x1 to WxArrangement.TINY,
+            BrickSize.C1x1 to WxArrangement.TINY, BrickSize.C1x2 to WxArrangement.ROW,
         )
         assertEquals(BrickSize.entries.toSet(), want.keys)
         want.forEach { (s, a) -> assertEquals(s.name, a, wxArrangement(s)) }

@@ -23,7 +23,7 @@ class SizeProfileTest {
 
     @Test fun planNoGraphPinned() = BrickSize.entries.forEach {
         val e = when (it) {
-            BrickSize.C1x1, BrickSize.C2x1 -> SizePlan(1, 0, false)
+            BrickSize.C1x1, BrickSize.C2x1, BrickSize.C1x2 -> SizePlan(1, 0, false)
             BrickSize.C3x1, BrickSize.C5x1 -> SizePlan(1, 1, false)
             BrickSize.S -> SizePlan(2, 1, false)
             BrickSize.C4x2 -> SizePlan(3, 1, false)
@@ -38,7 +38,7 @@ class SizeProfileTest {
 
     @Test fun planGraphPinned() = BrickSize.entries.forEach {
         val e = when (it) {
-            BrickSize.C1x1, BrickSize.C2x1 -> SizePlan(1, 0, false)
+            BrickSize.C1x1, BrickSize.C2x1, BrickSize.C1x2 -> SizePlan(1, 0, false)
             BrickSize.C3x1, BrickSize.C5x1 -> SizePlan(1, 0, true)
             BrickSize.S -> SizePlan(2, 1, false)
             BrickSize.C4x2 -> SizePlan(3, 1, false)
@@ -53,7 +53,7 @@ class SizeProfileTest {
 
     @Test fun splitPinned() = BrickSize.entries.forEach {
         val noGraph = when (it) {
-            BrickSize.C1x1, BrickSize.C2x1, BrickSize.C3x1, BrickSize.C5x1 -> Triple(1f, 0f, 0f)
+            BrickSize.C1x1, BrickSize.C2x1, BrickSize.C1x2, BrickSize.C3x1, BrickSize.C5x1 -> Triple(1f, 0f, 0f)
             BrickSize.S, BrickSize.C4x2 -> Triple(0.58f, 0f, 0.42f)
             BrickSize.C3x3 -> Triple(0.34f, 0f, 0.22f)
             BrickSize.M -> Triple(0.40f, 0f, 0.30f)
