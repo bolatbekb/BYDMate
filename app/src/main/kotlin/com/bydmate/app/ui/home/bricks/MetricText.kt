@@ -130,6 +130,12 @@ fun metricLabelRes(key: String): Int = when (key) {
     "bat.toFull" -> R.string.bricks_label_bat_toFull
     "range.realEv" -> R.string.bricks_label_range_real_ev
     "range.realFuel" -> R.string.bricks_label_range_real_fuel
+    "range.batPct" -> R.string.bricks_label_range_bat_pct
+    "range.batKwh" -> R.string.bricks_label_range_bat_kwh
+    "range.fuelPct" -> R.string.bricks_label_range_fuel_pct
+    "range.fuelL" -> R.string.bricks_label_range_fuel_l
+    "range.batToFull" -> R.string.bricks_label_range_bat_tofull
+    "range.fuelToFull" -> R.string.bricks_label_range_fuel_tofull
     else -> R.string.bricks_label_unknown
 }
 
@@ -297,6 +303,9 @@ private fun fmtOf(key: String): Fmt = when (key) {
 @Suppress("CyclomaticComplexMethod") // a flat key to unit table
 private fun fmtOf3b(key: String): Fmt = when {
     key in setOf("range.real", "range.realEv", "range.realFuel", "range.car", "range.fuel", "range.total", "period.km") -> Fmt("unit_km", 0)
+    key == "range.batPct" || key == "range.fuelPct" -> Fmt("unit_pct", 0)
+    key == "range.batKwh" || key == "range.batToFull" -> Fmt("unit_kwh", 1)
+    key == "range.fuelL" || key == "range.fuelToFull" -> Fmt("unit_l", 0)
     key == "period.todayKm" -> Fmt("unit_km", 1)
     key == "range.consumption" || key == "period.kwh100" -> Fmt("unit_kwh100", 1)
     key == "drive.power" || key == "charge.power" -> Fmt("unit_kw", 1)

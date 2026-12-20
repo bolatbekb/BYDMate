@@ -205,10 +205,10 @@
     <!-- plan 3b: new metrics, brick titles, value texts -->
     <string name="bricks_label_bat_diagSpread">Разброс ячеек (диагностика)</string>
     <string name="bricks_label_bat_diagProbes">Датчики ВВБ (диагностика)</string>
-    <string name="bricks_label_range_real">Реальный запас</string>
-    <string name="bricks_label_range_car">Запас по машине</string>
+    <string name="bricks_label_range_real">Общий запас · BYDMate</string>
+    <string name="bricks_label_range_car">Запас ВВБ</string>
     <string name="bricks_label_range_consumption">Расход за последние км</string>
-    <string name="bricks_label_range_fuel">Запас на топливе</string>
+    <string name="bricks_label_range_fuel">Запас ДВС</string>
     <string name="bricks_label_range_total">Общий запас</string>
     <string name="bricks_label_climate_seatHeatD">Подогрев водителя</string>
     <string name="bricks_label_climate_seatHeatP">Подогрев пассажира</string>
@@ -383,7 +383,13 @@
     <string name="bricks_catalog_needs_empty_page">Нужна пустая страница: она займёт её целиком</string>
     <string name="bricks_catalog_custom_empty">Кастомных плиток пока нет</string>
     <string name="bricks_label_bat_toFull">Влезет в ВВБ</string>
-    <string name="bricks_label_range_real_ev">Реальный запас ВВБ</string>
-    <string name="bricks_label_range_real_fuel">Реальный запас бака</string>
+    <string name="bricks_label_range_real_ev">Запас ВВБ · BYDMate</string>
+    <string name="bricks_label_range_real_fuel">Запас ДВС · BYDMate</string>
     <string name="bricks_title_cluster">Кластер</string>
+    <string name="bricks_label_range_bat_pct">Заряд ВВБ</string>
+    <string name="bricks_label_range_bat_kwh">Остаток ВВБ</string>
+    <string name="bricks_label_range_fuel_pct">Уровень бака</string>
+    <string name="bricks_label_range_fuel_l">Остаток бака</string>
+    <string name="bricks_label_range_bat_tofull">До полного ВВБ</string>
+    <string name="bricks_label_range_fuel_tofull">До полного бака</string>
 </resources>

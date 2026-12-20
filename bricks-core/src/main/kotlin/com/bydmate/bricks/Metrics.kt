@@ -130,6 +130,13 @@ object Metrics {
         m("range.consumption", RG, N, false, 0.0, 40.0),
         m("range.fuel", RG, N, availability = Availability.PHEV),
         m("range.total", RG, N, availability = Availability.PHEV),
+        // what is left, beside the distances (owner 2026-12-20): the pack's charge and kWh, the tank's percent and litres
+        m("range.batPct", RG, N, true, 0.0, 100.0),
+        m("range.batKwh", RG, N, true),
+        m("range.fuelPct", RG, N, true, 0.0, 100.0, Availability.PHEV),
+        m("range.fuelL", RG, N, availability = Availability.PHEV),
+        m("range.batToFull", RG, N),
+        m("range.fuelToFull", RG, N, availability = Availability.PHEV),
         m("climate.inside", C, N, true, -20.0, 50.0),
         m("climate.outside", C, N, true, -40.0, 50.0),
         m("climate.set", C, N, false, 16.0, 32.0),

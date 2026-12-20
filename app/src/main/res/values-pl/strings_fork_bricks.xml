@@ -205,11 +205,11 @@
     <!-- plan 3b: new metrics, brick titles, value texts -->
     <string name="bricks_label_bat_diagSpread">Rozrzut ogniw (diagnostyka)</string>
     <string name="bricks_label_bat_diagProbes">Czujniki baterii (diagnostyka)</string>
-    <string name="bricks_label_range_real">Realny zasięg</string>
-    <string name="bricks_label_range_car">Zasięg wg auta</string>
+    <string name="bricks_label_range_real">Całk. · BYDMate</string>
+    <string name="bricks_label_range_car">Zasięg HV</string>
     <string name="bricks_label_range_consumption">Zużycie ostatnich km</string>
-    <string name="bricks_label_range_fuel">Zasięg na paliwie</string>
-    <string name="bricks_label_range_total">Zasięg łączny</string>
+    <string name="bricks_label_range_fuel">Zasięg silnika</string>
+    <string name="bricks_label_range_total">Zasięg całk.</string>
     <string name="bricks_label_climate_seatHeatD">Grzanie kierowcy</string>
     <string name="bricks_label_climate_seatHeatP">Grzanie pasażera</string>
     <string name="bricks_label_climate_seatVentD">Wentylacja kierowcy</string>
@@ -383,7 +383,13 @@
     <string name="bricks_catalog_needs_empty_page">Wymaga pustej strony: zajmuje ją całą</string>
     <string name="bricks_catalog_custom_empty">Nie ma jeszcze własnych kafelków</string>
     <string name="bricks_label_bat_toFull">Do pełna baterii</string>
-    <string name="bricks_label_range_real_ev">Realny zasięg baterii</string>
-    <string name="bricks_label_range_real_fuel">Realny zasięg baku</string>
+    <string name="bricks_label_range_real_ev">HV · BYDMate</string>
+    <string name="bricks_label_range_real_fuel">Silnik · BYDMate</string>
     <string name="bricks_title_cluster">Zegary</string>
+    <string name="bricks_label_range_bat_pct">Ładunek HV</string>
+    <string name="bricks_label_range_bat_kwh">Pozostało HV</string>
+    <string name="bricks_label_range_fuel_pct">Poziom paliwa</string>
+    <string name="bricks_label_range_fuel_l">Pozostało paliwa</string>
+    <string name="bricks_label_range_bat_tofull">Do pełna (HV)</string>
+    <string name="bricks_label_range_fuel_tofull">Do pełna (bak)</string>
 </resources>

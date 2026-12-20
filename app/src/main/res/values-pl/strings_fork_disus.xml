@@ -9,7 +9,7 @@
     <string name="bricks_disus_ultra_high">Ultrawysoki</string>
     <string name="bricks_disus_up">Podnoszenie</string>
     <string name="bricks_disus_down">Opuszczanie</string>
-    <string name="bricks_disus_clearance">Prześwit %1$d mm</string>
-    <string name="bricks_disus_height">Wysokość %1$d mm</string>
-    <string name="bricks_disus_no_data">Brak danych zawieszenia</string>
+    <string name="bricks_disus_clearance_label">Prześwit</string>
+    <string name="bricks_disus_height_label">Wysokość</string>
+    <string name="bricks_disus_value_mm">%1$d mm</string>
 </resources>

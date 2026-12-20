@@ -80,13 +80,6 @@ object BrickTypes {
         "phev.mode",
     )
 
-    /**
-     * The PHEV tile's six range numbers, read in pairs forecast/car (owner 2026-12-20, variant 3):
-     * total (our forecast / the car's), pack = EV, tank. Fixed parts, like the cluster.
-     */
-    val PHEV_RANGE_METRICS: List<String> =
-        listOf("range.real", "range.total", "range.realEv", "range.car", "range.realFuel", "range.fuel")
-
     /** The slider needs room: from 3x2 (owner). */
     val PHOTO_SIZES: List<BrickSize> = listOf(
         BrickSize.S, BrickSize.C4x2, BrickSize.C3x3, BrickSize.M, BrickSize.C3x4, BrickSize.C4x4, BrickSize.L,
@@ -149,14 +142,22 @@ object BrickTypes {
             mapOf("compressor" to "graph15"),
         ),
         group(TRIP, "trip", CatalogGroup.TRIPS, listOf("km", "consumption", "fuel", "cost", "kwh", "duration", "avgSpeed")),
-        // PHEV tile: our range forecast next to the car's own, three pairs — total, pack (EV), tank (owner 2026-12-20).
-        fixed(PHEV, PHEV_RANGE_METRICS, CatalogGroup.PHEV, emptyMap(), phevOnly = true).copy(fixedParts = true),
+        group(
+            PHEV, "phev", CatalogGroup.PHEV,
+            listOf("fuel", "fuelLitres", "fuelToFull", "mode", "rpm", "fuelRange", "evShare", "fuelTotal", "kmEv", "kmHev"),
+            mapOf("fuel" to "bar", "rpm" to "graph5", "evShare" to "ring"),
+            phevOnly = true,
+        ),
         plain(SINGLE, CatalogGroup.SINGLE),
         plain(PLAYER, CatalogGroup.MEDIA, BrickSize.COMMON - BrickSize.C1x1),
         plain(BUTTONS, CatalogGroup.BUTTONS),
         plain(CLOCK, CatalogGroup.INFO),
         plain(WEATHER, CatalogGroup.INFO),
-        group(RANGE, "range", CatalogGroup.ENERGY, listOf("real", "car", "consumption", "fuel", "total")),
+        group(
+            // owner 2026-12-20: total (car / BYDMate), EV (car / BYDMate), ICE (car / BYDMate), then what is left and to full
+            RANGE, "range", CatalogGroup.ENERGY,
+            listOf("total", "real", "car", "realEv", "fuel", "realFuel", "batPct", "fuelPct", "batKwh", "fuelL", "batToFull", "fuelToFull"),
+        ),
         group(
             CHARGING, "charge", CatalogGroup.ENERGY, listOf("power", "soc", "gained", "duration", "cost"),
             mapOf("power" to "graph15", "soc" to "ring"),

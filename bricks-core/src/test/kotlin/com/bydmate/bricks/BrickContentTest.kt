@@ -17,8 +17,7 @@ class BrickContentTest {
         assertEquals(VIEW_NUMBER, groupView(BrickSettings(views = mapOf("bat.power" to VIEW_GAUGE)), bat, "bat.power", BrickSize.M))
     }
     @Test fun graphKeysOfTemplates() {
-        // the PHEV tile shows the range forecast now (owner 2026-12-20), so the default layout no longer graphs phev.rpm
-        assertEquals(setOf("bat.power"), graphKeys(Templates.default(true), isPhev = true))
+        assertEquals(setOf("bat.power", "phev.rpm"), graphKeys(Templates.default(true), isPhev = true))
         assertEquals(setOf("bat.power"), graphKeys(Templates.default(true), isPhev = false))
         assertEquals(setOf("bat.power", "climate.compressor"), graphKeys(Templates.default(false), isPhev = false))
     }

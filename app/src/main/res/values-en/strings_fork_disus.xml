@@ -9,7 +9,7 @@
     <string name="bricks_disus_ultra_high">Ultra-high</string>
     <string name="bricks_disus_up">Rising</string>
     <string name="bricks_disus_down">Lowering</string>
-    <string name="bricks_disus_clearance">Clearance %1$d mm</string>
-    <string name="bricks_disus_height">Height %1$d mm</string>
-    <string name="bricks_disus_no_data">No suspension data</string>
+    <string name="bricks_disus_clearance_label">Clearance</string>
+    <string name="bricks_disus_height_label">Height</string>
+    <string name="bricks_disus_value_mm">%1$d mm</string>
 </resources>

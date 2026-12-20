@@ -205,10 +205,10 @@
     <!-- plan 3b: new metrics, brick titles, value texts -->
     <string name="bricks_label_bat_diagSpread">Dispersão das células (diagnóstico)</string>
     <string name="bricks_label_bat_diagProbes">Sensores da bateria (diagnóstico)</string>
-    <string name="bricks_label_range_real">Autonomia real</string>
-    <string name="bricks_label_range_car">Autonomia do carro</string>
+    <string name="bricks_label_range_real">Total · BYDMate</string>
+    <string name="bricks_label_range_car">Autonomia BV</string>
     <string name="bricks_label_range_consumption">Consumo recente</string>
-    <string name="bricks_label_range_fuel">Autonomia a combustível</string>
+    <string name="bricks_label_range_fuel">Autonomia motor</string>
     <string name="bricks_label_range_total">Autonomia total</string>
     <string name="bricks_label_climate_seatHeatD">Aquecimento do condutor</string>
     <string name="bricks_label_climate_seatHeatP">Aquecimento do passageiro</string>
@@ -383,7 +383,13 @@
     <string name="bricks_catalog_needs_empty_page">Precisa de uma página vazia: ocupa-a inteira</string>
     <string name="bricks_catalog_custom_empty">Ainda não há blocos personalizados</string>
     <string name="bricks_label_bat_toFull">Cabe na bateria</string>
-    <string name="bricks_label_range_real_ev">Autonomia real da bateria</string>
-    <string name="bricks_label_range_real_fuel">Autonomia real do tanque</string>
+    <string name="bricks_label_range_real_ev">BV · BYDMate</string>
+    <string name="bricks_label_range_real_fuel">Motor · BYDMate</string>
     <string name="bricks_title_cluster">Painel de instrumentos</string>
+    <string name="bricks_label_range_bat_pct">Carga BV</string>
+    <string name="bricks_label_range_bat_kwh">Restante BV</string>
+    <string name="bricks_label_range_fuel_pct">Nível de comb.</string>
+    <string name="bricks_label_range_fuel_l">Comb. restante</string>
+    <string name="bricks_label_range_bat_tofull">Até cheio (BV)</string>
+    <string name="bricks_label_range_fuel_tofull">Até encher</string>
 </resources>
