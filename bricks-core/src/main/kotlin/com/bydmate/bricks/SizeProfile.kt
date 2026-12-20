@@ -44,6 +44,13 @@ fun profileOf(size: BrickSize): SizeProfile = when (size) {
         SingleViewScope.NUMBER_ONLY, groupForceNumber = true, groupNonGraphToNumber = false,
         singleShowRange = false, singleWideValue = false, weatherRowCondition = false, playerWide = false,
     )
+    // suspension-only tall 1×2 (BrickTypes.DISUS draws it itself; this profile is just the fallback)
+    BrickSize.C1x2 -> SizeProfile(
+        SizeShape.TALL, graphRoom = false, graphSlot = false,
+        SizePlan(1, 0, false), SizePlan(1, 0, false), Triple(1f, 0f, 0f), Triple(1f, 0f, 0f),
+        SingleViewScope.NUMBER_ONLY, groupForceNumber = false, groupNonGraphToNumber = false,
+        singleShowRange = false, singleWideValue = false, weatherRowCondition = false, playerWide = false,
+    )
     BrickSize.C2x1 -> SizeProfile(
         SizeShape.ROW, graphRoom = false, graphSlot = false,
         SizePlan(1, 0, false), SizePlan(1, 0, false), Triple(1f, 0f, 0f), Triple(1f, 0f, 0f),

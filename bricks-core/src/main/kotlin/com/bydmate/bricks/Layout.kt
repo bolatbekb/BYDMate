@@ -28,6 +28,9 @@ data class CellRect(val col: Int, val row: Int, val w: Int, val h: Int)
 enum class BrickSize(val w: Int, val h: Int) {
     C1x1(1, 1), C2x1(2, 1), C3x1(3, 1), C5x1(5, 1), S(3, 2), C4x2(4, 2), C3x3(3, 3), M(4, 3), C3x4(3, 4), C4x4(4, 4), L(6, 4),
 
+    /** A tall 1×2 cell: only the suspension tile (BrickTypes.DISUS) takes it; kept out of [COMMON]. */
+    C1x2(1, 2),
+
     /** The whole page: only the cluster (BrickTypes.CLUSTER) takes it; every other type takes [COMMON]. */
     C12x6(12, 6),
 
@@ -36,8 +39,8 @@ enum class BrickSize(val w: Int, val h: Int) {
     ;
 
     companion object {
-        /** Every size but the special ones ([C12x6], [C6x6]): what a brick type takes unless it says otherwise. */
-        val COMMON: List<BrickSize> = entries - C12x6 - C6x6
+        /** Every size but the special ones ([C12x6], [C6x6], the suspension-only [C1x2]): what a brick type takes unless it says otherwise. */
+        val COMMON: List<BrickSize> = entries - C12x6 - C6x6 - C1x2
     }
 }
 
@@ -56,7 +59,7 @@ enum class SizeShape { TINY, ROW, BOX, TALL }
 val BrickSize.shape: SizeShape get() = when (this) {
     BrickSize.C1x1 -> SizeShape.TINY
     BrickSize.C2x1, BrickSize.C3x1, BrickSize.C5x1 -> SizeShape.ROW
-    BrickSize.C3x3, BrickSize.C3x4 -> SizeShape.TALL
+    BrickSize.C1x2, BrickSize.C3x3, BrickSize.C3x4 -> SizeShape.TALL
     BrickSize.S, BrickSize.C4x2, BrickSize.M, BrickSize.C4x4, BrickSize.L, BrickSize.C12x6, BrickSize.C6x6 -> SizeShape.BOX
 }
 

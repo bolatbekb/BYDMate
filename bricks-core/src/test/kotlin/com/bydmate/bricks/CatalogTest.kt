@@ -61,7 +61,7 @@ class CatalogTest {
         BrickTypes.ALL.map { it.id }
             .filter { it != "player" && it != "photos" && it != "climateKeys" && it != "cluster" && it != "twoEnergies" && it != "graphite" && it != "navMap" && it != "disus" }
             .forEach { assertEquals(it, all, BrickTypes.byId(it)!!.sizes) }
-        assertEquals(listOf(BrickSize.C4x2, BrickSize.M), BrickTypes.byId("disus")!!.sizes)
+        assertEquals(listOf(BrickSize.C1x1, BrickSize.C1x2, BrickSize.C4x2), BrickTypes.byId("disus")!!.sizes)
         assertEquals(listOf(BrickSize.C12x6), BrickTypes.byId("cluster")!!.sizes)
         assertEquals(listOf(BrickSize.C12x6), BrickTypes.byId("twoEnergies")!!.sizes)
         assertEquals(listOf(BrickSize.C12x6), BrickTypes.byId("graphite")!!.sizes)

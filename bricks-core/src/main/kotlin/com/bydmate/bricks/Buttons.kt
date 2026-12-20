@@ -33,7 +33,7 @@ object Buttons {
         BrickSize.C4x2 -> 3 to 1
         BrickSize.M -> 3 to 2
         BrickSize.L, BrickSize.C12x6, BrickSize.C6x6 -> 4 to 3
-        BrickSize.C1x1 -> 1 to 1
+        BrickSize.C1x1, BrickSize.C1x2 -> 1 to 1
         BrickSize.C2x1 -> 2 to 1
         BrickSize.C3x1 -> 3 to 1
         BrickSize.C5x1 -> 5 to 1
