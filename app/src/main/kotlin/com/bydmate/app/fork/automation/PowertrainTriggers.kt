@@ -78,11 +78,14 @@ object PowertrainTriggers {
 
 /** The fork's automation conditions the author's engine asks for (one fork line in getParamValue). fork-local. */
 object ForkConditions {
-    val PARAMS: Set<String> = com.bydmate.app.fork.air.AirNow.PARAMS + PowertrainTriggers.PARAMS
+    val PARAMS: Set<String> =
+        com.bydmate.app.fork.air.AirNow.PARAMS + PowertrainTriggers.PARAMS + ParkedFor.PARAM
 
-    fun value(param: String, data: DiParsData): Double? =
-        if (param in com.bydmate.app.fork.air.AirNow.PARAMS) com.bydmate.app.fork.air.AirNow.value(param)
-        else PowertrainTriggers.value(param, data)
+    fun value(param: String, data: DiParsData): Double? = when {
+        param in com.bydmate.app.fork.air.AirNow.PARAMS -> com.bydmate.app.fork.air.AirNow.value(param)
+        param == ParkedFor.PARAM -> ParkedFor.value(data, System.currentTimeMillis())
+        else -> PowertrainTriggers.value(param, data)
+    }
 }
 
 /**

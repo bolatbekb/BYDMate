@@ -16,6 +16,8 @@
 | Плитка «Две энергии» (12×6): объёмные батарея Blade и бак, запасы, кВт·ч и литры, температуры, обороты | «На всю страницу» | `ui/home/bricks/custom/twoenergies`, сцена `ui/home/layers` |
 | Плитка «Кластер» (12×6, только PHEV): приборы ДВС и моторов, запасы, ВВБ и бак, режим EV/PHEV, климат, погода | «На всю страницу» | `ui/home/bricks/custom/cluster` |
 | Плитка «Карта навигатора» (6×6, проба): навигатор на плитке, с касаниями | «Кастомные» | `ui/home/bricks/custom/navmap`, `fork/navtile` |
+| Плитка «PHEV» (только PHEV): запас хода — прогноз BYDMate и цифра машины рядом, тремя строками ⚡ / ⛽ / общий; на малых размерах только общий | каталог → «PHEV» | `ui/home/bricks/custom/phev` |
+| Плитка «Подвеска» (DiSus, только чтение): уровень (вкл. сверхнизкий/сверхвысокий), подъём/опускание, клиренс и высота | каталог → «Машина» | `fork/disus`, `ui/home/bricks/custom/disus` |
 | Плитка «Климат: кнопки»: обогрев руля, обогрев и обдув сидений; команда та же, что у автоматизаций; Leopard 8 — 3 уровня у сидений и руля | каталог «Машина» | `ui/home/bricks/ClimateKeysBrick.kt`, `fork/bricks/climate` |
 | Ретро-главные «Стойка KX» и «Стойка Integra»: кассетная дека с управлением музыкой; на электромобиле — без бака и бензина, со здоровьем батареи (SOH) | «Главный экран» | `ui/home/kenwood`, `ui/home/onkyo` |
 | Быстрое открытие: первый кадр без ожидания базы, тип машины и значения плиток — с прошлого запуска | — | `fork/startup`, `fork/bricks/BrickWarm.kt` |
@@ -34,6 +36,8 @@
 | **Диагностика** | | |
 | Проверка батареи по ячейкам (поток GB, только чтение): честные замеры, вердикт «норма / следить / в сервис», история, CSV | «Статус и монитор» → «Диагностика батареи»; «Машина» → нажатие на «Батарея сейчас» или «Лимиты BMS» → выбор «Ячейки сейчас» (окно автора) или «Диагностика ВВБ» | `fork/cells` |
 | Условия сценариев на PHEV: «Режим EV/HEV» (равен / не равен EV или HEV) и «Температура ОЖ» (где найден датчик) | Сценарии → условие | `fork/automation/PowertrainTriggers.kt` |
+| Условие сценариев «Стоим (P), мин»: минуты на стоянке в P (счётчик между проверками) | Сценарии → условие | `fork/automation/ParkedFor.kt` |
+| Готовые сценарии ДХО (выключены): «ДХО на стоянке» через 10 мин, «ДХО в движении» | Сценарии (при первом запуске) | `fork/automation/DrlRuleTemplates.kt` |
 | Температуры моторов, инверторов и ОЖ по fid, найденным автоподбором без выбора модели | «Машина» → «Моторы», «Топливо» | `fork/cells/motors`, `fork/cells/coolant`, `fork/fidprobe` |
 | Запись параметров по списку (fid scan), только чтение | «Сервис и данные» | `fork/fidscan` |
 | Предупреждения: важность, гистерезис, слежение в фоне и карточка поверх окон, плитка «Центр сообщений» | Настройки → «Предупреждения» | `fork/alerts` |
@@ -181,10 +185,10 @@ git grep -n "fork" -- app/src/main/kotlin | grep -v "/fork/\|/demo/\|/ui/home/"
 | `data/nativestack/VehicleKindMonitor.kt` | `VehicleKindSeed` |
 | `BYDMateApp.kt` | `VehicleKindSeed.init(this)` |
 | `BYDMateApp.kt` | `AirTrackRecorder.start(this)`, `CoolantNow.start(this)` |
-| `ui/automation/AutomationCatalog.kt` | `AIR_TRIGGER_PARAMS` (условия PM2.5), `PowertrainTriggers.TRIGGER_PARAMS` (режим EV/HEV, ОЖ) |
-| `data/automation/AutomationEngine.kt` | `AirNow.value` (условия PM2.5), `PowertrainTriggers.value` |
-| `ui/automation/AutomationViewModel.kt` | `AirRuleTemplates.insertOnce` (шаблоны PM2.5) |
-| `test/.../AutomationI18nGoldenTest.kt` | эталон — только условия автора (без PM2.5, режима EV/HEV и ОЖ) |
+| `ui/automation/AutomationCatalog.kt` | `AIR_TRIGGER_PARAMS` (условия PM2.5), `PowertrainTriggers.TRIGGER_PARAMS` (режим EV/HEV, ОЖ), `PARKED_TRIGGER_PARAMS` («Стоим, мин») |
+| `data/automation/AutomationEngine.kt` | `ForkConditions.value` (PM2.5, режим EV/HEV, ОЖ, «Стоим, мин») |
+| `ui/automation/AutomationViewModel.kt` | `AirRuleTemplates.insertOnce` (шаблоны PM2.5), `DrlRuleTemplates.insertOnce` (шаблоны ДХО) |
+| `test/.../AutomationI18nGoldenTest.kt` | эталон — только условия автора (без PM2.5, режима EV/HEV, ОЖ и «Стоим, мин») |
 | `ui/navigation/AppNavigation.kt` | `knownStart(context)` |
 | `ui/settings/SettingsService.kt` | `FidScanBlock()` |
 | `helper/push/FidRecorder.kt` | `FidRawTap` |

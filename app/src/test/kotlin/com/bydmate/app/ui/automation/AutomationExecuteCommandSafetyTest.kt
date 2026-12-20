@@ -35,7 +35,12 @@ class AutomationExecuteCommandSafetyTest {
 
     private val testDispatcher = StandardTestDispatcher()
 
-    @Before fun setUp() { Dispatchers.setMain(testDispatcher) }
+    @Before fun setUp() {
+        Dispatchers.setMain(testDispatcher)
+        ApplicationProvider.getApplicationContext<Context>()
+            .getSharedPreferences("bydmate_drl", Context.MODE_PRIVATE).edit()
+            .putBoolean("rule_templates_inserted", true).commit() // fork: skip the DRL starter templates
+    }
     @After fun tearDown() { Dispatchers.resetMain() }
 
     private fun newVm(

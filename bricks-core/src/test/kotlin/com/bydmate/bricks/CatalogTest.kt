@@ -59,8 +59,9 @@ class CatalogTest {
     @Test fun sizesPerType() {
         val all = BrickSize.COMMON
         BrickTypes.ALL.map { it.id }
-            .filter { it != "player" && it != "photos" && it != "climateKeys" && it != "cluster" && it != "twoEnergies" && it != "graphite" && it != "navMap" }
+            .filter { it != "player" && it != "photos" && it != "climateKeys" && it != "cluster" && it != "twoEnergies" && it != "graphite" && it != "navMap" && it != "disus" }
             .forEach { assertEquals(it, all, BrickTypes.byId(it)!!.sizes) }
+        assertEquals(listOf(BrickSize.C4x2, BrickSize.M), BrickTypes.byId("disus")!!.sizes)
         assertEquals(listOf(BrickSize.C12x6), BrickTypes.byId("cluster")!!.sizes)
         assertEquals(listOf(BrickSize.C12x6), BrickTypes.byId("twoEnergies")!!.sizes)
         assertEquals(listOf(BrickSize.C12x6), BrickTypes.byId("graphite")!!.sizes)
@@ -78,7 +79,7 @@ class CatalogTest {
 
     @Test fun typeTablePinned() {
         assertEquals(listOf("battery", "climate", "trip", "phev", "single", "player", "buttons", "clock", "weather",
-            "range", "charging", "drive", "speedo", "engine", "motors", "tyres", "body", "cabin", "health", "period", "navigator", "photos", "messages", "climateKeys", "cluster", "twoEnergies", "graphite", "navMap"),
+            "range", "charging", "drive", "speedo", "engine", "motors", "tyres", "body", "cabin", "health", "period", "navigator", "photos", "messages", "climateKeys", "cluster", "twoEnergies", "graphite", "navMap", "disus"),
             BrickTypes.ALL.map { it.id })
         sizesPerType()
         assertEquals(listOf("phev", "engine", "cluster"), BrickTypes.ALL.filter { it.phevOnly }.map { it.id })
@@ -95,9 +96,9 @@ class CatalogTest {
 
     @Test fun catalogOrderAndPhev() {
         assertEquals(listOf("battery", "range", "charging", "twoEnergies", "climate", "drive", "speedo", "motors", "tyres", "body", "cabin",
-            "health", "messages", "climateKeys", "trip", "period", "clock", "weather", "navigator", "graphite", "navMap", "player", "photos", "buttons", "single"), Catalog.types(false).map { it.id })
+            "health", "messages", "climateKeys", "disus", "trip", "period", "clock", "weather", "navigator", "graphite", "navMap", "player", "photos", "buttons", "single"), Catalog.types(false).map { it.id })
         assertEquals(listOf("battery", "range", "charging", "twoEnergies", "phev", "engine", "cluster", "climate", "drive", "speedo", "motors", "tyres", "body",
-            "cabin", "health", "messages", "climateKeys", "trip", "period", "clock", "weather", "navigator", "graphite", "navMap", "player", "photos", "buttons", "single"), Catalog.types(true).map { it.id })
+            "cabin", "health", "messages", "climateKeys", "disus", "trip", "period", "clock", "weather", "navigator", "graphite", "navMap", "player", "photos", "buttons", "single"), Catalog.types(true).map { it.id })
     }
 
     @Test fun customBricks() =
@@ -157,7 +158,7 @@ class CatalogTest {
         assertEquals(listOf(Availability.PHEV, Availability.PHEV),
             listOf("trip.fuel", "period.fuel").map { Metrics.byKey(it)!!.availability })
 
-    @Test fun carGroupHoldsCarBricks() = assertEquals(listOf("drive", "speedo", "motors", "tyres", "body", "cabin", "health", "messages", "climateKeys"),
+    @Test fun carGroupHoldsCarBricks() = assertEquals(listOf("drive", "speedo", "motors", "tyres", "body", "cabin", "health", "messages", "climateKeys", "disus"),
         BrickTypes.ALL.filter { it.group == CatalogGroup.CAR }.map { it.id })
 
     @Test fun areaFitFirst() {

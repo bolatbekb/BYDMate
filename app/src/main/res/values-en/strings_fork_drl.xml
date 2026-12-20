@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fork: «parked for N minutes» automation condition (fork/automation/ParkedFor.kt) -->
+<resources>
+    <string name="fork_auto_param_parked_min">Parked (P), min</string>
+    <string name="fork_auto_unit_min">min</string>
+</resources>

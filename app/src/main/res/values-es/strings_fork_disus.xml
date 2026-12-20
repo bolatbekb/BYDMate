@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fork: DiSus suspension tile (fork/disus, ui/home/bricks/custom/disus) -->
+<resources>
+    <string name="bricks_title_disus">Suspensión</string>
+    <string name="bricks_disus_ultra_low">Ultrabajo</string>
+    <string name="bricks_disus_low">Bajo</string>
+    <string name="bricks_disus_standard">Estándar</string>
+    <string name="bricks_disus_high">Alto</string>
+    <string name="bricks_disus_ultra_high">Ultraalto</string>
+    <string name="bricks_disus_up">Subiendo</string>
+    <string name="bricks_disus_down">Bajando</string>
+    <string name="bricks_disus_clearance">Altura libre %1$d mm</string>
+    <string name="bricks_disus_height">Altura %1$d mm</string>
+    <string name="bricks_disus_no_data">Sin datos de suspensión</string>
+</resources>

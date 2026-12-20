@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fork: DiSus suspension tile (fork/disus, ui/home/bricks/custom/disus) -->
+<resources>
+    <string name="bricks_title_disus">Падвеска</string>
+    <string name="bricks_disus_ultra_low">Звышнізкі</string>
+    <string name="bricks_disus_low">Нізкі</string>
+    <string name="bricks_disus_standard">Стандарт</string>
+    <string name="bricks_disus_high">Высокі</string>
+    <string name="bricks_disus_ultra_high">Звышвысокі</string>
+    <string name="bricks_disus_up">Паднімаецца</string>
+    <string name="bricks_disus_down">Апускаецца</string>
+    <string name="bricks_disus_clearance">Кліренс %1$d мм</string>
+    <string name="bricks_disus_height">Вышыня %1$d мм</string>
+    <string name="bricks_disus_no_data">Няма даных падвескі</string>
+</resources>
