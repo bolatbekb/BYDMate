@@ -20,6 +20,8 @@ import com.bydmate.app.ui.home.MusicControls
 import com.bydmate.app.ui.home.NowPlaying
 import com.bydmate.app.ui.home.RetroTab
 import com.bydmate.app.ui.home.bricks.custom.cluster.ClusterBrick
+import com.bydmate.app.ui.home.bricks.custom.disus.DisusBrick
+import com.bydmate.app.ui.home.bricks.custom.phev.PhevRangeBrick
 import com.bydmate.app.ui.home.bricks.custom.graphite.GraphiteBrick
 import com.bydmate.app.ui.home.bricks.custom.twoenergies.TwoEnergiesBrick
 import com.bydmate.app.ui.home.bricks.custom.navmap.NavMapBrick
@@ -87,17 +89,18 @@ internal fun brickShownKeys(b: BrickInstance, isPhev: Boolean, cellDiag: Boolean
 
 /** How a brick type is drawn: the metric groups, the panels, the schemas and the bricks with their own design. */
 enum class BrickKind {
-    GROUP, SCHEMA, PERIOD, HEALTH, SINGLE, PLAYER, BUTTONS, CLOCK, WEATHER, NAVIGATOR, PHOTOS, MESSAGES, CLIMATE_KEYS, CLUSTER, TWO_ENERGIES, GRAPHITE, NAV_MAP,
+    GROUP, PHEV_RANGE, SCHEMA, PERIOD, HEALTH, SINGLE, PLAYER, BUTTONS, CLOCK, WEATHER, NAVIGATOR, PHOTOS, MESSAGES, CLIMATE_KEYS, CLUSTER, TWO_ENERGIES, GRAPHITE, NAV_MAP, DISUS,
     UNKNOWN,
 }
 
 /** The kind of [typeId]; a type this build does not know is [BrickKind.UNKNOWN]. */
 @Suppress("CyclomaticComplexMethod") // a flat type to kind table
 internal fun brickKind(typeId: String): BrickKind = when (typeId) {
-    BrickTypes.BATTERY, BrickTypes.CLIMATE, BrickTypes.TRIP, BrickTypes.PHEV,
+    BrickTypes.BATTERY, BrickTypes.CLIMATE, BrickTypes.TRIP,
     BrickTypes.RANGE, BrickTypes.CHARGING, BrickTypes.DRIVE,
     BrickTypes.SPEEDO, BrickTypes.ENGINE, BrickTypes.MOTORS,
     -> BrickKind.GROUP
+    BrickTypes.PHEV -> BrickKind.PHEV_RANGE
     BrickTypes.TYRES, BrickTypes.BODY, BrickTypes.CABIN -> BrickKind.SCHEMA
     BrickTypes.PERIOD -> BrickKind.PERIOD
     BrickTypes.HEALTH -> BrickKind.HEALTH
@@ -114,6 +117,7 @@ internal fun brickKind(typeId: String): BrickKind = when (typeId) {
     BrickTypes.TWO_ENERGIES -> BrickKind.TWO_ENERGIES
     BrickTypes.GRAPHITE -> BrickKind.GRAPHITE
     BrickTypes.NAV_MAP -> BrickKind.NAV_MAP
+    BrickTypes.DISUS -> BrickKind.DISUS
     else -> BrickKind.UNKNOWN
 }
 
@@ -124,6 +128,7 @@ fun BrickHost(instance: BrickInstance, values: Map<String, MetricValue?>, cells:
     val spec = BrickTypes.byId(instance.typeId)
     when (brickKind(instance.typeId)) {
         BrickKind.GROUP -> if (spec != null) StandardGroupBrick(instance, spec, values) else PlaceholderBrick(instance)
+        BrickKind.PHEV_RANGE -> PhevRangeBrick(values)
         BrickKind.PERIOD -> if (spec != null) PeriodBrick(instance, spec, values) else PlaceholderBrick(instance)
         BrickKind.SCHEMA -> if (spec != null) SchemaBrick(instance, spec, values) else PlaceholderBrick(instance)
         BrickKind.HEALTH -> if (spec != null) HealthBrick(instance, spec, values) else PlaceholderBrick(instance)
@@ -140,6 +145,7 @@ fun BrickHost(instance: BrickInstance, values: Map<String, MetricValue?>, cells:
         BrickKind.TWO_ENERGIES -> TwoEnergiesBrick()
         BrickKind.GRAPHITE -> GraphiteBrick(instance, deps)
         BrickKind.NAV_MAP -> NavMapBrick(instance)
+        BrickKind.DISUS -> DisusBrick()
         BrickKind.UNKNOWN -> PlaceholderBrick(instance)
     }
 }

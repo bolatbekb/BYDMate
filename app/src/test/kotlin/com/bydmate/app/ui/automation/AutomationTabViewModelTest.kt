@@ -61,6 +61,7 @@ class AutomationTabViewModelTest {
         LocalePreferences(ctx).setLanguage("ru")
         ctx.getSharedPreferences("automation", Context.MODE_PRIVATE).edit()
             .putBoolean("templates_inserted", true).putBoolean("templates_tg_report_inserted", true).putBoolean("templates_wiper_off_inserted", true).commit()
+        ctx.getSharedPreferences("bydmate_drl", Context.MODE_PRIVATE).edit().putBoolean("rule_templates_inserted", true).commit() // fork: skip the DRL starter templates
         every { ruleDao.getAll() } returns stored
         every { ruleLogDao.getRecent(any()) } returns flowOf(emptyList())
         every { ruleLogDao.getLastPerRule() } returns flowOf(emptyList())

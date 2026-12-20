@@ -63,6 +63,9 @@ object BrickTypes {
     /** The navigator's live map on a virtual display (trial, owner 2026-12-08): half the page, picture only. */
     const val NAV_MAP = "navMap"
 
+    /** The hydraulic suspension (DiSus): level, movement, clearance — read only (owner 2026-12-19). */
+    const val DISUS = "disus"
+
     /**
      * What the cluster draws (owner's mockup 2026-12-06, «Лента»): the three dials (engine, both motors) and
      * their temperatures, the ranges (ours and the car's), the charge and the tank, the air and the pack, the
@@ -76,6 +79,13 @@ object BrickTypes {
         "bat.soc", "phev.fuel", "bat.toFull", "phev.fuelToFull", "climate.outside", "climate.inside", "bat.temp", "bat.soh", "health.v12",
         "phev.mode",
     )
+
+    /**
+     * The PHEV tile's six range numbers, read in pairs forecast/car (owner 2026-12-20, variant 3):
+     * total (our forecast / the car's), pack = EV, tank. Fixed parts, like the cluster.
+     */
+    val PHEV_RANGE_METRICS: List<String> =
+        listOf("range.real", "range.total", "range.realEv", "range.car", "range.realFuel", "range.fuel")
 
     /** The slider needs room: from 3x2 (owner). */
     val PHOTO_SIZES: List<BrickSize> = listOf(
@@ -139,12 +149,8 @@ object BrickTypes {
             mapOf("compressor" to "graph15"),
         ),
         group(TRIP, "trip", CatalogGroup.TRIPS, listOf("km", "consumption", "fuel", "cost", "kwh", "duration", "avgSpeed")),
-        group(
-            PHEV, "phev", CatalogGroup.PHEV,
-            listOf("fuel", "fuelLitres", "fuelToFull", "mode", "rpm", "fuelRange", "evShare", "fuelTotal", "kmEv", "kmHev"),
-            mapOf("fuel" to "bar", "rpm" to "graph5", "evShare" to "ring"),
-            phevOnly = true,
-        ),
+        // PHEV tile: our range forecast next to the car's own, three pairs — total, pack (EV), tank (owner 2026-12-20).
+        fixed(PHEV, PHEV_RANGE_METRICS, CatalogGroup.PHEV, emptyMap(), phevOnly = true).copy(fixedParts = true),
         plain(SINGLE, CatalogGroup.SINGLE),
         plain(PLAYER, CatalogGroup.MEDIA, BrickSize.COMMON - BrickSize.C1x1),
         plain(BUTTONS, CatalogGroup.BUTTONS),
@@ -200,6 +206,9 @@ object BrickTypes {
         BrickTypeSpec(GRAPHITE, emptyList(), emptyList(), standard, CatalogGroup.INFO, sizes = listOf(BrickSize.C12x6), custom = true),
         // the navigator itself in half the page; for every car
         BrickTypeSpec(NAV_MAP, emptyList(), emptyList(), standard, CatalogGroup.INFO, sizes = listOf(BrickSize.C6x6), custom = true),
+        // the hydraulic suspension, read only (owner 2026-12-19): its own design (like the weather/clock tiles,
+        // custom = false), so it sits in the «Машина» group of the catalog, two sizes
+        BrickTypeSpec(DISUS, emptyList(), emptyList(), standard, CatalogGroup.CAR, sizes = listOf(BrickSize.C4x2, BrickSize.M)),
     )
 
     private val index = ALL.associateBy { it.id }
