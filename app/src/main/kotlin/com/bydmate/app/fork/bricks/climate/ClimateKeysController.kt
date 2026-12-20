@@ -136,13 +136,28 @@ class ClimateKeysController @Inject constructor(
         }
     }
 
+    /** Long-press level picker: set [key] straight to [level] (0 = off), ignored while a command is in flight. fork. */
+    fun setLevel(key: ClimateKey, level: Int) {
+        if (!inFlight.add(key)) return
+        set(key) { it.copy(busy = true) }
+        scope.launch {
+            try {
+                if (isDemo(context)) demoSet(key, level) else carSet(key, level)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "setLevel $key failed, degraded: ${e.javaClass.simpleName}", e)
+                set(key) { it.copy(level = null) }
+            } finally {
+                inFlight.remove(key)
+                set(key) { it.copy(busy = false) }
+            }
+        }
+    }
+
     private suspend fun carTap(key: ClimateKey) {
         // one snapshot per tap: a concurrent refresh() must not switch a one-level wheel to level commands mid-tap
-        val count = if (key == ClimateKey.STEERING_HEAT) {
-            (steeringCount ?: steeringLevelsFor(carType(), readSteeringCount(helper))).also { steeringCount = it }
-        } else {
-            steeringCount
-        }
+        val count = countFor(key)
         val levels = levelsOf(key, count, seatCount ?: seatLevelsFor(carType()))
         val current = readLevel(key, count)
         set(key) { it.copy(level = current, levels = levels) }
@@ -151,9 +166,31 @@ class ClimateKeysController @Inject constructor(
             Log.i(TAG, "tap $key: level=$current levels=$levels -> nothing sent")
             return
         }
+        send(key, target, count)
+    }
+
+    /** Set [key] to an exact [level] (the long-press level picker), clamped to the key's circle. fork. */
+    private suspend fun carSet(key: ClimateKey, level: Int) {
+        val count = countFor(key)
+        val levels = levelsOf(key, count, seatCount ?: seatLevelsFor(carType()))
+        val current = readLevel(key, count)
+        set(key) { it.copy(level = current, levels = levels) }
+        val target = level.coerceIn(0, levels ?: level)
+        send(key, target, count)
+    }
+
+    private suspend fun countFor(key: ClimateKey): Int? =
+        if (key == ClimateKey.STEERING_HEAT) {
+            (steeringCount ?: steeringLevelsFor(carType(), readSteeringCount(helper))).also { steeringCount = it }
+        } else {
+            steeringCount
+        }
+
+    /** Sends the absolute-level command for [key] and re-reads what the car then reports. */
+    private suspend fun send(key: ClimateKey, target: Int, count: Int?) {
         val action = climateAction(key, target, context, count)
         val result = dispatcher.dispatch(action, TrackingService.lastData.value)
-        Log.i(TAG, "tap $key: level=$current levels=$levels -> '${action.command}' success=${result.success}")
+        Log.i(TAG, "set $key -> '${action.command}' success=${result.success}")
         if (!result.success) {
             toast(context, result.reason)
             val reread = guarded("reread $key") { readLevel(key, count) }
@@ -161,7 +198,7 @@ class ClimateKeysController @Inject constructor(
             return
         }
         val seen = pollFor(key, target, count)
-        Log.i(TAG, "tap $key: wanted=$target car reports=$seen")
+        Log.i(TAG, "set $key: wanted=$target car reports=$seen")
         set(key) { it.copy(level = seen) }
     }
 
@@ -187,6 +224,14 @@ class ClimateKeysController @Inject constructor(
         val next = nextLevel(demoLevels[key] ?: 0, levels) ?: return
         demoLevels[key] = next
         set(key) { it.copy(level = next, levels = levels) }
+    }
+
+    private suspend fun demoSet(key: ClimateKey, level: Int) {
+        delay(DEMO_DELAY_MS)
+        val levels = levelsOf(key, DEMO_STEERING_LEVELS, seatCount ?: CLIMATE_SEAT_LEVELS)
+        val target = level.coerceIn(0, levels ?: level)
+        demoLevels[key] = target
+        set(key) { it.copy(level = target, levels = levels) }
     }
 
     /** The key's level as the author's toggle reads it, for the wheel's level [count]; null = unknown. */
