@@ -164,7 +164,8 @@ internal object CellStreamTap {
     /** Vendor binder thread: never lets a throwable escape into the vendor stack. */
     private fun onFrame(source: Any?, frame: ByteArray) {
         runCatching {
-            synchronized(lock) { if (source != null && registration?.listener === source) assembler.onFrame(frame) }
+            val leopardFrame = com.bydmate.app.fork.cells.stream.normalizeGbFrame(frame) // fork: DiLink 3/4 short 14-byte frames
+            synchronized(lock) { if (source != null && registration?.listener === source) assembler.onFrame(leopardFrame) } // fork: normalized frame
         }.onFailure { Log.w(TAG, "frame failed: $it") }
     }
 
