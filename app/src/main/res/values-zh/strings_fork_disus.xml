@@ -9,7 +9,7 @@
     <string name="bricks_disus_ultra_high">超高</string>
     <string name="bricks_disus_up">升高</string>
     <string name="bricks_disus_down">降低</string>
-    <string name="bricks_disus_clearance">离地间隙 %1$d 毫米</string>
-    <string name="bricks_disus_height">车身高度 %1$d 毫米</string>
-    <string name="bricks_disus_no_data">无悬架数据</string>
+    <string name="bricks_disus_clearance_label">离地间隙</string>
+    <string name="bricks_disus_height_label">车身高度</string>
+    <string name="bricks_disus_value_mm">%1$d 毫米</string>
 </resources>

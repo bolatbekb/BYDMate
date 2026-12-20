@@ -205,10 +205,10 @@
     <!-- plan 3b: new metrics, brick titles, value texts -->
     <string name="bricks_label_bat_diagSpread">Cell spread (diagnostics)</string>
     <string name="bricks_label_bat_diagProbes">Battery probes (diagnostics)</string>
-    <string name="bricks_label_range_real">Real range</string>
-    <string name="bricks_label_range_car">Car range</string>
+    <string name="bricks_label_range_real">Total · BYDMate</string>
+    <string name="bricks_label_range_car">HV range</string>
     <string name="bricks_label_range_consumption">Recent consumption</string>
-    <string name="bricks_label_range_fuel">Fuel range</string>
+    <string name="bricks_label_range_fuel">ICE range</string>
     <string name="bricks_label_range_total">Total range</string>
     <string name="bricks_label_climate_seatHeatD">Driver seat heat</string>
     <string name="bricks_label_climate_seatHeatP">Passenger seat heat</string>
@@ -383,7 +383,13 @@
     <string name="bricks_catalog_needs_empty_page">Needs an empty page: it takes the whole of it</string>
     <string name="bricks_catalog_custom_empty">No custom bricks yet</string>
     <string name="bricks_label_bat_toFull">Battery to full</string>
-    <string name="bricks_label_range_real_ev">Real battery range</string>
-    <string name="bricks_label_range_real_fuel">Real tank range</string>
+    <string name="bricks_label_range_real_ev">HV · BYDMate</string>
+    <string name="bricks_label_range_real_fuel">ICE · BYDMate</string>
     <string name="bricks_title_cluster">Cluster</string>
+    <string name="bricks_label_range_bat_pct">HV charge</string>
+    <string name="bricks_label_range_bat_kwh">HV left</string>
+    <string name="bricks_label_range_fuel_pct">Fuel level</string>
+    <string name="bricks_label_range_fuel_l">Fuel left</string>
+    <string name="bricks_label_range_bat_tofull">To full (HV)</string>
+    <string name="bricks_label_range_fuel_tofull">To full (tank)</string>
 </resources>

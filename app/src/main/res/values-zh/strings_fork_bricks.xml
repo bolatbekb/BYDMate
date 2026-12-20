@@ -205,10 +205,10 @@
     <!-- plan 3b: new metrics, brick titles, value texts -->
     <string name="bricks_label_bat_diagSpread">电芯压差（诊断）</string>
     <string name="bricks_label_bat_diagProbes">电池温度探头（诊断）</string>
-    <string name="bricks_label_range_real">实际续航</string>
-    <string name="bricks_label_range_car">车辆续航</string>
+    <string name="bricks_label_range_real">总续航 · BYDMate</string>
+    <string name="bricks_label_range_car">电池续航</string>
     <string name="bricks_label_range_consumption">近期能耗</string>
-    <string name="bricks_label_range_fuel">燃油续航</string>
+    <string name="bricks_label_range_fuel">发动机续航</string>
     <string name="bricks_label_range_total">总续航</string>
     <string name="bricks_label_climate_seatHeatD">主驾加热</string>
     <string name="bricks_label_climate_seatHeatP">副驾加热</string>
@@ -383,7 +383,13 @@
     <string name="bricks_catalog_needs_empty_page">需要空白页面：它会占满整页</string>
     <string name="bricks_catalog_custom_empty">暂无自定义模块</string>
     <string name="bricks_label_bat_toFull">电池可充入</string>
-    <string name="bricks_label_range_real_ev">电池实际续航</string>
-    <string name="bricks_label_range_real_fuel">油箱实际续航</string>
+    <string name="bricks_label_range_real_ev">电池 · BYDMate</string>
+    <string name="bricks_label_range_real_fuel">发动机 · BYDMate</string>
     <string name="bricks_title_cluster">仪表组</string>
+    <string name="bricks_label_range_bat_pct">电池电量</string>
+    <string name="bricks_label_range_bat_kwh">电池剩余</string>
+    <string name="bricks_label_range_fuel_pct">油量</string>
+    <string name="bricks_label_range_fuel_l">油量剩余</string>
+    <string name="bricks_label_range_bat_tofull">充满还需</string>
+    <string name="bricks_label_range_fuel_tofull">加满还需</string>
 </resources>

@@ -9,7 +9,7 @@
     <string name="bricks_disus_ultra_high">Сверхвысокий</string>
     <string name="bricks_disus_up">Подъём</string>
     <string name="bricks_disus_down">Опускание</string>
-    <string name="bricks_disus_clearance">Клиренс %1$d мм</string>
-    <string name="bricks_disus_height">Высота %1$d мм</string>
-    <string name="bricks_disus_no_data">Нет данных подвески</string>
+    <string name="bricks_disus_clearance_label">Клиренс</string>
+    <string name="bricks_disus_height_label">Высота</string>
+    <string name="bricks_disus_value_mm">%1$d мм</string>
 </resources>

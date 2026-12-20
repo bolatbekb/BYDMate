@@ -205,10 +205,10 @@
     <!-- plan 3b: new metrics, brick titles, value texts -->
     <string name="bricks_label_bat_diagSpread">Dispersión de celdas (diagnóstico)</string>
     <string name="bricks_label_bat_diagProbes">Sensores de batería AT (diagnóstico)</string>
-    <string name="bricks_label_range_real">Autonomía real</string>
-    <string name="bricks_label_range_car">Autonomía del coche</string>
+    <string name="bricks_label_range_real">Total · BYDMate</string>
+    <string name="bricks_label_range_car">Autonomía BV</string>
     <string name="bricks_label_range_consumption">Consumo en los últimos km</string>
-    <string name="bricks_label_range_fuel">Autonomía con combustible</string>
+    <string name="bricks_label_range_fuel">Autonomía motor</string>
     <string name="bricks_label_range_total">Autonomía total</string>
     <string name="bricks_label_climate_seatHeatD">Calefacción del conductor</string>
     <string name="bricks_label_climate_seatHeatP">Calefacción del acompañante</string>
@@ -383,7 +383,13 @@
     <string name="bricks_catalog_needs_empty_page">Necesita una página vacía: la ocupa entera</string>
     <string name="bricks_catalog_custom_empty">Aún no hay bloques personalizados</string>
     <string name="bricks_label_bat_toFull">Cabe en la batería</string>
-    <string name="bricks_label_range_real_ev">Autonomía real de batería</string>
-    <string name="bricks_label_range_real_fuel">Autonomía real del depósito</string>
+    <string name="bricks_label_range_real_ev">BV · BYDMate</string>
+    <string name="bricks_label_range_real_fuel">Motor · BYDMate</string>
     <string name="bricks_title_cluster">Cuadro de instrumentos</string>
+    <string name="bricks_label_range_bat_pct">Carga BV</string>
+    <string name="bricks_label_range_bat_kwh">Restante BV</string>
+    <string name="bricks_label_range_fuel_pct">Nivel comb.</string>
+    <string name="bricks_label_range_fuel_l">Comb. restante</string>
+    <string name="bricks_label_range_bat_tofull">Hasta lleno (BV)</string>
+    <string name="bricks_label_range_fuel_tofull">Hasta llenar</string>
 </resources>

@@ -131,15 +131,32 @@ object MetricSources {
     }
 
     @Suppress("CyclomaticComplexMethod") // a flat key -> value table
-    private fun range(key: String, i: MetricInputs): MetricValue? = when (key) {
-        "range.car" -> num(carRangeKm(i))
-        "range.fuel" -> num(fuelRangeKm(i))
-        "range.total" -> num(totalRangeKm(i))
-        "range.consumption" -> num(i.state.consumption)
-        "range.real" -> num(forecast(i)?.totalKm)
-        "range.realEv" -> num(forecast(i)?.evKm)
-        "range.realFuel" -> num(forecast(i)?.fuelKm)
-        else -> null
+    private fun range(key: String, i: MetricInputs): MetricValue? {
+        val s = i.state
+        val l = i.live
+        val r = i.extras.range
+        val fuelPct = s.fuelPercent ?: l?.fuelPercent
+        return when (key) {
+            "range.car" -> num(carRangeKm(i))
+            "range.fuel" -> num(fuelRangeKm(i))
+            "range.total" -> num(totalRangeKm(i))
+            "range.consumption" -> num(i.state.consumption)
+            "range.real" -> num(forecast(i)?.totalKm)
+            "range.realEv" -> num(forecast(i)?.evKm)
+            "range.realFuel" -> num(forecast(i)?.fuelKm)
+            // what is left, and what fits to full, shown in the range tile beside the distances (owner 2026-12-20)
+            "range.batPct" -> num(s.soc ?: l?.soc)
+            "range.batKwh" -> num(packEnergyKwh(l?.batteryRemainKwh, s.soc ?: l?.soc, l?.batteryCapacityKwh, s.currentSoh?.toDouble()))
+            "range.fuelPct" -> num(fuelPct)
+            "range.fuelL" -> tank(tankLitres(fuelPct, r?.tankL, r?.tankCurve), fuelPct, r)
+            "range.batToFull" -> {
+                val cap = r?.capacityKwh ?: l?.batteryCapacityKwh
+                val soh = s.currentSoh?.toDouble()
+                num(energyToFullKwh(packEnergyKwh(l?.batteryRemainKwh, s.soc ?: l?.soc, cap, soh), cap, soh))
+            }
+            "range.fuelToFull" -> tank(tankToFull(fuelPct, r?.tankL, r?.tankCurve), fuelPct, r)
+            else -> null
+        }
     }
 
     @Suppress("CyclomaticComplexMethod") // a flat key to source-field table

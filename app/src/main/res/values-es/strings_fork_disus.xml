@@ -9,7 +9,7 @@
     <string name="bricks_disus_ultra_high">Ultraalto</string>
     <string name="bricks_disus_up">Subiendo</string>
     <string name="bricks_disus_down">Bajando</string>
-    <string name="bricks_disus_clearance">Altura libre %1$d mm</string>
-    <string name="bricks_disus_height">Altura %1$d mm</string>
-    <string name="bricks_disus_no_data">Sin datos de suspensión</string>
+    <string name="bricks_disus_clearance_label">Altura libre</string>
+    <string name="bricks_disus_height_label">Altura</string>
+    <string name="bricks_disus_value_mm">%1$d mm</string>
 </resources>

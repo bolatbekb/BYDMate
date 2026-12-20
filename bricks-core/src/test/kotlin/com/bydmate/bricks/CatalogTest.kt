@@ -101,6 +101,19 @@ class CatalogTest {
             "cabin", "health", "messages", "climateKeys", "disus", "trip", "period", "clock", "weather", "navigator", "graphite", "navMap", "player", "photos", "buttons", "single"), Catalog.types(true).map { it.id })
     }
 
+    @Test fun `the range tile carries the forecast-vs-car pairs, the levels left and to full`() {
+        val range = BrickTypes.byId("range")!!
+        // owner 2026-12-20: total/EV/ICE each as car and BYDMate, then % / kWh-litres left, then to full
+        assertEquals(
+            listOf("range.total", "range.real", "range.car", "range.realEv", "range.fuel", "range.realFuel",
+                "range.batPct", "range.fuelPct", "range.batKwh", "range.fuelL", "range.batToFull", "range.fuelToFull"),
+            range.defaults,
+        )
+        assertFalse(range.fixedParts)
+        // the original PHEV tile stays configurable
+        assertTrue(BrickTypes.byId("phev")!!.metrics.contains("phev.fuel"))
+    }
+
     @Test fun customBricks() =
         assertEquals(listOf("cluster", "twoEnergies", "graphite", "navMap"), BrickTypes.ALL.filter { it.custom }.map { it.id })
 
@@ -140,7 +153,8 @@ class CatalogTest {
         // a PHEV's trip shows its litres per 100 right after the kWh per 100
         assertEquals(listOf("trip.km", "trip.consumption", "trip.fuel", "trip.kwh", "trip.duration", "trip.avgSpeed"),
             enabledKeys(BrickSettings(), trip, isPhev = true))
-        assertEquals(listOf("range.real", "range.car", "range.consumption"),
+        // on an EV only the all-car metrics stay (the PHEV-only total/EV/ICE/fuel rows drop out)
+        assertEquals(listOf("range.real", "range.car", "range.batPct", "range.batKwh", "range.batToFull"),
             enabledKeys(BrickSettings(), BrickTypes.byId("range")!!, isPhev = false))
     }
 

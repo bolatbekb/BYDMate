@@ -68,7 +68,7 @@ import com.bydmate.bricks.SettingsOps
 import com.bydmate.bricks.sizeOf
 
 /** The brick types that draw no caption, so their panel has no caption field. */
-private val NO_CAPTION = setOf(BrickTypes.CLOCK, BrickTypes.WEATHER, BrickTypes.CLUSTER, BrickTypes.TWO_ENERGIES, BrickTypes.GRAPHITE, BrickTypes.NAV_MAP, BrickTypes.DISUS)
+private val NO_CAPTION = setOf(BrickTypes.CLOCK, BrickTypes.WEATHER, BrickTypes.CLUSTER, BrickTypes.TWO_ENERGIES, BrickTypes.GRAPHITE, BrickTypes.NAV_MAP)
 
 /** The settings panel takes 5/12 of the grid's width, never less than this (ruling 18). */
 internal val SETTINGS_MIN_W = 360.dp
