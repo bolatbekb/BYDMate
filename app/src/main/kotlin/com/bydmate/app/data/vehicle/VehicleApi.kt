@@ -25,6 +25,9 @@ interface VehicleApi {
     /** Rear seats whose heat this car has (#327). */
     suspend fun rearSeatHeatSides(): Set<RearSeat> = emptySet()
 
+    /** The rear seat's current heat level (0 = off), or null when not equipped / unreadable. fork: climate keys brick. */
+    suspend fun rearSeatHeatLevel(seat: RearSeat): Int? = null
+
     /** Number of steering wheel heat levels this car supports (0, 3 or 5), or 0 when unknown (#408). */
     suspend fun steeringHeatLevelCount(): Int = 0
 }

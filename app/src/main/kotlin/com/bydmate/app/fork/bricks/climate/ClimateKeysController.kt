@@ -17,6 +17,8 @@ import com.bydmate.app.fork.safeScope
 import com.bydmate.app.service.TrackingService
 import com.bydmate.app.ui.automation.LevelFamily
 import com.bydmate.app.util.appLocalizedContext
+import com.bydmate.app.data.vehicle.RearSeat
+import com.bydmate.bricks.CLIMATE_REAR_SEAT_LEVELS
 import com.bydmate.bricks.CLIMATE_SEAT_LEVELS
 import com.bydmate.bricks.ClimateKey
 import com.bydmate.bricks.levelsOf
@@ -57,7 +59,9 @@ data class ClimateKeyState(val level: Int? = null, val levels: Int? = null, val 
  * the key to «—»; nothing is rethrown. In demo mode nothing is sent: the circle is simulated. fork-local.
  */
 @Singleton
-@Suppress("TooGenericExceptionCaught") // why: a failed read or write must degrade the key, never crash the app
+// TooGenericExceptionCaught: a failed read or write must degrade the key, never crash the app.
+// TooManyFunctions: the read/cycle/set paths split into small helpers per key kind.
+@Suppress("TooGenericExceptionCaught", "TooManyFunctions")
 class ClimateKeysController @Inject constructor(
     private val dispatcher: ActionDispatcher,
     private val helper: HelperClient,
@@ -90,7 +94,8 @@ class ClimateKeysController @Inject constructor(
             ClimateKey.entries.forEach { k ->
                 if (k !in inFlight) {
                     val level = guarded("read $k") { readLevel(k, count) }
-                    set(k) { it.copy(level = level, levels = levelsOf(k, count, seats)) }
+                    val levels = guarded("levels $k") { levelsFor(k, count) }
+                    set(k) { it.copy(level = level, levels = levels) }
                 }
             }
         }
@@ -158,7 +163,7 @@ class ClimateKeysController @Inject constructor(
     private suspend fun carTap(key: ClimateKey) {
         // one snapshot per tap: a concurrent refresh() must not switch a one-level wheel to level commands mid-tap
         val count = countFor(key)
-        val levels = levelsOf(key, count, seatCount ?: seatLevelsFor(carType()))
+        val levels = levelsFor(key, count)
         val current = readLevel(key, count)
         set(key) { it.copy(level = current, levels = levels) }
         val target = nextLevel(current, levels)
@@ -172,11 +177,23 @@ class ClimateKeysController @Inject constructor(
     /** Set [key] to an exact [level] (the long-press level picker), clamped to the key's circle. fork. */
     private suspend fun carSet(key: ClimateKey, level: Int) {
         val count = countFor(key)
-        val levels = levelsOf(key, count, seatCount ?: seatLevelsFor(carType()))
+        val levels = levelsFor(key, count)
         val current = readLevel(key, count)
         set(key) { it.copy(level = current, levels = levels) }
         val target = level.coerceIn(0, levels ?: level)
         send(key, target, count)
+    }
+
+    /** The levels of [key]: a rear seat only when the car has it (equipped), else the pure count. */
+    private suspend fun levelsFor(key: ClimateKey, count: Int?): Int? {
+        val rear = rearSeatOf(key) ?: return levelsOf(key, count, seatCount ?: seatLevelsFor(carType()))
+        return if (rear in dispatcher.rearSeatHeatSides()) CLIMATE_REAR_SEAT_LEVELS else 0
+    }
+
+    private fun rearSeatOf(key: ClimateKey): RearSeat? = when (key) {
+        ClimateKey.SEAT_HEAT_REAR_LEFT -> RearSeat.LEFT
+        ClimateKey.SEAT_HEAT_REAR_RIGHT -> RearSeat.RIGHT
+        else -> null
     }
 
     private suspend fun countFor(key: ClimateKey): Int? =
@@ -240,6 +257,8 @@ class ClimateKeysController @Inject constructor(
         ClimateKey.SEAT_VENT_DRIVER -> dispatcher.seatVentDriverState(TrackingService.lastData.value)
         ClimateKey.SEAT_HEAT_PASSENGER -> dispatcher.seatHeatPassengerState(TrackingService.lastData.value)
         ClimateKey.SEAT_VENT_PASSENGER -> dispatcher.seatVentPassengerState(TrackingService.lastData.value)
+        ClimateKey.SEAT_HEAT_REAR_LEFT -> dispatcher.rearSeatHeatLevel(RearSeat.LEFT)
+        ClimateKey.SEAT_HEAT_REAR_RIGHT -> dispatcher.rearSeatHeatLevel(RearSeat.RIGHT)
         ClimateKey.STEERING_HEAT -> {
             val state = helper.read(WriteAllowlist.STEERING_HEAT_STATE_DEV, WriteAllowlist.STEERING_HEAT_STATE_FID)?.toInt()
             val levels = count
@@ -321,6 +340,8 @@ internal fun climateAction(key: ClimateKey, level: Int, context: Context, steeri
         ClimateKey.SEAT_VENT_DRIVER -> LevelFamily.SEAT_VENT_DRIVER.displayName(level, lc)
         ClimateKey.SEAT_HEAT_PASSENGER -> LevelFamily.SEAT_HEAT_PASSENGER.displayName(level, lc)
         ClimateKey.SEAT_VENT_PASSENGER -> LevelFamily.SEAT_VENT_PASSENGER.displayName(level, lc)
+        ClimateKey.SEAT_HEAT_REAR_LEFT -> LevelFamily.SEAT_HEAT_REAR_LEFT.displayName(level, lc)
+        ClimateKey.SEAT_HEAT_REAR_RIGHT -> LevelFamily.SEAT_HEAT_REAR_RIGHT.displayName(level, lc)
     }
     return ActionDef(climateCommand(key, level, steeringLevels), name)
 }
@@ -340,6 +361,8 @@ internal fun climateCommand(key: ClimateKey, level: Int, steeringLevels: Int? = 
     ClimateKey.SEAT_VENT_DRIVER -> LevelFamily.SEAT_VENT_DRIVER.command(level)
     ClimateKey.SEAT_HEAT_PASSENGER -> LevelFamily.SEAT_HEAT_PASSENGER.command(level)
     ClimateKey.SEAT_VENT_PASSENGER -> LevelFamily.SEAT_VENT_PASSENGER.command(level)
+    ClimateKey.SEAT_HEAT_REAR_LEFT -> LevelFamily.SEAT_HEAT_REAR_LEFT.command(level)
+    ClimateKey.SEAT_HEAT_REAR_RIGHT -> LevelFamily.SEAT_HEAT_REAR_RIGHT.command(level)
 }
 
 /** The automation catalog's «Подогрев руля выкл» command. */

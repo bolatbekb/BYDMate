@@ -392,4 +392,7 @@
     <string name="bricks_label_range_fuel_l">油量剩余</string>
     <string name="bricks_label_range_bat_tofull">充满还需</string>
     <string name="bricks_label_range_fuel_tofull">加满还需</string>
+    <string name="bricks_climate_key_seat_heat_rear">后排座椅</string>
+    <string name="bricks_climate_side_rear_left">后左</string>
+    <string name="bricks_climate_side_rear_right">后右</string>
 </resources>

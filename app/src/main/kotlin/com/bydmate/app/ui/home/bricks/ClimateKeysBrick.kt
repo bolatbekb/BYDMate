@@ -303,6 +303,7 @@ private fun labelRes(key: ClimateKey): Int = when (key) {
     ClimateKey.SEAT_VENT_DRIVER -> R.string.bricks_climate_key_seat_vent
     ClimateKey.SEAT_HEAT_PASSENGER -> R.string.bricks_climate_key_seat_heat_passenger
     ClimateKey.SEAT_VENT_PASSENGER -> R.string.bricks_climate_key_seat_vent_passenger
+    ClimateKey.SEAT_HEAT_REAR_LEFT, ClimateKey.SEAT_HEAT_REAR_RIGHT -> R.string.bricks_climate_key_seat_heat_rear
 }
 
 /** The small driver/passenger mark on the four seat keys; null for the wheel (it has no pair). */
@@ -310,6 +311,8 @@ private fun labelRes(key: ClimateKey): Int = when (key) {
 private fun sideLabelRes(key: ClimateKey): Int? = when (key) {
     ClimateKey.SEAT_HEAT_DRIVER, ClimateKey.SEAT_VENT_DRIVER -> R.string.bricks_climate_side_driver
     ClimateKey.SEAT_HEAT_PASSENGER, ClimateKey.SEAT_VENT_PASSENGER -> R.string.bricks_climate_side_passenger
+    ClimateKey.SEAT_HEAT_REAR_LEFT -> R.string.bricks_climate_side_rear_left
+    ClimateKey.SEAT_HEAT_REAR_RIGHT -> R.string.bricks_climate_side_rear_right
     ClimateKey.STEERING_HEAT -> null
 }
 

@@ -17,7 +17,7 @@
 | Плитка «Кластер» (12×6, только PHEV): приборы ДВС и моторов, запасы, ВВБ и бак, режим EV/PHEV, климат, погода | «На всю страницу» | `ui/home/bricks/custom/cluster` |
 | Плитка «Карта навигатора» (6×6, проба): навигатор на плитке, с касаниями | «Кастомные» | `ui/home/bricks/custom/navmap`, `fork/navtile` |
 | Плитка «Подвеска» (DiSus, только чтение): уровень (вкл. сверхнизкий/сверхвысокий), подъём/опускание, клиренс и высота; шапка с редактируемым названием, как у других плиток | каталог → «Машина» | `fork/disus`, `ui/home/bricks/custom/disus` |
-| Плитка «Климат: кнопки»: обогрев руля, обогрев и обдув сидений; тап — следующий уровень по кругу, двойной тап — окошко выбора уровня (кубики + «Выкл/1/2/3», текущий выделен); команда та же, что у автоматизаций; Leopard 8 — 3 уровня у сидений и руля | каталог «Машина» | `ui/home/bricks/ClimateKeysBrick.kt`, `fork/bricks/climate` |
+| Плитка «Климат: кнопки»: обогрев руля, обогрев и обдув передних сидений, обогрев задних сидений (левое/правое); тап — следующий уровень по кругу, двойной тап — окошко выбора уровня (кубики + «Выкл/1/2/3», текущий выделен); команда та же, что у автоматизаций; Leopard 8 — 3 уровня у передних сидений и руля | каталог «Машина» | `ui/home/bricks/ClimateKeysBrick.kt`, `fork/bricks/climate` |
 | Ретро-главные «Стойка KX» и «Стойка Integra»: кассетная дека с управлением музыкой; на электромобиле — без бака и бензина, со здоровьем батареи (SOH) | «Главный экран» | `ui/home/kenwood`, `ui/home/onkyo` |
 | Быстрое открытие: первый кадр без ожидания базы, тип машины и значения плиток — с прошлого запуска | — | `fork/startup`, `fork/bricks/BrickWarm.kt` |
 | **Запас хода и топливо** | | |
@@ -218,6 +218,10 @@ git grep -n "fork" -- app/src/main/kotlin | grep -v "/fork/\|/demo/\|/ui/home/"
 | `data/automation/ActionDispatcher.kt` | `seatHeatDriverState(live)` |
 | `data/automation/ActionDispatcher.kt` | `seatHeatPassengerState(live)` |
 | `data/automation/ActionDispatcher.kt` | вентиляция сидений: состояние с dev=1023 (`FrontSeatVentState`), `seatVentDriverState` / `seatVentPassengerState` |
+| `data/automation/ActionDispatcher.kt` | задние сиденья в плитке: `rearSeatHeatSides()`, `rearSeatHeatLevel(seat)` |
+| `data/vehicle/VehicleApi.kt` | `rearSeatHeatLevel(seat)` (чтение уровня обогрева задних) |
+| `data/vehicle/VehicleApiImpl.kt` | `rearSeatHeatLevel` → `RearSeatHeatChannel.level` |
+| `data/vehicle/RearSeatHeat.kt` | `RearSeatHeatChannel.level(seat)` (текущий уровень) |
 | `data/nativestack/FidCatalogManager.kt` | символы `FrontSeatVentState` в каталоге |
 | `data/automation/RuleDraftValidator.kt` | проверка `"yamusic_car"` |
 | `data/automation/RuleJournal.kt` | «Я.Музыка Car» без ID |
