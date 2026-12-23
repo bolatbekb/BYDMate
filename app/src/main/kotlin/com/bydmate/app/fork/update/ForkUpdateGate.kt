@@ -6,9 +6,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import com.bydmate.app.R
+import com.bydmate.app.service.TrackingService
 import com.bydmate.app.service.UpdateChecker
 import com.bydmate.app.ui.overlay.OverlayNotificationManager
 import dagger.hilt.android.EntryPointAccessors
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
+
+/** How long the open-time decision waits for the car's first gear and speed. */
+private const val PARK_WAIT_MS = 15_000L
 
 /**
  * The fork's app-open update gate, called once from `AppNavigation`. Replaces the author's inline
@@ -51,6 +57,9 @@ fun ForkUpdateGate() {
             }
         }
 
+        // the first real gear and speed: right after the start the service has not polled the car yet, and an
+        // unknown state must not show «установить можно на стоянке» to a parked car (owner 2026-12-24)
+        withTimeoutOrNull(PARK_WAIT_MS) { TrackingService.lastData.first { it?.gear != null && it.speed != null } }
         applyDecision() // a ready APK left by an earlier session
         runCatching { manager.refresh() } // silent background download of a newer release, over any network
         applyDecision() // in case that download just finished this session

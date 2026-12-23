@@ -83,7 +83,7 @@ class BackgroundUpdateManager @Inject constructor(
     fun decide(): UpdateDecision {
         BackgroundUpdateDemo.decision(context)?.let { return it }
         val ready = store.readyApk(currentVersion)
-        val parked = parkReader.isParked()
+        val parked = parkReader.state()
         return UpdateDecision(UpdateOfferDecider.decide(ready != null, parked), ready)
     }
 

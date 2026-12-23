@@ -18,4 +18,11 @@ object ParkState {
      * speed (null) is never parked — we do not offer an install on uncertain state.
      */
     fun isParked(gear: Int?, speed: Int?): Boolean = gear == GEAR_PARK && speed == 0
+
+    /**
+     * Parked, moving, or not known yet (null): no live gear or speed — right after the app starts the
+     * service has not polled the car yet, and that must not read as «moving» (owner 2026-12-24: a parked
+     * car first got «установить можно на стоянке», then the install prompt).
+     */
+    fun state(gear: Int?, speed: Int?): Boolean? = if (gear == null || speed == null) null else isParked(gear, speed)
 }
