@@ -58,6 +58,7 @@ object WidgetMusicPanelPrefs {
 object WidgetMusicPanel {
     private const val TAG = "WidgetMusic"
     private const val FOLLOW_MS = 250L
+    private const val ATTACH_WAITS = 20
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var loop: Job? = null
@@ -72,6 +73,9 @@ object WidgetMusicPanel {
         val app = context.applicationContext
         loop?.cancel()
         loop = scope.launch {
+            // the card is handed over right after addView: it is attached on the next frame
+            var waits = ATTACH_WAITS
+            while (isActive && !card.isAttachedToWindow && waits-- > 0) delay(FOLLOW_MS)
             while (isActive) {
                 if (!card.isAttachedToWindow) break
                 tick(app, card)
