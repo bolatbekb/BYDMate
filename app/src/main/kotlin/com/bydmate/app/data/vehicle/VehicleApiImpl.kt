@@ -614,6 +614,8 @@ class VehicleApiImpl @Inject @Suppress("LongParameterList") constructor( // Hilt
     override suspend fun rearSeatHeatSides(): Set<RearSeat> =
         RearSeat.entries.filter { rearSeatHeatChannel.equipped(it) }.toSet()
 
+    override suspend fun rearSeatHeatLevel(seat: RearSeat): Int? = rearSeatHeatChannel.level(seat) // fork: climate keys brick
+
     override suspend fun steeringHeatLevelCount(): Int = steeringHeatChannel.levelCount()
 
     /**

@@ -101,6 +101,13 @@ class RearSeatHeatChannel(
 
     suspend fun actuate(seat: RearSeat, level: Int): Outcome = mutex.withLock { run(seat, level) }
 
+    /** The current heat level of [seat] (state − 1), or null when not equipped or unreadable. fork: climate keys brick. */
+    suspend fun level(seat: RearSeat): Int? = mutex.withLock {
+        val addr = RearSeatHeat.addresses(catalog(), seat) ?: return@withLock null
+        if (read(addr.hasFid) != 1) return@withLock null
+        read(addr.stateFid)?.let { it - 1 }?.takeIf { it in 0..RearSeatHeat.MAX_LEVEL }
+    }
+
     /** The car has heat on [seat]: full catalog and the fitted flag reads 1. Logs one gate line. */
     suspend fun equipped(seat: RearSeat): Boolean {
         val cat = catalog()

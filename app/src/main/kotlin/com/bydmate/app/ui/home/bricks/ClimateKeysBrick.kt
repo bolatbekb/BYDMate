@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -17,12 +18,16 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -32,6 +37,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Popup
+import androidx.compose.ui.window.PopupProperties
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -92,6 +99,7 @@ fun ClimateKeysBrick(instance: BrickInstance) {
                     ClimateKeyButton(
                         key, states[key] ?: ClimateKeyState(),
                         onTap = if (tappable) ({ controller?.tap(key) }) else null,
+                        onSetLevel = if (tappable) ({ lvl -> controller?.setLevel(key, lvl) }) else null,
                         modifier = Modifier.weight(1f).fillMaxHeight(),
                     )
                 }
@@ -129,16 +137,28 @@ private fun FollowWhileShown(controller: ClimateKeysController) {
  * One key: a large icon (a ring while busy) and under it the level squares, a short «—» when the level is
  * unknown, or the small muted «Нет у этой машины». The key's name is only its content description.
  */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
-private fun ClimateKeyButton(key: ClimateKey, st: ClimateKeyState, onTap: (() -> Unit)?, modifier: Modifier) {
+private fun ClimateKeyButton(key: ClimateKey, st: ClimateKeyState, onTap: (() -> Unit)?, onSetLevel: ((Int) -> Unit)?, modifier: Modifier) {
     val p = SkinState.palette
     val notEquipped = st.levels == 0
     val on = (st.level ?: 0) > 0 && !notEquipped
     val tint = if (on) onColor(key) else p.textMuted
+    var menuOpen by remember { mutableStateOf(false) }
+    val levels = st.levels
+    val canPick = onSetLevel != null && levels != null && levels > 0
     BoxWithConstraints(
-        modifier.clickable(enabled = onTap != null && !st.busy) { onTap?.invoke() },
+        modifier.combinedClickable(
+            enabled = onTap != null && !st.busy,
+            onClick = { onTap?.invoke() },
+            // long-press on «Моя панель» is taken by the editor; a double tap opens the level picker instead
+            onDoubleClick = if (canPick) ({ menuOpen = true }) else null,
+        ),
         contentAlignment = Alignment.Center,
     ) {
+        if (canPick && menuOpen) LevelPickerMenu(key, levels!!, st.level, { menuOpen = false }) { lvl ->
+            menuOpen = false; onSetLevel?.invoke(lvl)
+        }
         val h = maxHeight.value
         val w = maxWidth
         val lineDp = (h * LINE_SHARE).coerceIn(LINE_MIN_DP, LINE_MAX_DP)
@@ -164,6 +184,64 @@ private fun ClimateKeyButton(key: ClimateKey, st: ClimateKeyState, onTap: (() ->
                 style = brickText(p.textMuted, FontWeight.Bold),
                 maxSize = badge / K, minSize = SIDE_MIN_DP / K,
                 modifier = Modifier.align(Alignment.TopStart).size(badge.dp),
+            )
+        }
+    }
+}
+
+/**
+ * The level picker (double tap): a skinned card with the key's name and one row per level 0..[levels] — that many
+ * filled cubes of the key's colour and its number («Выкл» for 0); the current level is marked with an accent bar
+ * and colour. Tap a row to set it. fork.
+ */
+@Composable
+private fun LevelPickerMenu(key: ClimateKey, levels: Int, current: Int?, onDismiss: () -> Unit, onPick: (Int) -> Unit) {
+    val p = SkinState.palette
+    val color = onColor(key)
+    Popup(alignment = Alignment.TopCenter, onDismissRequest = onDismiss, properties = PopupProperties(focusable = true)) {
+        Column(
+            Modifier.widthIn(min = PICK_CARD_MIN_DP.dp, max = PICK_CARD_MAX_DP.dp)
+                .background(p.cardSurface, RoundedCornerShape(14.dp))
+                .border(1.dp, p.cardBorder, RoundedCornerShape(14.dp))
+                .padding(vertical = 8.dp),
+        ) {
+            Text(
+                stringResource(labelRes(key)), color = p.textMuted, fontWeight = FontWeight.SemiBold, maxLines = 1,
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 6.dp, top = 2.dp),
+            )
+            for (lvl in 0..levels) {
+                val selected = lvl == current
+                Row(
+                    Modifier.fillMaxWidth().clickable { onPick(lvl) }
+                        .background(if (selected) color.copy(alpha = PICK_SEL_ALPHA) else Color.Transparent)
+                        .padding(end = 18.dp, top = 7.dp, bottom = 7.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(Modifier.width(3.dp).height(PICK_CUBE_DP.dp).background(if (selected) color else Color.Transparent))
+                    Spacer(Modifier.width(13.dp))
+                    LevelRowIcon(filled = lvl, total = levels, color = color, muted = p.textMuted)
+                    Spacer(Modifier.width(16.dp).weight(1f))
+                    Text(
+                        if (lvl == 0) stringResource(R.string.auto_enum_off) else "$lvl",
+                        color = if (selected) color else p.textPrimary,
+                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** A row of [total] cubes, the first [filled] in [color], the rest outlined in [muted]. */
+@Composable
+private fun LevelRowIcon(filled: Int, total: Int, color: Color, muted: Color) {
+    val shape = RoundedCornerShape(3.dp)
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+        for (i in 0 until total) {
+            Box(
+                Modifier.size(PICK_CUBE_DP.dp)
+                    .background(if (i < filled) color else Color.Transparent, shape)
+                    .border(1.5.dp, if (i < filled) color else muted, shape),
             )
         }
     }
@@ -225,6 +303,7 @@ private fun labelRes(key: ClimateKey): Int = when (key) {
     ClimateKey.SEAT_VENT_DRIVER -> R.string.bricks_climate_key_seat_vent
     ClimateKey.SEAT_HEAT_PASSENGER -> R.string.bricks_climate_key_seat_heat_passenger
     ClimateKey.SEAT_VENT_PASSENGER -> R.string.bricks_climate_key_seat_vent_passenger
+    ClimateKey.SEAT_HEAT_REAR_LEFT, ClimateKey.SEAT_HEAT_REAR_RIGHT -> R.string.bricks_climate_key_seat_heat_rear
 }
 
 /** The small driver/passenger mark on the four seat keys; null for the wheel (it has no pair). */
@@ -232,6 +311,8 @@ private fun labelRes(key: ClimateKey): Int = when (key) {
 private fun sideLabelRes(key: ClimateKey): Int? = when (key) {
     ClimateKey.SEAT_HEAT_DRIVER, ClimateKey.SEAT_VENT_DRIVER -> R.string.bricks_climate_side_driver
     ClimateKey.SEAT_HEAT_PASSENGER, ClimateKey.SEAT_VENT_PASSENGER -> R.string.bricks_climate_side_passenger
+    ClimateKey.SEAT_HEAT_REAR_LEFT -> R.string.bricks_climate_side_rear_left
+    ClimateKey.SEAT_HEAT_REAR_RIGHT -> R.string.bricks_climate_side_rear_right
     ClimateKey.STEERING_HEAT -> null
 }
 
@@ -240,6 +321,10 @@ private val PREVIEW: StateFlow<Map<ClimateKey, ClimateKeyState>> = MutableStateF
     ClimateKey.entries.associateWith { ClimateKeyState(level = 0, levels = levelsOf(it, PREVIEW_STEERING_LEVELS)) },
 )
 private const val PREVIEW_STEERING_LEVELS = 3
+private const val PICK_CUBE_DP = 20f
+private const val PICK_SEL_ALPHA = 0.16f
+private const val PICK_CARD_MIN_DP = 184f
+private const val PICK_CARD_MAX_DP = 260f
 private const val ICON_W_SHARE = 0.9f
 private const val BUSY_SHARE = 0.4f
 private const val LINE_SHARE = 0.16f
