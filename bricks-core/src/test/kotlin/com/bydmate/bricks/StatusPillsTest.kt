@@ -36,4 +36,9 @@ class StatusPillsTest {
         // every key a pill reads is a catalog metric
         StatusPills.keys(StatusPill.entries, EnergyShow.REMAIN, isPhev = true).forEach { assertEquals(it, Metrics.byKey(it)?.key) }
     }
+
+    @Test fun systemPillReadsNoCarValues() {
+        assertEquals(StatusPill.SYSTEM, StatusPills.decode("system").single())
+        assertEquals(emptySet<String>(), StatusPills.keys(listOf(StatusPill.SYSTEM), EnergyShow.LEVEL, isPhev = true))
+    }
 }

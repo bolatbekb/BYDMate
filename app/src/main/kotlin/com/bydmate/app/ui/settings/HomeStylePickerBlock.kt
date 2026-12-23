@@ -110,6 +110,7 @@ private fun StatusPillRows() {
         Triple(StatusPill.PM25, R.string.status_pill_pm25, R.string.status_pill_pm25_desc),
         Triple(StatusPill.ENERGY, R.string.status_pill_energy, R.string.status_pill_energy_desc),
         Triple(StatusPill.RANGE, R.string.status_pill_range, R.string.status_pill_range_desc),
+        Triple(StatusPill.SYSTEM, R.string.status_pill_system, R.string.status_pill_system_desc),
     )
     for ((pill, title, desc) in rows) {
         val on = pill in s.statusPills
