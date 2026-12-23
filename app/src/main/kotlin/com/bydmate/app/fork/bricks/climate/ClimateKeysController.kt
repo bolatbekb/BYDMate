@@ -141,7 +141,7 @@ class ClimateKeysController @Inject constructor(
         }
     }
 
-    /** Long-press level picker: set [key] straight to [level] (0 = off), ignored while a command is in flight. fork. */
+    /** Double-tap level picker: set [key] straight to [level] (0 = off), ignored while a command is in flight. fork. */
     fun setLevel(key: ClimateKey, level: Int) {
         if (!inFlight.add(key)) return
         set(key) { it.copy(busy = true) }
@@ -174,7 +174,7 @@ class ClimateKeysController @Inject constructor(
         send(key, target, count)
     }
 
-    /** Set [key] to an exact [level] (the long-press level picker), clamped to the key's circle. fork. */
+    /** Set [key] to an exact [level] (the double-tap level picker), clamped to the key's circle. fork. */
     private suspend fun carSet(key: ClimateKey, level: Int) {
         val count = countFor(key)
         val levels = levelsFor(key, count)
