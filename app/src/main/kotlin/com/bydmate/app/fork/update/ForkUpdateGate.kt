@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
 import com.bydmate.app.R
 import com.bydmate.app.service.TrackingService
@@ -11,6 +12,8 @@ import com.bydmate.app.service.UpdateChecker
 import com.bydmate.app.ui.overlay.OverlayNotificationManager
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
 /** How long the open-time decision waits for the car's first gear and speed. */
@@ -32,6 +35,7 @@ fun ForkUpdateGate() {
         ).backgroundUpdateManager()
     }
 
+    val scope = rememberCoroutineScope()
     val prompt = remember { mutableStateOf<ReadyApk?>(null) }
     val promptDismissed = remember { mutableStateOf(false) }
 
@@ -65,13 +69,24 @@ fun ForkUpdateGate() {
         applyDecision() // in case that download just finished this session
     }
 
-    prompt.value?.let { ready ->
+    // the prompt is for a parked car only: it goes the moment the car leaves P or moves (owner 2026-12-24: it stayed
+    // up while driving, and one tap opened the system installer on the move)
+    val shown = prompt.value
+    LaunchedEffect(shown) {
+        if (shown == null) return@LaunchedEffect
+        TrackingService.lastData.map { ParkState.state(it?.gear, it?.speed) }.first { it == false }
+        prompt.value = null
+        notifyParkOnly(context, shown.version)
+    }
+
+    shown?.let { ready ->
         ForkInstallPrompt(
             version = ready.version,
             onInstall = {
-                manager.install(ready)
                 prompt.value = null
                 promptDismissed.value = true
+                // checked again at the tap: never the installer on the move
+                if (manager.parkedNow() == true) manager.install(ready) else scope.launch { notifyParkOnly(context, ready.version) }
             },
             onDismiss = {
                 prompt.value = null
@@ -79,4 +94,13 @@ fun ForkUpdateGate() {
             },
         )
     }
+}
+
+/** «Обновление X скачано · установить можно на стоянке». */
+private suspend fun notifyParkOnly(context: android.content.Context, version: String) {
+    OverlayNotificationManager.show(
+        context,
+        context.getString(R.string.fork_update_notify_title, version),
+        context.getString(R.string.fork_update_notify_text),
+    )
 }
