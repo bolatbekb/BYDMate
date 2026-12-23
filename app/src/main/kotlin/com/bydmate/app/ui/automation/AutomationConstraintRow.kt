@@ -135,14 +135,15 @@ internal fun ConstraintRow(
 @Composable
 internal fun StateParamDropdown(condition: TriggerDef, highlight: Boolean, onUpdate: (TriggerDef) -> Unit) {
     val context = LocalContext.current
+    val offered = remember { com.bydmate.app.fork.automation.PowertrainTriggers.visible(TRIGGER_PARAMS) } // fork: no PHEV conditions on an EV
     CatalogDropdown(
         selected = TRIGGER_PARAMS.find { it.param == condition.param }?.localizedName(context) ?: "",
         placeholder = stringResource(R.string.auto_ui_pick_param),
         highlight = highlight,
-        items = TRIGGER_PARAMS.map { it.localizedName(context) },
-        categories = TRIGGER_PARAMS.map { it.localizedCategory(context) },
+        items = offered.map { it.localizedName(context) }, // fork: offered
+        categories = offered.map { it.localizedCategory(context) }, // fork: offered
         modifier = Modifier.fillMaxWidth(),
-        onSelect = { idx -> onUpdate(withParam(condition, TRIGGER_PARAMS[idx], context)) },
+        onSelect = { idx -> onUpdate(withParam(condition, offered[idx], context)) }, // fork: offered
     )
 }
 
