@@ -6,4 +6,6 @@
     <string name="fork_widget_range_desc">«Прагноз BYDMate» — той жа запас, што на галоўнай: па варыянце, выбраным у «Мой аўтамабіль».</string>
     <string name="fork_widget_range_car">Машына</string>
     <string name="fork_widget_range_bydmate">Прагноз BYDMate</string>
+    <string name="fork_widget_music_panel">Панэль плэера</string>
+    <string name="fork_widget_music_panel_hint">Побач з віджэтам высоўваецца панэль з трэкам, які грае: вокладка, назва, прагрэс і кнопкі ⏮ ⏯ ⏭. Націск на вокладку адкрывае праграму, якая грае. Бок — там, дзе больш месца.</string>
 </resources>

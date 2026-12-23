@@ -6,4 +6,6 @@
     <string name="fork_widget_range_desc">«Prognoza BYDMate» to ten sam zasięg co na ekranie głównym, według wariantu wybranego w «Mój samochód».</string>
     <string name="fork_widget_range_car">Samochód</string>
     <string name="fork_widget_range_bydmate">Prognoza BYDMate</string>
+    <string name="fork_widget_music_panel">Panel odtwarzacza</string>
+    <string name="fork_widget_music_panel_hint">Obok widżetu wysuwa się panel z odtwarzanym utworem: okładka, tytuł, postęp i ⏮ ⏯ ⏭. Dotknięcie okładki otwiera aplikację, która gra. Wysuwa się po stronie z większym miejscem.</string>
 </resources>

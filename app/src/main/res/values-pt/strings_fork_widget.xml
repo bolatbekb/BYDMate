@@ -6,4 +6,6 @@
     <string name="fork_widget_range_desc">«Previsão BYDMate» é a mesma autonomia da tela inicial, pela variante escolhida em «Meu carro».</string>
     <string name="fork_widget_range_car">Carro</string>
     <string name="fork_widget_range_bydmate">Previsão BYDMate</string>
+    <string name="fork_widget_music_panel">Painel do leitor</string>
+    <string name="fork_widget_music_panel_hint">Ao lado do widget abre um painel com a faixa em reprodução: capa, título, progresso e ⏮ ⏯ ⏭. Toque na capa para abrir o app que está tocando. Abre do lado com mais espaço.</string>
 </resources>
