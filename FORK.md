@@ -186,7 +186,7 @@ git grep -n "fork" -- app/src/main/kotlin | grep -v "/fork/\|/demo/\|/ui/home/"
 | `BYDMateApp.kt` | `VehicleKindSeed.init(this)` |
 | `BYDMateApp.kt` | `AirTrackRecorder.start(this)`, `CoolantNow.start(this)` |
 | `ui/automation/AutomationCatalog.kt` | `AIR_TRIGGER_PARAMS` (условия PM2.5), `PowertrainTriggers.TRIGGER_PARAMS` (режим EV/HEV, ОЖ), `PARKED_TRIGGER_PARAMS` («Стоим, мин») |
-| `data/automation/AutomationEngine.kt` | `ForkConditions.value` (PM2.5, режим EV/HEV, ОЖ, «Стоим, мин») |
+| `data/automation/AutomationParamEval.kt` | `ForkConditions.value` (PM2.5, режим EV/HEV, ОЖ, «Стоим, мин») |
 | `ui/automation/AutomationViewModel.kt` | `AirRuleTemplates.insertOnce` (шаблоны PM2.5), `DrlRuleTemplates.insertOnce` (шаблоны ДХО) |
 | `test/.../AutomationI18nGoldenTest.kt` | эталон — только условия автора (без PM2.5, режима EV/HEV, ОЖ и «Стоим, мин») |
 | `ui/navigation/AppNavigation.kt` | `knownStart(context)` |
