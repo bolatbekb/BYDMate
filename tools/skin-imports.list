@@ -36,6 +36,10 @@ app/src/main/kotlin/com/bydmate/app/ui/automation/AutomationScreen.kt           
 app/src/main/kotlin/com/bydmate/app/ui/automation/AutomationShareDialogs.kt     # Checkbox, OutlinedButton, Text, TextButton, RoundedCornerShape
 app/src/main/kotlin/com/bydmate/app/ui/automation/AutomationShared.kt           # FilterChip, OutlinedTextField, Text, TextButton, RoundedCornerShape
 app/src/main/kotlin/com/bydmate/app/ui/automation/AutomationSplitControls.kt    # FilterChip, Text, TextButton, RoundedCornerShape
+app/src/main/kotlin/com/bydmate/app/ui/automation/AutomationConstraintRow.kt  # Text
+app/src/main/kotlin/com/bydmate/app/ui/automation/AutomationConstraintsSection.kt# Button, Text
+app/src/main/kotlin/com/bydmate/app/ui/automation/AutomationWaitConditionControls.kt# HorizontalDivider, Text, RoundedCornerShape
+app/src/main/kotlin/com/bydmate/app/ui/automation/LiveConditionState.kt       # Text, RoundedCornerShape
 # charges
 app/src/main/kotlin/com/bydmate/app/ui/charges/ChargeEditDialog.kt              # Button, Card, OutlinedTextField, RadioButton, Text, TextButton, RoundedCornerShape
 app/src/main/kotlin/com/bydmate/app/ui/charges/ChargesScreen.kt                 # Button, FilterChip, HorizontalDivider, Text, TextButton, RoundedCornerShape
