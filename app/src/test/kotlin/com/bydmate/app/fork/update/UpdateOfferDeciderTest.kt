@@ -21,4 +21,9 @@ class UpdateOfferDeciderTest {
     fun `ready apk but not parked only notifies`() {
         assertEquals(UpdateOffer.NOTIFY, UpdateOfferDecider.decide(hasReadyApk = true, parked = false))
     }
+
+    @Test
+    fun `ready apk with the park state not known yet says nothing`() {
+        assertEquals(UpdateOffer.SILENT, UpdateOfferDecider.decide(hasReadyApk = true, parked = null))
+    }
 }

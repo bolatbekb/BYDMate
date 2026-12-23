@@ -1,6 +1,7 @@
 package com.bydmate.app.fork.update
 
 import com.bydmate.app.data.remote.diParsData
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -42,5 +43,14 @@ class ParkStateTest {
     @Test
     fun `reader with no poll is not parked`() {
         assertFalse(ParkStateReader { null }.isParked())
+    }
+
+    @Test
+    fun `an unknown gear or speed is no park state at all`() {
+        org.junit.Assert.assertNull(ParkState.state(null, 0))
+        org.junit.Assert.assertNull(ParkState.state(1, null))
+        org.junit.Assert.assertNull(ParkStateReader { null }.state())
+        assertEquals(true, ParkState.state(1, 0))
+        assertEquals(false, ParkState.state(4, 0))
     }
 }

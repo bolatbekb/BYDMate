@@ -83,9 +83,12 @@ class BackgroundUpdateManager @Inject constructor(
     fun decide(): UpdateDecision {
         BackgroundUpdateDemo.decision(context)?.let { return it }
         val ready = store.readyApk(currentVersion)
-        val parked = parkReader.isParked()
+        val parked = parkReader.state()
         return UpdateDecision(UpdateOfferDecider.decide(ready != null, parked), ready)
     }
+
+    /** Parked right now (gear P and speed 0), moving, or null when not known — re-read at the install tap. */
+    fun parkedNow(): Boolean? = parkReader.state()
 
     /** True at most once per launch — gates the «установить можно на стоянке» notice. */
     fun shouldNotifyThisLaunch(): Boolean = notifyGate.shouldNotify()

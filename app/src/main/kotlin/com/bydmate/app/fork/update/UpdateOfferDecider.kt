@@ -9,10 +9,11 @@ object UpdateOfferDecider {
 
     /**
      * @param hasReadyApk a newer version has finished downloading and is waiting in the cache
-     * @param parked      the car is on the handbrake equivalent: gear P and speed 0 (see [ParkState])
+     * @param parked      the car is on the handbrake equivalent: gear P and speed 0 (see [ParkState]);
+     *                    null — not known yet: nothing is said, never «only when parked» to a parked car
      */
-    fun decide(hasReadyApk: Boolean, parked: Boolean): UpdateOffer = when {
-        !hasReadyApk -> UpdateOffer.SILENT
+    fun decide(hasReadyApk: Boolean, parked: Boolean?): UpdateOffer = when {
+        !hasReadyApk || parked == null -> UpdateOffer.SILENT
         parked -> UpdateOffer.OFFER
         else -> UpdateOffer.NOTIFY
     }

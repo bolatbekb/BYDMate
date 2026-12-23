@@ -19,4 +19,10 @@ class ParkStateReader(
         val data = liveData()
         return ParkState.isParked(data?.gear, data?.speed)
     }
+
+    /** Parked, moving, or null while the car's gear or speed is not known yet ([ParkState.state]). */
+    fun state(): Boolean? {
+        val data = liveData()
+        return ParkState.state(data?.gear, data?.speed)
+    }
 }
