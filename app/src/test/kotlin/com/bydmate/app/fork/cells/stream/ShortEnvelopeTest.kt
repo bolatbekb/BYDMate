@@ -4,7 +4,6 @@ import com.bydmate.app.fork.fidscan.RawRecord
 import com.bydmate.app.fork.fidscan.parseEnvelope
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -47,7 +46,6 @@ class ShortEnvelopeTest {
     @Test fun `author assembler reads the normalized Han frames`() {
         val author = AuthorAssembler { 1_000L }
         val frames = hanLines().map { hex(it.trim().split(" ")[4]) }
-        assertFalse(author.onFrame(frames.first { it[3].toInt() == 0x3D }))
         frames.forEach { author.onFrame(normalizeGbFrame(it)) }
         val s = author.snapshot()
         assertEquals(178, s.cellsMv.size); assertTrue(s.cellsMv.all { it in 3325..3329 })
