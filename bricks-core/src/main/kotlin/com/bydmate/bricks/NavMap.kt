@@ -70,6 +70,7 @@ data class NavHoldDecision(val action: NavMapAction, val shown: NavMapShown, val
  * an explicit open by the driver wins (pauses «always» until BYDMate comes back), and a failed take is retried at a
  * pace ([mayTry]) — never in a tight loop.
  */
+@Suppress("TooManyFunctions") // the tile's pure rules, one small function each, each tested
 object NavMap {
     /** Our virtual display's name: a stale one is released only by this name, never the cluster's. */
     const val VD_NAME = "BYDMateNavTile"
@@ -83,6 +84,12 @@ object NavMap {
     /** The tile's settings in [BrickSettings.extra]: may it start the navigator itself; does it always hold it («1»). */
     const val KEY_AUTO = "auto"
     const val KEY_ALWAYS = "always"
+
+    /**
+     * The tile's app (owner 2026-12-24): its package; "" — not chosen yet (the tile shows the app grid); absent — a tile
+     * from before, which shows the navigator chosen for the cluster ([appOf]).
+     */
+    const val KEY_APP = "app"
 
     /** A failed take is tried again after this long, at most [MAX_FAILURES] times, then only on a press or a new appearance. */
     const val RETRY_MS = 10_000L
@@ -176,11 +183,17 @@ object NavMap {
     fun mayTry(failures: Int, lastFailMs: Long, nowMs: Long): Boolean =
         failures == 0 || (failures < MAX_FAILURES && nowMs - lastFailMs >= RETRY_MS)
 
-    /** The one live map: the first navigator's map tile of the layout; every other copy shows a still placeholder. */
-    fun liveBrick(layout: BrickLayout): BrickInstance? =
-        layout.pages.asSequence().flatMap { it.bricks.asSequence() }.firstOrNull { it.typeId == BrickTypes.NAV_MAP }
+    /** At most this many app tiles are live at once (owner 2026-12-24: each is a virtual display on the head unit). */
+    const val MAX_LIVE = 2
 
-    fun liveBrickId(layout: BrickLayout): String? = liveBrick(layout)?.id
+    /** The live app tiles: the first [MAX_LIVE] of the layout; every other copy shows a still placeholder. */
+    fun liveBricks(layout: BrickLayout): List<BrickInstance> =
+        layout.pages.asSequence().flatMap { it.bricks.asSequence() }.filter { it.typeId == BrickTypes.NAV_MAP }.take(MAX_LIVE).toList()
+
+    fun liveBrickIds(layout: BrickLayout): Set<String> = liveBricks(layout).mapTo(LinkedHashSet()) { it.id }
+
+    /** How many app tiles the layout has (the catalog refuses one more than [MAX_LIVE]). */
+    fun count(layout: BrickLayout): Int = layout.pages.sumOf { p -> p.bricks.count { it.typeId == BrickTypes.NAV_MAP } }
 
     /** BYDMate has left: stopped [stoppedMs] with the screen on. With the screen off (the car asleep) it has not. */
     fun hasLeft(stoppedMs: Long, interactive: Boolean): Boolean = interactive && stoppedMs >= STOP_GRACE_MS
@@ -202,6 +215,23 @@ object NavMap {
     fun staleToRelease(storedId: Int?, displayNames: Map<Int, String>): Int? =
         storedId?.takeIf { it > 0 && displayNames[it] == VD_NAME }
 }
+
+/**
+ * The app a tile shows ([NavMap.KEY_APP]): its package; the cluster's [navigator] for a tile from before the choice
+ * existed; null — none chosen yet.
+ */
+fun appTileApp(extra: Map<String, String>, navigator: String): String? = when (val app = extra[NavMap.KEY_APP]) {
+    null -> navigator
+    "" -> null
+    else -> app
+}
+
+/** The settings of a new app tile: no app yet, and the two choices made before it is placed. */
+fun newAppTileExtra(giveBack: Boolean, autoStart: Boolean): Map<String, String> = mapOf(
+    NavMap.KEY_APP to "",
+    NavMap.KEY_ALWAYS to if (giveBack) "0" else "1",
+    NavMap.KEY_AUTO to if (autoStart) "1" else "0",
+)
 
 /** Whether the tile may start the navigator itself (its settings' extra). */
 fun navMapAuto(extra: Map<String, String>): Boolean = extra[NavMap.KEY_AUTO] == "1"

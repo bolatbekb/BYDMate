@@ -133,18 +133,36 @@ class NavMapTest {
         assertFalse(NavMap.hasLeft(5000, interactive = false)) // the car went to sleep
     }
 
-    @Test fun liveBrickIsTheFirstMap() {
+    @Test fun liveBricksAreTheFirstTwo() {
         fun b(id: String, type: String, extra: Map<String, String> = emptyMap()) =
             BrickInstance(id, type, STANDARD_DESIGN, CellRect(0, 0, 6, 6), BrickSettings(extra = extra))
         val layout = BrickLayout(
             pages = listOf(
                 BrickPage("p1", listOf(b("c", BrickTypes.CLOCK))),
                 BrickPage("p2", listOf(b("m1", BrickTypes.NAV_MAP, mapOf(NavMap.KEY_ALWAYS to "1")), b("m2", BrickTypes.NAV_MAP))),
+                BrickPage("p3", listOf(b("m3", BrickTypes.NAV_MAP))),
             ),
         )
-        assertEquals("m1", NavMap.liveBrickId(layout))
-        assertTrue(navMapAlways(NavMap.liveBrick(layout)!!.settings.extra))
-        assertNull(NavMap.liveBrickId(BrickLayout(pages = listOf(BrickPage("p", listOf(b("c", BrickTypes.CLOCK)))))))
+        assertEquals(setOf("m1", "m2"), NavMap.liveBrickIds(layout))
+        assertTrue(navMapAlways(NavMap.liveBricks(layout).first().settings.extra))
+        assertEquals(3, NavMap.count(layout))
+        assertTrue(NavMap.liveBrickIds(BrickLayout(pages = listOf(BrickPage("p", listOf(b("c", BrickTypes.CLOCK)))))).isEmpty())
+    }
+
+    @Test fun theTileAppIsChosenOrTheNavigatorForOldTiles() {
+        assertEquals("nav", appTileApp(emptyMap(), "nav")) // a tile from before the choice
+        assertNull(appTileApp(mapOf(NavMap.KEY_APP to ""), "nav")) // placed, nothing chosen yet
+        assertEquals("music", appTileApp(mapOf(NavMap.KEY_APP to "music"), "nav"))
+    }
+
+    @Test fun aNewTileCarriesTheTwoChoices() {
+        val keep = newAppTileExtra(giveBack = false, autoStart = true)
+        assertTrue(navMapAlways(keep))
+        assertTrue(navMapAuto(keep))
+        assertNull(appTileApp(keep, "nav"))
+        val give = newAppTileExtra(giveBack = true, autoStart = false)
+        assertFalse(navMapAlways(give))
+        assertFalse(navMapAuto(give))
     }
 
     @Test fun releasesOnlyOurOwnStaleDisplay() {
@@ -154,12 +172,12 @@ class NavMapTest {
         assertNull(NavMap.staleToRelease(null, mapOf(9 to NavMap.VD_NAME)))
     }
 
-    @Test fun theTileTakesHalfThePageOnly() {
+    @Test fun theTileIsFullHeightInThreeWidths() {
         val spec = BrickTypes.byId(BrickTypes.NAV_MAP)!!
-        assertEquals(listOf(BrickSize.C6x6), spec.sizes)
+        assertEquals(listOf(BrickSize.C4x6, BrickSize.C6x6, BrickSize.C8x6), spec.sizes)
         assertTrue(spec.custom)
         assertFalse(spec.phevOnly)
-        assertFalse(BrickSize.C6x6 in BrickSize.COMMON)
+        BrickSize.APP_TILE.forEach { assertFalse(it in BrickSize.COMMON) }
     }
 
     @Test fun settingsAreOffByDefault() {

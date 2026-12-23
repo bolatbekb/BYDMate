@@ -65,7 +65,7 @@ class CatalogTest {
         assertEquals(listOf(BrickSize.C12x6), BrickTypes.byId("cluster")!!.sizes)
         assertEquals(listOf(BrickSize.C12x6), BrickTypes.byId("twoEnergies")!!.sizes)
         assertEquals(listOf(BrickSize.C12x6), BrickTypes.byId("graphite")!!.sizes)
-        assertEquals(listOf(BrickSize.C6x6), BrickTypes.byId("navMap")!!.sizes)
+        assertEquals(BrickSize.APP_TILE, BrickTypes.byId("navMap")!!.sizes)
         assertEquals(all - BrickSize.C1x1, BrickTypes.byId("player")!!.sizes)
         assertEquals(listOf(BrickSize.S, BrickSize.C4x2, BrickSize.C3x3, BrickSize.M, BrickSize.C3x4, BrickSize.C4x4, BrickSize.L),
             BrickTypes.byId("photos")!!.sizes)

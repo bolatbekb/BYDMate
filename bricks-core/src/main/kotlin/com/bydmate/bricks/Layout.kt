@@ -34,13 +34,18 @@ enum class BrickSize(val w: Int, val h: Int) {
     /** The whole page: only the cluster (BrickTypes.CLUSTER) takes it; every other type takes [COMMON]. */
     C12x6(12, 6),
 
-    /** Half the page: only the navigator's map (BrickTypes.NAV_MAP) takes it, for now. */
+    /** Full-height app tiles: only BrickTypes.NAV_MAP (the app tile) takes them — a third, half, two thirds of the page. */
     C6x6(6, 6),
+    C4x6(4, 6),
+    C8x6(8, 6),
     ;
 
     companion object {
-        /** Every size but the special ones ([C12x6], [C6x6], the suspension-only [C1x2]): what a brick type takes unless it says otherwise. */
-        val COMMON: List<BrickSize> = entries - C12x6 - C6x6 - C1x2
+        /** The app tile's sizes (BrickTypes.NAV_MAP). */
+        val APP_TILE: List<BrickSize> = listOf(C4x6, C6x6, C8x6)
+
+        /** Every size but the special ones ([C12x6], the app tile's, the suspension-only [C1x2]): what a brick type takes unless it says otherwise. */
+        val COMMON: List<BrickSize> = entries - C12x6 - APP_TILE.toSet() - C1x2
     }
 }
 
@@ -60,7 +65,7 @@ val BrickSize.shape: SizeShape get() = when (this) {
     BrickSize.C1x1 -> SizeShape.TINY
     BrickSize.C2x1, BrickSize.C3x1, BrickSize.C5x1 -> SizeShape.ROW
     BrickSize.C1x2, BrickSize.C3x3, BrickSize.C3x4 -> SizeShape.TALL
-    BrickSize.S, BrickSize.C4x2, BrickSize.M, BrickSize.C4x4, BrickSize.L, BrickSize.C12x6, BrickSize.C6x6 -> SizeShape.BOX
+    BrickSize.S, BrickSize.C4x2, BrickSize.M, BrickSize.C4x4, BrickSize.L, BrickSize.C12x6, BrickSize.C6x6, BrickSize.C4x6, BrickSize.C8x6 -> SizeShape.BOX
 }
 
 /** Whether a graph fits (see [SizeProfile.graphRoom]): not at 1x1, 2x1, 5x1, S and 4x2. */

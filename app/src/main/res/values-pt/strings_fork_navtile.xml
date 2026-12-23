@@ -1,18 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- fork: navigator map tile (trial) -->
+<!-- fork: app tile (any app on a virtual display; was the navigator map tile) -->
 <resources>
-    <string name="bricks_title_navmap">Mapa do navegador</string>
-    <string name="navtile_preview">Aqui ficará o navegador</string>
-    <string name="navtile_not_running">O navegador não está aberto</string>
-    <string name="navtile_open">Abrir o navegador</string>
-    <string name="navtile_opening">A abrir o navegador…</string>
-    <string name="navtile_on_cluster">O navegador está no painel de instrumentos</string>
-    <string name="navtile_in_split">O navegador está em ecrã dividido</string>
-    <string name="navtile_failed">Não foi possível abrir o navegador</string>
-    <string name="navtile_retry">Repetir</string>
-    <string name="navtile_auto_title">Abrir o navegador sozinho</string>
-    <string name="navtile_auto_desc">Se o navegador não estiver aberto, o bloco abre-o sozinho. Caso contrário, aparece o botão «Abrir o navegador».</string>
-    <string name="navtile_needs_half_page">Precisa de metade da página livre (6×6)</string>
-    <string name="navtile_always_title">Segurar sempre o navegador</string>
-    <string name="navtile_always_desc">O navegador fica no bloco mesmo quando o BYDMate não está no ecrã, exceto no painel de instrumentos e no ecrã dividido. Se abrir o navegador manualmente, ele fica em ecrã inteiro até voltar ao BYDMate.</string>
+    <string name="bricks_title_navmap">Aplicativo</string>
+    <string name="navtile_preview">Aqui ficará um aplicativo</string>
+    <string name="navtile_not_running">O aplicativo não está aberto</string>
+    <string name="navtile_open">Abrir</string>
+    <string name="navtile_opening">Abrindo…</string>
+    <string name="navtile_on_cluster">Aberto no painel</string>
+    <string name="navtile_in_split">Aberto em tela dividida</string>
+    <string name="navtile_failed">Não foi possível abrir</string>
+    <string name="navtile_retry">Tentar de novo</string>
+    <string name="navtile_auto_title">Iniciar logo</string>
+    <string name="navtile_auto_desc">O bloco abre o aplicativo sozinho se ele não estiver aberto. Senão — o botão «Abrir».</string>
+    <string name="navtile_needs_half_page">Precisa de uma coluna livre de altura total (4×6 ou mais)</string>
+    <string name="navtile_giveback_title">Devolver ao sistema</string>
+    <string name="navtile_giveback_desc">Aberto pela área de trabalho, o aplicativo vai para a tela cheia e volta ao bloco quando você voltar ao BYDMate. Desligado — o bloco segura o aplicativo sempre (exceto painel e tela dividida).</string>
+    <string name="navtile_pick_title">Escolha um aplicativo</string>
+    <string name="navtile_taken">Em outro bloco</string>
+    <string name="navtile_cluster_mark">Painel</string>
+    <string name="navtile_pick_after_done">Você escolherá o aplicativo depois de «Pronto»</string>
+    <string name="navtile_max_two">No máximo dois blocos de aplicativo</string>
+    <string name="navtile_change_app">Trocar aplicativo</string>
+    <string name="navtile_change_app_desc">O bloco mostra a lista de aplicativos de novo (depois de «Pronto»).</string>
+    <string name="navtile_place_title">Bloco de aplicativo</string>
+    <string name="navtile_place_gestures">Um dedo no bloco — o aplicativo. Dois dedos: esquerda-direita — virar páginas, toque longo — editor.</string>
+    <string name="navtile_place_ok">Colocar</string>
+    <string name="navtile_in_other_tile">Este aplicativo já está em outro bloco</string>
+    <string name="navtile_no_apps">Sem aplicativos</string>
 </resources>

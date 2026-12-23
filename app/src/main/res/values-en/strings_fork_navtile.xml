@@ -1,18 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- fork: navigator map tile (trial) -->
+<!-- fork: app tile (any app on a virtual display; was the navigator map tile) -->
 <resources>
-    <string name="bricks_title_navmap">Navigator map</string>
-    <string name="navtile_preview">The navigator will be here</string>
-    <string name="navtile_not_running">The navigator is not running</string>
-    <string name="navtile_open">Open the navigator</string>
-    <string name="navtile_opening">Opening the navigator…</string>
-    <string name="navtile_on_cluster">The navigator is on the cluster</string>
-    <string name="navtile_in_split">The navigator is in split screen</string>
-    <string name="navtile_failed">Could not open the navigator</string>
+    <string name="bricks_title_navmap">App</string>
+    <string name="navtile_preview">An app will be here</string>
+    <string name="navtile_not_running">The app is not running</string>
+    <string name="navtile_open">Open</string>
+    <string name="navtile_opening">Opening…</string>
+    <string name="navtile_on_cluster">Open on the cluster</string>
+    <string name="navtile_in_split">Open in split screen</string>
+    <string name="navtile_failed">Could not open</string>
     <string name="navtile_retry">Retry</string>
-    <string name="navtile_auto_title">Start the navigator myself</string>
-    <string name="navtile_auto_desc">If the navigator is not running, the tile opens it itself. Otherwise there is an «Open the navigator» button.</string>
-    <string name="navtile_needs_half_page">Needs a free half of the page (6×6)</string>
-    <string name="navtile_always_title">Always hold the navigator</string>
-    <string name="navtile_always_desc">The navigator stays in the tile even when BYDMate is not on screen, except on the cluster and in split screen. If you open the navigator yourself, it stays full screen until you come back to BYDMate.</string>
+    <string name="navtile_auto_title">Start right away</string>
+    <string name="navtile_auto_desc">The tile opens the app itself if it is not running. Otherwise — the «Open» button.</string>
+    <string name="navtile_needs_half_page">Needs a free full-height column (4×6 or more)</string>
+    <string name="navtile_giveback_title">Give back to the system</string>
+    <string name="navtile_giveback_desc">Opened from the desktop, the app goes full screen and comes back to the tile when you return to BYDMate. Off — the tile always holds the app (except the cluster and split screen).</string>
+    <string name="navtile_pick_title">Choose an app</string>
+    <string name="navtile_taken">In another tile</string>
+    <string name="navtile_cluster_mark">Cluster</string>
+    <string name="navtile_pick_after_done">You will choose the app after «Done»</string>
+    <string name="navtile_max_two">No more than two app tiles</string>
+    <string name="navtile_change_app">Change app</string>
+    <string name="navtile_change_app_desc">The tile shows the app list again (after «Done»).</string>
+    <string name="navtile_place_title">App tile</string>
+    <string name="navtile_place_gestures">One finger in the tile — the app. Two fingers: left-right — turn pages, long press — editor.</string>
+    <string name="navtile_place_ok">Place</string>
+    <string name="navtile_in_other_tile">This app is already in another tile</string>
+    <string name="navtile_no_apps">No apps</string>
 </resources>

@@ -228,7 +228,7 @@ private fun CatalogRow(
             // a whole-page brick (the cluster) with no room: say why it is off
             val needs = when (entry.type.sizes) {
                 listOf(BrickSize.C12x6) -> R.string.bricks_catalog_needs_empty_page
-                listOf(BrickSize.C6x6) -> R.string.navtile_needs_half_page // the navigator's map: half a page
+                BrickSize.APP_TILE -> R.string.navtile_needs_half_page // the app tile: a free full-height column
                 else -> null
             }
             if (on.isEmpty() && needs != null) {

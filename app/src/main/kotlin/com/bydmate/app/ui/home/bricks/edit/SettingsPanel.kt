@@ -137,8 +137,9 @@ internal fun SettingsPanel(
                         instance.typeId == BrickTypes.PHOTOS -> photoItems(instance, others, onChange)
                         instance.typeId == BrickTypes.GRAPHITE -> graphiteTileItems(instance, onChange)
                         instance.typeId == BrickTypes.NAV_MAP -> {
-                            item(key = "navAlways") { NavMapSwitchRow(instance, NavMap.KEY_ALWAYS, R.string.navtile_always_title, R.string.navtile_always_desc, onChange) }
+                            item(key = "navGiveBack") { NavMapSwitchRow(instance, NavMap.KEY_ALWAYS, R.string.navtile_giveback_title, R.string.navtile_giveback_desc, onChange, inverted = true) }
                             item(key = "navAuto") { NavMapSwitchRow(instance, NavMap.KEY_AUTO, R.string.navtile_auto_title, R.string.navtile_auto_desc, onChange) }
+                            item(key = "navApp") { com.bydmate.app.ui.home.bricks.custom.navmap.AppTileChangeRow(instance, onChange) }
                         }
                         spec != null && spec.metrics.isNotEmpty() ->
                             groupMetricItems(instance, spec, isPhev, cellDiag, size, onChange)
@@ -326,15 +327,22 @@ internal fun RowKey(
     }
 }
 
-/** A switch of the navigator's map (`extra[key]` = «1», off by default): «Всегда забирать», «Запускать навигатор сам». */
+/**
+ * A switch of the app tile (`extra[key]` = «1»): «Запускать сразу»; [inverted] shows the opposite — «Отдавать системе»
+ * is checked while «always» (KEY_ALWAYS) is off.
+ */
 @Composable
-private fun NavMapSwitchRow(instance: BrickInstance, key: String, title: Int, desc: Int, onChange: (BrickSettings) -> Unit) {
+@Suppress("LongParameterList") // the tile, its key, two texts, the change and the inversion
+private fun NavMapSwitchRow(
+    instance: BrickInstance, key: String, title: Int, desc: Int, onChange: (BrickSettings) -> Unit, inverted: Boolean = false,
+) {
     val s = instance.settings
-    val on = s.extra[key] == "1"
+    val set = s.extra[key] == "1"
+    val on = set != inverted
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             RowKey(if (on) Icons.Filled.CheckBox else Icons.Filled.CheckBoxOutlineBlank, stringResource(title), on = on) {
-                onChange(s.copy(extra = if (on) s.extra - key else s.extra + (key to "1")))
+                onChange(s.copy(extra = s.extra + (key to if (set) "0" else "1")))
             }
             RowLabel(stringResource(title), Modifier.weight(1f))
         }
