@@ -44,10 +44,10 @@ class SizesTest {
         assertEquals(S, BrickSize.entries[4]); assertEquals(C4x2, BrickSize.entries[5]); assertEquals(C3x3, BrickSize.entries[6])
     }
     @Test fun wholePageIsTheTwelfthAndNotCommon() {
-        assertEquals(listOf(BrickSize.C12x6, BrickSize.C6x6, BrickSize.C4x6, BrickSize.C8x6), BrickSize.entries.takeLast(4))
+        assertEquals(listOf(BrickSize.C12x6, BrickSize.C6x6, BrickSize.C4x6, BrickSize.C8x6, BrickSize.C5x6, BrickSize.C7x6), BrickSize.entries.takeLast(6))
         assertEquals(12 to 6, BrickSize.C12x6.w to BrickSize.C12x6.h)
         assertEquals("12×6", BrickSize.C12x6.label)
-        assertEquals(BrickSize.entries - BrickSize.C12x6 - BrickSize.C6x6 - BrickSize.C4x6 - BrickSize.C8x6 - BrickSize.C1x2, BrickSize.COMMON)
+        assertEquals(BrickSize.entries - BrickSize.C12x6 - BrickSize.APP_TILE.toSet() - BrickSize.C1x2, BrickSize.COMMON)
         assertEquals(SizeShape.BOX, BrickSize.C12x6.shape)
         assertEquals(BrickSize.C12x6, sizeOf(CellRect(0, 0, 12, 6)))
         // never offered by a snap unless the type allows it

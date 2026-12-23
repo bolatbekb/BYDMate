@@ -172,9 +172,9 @@ class NavMapTest {
         assertNull(NavMap.staleToRelease(null, mapOf(9 to NavMap.VD_NAME)))
     }
 
-    @Test fun theTileIsFullHeightInThreeWidths() {
+    @Test fun theTileIsFullHeightInFiveWidths() {
         val spec = BrickTypes.byId(BrickTypes.NAV_MAP)!!
-        assertEquals(listOf(BrickSize.C4x6, BrickSize.C6x6, BrickSize.C8x6), spec.sizes)
+        assertEquals(listOf(BrickSize.C4x6, BrickSize.C5x6, BrickSize.C6x6, BrickSize.C7x6, BrickSize.C8x6), spec.sizes)
         assertTrue(spec.custom)
         assertFalse(spec.phevOnly)
         BrickSize.APP_TILE.forEach { assertFalse(it in BrickSize.COMMON) }
