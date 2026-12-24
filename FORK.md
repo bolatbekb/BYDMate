@@ -47,6 +47,7 @@
 | Выгрузка поездок в CSV без GPS и идентификаторов машины | Настройки → «Приложение» | `fork/trips/TripCsv.kt` |
 | **Обновления** | | |
 | Обновления из релизов форка; фоновая закачка, установка только на P; опция nightly | при открытии; Настройки → «Приложение» | `fork/update`, `fork/ForkConfig.kt` |
+| «Что нового»: сначала версии форка из `release-notes/v*.md` (nightly с пометкой, по-русски при любом языке), ниже версии автора | Настройки → «Справка и о приложении» → «Что нового» | `buildSrc/.../docs/ForkReleaseNotes.kt` |
 | **Оформление** | | |
 | 23 тёмных и 4 светлые схемы (Porcelain, Ivory, Aluminium, Paper) под переключатель темы автора; «Оформление» (шрифт, материал, рельеф, края 2.5D), см. «Скины» | Настройки → Внешний вид | `ui/skin`, `ui/theme/Skins.kt`, `ui/theme/SkinBydColors.kt` |
 | **Прочее** | | |
@@ -120,7 +121,8 @@ git grep -n "fork" -- app/src/main/kotlin | grep -v "/fork/\|/demo/\|/ui/home/"
 | Файл автора | Что меняет форк |
 |---|---|
 | `gradle.properties` | `org.gradle.caching`, `org.gradle.parallel`, `org.gradle.configuration-cache` |
-| `app/build.gradle.kts` | версии форка (конфликт при каждом релизе автора); тесты в UTC; `robolectric.dependency.repo.url`; `:bricks-core`; `FID_RECORDER_ENABLED` |
+| `app/build.gradle.kts` | версии форка (конфликт при каждом релизе автора); тесты в UTC; `robolectric.dependency.repo.url`; `:bricks-core`; `FID_RECORDER_ENABLED`; `forkReleaseNotes` для «Что нового» |
+| `buildSrc/.../docs/GenerateInAppDocsTask.kt` | `forkReleaseNotes`: наши `release-notes/v*.md` (`ForkReleaseNotes.kt`) перед CHANGELOG автора в «Что нового» |
 | `BYDMateApp.kt` | `SkinState.init`, `HomeStyleState.init`, `DisplayInfo.init`, `HudCustomIcons.init`, `LedgerBackup.provider`, `ledgerLiveWatcher`, `CellsStartup.start(this)` |
 | `ui/theme/Theme.kt` | `skinBydColors` (схема → `LocalBydColors`, Material), `SkinState.dark`; `skinTypography`, `skinShapes`, `LocalUserFontScale` |
 | `ui/settings/SettingsScreen.kt` | разделы `MY_CAR`, `LEDGER`, `ALERTS`; `ConsumeSettingsSection`; кнопка пожертвований скрыта; скины, фон |

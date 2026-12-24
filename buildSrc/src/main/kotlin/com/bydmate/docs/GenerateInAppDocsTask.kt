@@ -5,7 +5,9 @@ import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.provider.Property
 import org.gradle.api.tasks.Input
+import org.gradle.api.tasks.InputDirectory // fork: release notes
 import org.gradle.api.tasks.InputFile
+import org.gradle.api.tasks.Optional // fork: release notes
 import org.gradle.api.tasks.OutputDirectory
 import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
@@ -34,6 +36,11 @@ abstract class GenerateInAppDocsTask : DefaultTask() {
     @get:PathSensitive(PathSensitivity.RELATIVE)
     abstract val guideEn: RegularFileProperty
 
+    @get:InputDirectory // fork: release notes
+    @get:Optional // fork: release notes
+    @get:PathSensitive(PathSensitivity.RELATIVE) // fork: release notes
+    abstract val forkReleaseNotes: DirectoryProperty // fork: our versions first in «Что нового»
+
     @get:Input
     abstract val failOnPrivateTerms: Property<Boolean>
 
@@ -56,7 +63,7 @@ abstract class GenerateInAppDocsTask : DefaultTask() {
             docsDir = docsDir,
             fileName = "changelog_ru.json",
             json = InAppDocsGenerator.generateChangelogJson(
-                markdown = ruChangelogFile.readText(Charsets.UTF_8),
+                markdown = ForkReleaseNotes.prepend(ruChangelogFile.readText(Charsets.UTF_8), forkReleaseNotes.orNull?.asFile), // fork
                 lang = "ru",
                 sourceName = ruChangelogFile.name,
                 failOnPrivateTerms = strict,
@@ -69,7 +76,7 @@ abstract class GenerateInAppDocsTask : DefaultTask() {
             docsDir = docsDir,
             fileName = "changelog_en.json",
             json = InAppDocsGenerator.generateChangelogJson(
-                markdown = enChangelogFile.readText(Charsets.UTF_8),
+                markdown = ForkReleaseNotes.prepend(enChangelogFile.readText(Charsets.UTF_8), forkReleaseNotes.orNull?.asFile), // fork
                 lang = "en",
                 sourceName = enChangelogFile.name,
                 failOnPrivateTerms = strict,
