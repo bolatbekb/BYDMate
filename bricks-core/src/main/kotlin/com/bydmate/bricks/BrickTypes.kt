@@ -60,7 +60,7 @@ object BrickTypes {
     /** «Graphite» (the Graphite home as a brick, owner 2026-12-09): six blocks chosen in the panel ([GraphiteTile]). */
     const val GRAPHITE = "graphite"
 
-    /** The navigator's live map on a virtual display (trial, owner 2026-12-08): half the page, picture only. */
+    /** An app on a virtual display (owner 2026-12-08 navigator map → 2026-12-24 any app, 4×6/6×6/8×6). Id kept for old layouts. */
     const val NAV_MAP = "navMap"
 
     /** The hydraulic suspension (DiSus): level, movement, clearance — read only (owner 2026-12-19). */
@@ -205,8 +205,8 @@ object BrickTypes {
         BrickTypeSpec(TWO_ENERGIES, emptyList(), emptyList(), standard, CatalogGroup.ENERGY, sizes = listOf(BrickSize.C12x6), custom = true, fixedParts = true),
         // the Graphite home in a brick: its blocks are chosen and swapped in the panel; EV and PHEV
         BrickTypeSpec(GRAPHITE, emptyList(), emptyList(), standard, CatalogGroup.INFO, sizes = listOf(BrickSize.C12x6), custom = true),
-        // the navigator itself in half the page; for every car
-        BrickTypeSpec(NAV_MAP, emptyList(), emptyList(), standard, CatalogGroup.INFO, sizes = listOf(BrickSize.C6x6), custom = true),
+        // any app (the navigator by default for old tiles) on a virtual display, full height; for every car
+        BrickTypeSpec(NAV_MAP, emptyList(), emptyList(), standard, CatalogGroup.INFO, sizes = BrickSize.APP_TILE, custom = true),
         // the hydraulic suspension, read only (owner 2026-12-19): its own design (like the weather/clock tiles,
         // custom = false), so it sits in the «Машина» group of the catalog, two sizes
         BrickTypeSpec(DISUS, emptyList(), emptyList(), standard, CatalogGroup.CAR, sizes = listOf(BrickSize.C1x1, BrickSize.C1x2, BrickSize.C4x2)),

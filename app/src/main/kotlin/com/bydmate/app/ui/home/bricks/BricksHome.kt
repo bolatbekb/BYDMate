@@ -49,7 +49,10 @@ import androidx.compose.ui.res.stringResource
 import com.bydmate.app.R
 import com.bydmate.app.fork.navtile.NavTileSession
 import com.bydmate.app.ui.home.bricks.custom.navmap.LocalBrickPageActive
-import com.bydmate.app.ui.home.bricks.custom.navmap.LocalNavMapLiveId
+import com.bydmate.app.ui.home.bricks.custom.navmap.AppTilePlaceDialog
+import com.bydmate.app.ui.home.bricks.custom.navmap.AppTileZones
+import com.bydmate.app.ui.home.bricks.custom.navmap.LocalAppTileLive
+import com.bydmate.app.ui.home.bricks.custom.navmap.LocalAppTilePick
 import com.bydmate.bricks.NavMap
 import com.bydmate.app.service.TrackingService
 import com.bydmate.app.ui.home.bricks.edit.BricksHint
@@ -122,6 +125,13 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.shareIn
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import com.bydmate.bricks.BrickSettings
+import com.bydmate.bricks.BrickSize
+import com.bydmate.bricks.newAppTileExtra
+import kotlinx.coroutines.launch
 
 /** Whether the car is a PHEV, for the bricks that hide what an EV has not got. */
 internal val LocalBricksPhev = staticCompositionLocalOf { false }
@@ -266,10 +276,22 @@ fun BricksHome(
     val appContext = context.applicationContext
     LaunchedEffect(Unit) { withContext(Dispatchers.IO) { WeatherRuntime.ensureLoaded(appContext) } }
     val showWeather = remember(saved, editLayout) { hasWeatherBrick(saved) || editLayout?.let(::hasWeatherBrick) == true }
-    // The navigator's map: the saved layout tells the session whether a map tile is there (and its settings), and only
-    // its first copy is live. BYDMate's windows are watched by the session itself (from the app's start).
+    // The app tiles: the saved layout tells the session which tiles are live (the first two) with their apps and
+    // settings. BYDMate's windows are watched by the session itself (from the app's start). An app picked in a tile's
+    // grid is written into the saved layout at once (outside an edit session).
     LaunchedEffect(saved) { NavTileSession.onLayout(appContext, saved) }
-    val navMapLive = remember(saved) { NavMap.liveBrickId(saved) }
+    val appTilesLive = remember(saved) { NavMap.liveBrickIds(saved) }
+    val pickApp: (String, String) -> Unit = remember(store) {
+        { id, pkg ->
+            val next = saved.copy(pages = saved.pages.map { pg ->
+                pg.copy(bricks = pg.bricks.map { b ->
+                    if (b.id == id) b.copy(settings = b.settings.copy(extra = b.settings.extra + (NavMap.KEY_APP to pkg))) else b
+                })
+            })
+            store.save(next)
+            saved = next
+        }
+    }
     val lifecycle = lifecycleOwner.lifecycle
     LaunchedEffect(showWeather, lifecycle) {
         if (showWeather) lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { WeatherRuntime.run(appContext) }
@@ -332,8 +354,21 @@ fun BricksHome(
         LocalGr provides graphitePaletteFor(graphiteCards),
         LocalGrLook provides graphiteLookFor(graphiteCards),
     ) {
-        // A long press anywhere, over the player's and the buttons' own taps, opens the editor when parked.
-        Box(Modifier.fillMaxSize().longPressAnywhere(session == null, onLongPress)) {
+        // A long press anywhere, over the player's and the buttons' own taps, opens the editor when parked. Over an app
+        // tile one finger is the app's; two fingers there turn the page or (held) open the editor (owner 2026-12-24).
+        val boxOrigin = remember { floatArrayOf(0f, 0f) }
+        val inAppTile: (Offset) -> Boolean = remember { { p -> AppTileZones.contains(Offset(p.x + boxOrigin[0], p.y + boxOrigin[1])) } }
+        val onPage: (Int) -> Unit = remember(pager) {
+            { dir ->
+                val to = (pager.currentPage + dir).coerceIn(0, pageCount - 1)
+                homeScope.launch { pager.animateScrollToPage(to) }
+            }
+        }
+        Box(
+            Modifier.fillMaxSize()
+                .onGloballyPositioned { val o = it.positionInRoot(); boxOrigin[0] = o.x; boxOrigin[1] = o.y }
+                .longPressAnywhere(session == null, onLongPress, inAppTile, onPage),
+        ) {
             // The grid's cells keep half a gap round every brick, so the padding is the edge less that half.
             Column(Modifier.fillMaxSize().padding(horizontal = EDGE - GAP / 2, vertical = GAP / 2)) {
                 // While editing, the edit bar takes the status line's place (ruling 18).
@@ -385,7 +420,8 @@ fun BricksHome(
                                 val bricks = remember(page, isPhev) { visibleBricks(page, isPhev) }
                                 CompositionLocalProvider(
                                     LocalBrickPageActive provides (pager.settledPage == index && session == null),
-                                    LocalNavMapLiveId provides navMapLive,
+                                    LocalAppTileLive provides appTilesLive,
+                                    LocalAppTilePick provides pickApp,
                                 ) {
                                     BrickGrid(bricks, values, deps)
                                 }
@@ -493,6 +529,8 @@ private fun EditOverlays(
     onDeleteTemplate: (PageTemplate) -> Unit,
 ) {
     val page = session.current.pages.getOrNull(session.page) ?: return
+    // the app tile's size while its two choices are asked (null: not asking)
+    var placingApp by remember { mutableStateOf<BrickSize?>(null) }
     if (catalog != null) {
         val area = catalog.area
         val types = remember(isPhev, area) {
@@ -502,15 +540,29 @@ private fun EditOverlays(
         // The values are read here, not by the home, so their updates recompose only the overlays.
         val now = values.value
         val pageValues = if (now.page == session.page) now.values else emptyMap()
-        CatalogSheet(types, area, page, pageValues, deps, onPick = { typeId, size ->
-            val added = EditOps.add(session.current, session.page, typeId, size, area = area)
+        fun place(typeId: String, size: BrickSize, settings: BrickSettings) {
+            val added = EditOps.add(session.current, session.page, typeId, size, settings, area = area)
             if (added == null) {
                 onHint(R.string.bricks_edit_no_room)
             } else {
                 onSession(session.apply(added.first))
                 onCloseCatalog()
             }
+        }
+        CatalogSheet(types, area, page, pageValues, deps, onPick = { typeId, size ->
+            when {
+                typeId != BrickTypes.NAV_MAP -> place(typeId, size, BrickSettings())
+                // owner 2026-12-24: at most two app tiles; a new one asks its two choices before it is placed
+                NavMap.count(session.current) >= NavMap.MAX_LIVE -> onHint(R.string.navtile_max_two)
+                else -> placingApp = size
+            }
         }, onClose = onCloseCatalog)
+        placingApp?.let { size ->
+            AppTilePlaceDialog(onCancel = { placingApp = null }) { giveBack, autoStart ->
+                placingApp = null
+                place(BrickTypes.NAV_MAP, size, BrickSettings(extra = newAppTileExtra(giveBack, autoStart)))
+            }
+        }
     }
     if (templates) {
         TemplatesSheet(

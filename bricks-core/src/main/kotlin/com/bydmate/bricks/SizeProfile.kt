@@ -111,7 +111,7 @@ fun profileOf(size: BrickSize): SizeProfile = when (size) {
         SingleViewScope.ALL, groupForceNumber = false, groupNonGraphToNumber = false,
         singleShowRange = true, singleWideValue = false, weatherRowCondition = false, playerWide = false,
     )
-    BrickSize.C12x6, BrickSize.C6x6 -> SizeProfile(
+    BrickSize.C12x6, BrickSize.C6x6, BrickSize.C4x6, BrickSize.C5x6, BrickSize.C7x6, BrickSize.C8x6 -> SizeProfile(
         SizeShape.BOX, graphRoom = true, graphSlot = false,
         SizePlan(3, 3, false), SizePlan(3, 2, true), Triple(0.28f, 0f, 0.24f), Triple(0.30f, 0.26f, 0.22f),
         SingleViewScope.ALL, groupForceNumber = false, groupNonGraphToNumber = false,

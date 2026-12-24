@@ -15,7 +15,7 @@
 | Плитка «Graphite» (12×6): запас хода, поездки с графиком, плеер; внизу три из четырёх — климат, галерея, погода, текущая поездка | каталог → «На всю страницу» | `ui/home/bricks/custom/graphite`, карточки `ui/graphite` |
 | Плитка «Две энергии» (12×6): объёмные батарея Blade и бак, запасы, кВт·ч и литры, температуры, обороты | «На всю страницу» | `ui/home/bricks/custom/twoenergies`, сцена `ui/home/layers` |
 | Плитка «Кластер» (12×6, только PHEV): приборы ДВС и моторов, запасы, ВВБ и бак, режим EV/PHEV, климат, погода | «На всю страницу» | `ui/home/bricks/custom/cluster` |
-| Плитка «Карта навигатора» (6×6, проба): навигатор на плитке, с касаниями | «Кастомные» | `ui/home/bricks/custom/navmap`, `fork/navtile` |
+| Плитка «Приложение» (4×6…8×6, до двух): любое приложение на плитке — сетка выбора, «Отдавать системе», «Запускать сразу»; одним пальцем — приложению, двумя: влево-вправо — страницы, долгое — редактор; старые «Карты навигатора» показывают навигатор приборки | «Кастомные» | `ui/home/bricks/custom/navmap`, `fork/navtile` |
 | Плитка «Подвеска» (DiSus, только чтение): уровень (вкл. сверхнизкий/сверхвысокий), подъём/опускание, клиренс и высота; шапка с редактируемым названием, как у других плиток | каталог → «Машина» | `fork/disus`, `ui/home/bricks/custom/disus` |
 | Плитка «Климат: кнопки»: обогрев руля, обогрев и обдув передних сидений, обогрев задних сидений (левое/правое, экспериментально); тап — следующий уровень по кругу, двойной тап — окошко выбора уровня (кубики + «Выкл/1/2/3», текущий выделен); команда та же, что у автоматизаций; Leopard 8 — 3 уровня у передних сидений и руля | каталог «Машина» | `ui/home/bricks/ClimateKeysBrick.kt`, `fork/bricks/climate` |
 | Ретро-главные «Стойка KX» и «Стойка Integra»: кассетная дека с управлением музыкой; на электромобиле — без бака и бензина, со здоровьем батареи (SOH) | «Главный экран» | `ui/home/kenwood`, `ui/home/onkyo` |
@@ -89,7 +89,7 @@ Room-база `fork/cells/data` (`CellsDatabase`, схема `app/schemas/com.by
 - **Хранение.** Prefs `bydmate_bricks` (в бэкапе), `BrickLayoutStore`; JSON раскладки версии 2 (`col,row,w,h`); «Мои шаблоны» — `page_templates_json`; настройки плитки — в её `extra`.
 - **Перевод со старых тем.** `RetiredHomes` → `BrickLayoutStore.requestFrontTile` (`front_tile_json`); `Pages.withFrontTile` ставит плитку первой страницей, первое «Готово» записывает раскладку. `GraphiteTile.fromHome` переносит прежние ключи из `bydmate_home`.
 - **Данные.** Один адаптер `BrickExtraSources`; доп-источники — только для показанных показателей (`brickShownKeys`); показатели — `fork/metrics`. Ячейки и ошибки модулей — «—», пока сбор не включён.
-- **«Карта навигатора».** Виртуальный экран `BYDMateNavTile`; сеанс `fork/navtile/NavTileSession.kt`, API автора — `fork/navtile/NavTileAuthor.kt`, решения — `bricks-core/NavMap.kt` (флаги `NavMap.DISPLAY_FLAG_TRIES`); помощник — `fork/navtile/NavTileDaemon.kt`, коды 1001/1002.
+- **«Приложение»** (бывшая «Карта навигатора»). Виртуальный экран `BYDMateNavTile` на каждую живую плитку; сеанс `fork/navtile/NavTileSession.kt` + плитка `fork/navtile/AppTileSlot.kt`, жесты — `ui/home/bricks/edit/EditGestures.kt` + `bricks-core/TwoFinger.kt`, API автора — `fork/navtile/NavTileAuthor.kt`, решения — `bricks-core/NavMap.kt` (флаги `NavMap.DISPLAY_FLAG_TRIES`); помощник — `fork/navtile/NavTileDaemon.kt`, коды 1001/1002.
 
 ## Скины
 

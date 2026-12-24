@@ -1,18 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- fork: navigator map tile (trial) -->
+<!-- fork: app tile (any app on a virtual display; was the navigator map tile) -->
 <resources>
-    <string name="bricks_title_navmap">Mapa nawigacji</string>
-    <string name="navtile_preview">Tu będzie nawigacja</string>
-    <string name="navtile_not_running">Nawigacja nie jest uruchomiona</string>
-    <string name="navtile_open">Otwórz nawigację</string>
-    <string name="navtile_opening">Otwieram nawigację…</string>
-    <string name="navtile_on_cluster">Nawigacja jest na zegarach</string>
-    <string name="navtile_in_split">Nawigacja jest na podzielonym ekranie</string>
-    <string name="navtile_failed">Nie udało się otworzyć nawigacji</string>
-    <string name="navtile_retry">Powtórz</string>
-    <string name="navtile_auto_title">Uruchamiaj nawigację sam</string>
-    <string name="navtile_auto_desc">Jeśli nawigacja nie jest uruchomiona, kafelek otworzy ją sam. W przeciwnym razie — przycisk „Otwórz nawigację”.</string>
-    <string name="navtile_needs_half_page">Potrzebna wolna połowa strony (6×6)</string>
-    <string name="navtile_always_title">Zawsze zatrzymuj nawigację</string>
-    <string name="navtile_always_desc">Nawigacja zostaje w kafelku, nawet gdy BYDMate nie jest na ekranie — z wyjątkiem zegarów i podzielonego ekranu. Jeśli otworzysz nawigację ręcznie, zostanie na pełnym ekranie do powrotu do BYDMate.</string>
+    <string name="bricks_title_navmap">Aplikacja</string>
+    <string name="navtile_preview">Tu będzie aplikacja</string>
+    <string name="navtile_not_running">Aplikacja nie jest uruchomiona</string>
+    <string name="navtile_open">Otwórz</string>
+    <string name="navtile_opening">Otwieram…</string>
+    <string name="navtile_on_cluster">Otwarta na zegarach</string>
+    <string name="navtile_in_split">Otwarta na podzielonym ekranie</string>
+    <string name="navtile_failed">Nie udało się otworzyć</string>
+    <string name="navtile_retry">Ponów</string>
+    <string name="navtile_auto_title">Uruchamiaj od razu</string>
+    <string name="navtile_auto_desc">Kafelek sam otworzy aplikację, jeśli nie jest uruchomiona. W przeciwnym razie — przycisk «Otwórz».</string>
+    <string name="navtile_needs_half_page">Potrzebna wolna kolumna na całą wysokość (od 4×6)</string>
+    <string name="navtile_giveback_title">Oddawaj systemowi</string>
+    <string name="navtile_giveback_desc">Otwarta z pulpitu aplikacja przechodzi na pełny ekran i wraca do kafelka po powrocie do BYDMate. Wyłączone — kafelek zawsze trzyma aplikację (poza zegarami i podzielonym ekranem).</string>
+    <string name="navtile_pick_title">Wybierz aplikację</string>
+    <string name="navtile_taken">W innym kafelku</string>
+    <string name="navtile_cluster_mark">Zegary</string>
+    <string name="navtile_pick_after_done">Aplikację wybierzesz po «Gotowe»</string>
+    <string name="navtile_max_two">Najwyżej dwa kafelki z aplikacjami</string>
+    <string name="navtile_change_app">Zmień aplikację</string>
+    <string name="navtile_change_app_desc">Kafelek znów pokaże listę aplikacji (po «Gotowe»).</string>
+    <string name="navtile_place_title">Kafelek «Aplikacja»</string>
+    <string name="navtile_place_gestures">W kafelku jeden palec — aplikacja. Dwa palce: w lewo-w prawo — przewijanie stron, długie naciśnięcie — edytor.</string>
+    <string name="navtile_place_ok">Wstaw</string>
+    <string name="navtile_in_other_tile">Ta aplikacja jest już w innym kafelku</string>
+    <string name="navtile_no_apps">Brak aplikacji</string>
 </resources>

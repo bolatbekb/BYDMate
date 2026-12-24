@@ -1,18 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- fork: navigator map tile (trial) -->
+<!-- fork: app tile (any app on a virtual display; was the navigator map tile) -->
 <resources>
-    <string name="bricks_title_navmap">Карта навигатора</string>
-    <string name="navtile_preview">Здесь будет навигатор</string>
-    <string name="navtile_not_running">Навигатор не запущен</string>
-    <string name="navtile_open">Открыть навигатор</string>
-    <string name="navtile_opening">Открываю навигатор…</string>
-    <string name="navtile_on_cluster">Навигатор на приборке</string>
-    <string name="navtile_in_split">Навигатор в разделённом экране</string>
-    <string name="navtile_failed">Не удалось открыть навигатор</string>
+    <string name="bricks_title_navmap">Приложение</string>
+    <string name="navtile_preview">Здесь будет приложение</string>
+    <string name="navtile_not_running">Приложение не запущено</string>
+    <string name="navtile_open">Открыть</string>
+    <string name="navtile_opening">Открываю…</string>
+    <string name="navtile_on_cluster">Открыто на приборке</string>
+    <string name="navtile_in_split">Открыто в разделённом экране</string>
+    <string name="navtile_failed">Не удалось открыть</string>
     <string name="navtile_retry">Повторить</string>
-    <string name="navtile_auto_title">Запускать навигатор сам</string>
-    <string name="navtile_auto_desc">Если навигатор не запущен, плитка откроет его сама. Иначе — кнопка «Открыть навигатор».</string>
-    <string name="navtile_needs_half_page">Нужна свободная половина страницы (6×6)</string>
-    <string name="navtile_always_title">Всегда забирать навигатор</string>
-    <string name="navtile_always_desc">Навигатор держится в плитке, даже когда BYDMate не на экране, — кроме приборки и разделённого экрана. Если открыть навигатор вручную, он останется во весь экран до возвращения в BYDMate.</string>
+    <string name="navtile_auto_title">Запускать сразу</string>
+    <string name="navtile_auto_desc">Плитка сама откроет приложение, если оно не запущено. Иначе — кнопка «Открыть».</string>
+    <string name="navtile_needs_half_page">Нужна свободная колонка на всю высоту (от 4×6)</string>
+    <string name="navtile_giveback_title">Отдавать системе</string>
+    <string name="navtile_giveback_desc">Если открыть приложение с рабочего стола, плитка отдаст его на весь экран и заберёт снова, когда вы вернётесь в BYDMate. Выключено — плитка держит приложение всегда (кроме приборки и разделённого экрана).</string>
+    <string name="navtile_pick_title">Выберите приложение</string>
+    <string name="navtile_taken">В другой плитке</string>
+    <string name="navtile_cluster_mark">Приборка</string>
+    <string name="navtile_pick_after_done">Приложение выберете после «Готово»</string>
+    <string name="navtile_max_two">Не больше двух плиток с приложениями</string>
+    <string name="navtile_change_app">Сменить приложение</string>
+    <string name="navtile_change_app_desc">Плитка снова покажет список приложений (после «Готово»).</string>
+    <string name="navtile_place_title">Плитка «Приложение»</string>
+    <string name="navtile_place_gestures">В плитке одним пальцем — приложение. Двумя пальцами: влево-вправо — листать страницы, долгое нажатие — редактор.</string>
+    <string name="navtile_place_ok">Поставить</string>
+    <string name="navtile_in_other_tile">Это приложение уже в другой плитке</string>
+    <string name="navtile_no_apps">Нет приложений</string>
 </resources>

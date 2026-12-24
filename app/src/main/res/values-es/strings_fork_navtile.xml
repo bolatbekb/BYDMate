@@ -1,18 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- fork: navigator map tile (trial) -->
+<!-- fork: app tile (any app on a virtual display; was the navigator map tile) -->
 <resources>
-    <string name="bricks_title_navmap">Mapa del navegador</string>
-    <string name="navtile_preview">Aquí estará el navegador</string>
-    <string name="navtile_not_running">El navegador no está abierto</string>
-    <string name="navtile_open">Abrir el navegador</string>
-    <string name="navtile_opening">Abriendo el navegador…</string>
-    <string name="navtile_on_cluster">El navegador está en el cuadro de instrumentos</string>
-    <string name="navtile_in_split">El navegador está en pantalla dividida</string>
-    <string name="navtile_failed">No se pudo abrir el navegador</string>
+    <string name="bricks_title_navmap">Aplicación</string>
+    <string name="navtile_preview">Aquí estará una aplicación</string>
+    <string name="navtile_not_running">La aplicación no está abierta</string>
+    <string name="navtile_open">Abrir</string>
+    <string name="navtile_opening">Abriendo…</string>
+    <string name="navtile_on_cluster">Abierta en el cuadro</string>
+    <string name="navtile_in_split">Abierta en pantalla dividida</string>
+    <string name="navtile_failed">No se pudo abrir</string>
     <string name="navtile_retry">Reintentar</string>
-    <string name="navtile_auto_title">Abrir el navegador automáticamente</string>
-    <string name="navtile_auto_desc">Si el navegador no está abierto, el bloque lo abre solo. Si no, aparece el botón «Abrir el navegador».</string>
-    <string name="navtile_needs_half_page">Necesita libre la mitad de la página (6×6)</string>
-    <string name="navtile_always_title">Retener siempre el navegador</string>
-    <string name="navtile_always_desc">El navegador se queda en el bloque aunque BYDMate no esté en pantalla, salvo en el cuadro de instrumentos y en pantalla dividida. Si abres el navegador tú mismo, se queda en pantalla completa hasta que vuelvas a BYDMate.</string>
+    <string name="navtile_auto_title">Iniciar enseguida</string>
+    <string name="navtile_auto_desc">El mosaico abre la aplicación solo si no está abierta. Si no — el botón «Abrir».</string>
+    <string name="navtile_needs_half_page">Necesita una columna libre de altura completa (4×6 o más)</string>
+    <string name="navtile_giveback_title">Devolver al sistema</string>
+    <string name="navtile_giveback_desc">Abierta desde el escritorio, la aplicación pasa a pantalla completa y vuelve al mosaico al regresar a BYDMate. Desactivado — el mosaico retiene la aplicación siempre (salvo el cuadro y la pantalla dividida).</string>
+    <string name="navtile_pick_title">Elija una aplicación</string>
+    <string name="navtile_taken">En otro mosaico</string>
+    <string name="navtile_cluster_mark">Cuadro</string>
+    <string name="navtile_pick_after_done">Elegirá la aplicación después de «Listo»</string>
+    <string name="navtile_max_two">Como máximo dos mosaicos de aplicación</string>
+    <string name="navtile_change_app">Cambiar aplicación</string>
+    <string name="navtile_change_app_desc">El mosaico vuelve a mostrar la lista de aplicaciones (después de «Listo»).</string>
+    <string name="navtile_place_title">Mosaico «Aplicación»</string>
+    <string name="navtile_place_gestures">Un dedo en el mosaico — la aplicación. Dos dedos: izquierda-derecha — pasar páginas, pulsación larga — editor.</string>
+    <string name="navtile_place_ok">Colocar</string>
+    <string name="navtile_in_other_tile">Esta aplicación ya está en otro mosaico</string>
+    <string name="navtile_no_apps">No hay aplicaciones</string>
 </resources>

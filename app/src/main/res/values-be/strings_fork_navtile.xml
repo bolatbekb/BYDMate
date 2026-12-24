@@ -1,18 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- fork: navigator map tile (trial) -->
+<!-- fork: app tile (any app on a virtual display; was the navigator map tile) -->
 <resources>
-    <string name="bricks_title_navmap">Карта навігатара</string>
-    <string name="navtile_preview">Тут будзе навігатар</string>
-    <string name="navtile_not_running">Навігатар не запушчаны</string>
-    <string name="navtile_open">Адкрыць навігатар</string>
-    <string name="navtile_opening">Адкрываю навігатар…</string>
-    <string name="navtile_on_cluster">Навігатар на прыборнай панэлі</string>
-    <string name="navtile_in_split">Навігатар у падзеленым экране</string>
-    <string name="navtile_failed">Не ўдалося адкрыць навігатар</string>
+    <string name="bricks_title_navmap">Праграма</string>
+    <string name="navtile_preview">Тут будзе праграма</string>
+    <string name="navtile_not_running">Праграма не запушчана</string>
+    <string name="navtile_open">Адкрыць</string>
+    <string name="navtile_opening">Адкрываю…</string>
+    <string name="navtile_on_cluster">Адкрыта на прыборцы</string>
+    <string name="navtile_in_split">Адкрыта ў падзеленым экране</string>
+    <string name="navtile_failed">Не ўдалося адкрыць</string>
     <string name="navtile_retry">Паўтарыць</string>
-    <string name="navtile_auto_title">Запускаць навігатар самой</string>
-    <string name="navtile_auto_desc">Калі навігатар не запушчаны, плітка адкрые яго сама. Інакш — кнопка «Адкрыць навігатар».</string>
-    <string name="navtile_needs_half_page">Патрэбна вольная палова старонкі (6×6)</string>
-    <string name="navtile_always_title">Заўсёды забіраць навігатар</string>
-    <string name="navtile_always_desc">Навігатар трымаецца ў плітцы, нават калі BYDMate не на экране, — акрамя прыборнай панэлі і падзеленага экрана. Калі адкрыць навігатар уручную, ён застанецца на ўвесь экран да вяртання ў BYDMate.</string>
+    <string name="navtile_auto_title">Запускаць адразу</string>
+    <string name="navtile_auto_desc">Плітка сама адкрые праграму, калі яна не запушчана. Інакш — кнопка «Адкрыць».</string>
+    <string name="navtile_needs_half_page">Патрэбна вольная калонка на ўсю вышыню (ад 4×6)</string>
+    <string name="navtile_giveback_title">Аддаваць сістэме</string>
+    <string name="navtile_giveback_desc">Калі адкрыць праграму з працоўнага стала, плітка аддасць яе на ўвесь экран і забярэ зноў, калі вы вернецеся ў BYDMate. Выключана — плітка трымае праграму заўсёды (акрамя прыборкі і падзеленага экрана).</string>
+    <string name="navtile_pick_title">Выберыце праграму</string>
+    <string name="navtile_taken">У іншай плітцы</string>
+    <string name="navtile_cluster_mark">Прыборка</string>
+    <string name="navtile_pick_after_done">Праграму выберыце пасля «Гатова»</string>
+    <string name="navtile_max_two">Не больш за дзве пліткі з праграмамі</string>
+    <string name="navtile_change_app">Змяніць праграму</string>
+    <string name="navtile_change_app_desc">Плітка зноў пакажа спіс праграм (пасля «Гатова»).</string>
+    <string name="navtile_place_title">Плітка «Праграма»</string>
+    <string name="navtile_place_gestures">У плітцы адным пальцам — праграма. Двума пальцамі: улева-управа — гартаць старонкі, доўгі націск — рэдактар.</string>
+    <string name="navtile_place_ok">Паставіць</string>
+    <string name="navtile_in_other_tile">Гэтая праграма ўжо ў іншай плітцы</string>
+    <string name="navtile_no_apps">Няма праграм</string>
 </resources>

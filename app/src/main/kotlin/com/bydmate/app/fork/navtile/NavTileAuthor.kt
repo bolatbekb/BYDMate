@@ -17,7 +17,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.withContext
 
 /**
- * fork: the navigator's map tile's one door to the author's code — the helper's display and task commands, the
+ * fork: the app tile's one door to the author's code — the helper's display and task commands, the
  * cluster projection's state and the navigator chosen for it. Nothing here moves anything on its own.
  */
 @Suppress("TooManyFunctions") // one function per author API the session uses, like its implementation
@@ -38,7 +38,7 @@ internal interface NavTileAuthor {
     /** Every display the helper sees, id → name (the app cannot see the helper's private ones); null: no answer. */
     suspend fun displayNames(): Map<Int, String>?
     suspend fun take(pkg: String, displayId: Int, width: Int, height: Int): Boolean
-    suspend fun giveBack(taskId: Int): Boolean
+    suspend fun giveBack(pkg: String, taskId: Int): Boolean
     /** The display's surface; null pauses the picture (the navigator keeps running, draws nothing). */
     suspend fun setSurface(displayId: Int, surface: Surface?): Boolean
     /** One touch into the display, one-way (call off the main thread). */
@@ -87,13 +87,13 @@ internal class AuthorNavTile(context: Context) : NavTileAuthor {
     override suspend fun take(pkg: String, displayId: Int, width: Int, height: Int): Boolean =
         io { helper.launchAndForce(pkg, displayId, width, height) }
 
-    /** The navigator to the main screen, fullscreen, no bounds left from our display ([giveBackCore]). */
-    override suspend fun giveBack(taskId: Int): Boolean = io {
+    /** The tile's app [pkg] to the main screen, fullscreen, no bounds left from our display ([giveBackCore]). */
+    override suspend fun giveBack(pkg: String, taskId: Int): Boolean = io {
         giveBackCore(
             taskId,
             GiveBackOps(
                 move = { helper.moveTaskToDisplay(it, 0) },
-                state = { task(navigatorPackage()) },
+                state = { task(pkg) },
                 fullscreen = { helper.setTaskWindowingMode(it, WINDOWING_MODE_FULLSCREEN) },
                 clearBounds = { helper.setTaskBounds(it, 0, 0, 0, 0) },
             ),
