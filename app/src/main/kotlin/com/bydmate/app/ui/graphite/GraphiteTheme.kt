@@ -56,7 +56,7 @@ import com.bydmate.app.ui.home.common.px
 /** The palette of the chosen Graphite scheme; the «Graphite» brick provides it. */
 val LocalGr = staticCompositionLocalOf { GrDark }
 
-private val InterWeights = intArrayOf(250, 300, 400, 450, 500, 600)
+private val InterWeights = intArrayOf(250, 300, 400, 450, 500, 600, 700)
 
 /** Inter Variable at the weights the mockup uses; only for ui/graphite. */
 @OptIn(ExperimentalTextApi::class)
