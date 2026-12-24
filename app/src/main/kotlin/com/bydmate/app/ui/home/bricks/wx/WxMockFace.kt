@@ -143,7 +143,10 @@ internal fun wxScale(a: WxArrangement, w: Float, h: Float, rowCondition: Boolean
  * [font]: the home's text font (null: the system one). [minText]: no text smaller than this FitText size
  * (the Graphite home's 19; 0 on the bricks), shrinking to fit included. [icons]: the face's icon style.
  */
-private class Px(val s: Float, val fontScale: Float, val font: FontFamily?, val minText: Float, val icons: WeatherIcons) {
+private class Px(
+    val s: Float, val fontScale: Float, val font: FontFamily?, val minText: Float, val icons: WeatherIcons,
+    val title: WxTitleLook?,
+) {
     fun text(color: Color, weight: FontWeight, letterSpacing: TextUnit = TextUnit.Unspecified): TextStyle =
         TextStyle(color = color, fontWeight = weight, fontFamily = font, letterSpacing = letterSpacing)
     fun dp(v: Float): Dp = (v * s).dp
@@ -176,16 +179,16 @@ private const val WIDE_NOW_MAX = 124f
  * The card and the glow ([WxGlowLayer]) are the caller's.
  */
 @Composable
-@Suppress("LongParameterList") // data, layout, font, place, the 3×1 condition, the text floor, the icons
+@Suppress("LongParameterList") // data, layout, font, place, the 3×1 condition, the text floor, the icons, the title
 fun WxMockFace(
     d: WxFaceData, arrangement: WxArrangement, font: FontFamily?, modifier: Modifier, rowCondition: Boolean = false,
-    minTextPx: Float = 0f, icons: WeatherIcons = WeatherIcons.ANIMATED,
+    minTextPx: Float = 0f, icons: WeatherIcons = WeatherIcons.ANIMATED, titleLook: WxTitleLook? = null,
 ) {
     BoxWithConstraints(modifier) {
         val ref = wxRef(arrangement, rowCondition)
         val w = if (constraints.hasBoundedWidth) maxWidth.value else ref.w
         val h = if (constraints.hasBoundedHeight) maxHeight.value else ref.h
-        val u = Px(wxScale(arrangement, w, h, rowCondition), LocalDensity.current.fontScale, font, minTextPx, icons)
+        val u = Px(wxScale(arrangement, w, h, rowCondition), LocalDensity.current.fontScale, font, minTextPx, icons, titleLook)
         val inner = Modifier.fillMaxSize().padding(u.dp(ref.pad))
         val spread = Arrangement.SpaceBetween
         when (arrangement) {
@@ -256,6 +259,9 @@ fun WxMockFace(
 
 // ---- header ----
 
+/** «Погода» in a home's own title look (Graphite: its titles' weight and grey) instead of the face's bold white. */
+data class WxTitleLook(val color: Color, val weight: FontWeight)
+
 /** The dot, «Погода» and (with [chip]) the alert chip on the right, or under the title with [stack] when it does not fit. */
 @Composable
 private fun Header(d: WxFaceData, u: Px, chip: Boolean, stack: Boolean) {
@@ -267,7 +273,8 @@ private fun Header(d: WxFaceData, u: Px, chip: Boolean, stack: Boolean) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 MoodDot(mood, u)
                 Spacer(Modifier.width(u.dp(8f)))
-                Words(stringResource(R.string.bricks_title_weather), u, 13f, WX_TITLE, FontWeight.Bold)
+                val look = u.title
+                Words(stringResource(R.string.bricks_title_weather), u, 13f, look?.color ?: WX_TITLE, look?.weight ?: FontWeight.Bold)
             }
         },
         chip = if (alert != null) { { AlertChip(alert, d, u) } } else null,
