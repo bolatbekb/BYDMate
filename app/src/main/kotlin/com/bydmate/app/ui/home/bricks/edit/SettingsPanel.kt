@@ -136,6 +136,7 @@ internal fun SettingsPanel(
                         instance.typeId == BrickTypes.WEATHER -> weatherItems(instance, onChange)
                         instance.typeId == BrickTypes.PHOTOS -> photoItems(instance, others, onChange)
                         instance.typeId == BrickTypes.GRAPHITE -> graphiteTileItems(instance, onChange)
+                        instance.typeId == BrickTypes.CLIMATE_KEYS -> climateKeysItems(instance, onChange)
                         instance.typeId == BrickTypes.NAV_MAP -> {
                             item(key = "navGiveBack") { NavMapSwitchRow(instance, NavMap.KEY_ALWAYS, R.string.navtile_giveback_title, R.string.navtile_giveback_desc, onChange, inverted = true) }
                             item(key = "navAuto") { NavMapSwitchRow(instance, NavMap.KEY_AUTO, R.string.navtile_auto_title, R.string.navtile_auto_desc, onChange) }

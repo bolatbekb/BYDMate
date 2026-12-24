@@ -48,3 +48,40 @@ fun nextLevel(current: Int?, levels: Int?): Int? = when {
     current >= levels -> 0
     else -> current + 1
 }
+
+/**
+ * Which keys a «Климат: кнопки» tile shows: `extra["keys"]`, key names joined by commas, always in the row order of
+ * [ClimateKey]; nothing stored (or nothing known) is every key. A small tile holds fewer: 1×1 one key, 2×1 two,
+ * and only a tile with that few keys chosen may take those sizes. fork-local.
+ */
+object ClimateKeysChoice {
+    const val KEY = "keys"
+
+    fun read(extra: Map<String, String>): List<ClimateKey> {
+        val raw = extra[KEY] ?: return ClimateKey.entries
+        val names = raw.split(',').map { it.trim() }.toSet()
+        return ClimateKey.entries.filter { it.name in names }.ifEmpty { ClimateKey.entries }
+    }
+
+    /** [key] shown or hidden; the last shown key stays (a tile never shows none). */
+    fun toggle(extra: Map<String, String>, key: ClimateKey): Map<String, String> {
+        val shown = read(extra).toMutableSet()
+        if (key in shown) {
+            if (shown.size == 1) return extra
+            shown -= key
+        } else {
+            shown += key
+        }
+        return extra + (KEY to ClimateKey.entries.filter { it in shown }.joinToString(",") { it.name })
+    }
+
+    /** How many keys [size] holds: 1×1 one, 2×1 two, any other size all of them. */
+    fun capacity(size: BrickSize?): Int = when (size) {
+        BrickSize.C1x1 -> 1
+        BrickSize.C2x1 -> 2
+        else -> Int.MAX_VALUE
+    }
+
+    /** Of [sizes], those that hold [count] keys. */
+    fun sizesFor(sizes: List<BrickSize>, count: Int): List<BrickSize> = sizes.filter { capacity(it) >= count }
+}

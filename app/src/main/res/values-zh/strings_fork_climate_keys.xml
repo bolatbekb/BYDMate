@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- «Климат: кнопки»: which keys the tile shows (fork) -->
+<resources>
+    <string name="bricks_climate_keys_pick">磁贴上的按键</string>
+    <string name="bricks_climate_keys_pick_note">点按按键可在磁贴上显示或隐藏。只有一个按键时磁贴可用 1×1，两个按键时可用 2×1。</string>
+    <string name="bricks_climate_pick_steering">方向盘加热</string>
+    <string name="bricks_climate_pick_heat_driver">主驾座椅加热</string>
+    <string name="bricks_climate_pick_vent_driver">主驾座椅通风</string>
+    <string name="bricks_climate_pick_heat_passenger">副驾座椅加热</string>
+    <string name="bricks_climate_pick_vent_passenger">副驾座椅通风</string>
+    <string name="bricks_climate_pick_heat_rear_left">后排左座加热</string>
+    <string name="bricks_climate_pick_heat_rear_right">后排右座加热</string>
+</resources>
