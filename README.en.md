@@ -12,7 +12,7 @@
 [![License](https://img.shields.io/badge/License-PolyForm_Noncommercial-blue?style=flat-square)](LICENSE)
 [![GitHub release](https://img.shields.io/github/v/release/AndyShaman/BYDMate?style=flat-square)](https://github.com/AndyShaman/BYDMate/releases)
 [![Website](https://img.shields.io/badge/Website-bydmate.app-4ADE80?style=flat-square)](https://bydmate.app/en/)
-[![Sponsor](https://img.shields.io/badge/Sponsor-FF69B4?style=flat-square&logo=githubsponsors&logoColor=white)](SUPPORT.md)
+<!-- fork: no donation badge -->
 
 **English** | [中文](README.zh.md) | [Русский](README.md)
 
@@ -22,7 +22,7 @@ Split screen 1/3 and 2/3, navigation on the instrument cluster, Yandex Navigator
 
 Tested on Leopard 3 (Fangchengbao Tai 3), with support for Sea Lion 07, Song, Atto 3, Seal, Han and the DM-i and DM-o hybrids (Song Pro DM-i, Leopard 5, Leopard 8, Sealion 06). DiLink 3.0, 4.0, 5.0, 5.1, and firmware with the new UI7 interface (OTA V1.6).
 
-[Safety](#safety-do-no-harm) | [Features](#features) | [Screenshots](#screenshots) | [Automation](#automation) | [Projection to cluster](#projection-to-cluster) | [HUD](#hud) | [Split screen](#split-screen) | [Voice AI Agent](#voice-ai-agent) | [Car](#the-car-screen) | [Diagnostics](#diagnostics-module-faults) | [Firmware](#ecu-firmware) | [Tyre sensors](#tyre-sensors) | [AI Insights](#ai-insights) | [ABRP](#abrp-live-telemetry) | [Install](#install) | [Build](#build-from-source) | [What's new](CHANGELOG.en.md) | [Releases](https://github.com/AndyShaman/BYDMate/releases) | [Sponsor](SUPPORT.md)
+[Safety](#safety-do-no-harm) | [Features](#features) | [Screenshots](#screenshots) | [Automation](#automation) | [Projection to cluster](#projection-to-cluster) | [HUD](#hud) | [Split screen](#split-screen) | [Voice AI Agent](#voice-ai-agent) | [Car](#the-car-screen) | [Diagnostics](#diagnostics-module-faults) | [Firmware](#ecu-firmware) | [Tyre sensors](#tyre-sensors) | [AI Insights](#ai-insights) | [ABRP](#abrp-live-telemetry) | [Install](#install) | [Build](#build-from-source) | [What's new](CHANGELOG.en.md) | [Releases](https://github.com/AndyShaman/BYDMate/releases) <!-- fork: no donation link -->
 
 </div>
 
@@ -1049,7 +1049,7 @@ The **"Send to Telegram"** button in the window sends the codes with their descr
 - **Only in P and only on a press.** We chose not to query the car's modules while driving.
 - **"Could not check"** happens if the gear left P during the scan or the app lost its connection to the car. Press "Scan" again. If it keeps happening, send a log recording in an [Issue](https://github.com/AndyShaman/BYDMate/issues).
 
-At the bottom of the window there is a line about supporting the project. Diagnostic apps are usually paid, BYDMate is free, and every description is available without a donation.
+<!-- fork: no donation line in the window -->
 
 ---
 
@@ -1483,13 +1483,7 @@ Common cases:
 
 ---
 
-## Sponsor the Project
-
-The project is non-commercial, built as a hobby. If you want to say thanks, the primary and easiest way is **Lava.top**: https://app.lava.top/ai-handler (international cards $/€, Apple Pay, PayPal, RU cards & SBP).
-
-Other options (USDT EVM and YooMoney) and QR codes are in [SUPPORT.md](SUPPORT.md). If not, thanks anyway for your trust.
-
----
+<!-- fork: no donation section -->
 
 ## License
 

@@ -8,8 +8,11 @@ object ForkConfig {
     /** GitHub "owner/repo" whose latest release the in-app updater offers. */
     const val UPDATE_REPO = "bolatbekb/BYDMate"
 
-    /** The author's donation prompt never pops up on its own; it stays reachable from Settings. */
+    /** The author's donation prompt never pops up on its own. */
     const val DONATION_PROMPT = false
+
+    /** No way to the author's donation details anywhere in the app (the DTC window's support line). */
+    const val DONATIONS = false
 
     /**
      * Updates download silently in the background and install is offered only when parked. When

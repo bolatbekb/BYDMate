@@ -12,7 +12,7 @@
 [![License](https://img.shields.io/badge/License-PolyForm_Noncommercial-blue?style=flat-square)](LICENSE)
 [![GitHub release](https://img.shields.io/github/v/release/AndyShaman/BYDMate?style=flat-square)](https://github.com/AndyShaman/BYDMate/releases)
 [![Website](https://img.shields.io/badge/Website-bydmate.app-4ADE80?style=flat-square)](https://bydmate.app/en/)
-[![Sponsor](https://img.shields.io/badge/赞助-FF69B4?style=flat-square&logo=githubsponsors&logoColor=white)](SUPPORT.md)
+<!-- fork: no donation badge -->
 
 **中文** | [English](README.en.md) | [Русский](README.md)
 
@@ -22,7 +22,7 @@
 
 已在 Leopard 3（方程豹豹3）上测试，支持 Sea Lion 07、Song、Atto 3、Seal、Han，以及 DM-i 和 DM-o 混动车型（Song Pro DM-i、Leopard 5、Leopard 8、Sealion 06）。适配 DiLink 3.0、4.0、5.0、5.1 及搭载新版 UI7 界面的固件（OTA V1.6）。
 
-[安全](#安全不伤害) | [功能](#功能) | [截图](#截图) | [自动化](#自动化) | [投射到仪表盘](#投射到仪表盘) | [HUD](#hud) | [分屏](#分屏) | [语音AI助手](#语音ai助手) | [车辆](#车辆界面) | [诊断](#诊断模块故障) | [模块固件](#模块固件) | [胎压传感器](#胎压传感器) | [AI 洞察](#ai-洞察) | [ABRP](#abrp实时遥测) | [安装](#安装) | [编译](#从源码编译) | [更新日志](CHANGELOG.md) | [发布](https://github.com/AndyShaman/BYDMate/releases) | [赞助](SUPPORT.md)
+[安全](#安全不伤害) | [功能](#功能) | [截图](#截图) | [自动化](#自动化) | [投射到仪表盘](#投射到仪表盘) | [HUD](#hud) | [分屏](#分屏) | [语音AI助手](#语音ai助手) | [车辆](#车辆界面) | [诊断](#诊断模块故障) | [模块固件](#模块固件) | [胎压传感器](#胎压传感器) | [AI 洞察](#ai-洞察) | [ABRP](#abrp实时遥测) | [安装](#安装) | [编译](#从源码编译) | [更新日志](CHANGELOG.md) | [发布](https://github.com/AndyShaman/BYDMate/releases) <!-- fork: no donation link -->
 
 </div>
 
@@ -1464,11 +1464,7 @@ cd BYDMate
 
 ---
 
-## 支持这个项目
-
-这是个非商业项目，我业余时间做着玩的。想表示感谢的话，收款方式在 [SUPPORT.md](SUPPORT.md) 里。不想也没关系，还是谢谢你的信任。
-
----
+<!-- fork: no donation section -->
 
 ## 许可证
 

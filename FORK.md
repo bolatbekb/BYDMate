@@ -52,7 +52,7 @@
 | 23 тёмных и 4 светлые схемы (Porcelain, Ivory, Aluminium, Paper) под переключатель темы автора; «Оформление» (шрифт, материал, рельеф, края 2.5D), см. «Скины» | Настройки → Внешний вид | `ui/skin`, `ui/theme/Skins.kt`, `ui/theme/SkinBydColors.kt` |
 | **Прочее** | | |
 | Демо-режим: имитация поездки и 90 дней истории в отдельной базе | Настройки → Приложение | `demo` |
-| Нет всплывающей просьбы о донате; «О приложении» ведёт на форк и называет автора | — | `fork/ForkConfig.kt` |
+| Нет ссылок на донаты автора: ни всплывающей просьбы, ни кнопок в настройках, ни строки в окне диагностики; «О приложении» ведёт на форк и называет автора | — | `fork/ForkConfig.kt` |
 | Скриншот с панелями машины через ADB, задержка 5 с | Настройки → Приложение | `fork/ScreenshotTaker.kt` |
 | Окно, панели машины и dpi в шапке лога | «Записать лог» | `fork/DisplayInfo.kt` |
 | Свои имена бэкапов `bydmate_fork_backup_*`; бэкапы оригинала не удаляются | «Сервис и данные» | `ForkBackupNames` |
@@ -212,6 +212,8 @@ git grep -n "fork" -- app/src/main/kotlin | grep -v "/fork/\|/demo/\|/ui/home/"
 | `ui/debug/VoiceJournalScreen.kt` | скины |
 | `ui/places/*` | скины: `PlaceEditDialog`, `PlacesInline` |
 | `ui/restore/PostRestoreDialog.kt` | скины |
+| `README.md`, `README.en.md`, `README.zh.md` | без значка, ссылки и раздела «Поддержать проект» (и строки о нём в «Диагностике»); `SUPPORT.md`, `docs/donations/*`, `.github/FUNDING.yml` удалены, в `.github/ISSUE_TEMPLATE/config.yml` нет ссылки на донаты. При слиянии с автором оставлять нашу версию |
+| `ui/tech/DtcScanDialog.kt` | строка поддержки только при `ForkConfig.DONATIONS` (выключено) |
 | `ui/tech/*` | скины: `BatteryCellsDialog`, `DtcEraseDialog`, `DtcScanDialog`, `DtcSupportLine`, `EcuFirmwareDialog`, `TechDtcCard`, `TechPanelCards`, `TechTyres`, `TyreIdsDialog`; `CoolantTempRow()` |
 | `ui/trips/*` | скины: `TripDetailDialog`, `TripScrubUi` |
 | `res/values/themes.xml` | `fork_window_background` |

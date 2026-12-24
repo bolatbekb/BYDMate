@@ -677,6 +677,7 @@ object InAppDocsGenerator {
 
     private fun isNoiseLine(trimmed: String): Boolean {
         if (HR_REGEX.matches(trimmed)) return true
+        if (trimmed.startsWith("<!--") && trimmed.endsWith("-->")) return true // fork: a comment line (fork marks)
         if (trimmed.contains("img.shields.io", ignoreCase = true)) return true
         if (HTML_CHROME_LINE_REGEX.matches(trimmed)) return true
         if (MARKDOWN_IMAGE_LINE_REGEX.matches(trimmed)) return true
@@ -796,6 +797,7 @@ object InAppDocsGenerator {
                 label
             }
         }
+        text = text.replace(Regex("<!--.*?-->"), "") // fork: inline comments (fork marks) are not text
         text = text.replace(Regex("<br\\s*/?>", RegexOption.IGNORE_CASE), " ")
         text = HTML_TAG_REGEX.replace(text, "")
         text = BOLD_UNDERSCORE_REGEX.replace(text, "**$1**")
@@ -814,6 +816,7 @@ object InAppDocsGenerator {
         text = INLINE_IMAGE_REGEX.replace(text, "")
         text = ANGLE_URL_REGEX.replace(text, "$1")
         text = MARKDOWN_LINK_REGEX.replace(text, "$1")
+        text = text.replace(Regex("<!--.*?-->"), "") // fork: inline comments (fork marks) are not text
         text = text.replace(Regex("<br\\s*/?>", RegexOption.IGNORE_CASE), " ")
         text = HTML_TAG_REGEX.replace(text, "")
         text = INLINE_CODE_REGEX.replace(text, "$1")
