@@ -149,7 +149,30 @@ object NowPlayingSource : MusicControls {
     private var demoShuffle = false
     private var demoRepeat = 0
 
+    // Who wants the poll: the home (start/stopPolling) and the widget's player panel (holdForPanel/releasePanel).
+    // The poll stops only when neither does.
+    @Volatile private var homeHolds = false
+    @Volatile private var panelHolds = false
+
     fun start(context: Context, scope: CoroutineScope) {
+        homeHolds = true
+        launchPoll(context, scope)
+    }
+
+    /** The widget's player panel may show: keep the poll running in [scope] while the home is away. */
+    fun holdForPanel(context: Context, scope: CoroutineScope) {
+        panelHolds = true
+        if (!polling) launchPoll(context, scope)
+    }
+
+    /** The panel cannot show: the poll stops unless the home holds it. */
+    fun releasePanel() {
+        if (!panelHolds) return
+        panelHolds = false
+        if (!homeHolds) stopNow()
+    }
+
+    private fun launchPoll(context: Context, scope: CoroutineScope) {
         appContext = context.applicationContext
         this.scope = scope
         if (job?.isActive == true) return
@@ -161,8 +184,17 @@ object NowPlayingSource : MusicControls {
         }
     }
 
+    /** The poll runs (the home or the widget's player panel started it). */
+    val polling: Boolean get() = job?.isActive == true
+
     /** Stops the poll and lets go of the UI-scoped scope and controller: this object lives as long as the process. */
     fun stopPolling() {
+        homeHolds = false
+        if (panelHolds) return // the widget's player panel still needs it
+        stopNow()
+    }
+
+    private fun stopNow() {
         job?.cancel()
         job = null
         scope = null

@@ -6,4 +6,6 @@
     <string name="fork_widget_range_desc">「BYDMate 预测」与主页显示的续航相同，按「我的车辆」中选择的方案计算。</string>
     <string name="fork_widget_range_car">车辆</string>
     <string name="fork_widget_range_bydmate">BYDMate 预测</string>
+    <string name="fork_widget_music_panel">播放器面板</string>
+    <string name="fork_widget_music_panel_hint">在悬浮窗旁展开正在播放的曲目面板：封面、标题、进度和 ⏮ ⏯ ⏭。点击封面打开正在播放的应用。面板在空间更大的一侧展开。</string>
 </resources>

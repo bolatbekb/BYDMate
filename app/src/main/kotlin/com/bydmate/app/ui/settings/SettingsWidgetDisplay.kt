@@ -262,6 +262,7 @@ internal fun WidgetSection() {
             )
             WidgetSantaHatSwitch(enabled) // fork: new-year hat
             WidgetRangeSourceRow(enabled) // fork: widget range — car or the BYDMate forecast
+            WidgetMusicPanelSwitch(enabled) // fork: player panel beside the widget
         }
     }
 

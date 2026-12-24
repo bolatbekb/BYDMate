@@ -18,6 +18,7 @@
 | Плитка «Приложение» (4×6…8×6, до двух): любое приложение на плитке — сетка выбора, «Отдавать системе», «Запускать сразу»; одним пальцем — приложению, двумя: влево-вправо — страницы, долгое — редактор; старые «Карты навигатора» показывают навигатор приборки | «Кастомные» | `ui/home/bricks/custom/navmap`, `fork/navtile` |
 | Плитка «Подвеска» (DiSus, только чтение): уровень (вкл. сверхнизкий/сверхвысокий), подъём/опускание, клиренс и высота; шапка с редактируемым названием, как у других плиток | каталог → «Машина» | `fork/disus`, `ui/home/bricks/custom/disus` |
 | Плитка «Климат: кнопки»: обогрев руля, обогрев и обдув передних сидений, обогрев задних сидений (левое/правое, экспериментально); тап — следующий уровень по кругу, двойной тап — окошко выбора уровня (кубики + «Выкл/1/2/3», текущий выделен); команда та же, что у автоматизаций; Leopard 8 — 3 уровня у передних сидений и руля | каталог «Машина» | `ui/home/bricks/ClimateKeysBrick.kt`, `fork/bricks/climate` |
+| Панель плеера у плавающего виджета (вкл. в настройках виджета): обложка, трек, прогресс, ⏮ ⏯ ⏭, тап по обложке — приложение-источник; сторона — где больше места | «Плавающий виджет» | `fork/widget/WidgetMusicPanel.kt`, `fork/widget/MusicPanel*.kt` |
 | Ретро-главные «Стойка KX» и «Стойка Integra»: кассетная дека с управлением музыкой; на электромобиле — без бака и бензина, со здоровьем батареи (SOH) | «Главный экран» | `ui/home/kenwood`, `ui/home/onkyo` |
 | Быстрое открытие: первый кадр без ожидания базы, тип машины и значения плиток — с прошлого запуска | — | `fork/startup`, `fork/bricks/BrickWarm.kt` |
 | **Запас хода и топливо** | | |
@@ -146,7 +147,7 @@ git grep -n "fork" -- app/src/main/kotlin | grep -v "/fork/\|/demo/\|/ui/home/"
 | `data/automation/AutomationEngine.kt` | кеш условий |
 | `data/local/EnergyDataReader.kt` | кеш `isAvailable()` |
 | `domain/calculator/OdometerConsumptionBuffer.kt` | кеш строк окна |
-| `ui/widget/WidgetController.kt` | `throttleLatest`; `WithSantaHat`; `widgetRangeSlots` (запас хода: машина или прогноз) |
+| `ui/widget/WidgetController.kt` | `throttleLatest`; `WithSantaHat`; `widgetRangeSlots` (запас хода: машина или прогноз); `WidgetMusicPanel.follow/stop` (панель плеера) |
 | `ui/widget/FloatingWidgetView.kt` | без тени при неполной непрозрачности |
 | `test/.../OdometerConsumptionBufferTest.kt` | тесты кеша |
 | `hud/HudPushLoop.kt` | `HudCustomIcons.pickIcon` |

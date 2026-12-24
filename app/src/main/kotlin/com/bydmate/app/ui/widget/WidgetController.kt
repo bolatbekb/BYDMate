@@ -439,6 +439,7 @@ object WidgetController {
         }
 
         Log.i(TAG, "widget: attached ($reason)")
+        com.bydmate.app.fork.widget.WidgetMusicPanel.follow(appCtx, panelCompose) // fork: player panel beside the widget
         Trace.event(TraceArea.WIDGET, "attach", "reason" to reason)
         startDataSubscription(appCtx)
     }
@@ -491,6 +492,7 @@ object WidgetController {
     @Synchronized
     fun detach(reason: String = "unspecified") {
         val wasAttached = widgetView != null
+        widgetView?.context?.let { com.bydmate.app.fork.widget.WidgetMusicPanel.stop(it) } // fork: player panel goes with the widget
         dataJob?.cancel()
         dataJob = null
         dataScope?.cancel()
