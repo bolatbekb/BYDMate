@@ -57,6 +57,12 @@ val BrickSize.label: String get() = "${w}\u00D7${h}"
 /** The sizes [typeId] may take: its own list; an unknown type takes [BrickSize.COMMON] (never the whole page). */
 fun allowedSizes(typeId: String): List<BrickSize> = BrickTypes.byId(typeId)?.sizes ?: BrickSize.COMMON
 
+/** The sizes a brick of [typeId] with [settings] may take now: «Климат: кнопки» goes to 1×1 / 2×1 only with that few keys. */
+fun allowedSizes(typeId: String, settings: BrickSettings): List<BrickSize> {
+    val all = allowedSizes(typeId)
+    return if (typeId == BrickTypes.CLIMATE_KEYS) ClimateKeysChoice.sizesFor(all, ClimateKeysChoice.read(settings.extra).size) else all
+}
+
 /** The size whose w x h equals the rect exactly; null for any other rect. */
 fun sizeOf(r: CellRect): BrickSize? = BrickSize.entries.firstOrNull { it.w == r.w && it.h == r.h }
 

@@ -56,6 +56,7 @@ import com.bydmate.bricks.CellRect
 import com.bydmate.bricks.Grid
 import com.bydmate.bricks.MetricValue
 import com.bydmate.bricks.STANDARD_DESIGN
+import com.bydmate.bricks.allowedSizes
 
 /** The live preview's place in a catalog row. */
 /** The sheet's share of the page width: with the author's side rail (5.0.0) the page is 88 dp narrower, and the name
@@ -194,13 +195,14 @@ private fun CatalogRow(
     val p = SkinState.palette
     val boxW = if (big) BIG_PREVIEW_W else PREVIEW_W
     val boxH = if (big) BIG_PREVIEW_H else PREVIEW_H
+    val sizes = allowedSizes(entry.type.id, BrickSettings()) // «Климат: кнопки» offers 1×1 / 2×1 after picking keys
     Row(
         Modifier.fillMaxWidth().alpha(if (size == null) EDIT_OFF_ALPHA else 1f),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Box(Modifier.size(boxW, boxH), contentAlignment = Alignment.Center) {
-            val shown = size ?: entry.type.sizes.first()
+            val shown = size ?: sizes.first()
             Preview(entry.type.id, shown, values, deps, cell, boxW.value to boxH.value)
             // The preview's own keys (player, buttons) take no taps here: a tap adds the brick.
             Box(
@@ -221,7 +223,7 @@ private fun CatalogRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                for (s in entry.type.sizes) {
+                for (s in sizes) {
                     EditTextKey(s.label, accent = s == size, enabled = s in on) { onSize(s) }
                 }
             }

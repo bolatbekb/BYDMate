@@ -56,6 +56,7 @@ import com.bydmate.bricks.ClimateKey
 import com.bydmate.bricks.SizeShape
 import com.bydmate.bricks.levelsOf
 import com.bydmate.bricks.shape
+import com.bydmate.bricks.ClimateKeysChoice
 import com.bydmate.bricks.sizeOf
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.Job
@@ -87,7 +88,9 @@ fun ClimateKeysBrick(instance: BrickInstance) {
     val states by flow.collectAsStateWithLifecycle()
     if (controller != null) FollowWhileShown(controller)
     val tappable = controller != null && !editing
-    val row = size.shape == SizeShape.ROW
+    val row = size.shape == SizeShape.ROW || size.shape == SizeShape.TINY // no caption: one line of keys (1×1 one key)
+    // the chosen keys (all unless the driver picked), as many as the size holds: 1×1 one, 2×1 two
+    val keys = ClimateKeysChoice.read(instance.settings.extra).take(ClimateKeysChoice.capacity(size))
     BrickCard {
         Column(Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = if (row) 8.dp else 14.dp)) {
             if (!row) {
@@ -95,7 +98,7 @@ fun ClimateKeysBrick(instance: BrickInstance) {
                 Spacer(Modifier.height(6.dp))
             }
             Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                for (key in ClimateKey.entries) {
+                for (key in keys) {
                     ClimateKeyButton(
                         key, states[key] ?: ClimateKeyState(),
                         onTap = if (tappable) ({ controller?.tap(key) }) else null,

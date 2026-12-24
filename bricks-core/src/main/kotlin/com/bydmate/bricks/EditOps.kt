@@ -52,7 +52,7 @@ object EditOps {
     fun snapAnchored(layout: BrickLayout, page: Int, id: String, anchor: Corner, wantW: Int, wantH: Int): AnchoredSnap {
         val old = layout.pageOrNull(page)?.bricks?.firstOrNull { it.id == id }?.rect
         val brick = layout.pageOrNull(page)?.bricks?.firstOrNull { it.id == id }
-        val allowed = brick?.let { allowedSizes(it.typeId) } ?: BrickSize.entries
+        val allowed = brick?.let { allowedSizes(it.typeId, it.settings) } ?: BrickSize.entries
         val order = snapOrder(maxOf(1, wantW), maxOf(1, wantH), allowed)
         val cur = old?.let { sizeOf(it)?.takeIf { s -> s in allowed } ?: order.first() }
             ?: return AnchoredSnap(order.first(), true)
@@ -70,7 +70,7 @@ object EditOps {
         layout: BrickLayout, page: Int, typeId: String, size: BrickSize,
         settings: BrickSettings = BrickSettings(), area: CellRect? = null,
     ): Pair<BrickLayout, String>? {
-        if (size !in allowedSizes(typeId)) return null
+        if (size !in allowedSizes(typeId, settings)) return null
         val p = layout.pageOrNull(page) ?: return null
         val rect = if (area != null) {
             val r = CellRect(area.col, area.row, size.w, size.h)
