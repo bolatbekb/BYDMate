@@ -11,6 +11,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -22,6 +23,7 @@ import com.bydmate.app.ui.home.bricks.rememberWeatherState
 import com.bydmate.app.ui.home.bricks.rememberWxFaceData
 import com.bydmate.app.ui.home.bricks.wx.WxGlowLayer
 import com.bydmate.app.ui.home.bricks.wx.WxMockFace
+import com.bydmate.app.ui.home.bricks.wx.WxTitleLook
 import com.bydmate.app.ui.home.common.px
 import com.bydmate.bricks.SizeShape
 import com.bydmate.bricks.WxArrangement
@@ -62,13 +64,19 @@ fun GraphiteWeatherCard(modifier: Modifier, fetch: Boolean = true, arrangement: 
             Box(Modifier.fillMaxSize().padding(horizontal = px(34), vertical = px(30))) { WxEmpty(shape, st?.issue, font, GR_WX_MIN_TEXT) }
         } else {
             WxGlowLayer(wxMood(data.now.cond, data.now.isDay), Modifier.matchParentSize(), arrangement)
-            WxMockFace(data, arrangement, font, Modifier.fillMaxSize(), minTextPx = GR_WX_MIN_TEXT)
+            WxMockFace(
+                data, arrangement, font, Modifier.fillMaxSize(), minTextPx = GR_WX_MIN_TEXT,
+                titleLook = WxTitleLook(p.textSecondary, FontWeight(GR_TITLE_WEIGHT)),
+            )
         }
     }
 }
 
 /** The Graphite home's smallest text (design px, FitText's unit): nothing under 19. */
 internal const val GR_WX_MIN_TEXT = 19f
+
+/** The weight of the Graphite cards' titles («Снаружи», «Салон»: grStyle 450). */
+private const val GR_TITLE_WEIGHT = 450
 
 /** The Graphite home's text font: Inter, or the system one (Roboto) under DiLink, as [grStyle] sets text. */
 internal fun grTextFont(font: GrFont): FontFamily = if (font == GrFont.DILINK) FontFamily.Default else GrInter
