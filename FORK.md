@@ -200,6 +200,7 @@ git grep -n "fork" -- app/src/main/kotlin | grep -v "/fork/\|/demo/\|/ui/home/"
 | `ui/settings/TariffPeriodsScreen.kt` | скины, фон |
 | `ui/automation/*` | скины: `AutomationActionControls`, `AutomationActionRow`, `AutomationCallNavControls`, `AutomationJournalDialog`, `AutomationPickers`, `AutomationShareDialogs`, `AutomationShared`, `AutomationSplitControls` |
 | `ui/automation/AutomationEditorDialog.kt` | скины; `FIELD_SHAPE`; список условий через `PowertrainTriggers.visible` |
+| `ui/automation/AutomationConstraintRow.kt` | скины; список условий «Только если» / «Ждать условие» через `PowertrainTriggers.visible` |
 | `ui/automation/AutomationRuleList.kt` | скины; `RULE_CARD_SHAPE` |
 | `ui/charges/ChargeEditDialog.kt` | скины |
 | `ui/components/*` | скины: `AdbVerdictDialog`, `AppLaunchPicker`, `CardDetailDialog`, `Components`, `HelpHint` |
