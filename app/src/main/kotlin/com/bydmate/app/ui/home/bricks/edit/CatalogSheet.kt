@@ -45,7 +45,6 @@ import com.bydmate.app.ui.theme.SkinState
 import com.bydmate.bricks.label
 import com.bydmate.bricks.BrickInstance
 import com.bydmate.bricks.BrickPage
-import com.bydmate.bricks.BrickSettings
 import com.bydmate.bricks.BrickSize
 import com.bydmate.bricks.Catalog
 import com.bydmate.bricks.CatalogEntry
@@ -57,6 +56,7 @@ import com.bydmate.bricks.Grid
 import com.bydmate.bricks.MetricValue
 import com.bydmate.bricks.STANDARD_DESIGN
 import com.bydmate.bricks.allowedSizes
+import com.bydmate.bricks.startSettings
 
 /** The live preview's place in a catalog row. */
 /** The sheet's share of the page width: with the author's side rail (5.0.0) the page is 88 dp narrower, and the name
@@ -195,7 +195,7 @@ private fun CatalogRow(
     val p = SkinState.palette
     val boxW = if (big) BIG_PREVIEW_W else PREVIEW_W
     val boxH = if (big) BIG_PREVIEW_H else PREVIEW_H
-    val sizes = allowedSizes(entry.type.id, BrickSettings()) // «Климат: кнопки» offers 1×1 / 2×1 after picking keys
+    val sizes = allowedSizes(entry.type.id) // a small «Климат: кнопки» starts with one / two keys (startSettings)
     Row(
         Modifier.fillMaxWidth().alpha(if (size == null) EDIT_OFF_ALPHA else 1f),
         verticalAlignment = Alignment.CenterVertically,
@@ -257,7 +257,7 @@ private fun Preview(
 ) {
     val rect = CellRect(0, 0, size.w, size.h)
     val instance = remember(typeId, size) {
-        BrickInstance("catalog-$typeId", typeId, STANDARD_DESIGN, rect, BrickSettings())
+        BrickInstance("catalog-$typeId", typeId, STANDARD_DESIGN, rect, startSettings(typeId, size))
     }
     val w = size.w * cell.first
     val h = size.h * cell.second

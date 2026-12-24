@@ -2,7 +2,7 @@
 <!-- «Климат: кнопки»: which keys the tile shows (fork) -->
 <resources>
     <string name="bricks_climate_keys_pick">Przyciski na kafelku</string>
-    <string name="bricks_climate_keys_pick_note">Dotknij przycisku, aby pokazać go na kafelku lub ukryć. Z jednym przyciskiem kafelek może mieć 1×1, z dwoma — 2×1.</string>
+    <string name="bricks_climate_keys_pick_note">Dotknij przycisku, aby pokazać go na kafelku lub ukryć. Z jednym przyciskiem kafelek może mieć 1×1, z dwoma — 2×1. Na kafelku 1×1 i 2×1 nowy przycisk zastępuje wcześniejszy.</string>
     <string name="bricks_climate_pick_steering">Podgrzewanie kierownicy</string>
     <string name="bricks_climate_pick_heat_driver">Podgrzewanie fotela kierowcy</string>
     <string name="bricks_climate_pick_vent_driver">Wentylacja fotela kierowcy</string>

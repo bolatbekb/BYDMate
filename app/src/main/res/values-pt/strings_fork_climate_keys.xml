@@ -2,7 +2,7 @@
 <!-- «Климат: кнопки»: which keys the tile shows (fork) -->
 <resources>
     <string name="bricks_climate_keys_pick">Botões no bloco</string>
-    <string name="bricks_climate_keys_pick_note">Toque num botão para mostrá-lo ou ocultá-lo no bloco. Com um botão o bloco pode ter 1×1, com dois — 2×1.</string>
+    <string name="bricks_climate_keys_pick_note">Toque num botão para mostrá-lo ou ocultá-lo no bloco. Com um botão o bloco pode ter 1×1, com dois — 2×1. Num bloco 1×1 ou 2×1 um botão novo substitui o anterior.</string>
     <string name="bricks_climate_pick_steering">Aquecimento do volante</string>
     <string name="bricks_climate_pick_heat_driver">Aquecimento do banco do motorista</string>
     <string name="bricks_climate_pick_vent_driver">Ventilação do banco do motorista</string>
