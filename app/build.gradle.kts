@@ -164,6 +164,7 @@ androidComponents {
         val taskProvider = tasks.register<GenerateInAppDocsTask>("generate${variantSlug}InAppDocs") {
             changelogRu.set(rootProject.layout.projectDirectory.file("CHANGELOG.md"))
             changelogEn.set(rootProject.layout.projectDirectory.file("CHANGELOG.en.md"))
+            forkReleaseNotes.set(rootProject.layout.projectDirectory.dir("release-notes")) // fork: our versions in «Что нового»
             guideRu.set(rootProject.layout.projectDirectory.file("README.md"))
             guideEn.set(rootProject.layout.projectDirectory.file("README.en.md"))
             failOnPrivateTerms.set(variant.buildType == "release")
