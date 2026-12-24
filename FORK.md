@@ -1,6 +1,6 @@
 # Форк BYDMate
 
-Это форк [AndyShaman/BYDMate](https://github.com/AndyShaman/BYDMate): `bolatbekb/BYDMate`. Форк самостоятельный: добавляет свои функции и регулярно забирает изменения автора. Цель — головные устройства BYD DiLink машин Leopard и Denza: SoC Qualcomm SM7325 (Snapdragon 778G), Android 12 (API 31); под эту платформу оцениваются скорость, память и анимации. Основа — релиз автора 5.1.1 (`80539ffb`); версия форка — `versionName` в `app/build.gradle.kts`. Как пользоваться приложением — [README.md](README.md); здесь — чем форк отличается от оригинала и как его поддерживать.
+Это форк [AndyShaman/BYDMate](https://github.com/AndyShaman/BYDMate): `bolatbekb/BYDMate`. Форк самостоятельный: добавляет свои функции и регулярно забирает изменения автора. Цель — головные устройства BYD DiLink машин Leopard и Denza: SoC Qualcomm SM7325 (Snapdragon 778G), Android 12 (API 31); под эту платформу оцениваются скорость, память и анимации. Основа — релиз автора 5.2.0 (`4ed26a66`); версия форка — `versionName` в `app/build.gradle.kts`. Как пользоваться приложением — [README.md](README.md); здесь — чем форк отличается от оригинала и как его поддерживать.
 
 Пути `.kt` даны от `app/src/main/kotlin/com/bydmate/app/`, `bricks-core/<Файл>.kt` — от `bricks-core/src/main/kotlin/com/bydmate/bricks/`.
 
