@@ -159,7 +159,7 @@ internal fun DtcScanDialog(
                         }
                         if (!scanning) dtcErrorText(state.dtcScan.error)?.let { NoneText(it) }
                         if (!scanning && state.dtcScan.firmwareHint) NoneText(R.string.tech_dtc_firmware_hint)
-                        DtcSupportLine(onSupport = { showDonate = true })
+                        if (com.bydmate.app.fork.ForkConfig.DONATIONS) DtcSupportLine(onSupport = { showDonate = true }) // fork: no donation line
                     }
                     DialogFooter(state, onScan, onSend, onEraseAll = { confirm = EraseTarget.All })
                 }
