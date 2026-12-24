@@ -104,10 +104,15 @@ object WidgetMusicPanel {
         }
         val at = IntArray(2).also { card.getLocationOnScreen(it) }
         val metrics = app.resources.displayMetrics
-        val spot = MusicPanelPlacement.spot(at[0], at[1], card.width, card.height, metrics.widthPixels, metrics.heightPixels)
+        // the card's view carries the new-year hat's margin at its top-left: the card itself is inside it
+        val dx = SantaHatWindow.dx
+        val dy = SantaHatWindow.dy
+        val w = card.width - dx
+        val h = card.height - dy
+        val spot = MusicPanelPlacement.spot(at[0] + dx, at[1] + dy, w, h, metrics.widthPixels, metrics.heightPixels)
         side.value = spot.side
-        scale.value = card.height / (MusicPanelSize.HEIGHT_DP * metrics.density)
-        show(app, spot, card.width, card.height)
+        scale.value = h / (MusicPanelSize.HEIGHT_DP * metrics.density)
+        show(app, spot, w, h)
     }
 
     private fun show(app: Context, spot: MusicPanelSpot, w: Int, h: Int) {
