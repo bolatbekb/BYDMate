@@ -134,9 +134,9 @@ class InAppDocsAssetsTest {
 
         for (assetPath in listOf("docs/guide_ru.json", "docs/guide_en.json")) {
             val raw = context.assets.open(assetPath).bufferedReader().use { it.readText() }
-            assertTrue(
-                "Expected $assetPath to contain https://app.lava.top/ai-handler",
-                raw.contains("https://app.lava.top/ai-handler"),
+            assertTrue( // fork: the fork's guide carries no donation link
+                "Expected $assetPath to carry no https://app.lava.top/ai-handler", // fork
+                !raw.contains("https://app.lava.top/ai-handler"), // fork
             )
         }
     }
