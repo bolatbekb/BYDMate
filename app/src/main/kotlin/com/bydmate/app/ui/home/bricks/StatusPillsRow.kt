@@ -22,6 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -34,6 +35,8 @@ import com.bydmate.app.ui.graphite.PmSide
 import com.bydmate.app.ui.graphite.aqiColor
 import com.bydmate.app.ui.graphite.pm25SideValues
 import com.bydmate.app.fork.bricks.BricksHomeSettings
+import com.bydmate.app.fork.bricks.SystemLoad
+import com.bydmate.app.fork.bricks.SystemLoadValue
 import com.bydmate.app.ui.graphite.LocalGr
 import com.bydmate.app.ui.graphite.grPill
 import com.bydmate.app.ui.graphite.grStyle
@@ -53,7 +56,7 @@ import kotlin.math.roundToInt
 
 /**
  * fork: the pills in the middle of the «Моя панель» status line (owner 2026-12-15), at most two, in the order
- * they were switched on: temperatures, PM2.5, the battery and the tank, the honest range. A pill with nothing
+ * they were switched on: temperatures, PM2.5, the battery and the tank, the honest range, the head unit's CPU and RAM. A pill with nothing
  * to show (no PM2.5 sensor) takes no room. The car values come from the page's own subscription ([values]).
  */
 @Composable
@@ -84,6 +87,7 @@ internal fun StatusPillsRow(
                 Label(stringResource(R.string.status_pill_range), graphite)
                 Value(metricText(StatusPills.RANGE, v[StatusPills.RANGE]), graphite)
             }
+            StatusPill.SYSTEM -> SystemPill(graphite)
         }
     }
     // The page's middle line (between cells 6 and 7) is the anchor (owner 2026-12-15): two pills meet on it, one
@@ -138,6 +142,25 @@ private fun EnergyPill(graphite: Boolean, v: Map<String, MetricValue?>, show: En
         }
     }
 }
+
+/** The head unit's load: «CPU 23% | RAM 61%», read only while the pill is on screen ([SystemLoad]). */
+@Composable
+private fun SystemPill(graphite: Boolean) {
+    val context = LocalContext.current
+    val flow = remember(context) { SystemLoad.flow(context) }
+    val load by flow.collectAsStateWithLifecycle(SystemLoadValue(null, null))
+    Pill(graphite, R.drawable.gr_ic_gauge) {
+        Label("CPU", graphite)
+        Value(load.cpuPercent?.let { "$it%" } ?: DASH, graphite, loadColor(load.cpuPercent))
+        Divider(graphite)
+        Label("RAM", graphite)
+        Value(load.ramPercent?.let { "$it%" } ?: DASH, graphite, loadColor(load.ramPercent))
+    }
+}
+
+/** A load past [LOAD_HIGH] % is drawn in the skin's warning colour. */
+@Composable
+private fun loadColor(percent: Int?): Color? = if (percent != null && percent >= LOAD_HIGH) SkinState.palette.accentOrange else null
 
 /** The level / what is left as the tiles write it; what fits to full with «+»; to full in % as 100 − level. */
 @Composable
@@ -200,3 +223,4 @@ private fun tempColor(kind: TempKind, v: MetricValue?, light: Boolean): Color? =
     (v as? MetricValue.Num)?.let { tempGradeColor(kind, it.v.roundToInt(), light) }
 
 private const val DIVIDER_ALPHA = 0.5f
+private const val LOAD_HIGH = 85

@@ -2,9 +2,10 @@ package com.bydmate.bricks
 
 /**
  * The pills in the middle of the «Моя панель» status line (owner 2026-12-15): temperatures, PM2.5, the battery and
- * the tank, the honest range. At most [MAX_STATUS_PILLS] are on — more would not fit beside the date and the chips.
+ * the tank, the honest range, the head unit's CPU and RAM. At most [MAX_STATUS_PILLS] are on — more would not fit beside the date and the chips.
  */
-enum class StatusPill(val id: String) { TEMPS("temps"), PM25("pm25"), ENERGY("energy"), RANGE("range") }
+/** [SYSTEM] — the head unit's CPU and RAM load (owner 2026-12-20). */
+enum class StatusPill(val id: String) { TEMPS("temps"), PM25("pm25"), ENERGY("energy"), RANGE("range"), SYSTEM("system") }
 
 /** What the «ВВБ / Бак» pill shows: the level, what is left, what fits to full (kWh and litres), or that in %. */
 enum class EnergyShow(val id: String) { LEVEL("level"), REMAIN("remain"), TO_FULL("toFull"), TO_FULL_PCT("toFullPct") }
@@ -42,7 +43,7 @@ object StatusPills {
     fun keys(pills: List<StatusPill>, show: EnergyShow, isPhev: Boolean): Set<String> = pills.flatMapTo(linkedSetOf()) {
         when (it) {
             StatusPill.TEMPS -> listOf(TEMP_IN, TEMP_OUT)
-            StatusPill.PM25 -> emptyList()
+            StatusPill.PM25, StatusPill.SYSTEM -> emptyList()
             StatusPill.ENERGY -> energyKeys(show, isPhev).toList().filterNotNull()
             StatusPill.RANGE -> listOf(RANGE)
         }

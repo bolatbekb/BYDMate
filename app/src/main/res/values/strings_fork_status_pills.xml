@@ -20,4 +20,6 @@
     <string name="status_pill_outside">Снаружи</string>
     <string name="status_pill_bat">ВВБ</string>
     <string name="status_pill_tank">Бак</string>
+    <string name="status_pill_system">Процессор / Память</string>
+    <string name="status_pill_system_desc">Загрузка процессора и занятая память головного устройства (процессор — нужен помощник ADB)</string>
 </resources>
