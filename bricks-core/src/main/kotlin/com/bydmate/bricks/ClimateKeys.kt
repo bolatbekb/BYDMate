@@ -57,22 +57,42 @@ fun nextLevel(current: Int?, levels: Int?): Int? = when {
 object ClimateKeysChoice {
     const val KEY = "keys"
 
+    /**
+     * The keys a tile may show. The rear seat heat keys are hidden for now: the command did not work in the car
+     * (Leopard 5, 5.2.0.2); a saved choice with them simply drops them.
+     */
+    val OFFERED: List<ClimateKey> = ClimateKey.entries.filterNot { it.isRear }
+
     fun read(extra: Map<String, String>): List<ClimateKey> {
-        val raw = extra[KEY] ?: return ClimateKey.entries
+        val raw = extra[KEY] ?: return OFFERED
         val names = raw.split(',').map { it.trim() }.toSet()
-        return ClimateKey.entries.filter { it.name in names }.ifEmpty { ClimateKey.entries }
+        return OFFERED.filter { it.name in names }.ifEmpty { OFFERED }
     }
 
-    /** [key] shown or hidden; the last shown key stays (a tile never shows none). */
-    fun toggle(extra: Map<String, String>, key: ClimateKey): Map<String, String> {
-        val shown = read(extra).toMutableSet()
+    /**
+     * [key] shown or hidden; the last shown key stays (a tile never shows none). A tile that holds only [capacity]
+     * keys swaps: the new key takes the place of the one shown longest (1×1 — a plain choice of one key).
+     */
+    fun toggle(extra: Map<String, String>, key: ClimateKey, capacity: Int = Int.MAX_VALUE): Map<String, String> {
+        if (key !in OFFERED) return extra
+        val stored = extra[KEY]?.split(',')?.map { it.trim() }.orEmpty()
+        val shown = read(extra).sortedBy { k -> stored.indexOf(k.name).let { if (it < 0) Int.MAX_VALUE else it } }
+            .toMutableList()
         if (key in shown) {
             if (shown.size == 1) return extra
             shown -= key
         } else {
+            while (shown.size >= capacity.coerceAtLeast(1)) shown.removeAt(0)
             shown += key
         }
-        return extra + (KEY to ClimateKey.entries.filter { it in shown }.joinToString(",") { it.name })
+        return extra + (KEY to shown.joinToString(",") { it.name })
+    }
+
+    /** What a tile added at [size] starts with: 1×1 the driver's seat heat, 2×1 both front seats; bigger — every key. */
+    fun startFor(size: BrickSize): Map<String, String> = when (capacity(size)) {
+        1 -> mapOf(KEY to ClimateKey.SEAT_HEAT_DRIVER.name)
+        2 -> mapOf(KEY to listOf(ClimateKey.SEAT_HEAT_DRIVER, ClimateKey.SEAT_HEAT_PASSENGER).joinToString(",") { it.name })
+        else -> emptyMap()
     }
 
     /** How many keys [size] holds: 1×1 one, 2×1 two, any other size all of them. */

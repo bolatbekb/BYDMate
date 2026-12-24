@@ -2,7 +2,7 @@
 <!-- «Климат: кнопки»: which keys the tile shows (fork) -->
 <resources>
     <string name="bricks_climate_keys_pick">Кнопкі на плітцы</string>
-    <string name="bricks_climate_keys_pick_note">Націсніце кнопку, каб паказаць яе на плітцы або схаваць. З адной кнопкай плітцы даступны памер 1×1, з дзвюма — 2×1.</string>
+    <string name="bricks_climate_keys_pick_note">Націсніце кнопку, каб паказаць яе на плітцы або схаваць. З адной кнопкай плітцы даступны памер 1×1, з дзвюма — 2×1. На плітцы 1×1 і 2×1 новая кнопка замяняе ранейшую.</string>
     <string name="bricks_climate_pick_steering">Абагрэў руля</string>
     <string name="bricks_climate_pick_heat_driver">Абагрэў кіроўцы</string>
     <string name="bricks_climate_pick_vent_driver">Абдзіманне кіроўцы</string>

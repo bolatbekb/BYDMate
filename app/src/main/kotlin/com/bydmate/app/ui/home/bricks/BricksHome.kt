@@ -129,6 +129,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import com.bydmate.bricks.BrickSettings
+import com.bydmate.bricks.startSettings
 import com.bydmate.bricks.BrickSize
 import com.bydmate.bricks.newAppTileExtra
 import kotlinx.coroutines.launch
@@ -551,7 +552,7 @@ private fun EditOverlays(
         }
         CatalogSheet(types, area, page, pageValues, deps, onPick = { typeId, size ->
             when {
-                typeId != BrickTypes.NAV_MAP -> place(typeId, size, BrickSettings())
+                typeId != BrickTypes.NAV_MAP -> place(typeId, size, startSettings(typeId, size))
                 // owner 2026-12-24: at most two app tiles; a new one asks its two choices before it is placed
                 NavMap.count(session.current) >= NavMap.MAX_LIVE -> onHint(R.string.navtile_max_two)
                 else -> placingApp = size

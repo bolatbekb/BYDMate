@@ -63,6 +63,10 @@ fun allowedSizes(typeId: String, settings: BrickSettings): List<BrickSize> {
     return if (typeId == BrickTypes.CLIMATE_KEYS) ClimateKeysChoice.sizesFor(all, ClimateKeysChoice.read(settings.extra).size) else all
 }
 
+/** The settings a brick of [typeId] added from the catalog at [size] starts with (a small «Климат: кнопки» — its keys). */
+fun startSettings(typeId: String, size: BrickSize): BrickSettings =
+    if (typeId == BrickTypes.CLIMATE_KEYS) BrickSettings(extra = ClimateKeysChoice.startFor(size)) else BrickSettings()
+
 /** The size whose w x h equals the rect exactly; null for any other rect. */
 fun sizeOf(r: CellRect): BrickSize? = BrickSize.entries.firstOrNull { it.w == r.w && it.h == r.h }
 

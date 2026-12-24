@@ -2,7 +2,7 @@
 <!-- «Климат: кнопки»: which keys the tile shows (fork) -->
 <resources>
     <string name="bricks_climate_keys_pick">Keys on the tile</string>
-    <string name="bricks_climate_keys_pick_note">Tap a key to show or hide it on the tile. With one key the tile can be 1×1, with two — 2×1.</string>
+    <string name="bricks_climate_keys_pick_note">Tap a key to show or hide it on the tile. With one key the tile can be 1×1, with two — 2×1. On a 1×1 or 2×1 tile a new key replaces an earlier one.</string>
     <string name="bricks_climate_pick_steering">Steering wheel heat</string>
     <string name="bricks_climate_pick_heat_driver">Driver seat heat</string>
     <string name="bricks_climate_pick_vent_driver">Driver seat ventilation</string>

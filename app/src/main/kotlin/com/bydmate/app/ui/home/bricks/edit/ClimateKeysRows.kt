@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.dp
 import com.bydmate.app.R
 import com.bydmate.bricks.BrickInstance
 import com.bydmate.bricks.BrickSettings
+import com.bydmate.bricks.BrickSize
 import com.bydmate.bricks.ClimateKey
 import com.bydmate.bricks.ClimateKeysChoice
 
@@ -21,14 +22,14 @@ import com.bydmate.bricks.ClimateKeysChoice
  * The settings of «Климат: кнопки»: every key as a toggle (shown ones in the accent; the last one stays) and why
  * the small sizes appear: 1×1 with one key, 2×1 with two. Writes `extra["keys"]` ([ClimateKeysChoice]).
  */
-internal fun LazyListScope.climateKeysItems(instance: BrickInstance, onChange: (BrickSettings) -> Unit) {
-    item(key = "ckKeys") { ClimateKeysPick(instance, onChange) }
+internal fun LazyListScope.climateKeysItems(instance: BrickInstance, size: BrickSize, onChange: (BrickSettings) -> Unit) {
+    item(key = "ckKeys") { ClimateKeysPick(instance, ClimateKeysChoice.capacity(size), onChange) }
     item(key = "ckNote") { RowNote(stringResource(R.string.bricks_climate_keys_pick_note)) }
 }
 
 @OptIn(ExperimentalLayoutApi::class) // FlowRow
 @Composable
-private fun ClimateKeysPick(instance: BrickInstance, onChange: (BrickSettings) -> Unit) {
+private fun ClimateKeysPick(instance: BrickInstance, capacity: Int, onChange: (BrickSettings) -> Unit) {
     val s = instance.settings
     val shown = ClimateKeysChoice.read(s.extra)
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -38,9 +39,9 @@ private fun ClimateKeysPick(instance: BrickInstance, onChange: (BrickSettings) -
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            for (key in ClimateKey.entries) {
+            for (key in ClimateKeysChoice.OFFERED) {
                 EditTextKey(stringResource(pickRes(key)), accent = key in shown) {
-                    onChange(s.copy(extra = ClimateKeysChoice.toggle(s.extra, key)))
+                    onChange(s.copy(extra = ClimateKeysChoice.toggle(s.extra, key, capacity)))
                 }
             }
         }
