@@ -55,10 +55,11 @@ fun navDistance(m: Int): NavDistance? {
 /** What a size shows besides the arrow and the distance: the next street, and the arrival with the distance left. */
 data class NavShow(val street: Boolean, val eta: Boolean)
 
-fun navShow(size: BrickSize): NavShow = when (size) {
-    BrickSize.C1x1, BrickSize.C1x2, BrickSize.C2x1, BrickSize.S -> NavShow(street = false, eta = false)
-    BrickSize.C3x1, BrickSize.C5x1, BrickSize.C4x2, BrickSize.C3x3, BrickSize.M -> NavShow(street = true, eta = false)
-    BrickSize.C3x4, BrickSize.C4x4, BrickSize.L, BrickSize.C12x6, BrickSize.C6x6, BrickSize.C4x6, BrickSize.C5x6, BrickSize.C7x6, BrickSize.C8x6 -> NavShow(street = true, eta = true)
+/** The street from 3 cells in a row, and in a box 4 wide or 3 tall; the arrival from 4 rows. */
+fun navShow(size: BrickSize): NavShow = when (size.form) {
+    SizeForm.CELL, SizeForm.COLUMN -> NavShow(street = false, eta = false)
+    SizeForm.ROW -> NavShow(street = size.w >= 3, eta = false)
+    SizeForm.BOX, SizeForm.PAGE -> NavShow(street = size.w >= 4 || size.h >= 3, eta = size.h >= 4)
 }
 
 /** A route is under way: an active reading with a manoeuvre or a distance to it. */

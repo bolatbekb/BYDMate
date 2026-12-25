@@ -88,35 +88,37 @@ data class SchemaShow(val part: SchemaPart, val more: Boolean)
 /** Ruling 12. Any typeId other than "tyres" (body, cabin) takes the door/seat table. */
 fun schemaShow(typeId: String, size: BrickSize): SchemaShow {
     val tyres = typeId == "tyres"
-    return when (size) {
-        BrickSize.C1x1, BrickSize.C1x2, BrickSize.C2x1, BrickSize.C3x1, BrickSize.C5x1 -> SchemaShow(SchemaPart.GROUP, false)
-        BrickSize.S, BrickSize.C4x2 ->
-            if (tyres) SchemaShow(SchemaPart.SCHEMA, false) else SchemaShow(SchemaPart.SUMMARY, false)
-        BrickSize.C3x3, BrickSize.M, BrickSize.C3x4 -> SchemaShow(SchemaPart.SCHEMA, tyres)
-        BrickSize.C4x4, BrickSize.L, BrickSize.C12x6, BrickSize.C6x6, BrickSize.C4x6, BrickSize.C5x6, BrickSize.C7x6, BrickSize.C8x6 -> SchemaShow(SchemaPart.SCHEMA, true)
+    return when {
+        size.form != SizeForm.BOX && size.form != SizeForm.PAGE -> SchemaShow(SchemaPart.GROUP, false)
+        size.h <= 2 -> if (tyres) SchemaShow(SchemaPart.SCHEMA, false) else SchemaShow(SchemaPart.SUMMARY, false)
+        size.w >= 4 && size.h >= 4 -> SchemaShow(SchemaPart.SCHEMA, true)
+        else -> SchemaShow(SchemaPart.SCHEMA, tyres)
     }
 }
 
 data class PanelShow(val cells: Int, val week: Boolean, val lines: Int)
 
-fun periodShow(size: BrickSize): PanelShow? = when (size) {
-    BrickSize.C1x1, BrickSize.C1x2, BrickSize.C2x1, BrickSize.C3x1, BrickSize.C5x1 -> null
-    BrickSize.S -> PanelShow(3, false, 0)
-    BrickSize.C4x2 -> PanelShow(4, false, 0)
-    BrickSize.C3x3 -> PanelShow(2, true, 0)
-    BrickSize.M -> PanelShow(3, true, 0)
-    BrickSize.C3x4 -> PanelShow(2, true, 3)
-    BrickSize.C4x4 -> PanelShow(3, true, 3)
-    BrickSize.L, BrickSize.C12x6, BrickSize.C6x6, BrickSize.C4x6, BrickSize.C5x6, BrickSize.C7x6, BrickSize.C8x6 -> PanelShow(4, true, 5)
+/** The period panel: a 2-row box one cell per column, a 3-row one a cell less and the week; from 4 rows the lines. */
+fun periodShow(size: BrickSize): PanelShow? {
+    if (size.form != SizeForm.BOX && size.form != SizeForm.PAGE) return null
+    return when {
+        size.h <= 2 -> PanelShow(size.w, false, 0)
+        size.h == 3 -> PanelShow(size.w - 1, true, 0)
+        else -> PanelShow((size.w - 1).coerceAtMost(PANEL_MAX_CELLS), true, panelLines(size))
+    }
 }
 
-fun healthShow(size: BrickSize): PanelShow? = when (size) {
-    BrickSize.C1x1, BrickSize.C1x2, BrickSize.C2x1, BrickSize.C3x1, BrickSize.C5x1 -> null
-    BrickSize.S -> PanelShow(2, false, 0)
-    BrickSize.C4x2 -> PanelShow(3, false, 0)
-    BrickSize.C3x3 -> PanelShow(3, false, 0)
-    BrickSize.M -> PanelShow(4, false, 0)
-    BrickSize.C3x4 -> PanelShow(3, false, 3)
-    BrickSize.C4x4 -> PanelShow(4, false, 3)
-    BrickSize.L, BrickSize.C12x6, BrickSize.C6x6, BrickSize.C4x6, BrickSize.C5x6, BrickSize.C7x6, BrickSize.C8x6 -> PanelShow(4, false, 5)
+private const val PANEL_MAX_CELLS = 4
+
+/** The lines under the cells from 4 rows: three, five from 6 columns. */
+private fun panelLines(size: BrickSize): Int = if (size.w >= 6) 5 else 3
+
+/** The health panel: a 2-row box a cell less than its columns, a 3-row one a cell per column; from 4 rows the lines. */
+fun healthShow(size: BrickSize): PanelShow? {
+    if (size.form != SizeForm.BOX && size.form != SizeForm.PAGE) return null
+    return when {
+        size.h <= 2 -> PanelShow(size.w - 1, false, 0)
+        size.h == 3 -> PanelShow(size.w.coerceAtMost(PANEL_MAX_CELLS), false, 0)
+        else -> PanelShow(size.w.coerceAtMost(PANEL_MAX_CELLS), false, panelLines(size))
+    }
 }

@@ -123,10 +123,10 @@ private data class TachoTuning(val dialShare: Float, val maxRows: Int, val force
  * 0.6 share — the strip fell below the 96 dp minimum and nothing drew); a 4×3 gives up to four rows; the
  * larger boxes keep the free grid that fills the room.
  */
-private fun tachoTuning(size: BrickSize): TachoTuning = when (size) {
-    BrickSize.C4x2 -> TachoTuning(dialShare = DIAL_SHARE, maxRows = 2, forceCols = 1)
-    BrickSize.C3x3 -> TachoTuning(dialShare = DIAL_SHARE_SQUARE, maxRows = 4, forceCols = 1)
-    BrickSize.M -> TachoTuning(dialShare = DIAL_SHARE, maxRows = 4, forceCols = 1)
+private fun tachoTuning(size: BrickSize): TachoTuning = when {
+    size.h == 2 && size.w >= 4 -> TachoTuning(dialShare = DIAL_SHARE, maxRows = 2, forceCols = 1)
+    size.h == 3 && size.w <= 3 -> TachoTuning(dialShare = DIAL_SHARE_SQUARE, maxRows = 4, forceCols = 1)
+    size.h == 3 -> TachoTuning(dialShare = DIAL_SHARE, maxRows = 4, forceCols = 1)
     else -> TachoTuning(dialShare = DIAL_SHARE, maxRows = Int.MAX_VALUE, forceCols = null)
 }
 

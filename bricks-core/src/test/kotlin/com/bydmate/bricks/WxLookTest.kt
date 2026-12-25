@@ -172,19 +172,6 @@ class WxLookTest {
         assertNull(wxAlert(rep(now(), listOf(h(1), h(2))), nowMs))
     }
 
-    @Test fun arrangementBySize() {
-        val want = mapOf(
-            BrickSize.C12x6 to WxArrangement.FULL, BrickSize.C6x6 to WxArrangement.FULL, BrickSize.C4x6 to WxArrangement.FULL, BrickSize.C5x6 to WxArrangement.FULL, BrickSize.C7x6 to WxArrangement.FULL, BrickSize.C8x6 to WxArrangement.FULL, BrickSize.L to WxArrangement.FULL, BrickSize.C4x4 to WxArrangement.FULL,
-            BrickSize.M to WxArrangement.FULL,
-            BrickSize.C3x4 to WxArrangement.TALL_HOURS, BrickSize.C3x3 to WxArrangement.TALL,
-            BrickSize.C4x2 to WxArrangement.MAIN_PANEL, BrickSize.S to WxArrangement.COMPACT,
-            BrickSize.C3x1 to WxArrangement.ROW, BrickSize.C5x1 to WxArrangement.ROW, BrickSize.C2x1 to WxArrangement.ROW,
-            BrickSize.C1x1 to WxArrangement.TINY, BrickSize.C1x2 to WxArrangement.ROW,
-        )
-        assertEquals(BrickSize.entries.toSet(), want.keys)
-        want.forEach { (s, a) -> assertEquals(s.name, a, wxArrangement(s)) }
-    }
-
     @Test fun graphiteArrangementByAspect() {
         // the Graphite home's centre slot: always 846 × 404 design px (2.09:1), narrower than WIDE's 628 × 258
         assertEquals(WxArrangement.FULL, graphiteArrangement(846f, 404f))

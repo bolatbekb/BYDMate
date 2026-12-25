@@ -28,19 +28,13 @@ object Buttons {
         }
     }
 
-    fun grid(size: BrickSize): Pair<Int, Int> = when (size) {
-        BrickSize.S -> 2 to 1
-        BrickSize.C4x2 -> 3 to 1
-        BrickSize.M -> 3 to 2
-        BrickSize.L, BrickSize.C12x6, BrickSize.C6x6, BrickSize.C4x6, BrickSize.C5x6, BrickSize.C7x6, BrickSize.C8x6 -> 4 to 3
-        BrickSize.C1x1, BrickSize.C1x2 -> 1 to 1
-        BrickSize.C2x1 -> 2 to 1
-        BrickSize.C3x1 -> 3 to 1
-        BrickSize.C5x1 -> 5 to 1
-        BrickSize.C3x3 -> 2 to 2
-        BrickSize.C3x4 -> 2 to 3
-        BrickSize.C4x4 -> 3 to 3
-    }
+    /** Keys across × down: a row one per cell; a box one column and one row less, at most 4 × 3. */
+    fun grid(size: BrickSize): Pair<Int, Int> =
+        if (size.h == 1 || size.w == 1) size.w to 1
+        else (size.w - 1).coerceIn(1, MAX_COLS) to (size.h - 1).coerceIn(1, MAX_ROWS)
+
+    private const val MAX_COLS = 4
+    private const val MAX_ROWS = 3
 
     fun capacity(size: BrickSize): Int = grid(size).let { it.first * it.second }
 

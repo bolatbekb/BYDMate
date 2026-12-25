@@ -66,35 +66,13 @@ import com.bydmate.app.ui.home.livePosition
 import com.bydmate.app.ui.theme.SkinState
 import com.bydmate.bricks.BrickInstance
 import com.bydmate.bricks.BrickSize
+import com.bydmate.bricks.PlayerLayout
+import com.bydmate.bricks.PlayerParts
+import com.bydmate.bricks.playerLayout
+import com.bydmate.bricks.playerParts
 import com.bydmate.bricks.profile
 import com.bydmate.bricks.sizeOf
 import java.util.Locale
-
-/** How the player lays out at a size. */
-internal enum class PlayerLayout { MINI, COMPACT, FULL }
-
-internal fun playerLayout(size: BrickSize): PlayerLayout = when (size) {
-    BrickSize.C1x1, BrickSize.C2x1, BrickSize.C3x1 -> PlayerLayout.MINI
-    BrickSize.S, BrickSize.C4x2 -> PlayerLayout.COMPACT
-    else -> PlayerLayout.FULL // C3x3, M(4×3), C3x4, C4x4, L
-}
-
-/** The FULL (Graphite-style) sizes' parts; [stacked] puts the art above the text. */
-internal data class PlayerParts(
-    val artist: Boolean,
-    val progress: Boolean,
-    val source: Boolean,
-    val stacked: Boolean = false,
-)
-
-internal fun playerParts(size: BrickSize): PlayerParts = when (size) {
-    BrickSize.C3x3 -> PlayerParts(artist = true, progress = false, source = false, stacked = true)
-    BrickSize.M -> PlayerParts(artist = true, progress = true, source = true) // 4×3: progress on (owner)
-    BrickSize.C3x4 -> PlayerParts(artist = true, progress = true, source = true, stacked = true)
-    BrickSize.C4x4 -> PlayerParts(artist = true, progress = true, source = true)
-    BrickSize.L -> PlayerParts(artist = true, progress = true, source = true)
-    else -> PlayerParts(artist = true, progress = false, source = true)
-}
 
 /**
  * The media player by size, styled like the Graphite theme's player but on the app skin and without the volume
