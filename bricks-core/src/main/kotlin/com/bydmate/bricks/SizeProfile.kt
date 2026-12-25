@@ -32,6 +32,8 @@ data class SizeProfile(
     val weatherRowCondition: Boolean,
     /** The player is wide here (3×1). */
     val playerWide: Boolean,
+    /** How many main metrics a group shows large side by side: two in a box from 4 cells across. */
+    val heroSlots: Int = 1,
 )
 
 /**
@@ -74,6 +76,7 @@ fun profileOf(size: BrickSize): SizeProfile {
             shape, graphRoom = false, graphSlot = false, plan, plan, SPLIT_2ROWS, SPLIT_2ROWS, SingleViewScope.NO_GRAPHS,
             groupForceNumber = false, groupNonGraphToNumber = false,
             singleShowRange = false, singleWideValue = false, weatherRowCondition = false, playerWide = false,
+            heroSlots = if (w >= TWO_HEROES_MIN_W) 2 else 1,
         )
     }
     val narrow = w <= 3
@@ -98,10 +101,14 @@ fun profileOf(size: BrickSize): SizeProfile {
         SingleViewScope.ALL,
         groupForceNumber = false, groupNonGraphToNumber = false,
         singleShowRange = box && w >= 4 && h >= 4, singleWideValue = false, weatherRowCondition = false, playerWide = false,
+        heroSlots = if (w >= TWO_HEROES_MIN_W) 2 else 1,
     )
 }
 
 private const val MAX_COLUMNS = 3
+
+/** Two main metrics side by side need a box this wide. */
+private const val TWO_HEROES_MIN_W = 4
 private const val MAX_SMALL_ROWS = 4
 
 // the hero's / the graph's / a small row's share of the height, as tuned for each band of sizes

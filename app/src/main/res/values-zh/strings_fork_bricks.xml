@@ -122,6 +122,7 @@
     <string name="bricks_set_title">标题</string>
     <string name="bricks_set_metrics">指标</string>
     <string name="bricks_set_main">主要</string>
+    <string name="bricks_set_main_note">★ — 主要指标，大字显示。可标记两个：在宽度 4 格及以上的磁贴上两者并排大字显示（若两者都显示为转速表，则为两个表盘）。</string>
     <string name="bricks_set_view">显示方式</string>
     <string name="bricks_set_size_number">%1$s 尺寸下显示为数字</string>
     <string name="bricks_set_thresholds">颜色阈值</string>

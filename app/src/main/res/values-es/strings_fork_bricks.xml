@@ -122,6 +122,7 @@
     <string name="bricks_set_title">Título</string>
     <string name="bricks_set_metrics">Indicadores</string>
     <string name="bricks_set_main">Principal</string>
+    <string name="bricks_set_main_note">★ — el indicador principal, en grande. Puede marcar dos: en un bloque de 4 celdas de ancho o más, ambos en grande uno al lado del otro (dos esferas si ambos se muestran como tacómetro).</string>
     <string name="bricks_set_view">Vista</string>
     <string name="bricks_set_size_number">en tamaño %1$s, como número</string>
     <string name="bricks_set_thresholds">Umbrales de color</string>

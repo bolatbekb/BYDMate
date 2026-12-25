@@ -101,6 +101,8 @@ data class Thresholds(val warn: Double?, val alarm: Double?, val above: Boolean 
 data class BrickSettings(
     val metrics: List<String> = emptyList(),
     val hero: String? = null,
+    /** The second main metric, shown large beside the first where the size has room ([SizeProfile.heroSlots]). */
+    val hero2: String? = null,
     val views: Map<String, String> = emptyMap(),
     val thresholds: Map<String, Thresholds> = emptyMap(),
     val title: String? = null,

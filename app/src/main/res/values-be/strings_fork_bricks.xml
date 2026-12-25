@@ -122,6 +122,7 @@
     <string name="bricks_set_title">Подпіс</string>
     <string name="bricks_set_metrics">Паказчыкі</string>
     <string name="bricks_set_main">Галоўны</string>
+    <string name="bricks_set_main_note">★ — галоўны паказчык, буйна. Можна адзначыць два: на плітцы ад 4 клетак у шырыню абодва буйна побач (два цыферблаты — калі абодва паказаныя тахометрам).</string>
     <string name="bricks_set_view">Выгляд</string>
     <string name="bricks_set_size_number">у памеры %1$s — лікам</string>
     <string name="bricks_set_thresholds">Парогі колеру</string>

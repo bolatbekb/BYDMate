@@ -65,7 +65,7 @@ class SizeLayoutGoldenTest {
 
     /**
      * The profile the tiles of metrics read (at the sizes they take: [BrickSize.COMMON]): shape, graph room/slot,
-     * plans, splits, single-view scope, the six flags.
+     * plans, splits, single-view scope, the six flags, how many main metrics fit.
      */
     private fun profileRow(size: BrickSize): String = if (size !in BrickSize.COMMON) "·" else size.profile.run {
         listOf(
@@ -73,21 +73,22 @@ class SizeLayoutGoldenTest {
             singleViewScope.name,
             b(groupForceNumber) + b(groupNonGraphToNumber) + b(singleShowRange) + b(singleWideValue) +
                 b(weatherRowCondition) + b(playerWide),
+            "h$heroSlots",
         ).joinToString(" ")
     }
 
     private val profiles: Map<BrickSize, String> = mapOf(
-        BrickSize.C1x1 to "TINY ff 1.0 1.0 1.0/0/0 1.0/0/0 NUMBER_ONLY tfffff",
-        BrickSize.C2x1 to "ROW ff 1.0 1.0 1.0/0/0 1.0/0/0 NUMBER_ONLY tfffff",
-        BrickSize.C3x1 to "ROW tt 1.1 1.0g 1.0/0/0 1.0/0/0 NUMBER_PLUS_GRAPHS ftfttt",
-        BrickSize.C5x1 to "ROW ff 1.1 1.0g 1.0/0/0 1.0/0/0 ALL ffffff",
-        BrickSize.S to "BOX ff 2.1 2.1 .58/0/.42 .58/0/.42 NO_GRAPHS ffffff",
-        BrickSize.C4x2 to "BOX ff 3.1 3.1 .58/0/.42 .58/0/.42 NO_GRAPHS ffffff",
-        BrickSize.C3x3 to "TALL tf 1.3 1.3 .34/0/.22 .34/0/.22 ALL ffffff",
-        BrickSize.M to "BOX tf 2.2 2.2 .4/0/.3 .4/0/.3 ALL ffffff",
-        BrickSize.C3x4 to "TALL tt 1.4 1.3gl .24/0/.19 .26/.2/.18 ALL ffffff",
-        BrickSize.C4x4 to "BOX tt 2.3 2.2gl .28/0/.24 .3/.26/.22 ALL fftfff",
-        BrickSize.L to "BOX tt 3.3 3.2g .28/0/.24 .3/.26/.22 ALL fftfff",
+        BrickSize.C1x1 to "TINY ff 1.0 1.0 1.0/0/0 1.0/0/0 NUMBER_ONLY tfffff h1",
+        BrickSize.C2x1 to "ROW ff 1.0 1.0 1.0/0/0 1.0/0/0 NUMBER_ONLY tfffff h1",
+        BrickSize.C3x1 to "ROW tt 1.1 1.0g 1.0/0/0 1.0/0/0 NUMBER_PLUS_GRAPHS ftfttt h1",
+        BrickSize.C5x1 to "ROW ff 1.1 1.0g 1.0/0/0 1.0/0/0 ALL ffffff h1",
+        BrickSize.S to "BOX ff 2.1 2.1 .58/0/.42 .58/0/.42 NO_GRAPHS ffffff h1",
+        BrickSize.C4x2 to "BOX ff 3.1 3.1 .58/0/.42 .58/0/.42 NO_GRAPHS ffffff h2",
+        BrickSize.C3x3 to "TALL tf 1.3 1.3 .34/0/.22 .34/0/.22 ALL ffffff h1",
+        BrickSize.M to "BOX tf 2.2 2.2 .4/0/.3 .4/0/.3 ALL ffffff h2",
+        BrickSize.C3x4 to "TALL tt 1.4 1.3gl .24/0/.19 .26/.2/.18 ALL ffffff h1",
+        BrickSize.C4x4 to "BOX tt 2.3 2.2gl .28/0/.24 .3/.26/.22 ALL fftfff h2",
+        BrickSize.L to "BOX tt 3.3 3.2g .28/0/.24 .3/.26/.22 ALL fftfff h2",
         BrickSize.C1x2 to "·",
         BrickSize.C12x6 to "·",
         BrickSize.C4x6 to "·",

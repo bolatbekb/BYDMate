@@ -122,6 +122,7 @@
     <string name="bricks_set_title">Caption</string>
     <string name="bricks_set_metrics">Metrics</string>
     <string name="bricks_set_main">Main</string>
+    <string name="bricks_set_main_note">★ — the main metric, shown large. You can mark two: on a tile 4 cells wide or more both are large side by side (two dials if both are shown as a tachometer).</string>
     <string name="bricks_set_view">View</string>
     <string name="bricks_set_size_number">shown as a number in size %1$s</string>
     <string name="bricks_set_thresholds">Colour thresholds</string>

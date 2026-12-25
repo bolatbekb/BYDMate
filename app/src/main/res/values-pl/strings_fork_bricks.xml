@@ -122,6 +122,7 @@
     <string name="bricks_set_title">Podpis</string>
     <string name="bricks_set_metrics">Wskaźniki</string>
     <string name="bricks_set_main">Główny</string>
+    <string name="bricks_set_main_note">★ — główny wskaźnik, duży. Można zaznaczyć dwa: na kafelku od 4 pól szerokości oba duże obok siebie (dwie tarcze, jeśli oba są pokazane jako obrotomierz).</string>
     <string name="bricks_set_view">Widok</string>
     <string name="bricks_set_size_number">w rozmiarze %1$s — jako liczba</string>
     <string name="bricks_set_thresholds">Progi koloru</string>

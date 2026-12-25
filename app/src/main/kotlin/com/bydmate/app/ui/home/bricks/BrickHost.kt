@@ -82,8 +82,8 @@ internal fun brickShownKeys(b: BrickInstance, isPhev: Boolean, cellDiag: Boolean
     val size = sizeOf(b.rect) ?: return enabled
     val dial = b.typeId == BrickTypes.SPEEDO || b.typeId == BrickTypes.ENGINE || b.typeId == BrickTypes.MOTORS
     if (dial && size.shape != SizeShape.TINY && size.shape != SizeShape.ROW) return enabled
-    val lay = sizedLayout(enabled, b.settings.hero, size, { groupView(b.settings, spec, it, size) })
-    return listOfNotNull(lay.hero, lay.graph) + lay.small
+    val lay = sizedLayout(enabled, b.settings.hero, size, { groupView(b.settings, spec, it, size) }, hero2 = b.settings.hero2)
+    return listOfNotNull(lay.hero, lay.hero2, lay.graph) + lay.small
 }
 
 /** How a brick type is drawn: the metric groups, the panels, the schemas and the bricks with their own design. */

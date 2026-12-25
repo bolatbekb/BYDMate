@@ -122,6 +122,7 @@
     <string name="bricks_set_title">Legenda</string>
     <string name="bricks_set_metrics">Indicadores</string>
     <string name="bricks_set_main">Principal</string>
+    <string name="bricks_set_main_note">★ — o indicador principal, em grande. Pode marcar dois: num bloco com 4 células de largura ou mais, ambos em grande lado a lado (dois mostradores se ambos forem mostrados como conta-rotações).</string>
     <string name="bricks_set_view">Vista</string>
     <string name="bricks_set_size_number">no tamanho %1$s — como número</string>
     <string name="bricks_set_thresholds">Limites de cor</string>

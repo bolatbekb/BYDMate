@@ -122,6 +122,7 @@
     <string name="bricks_set_title">Подпись</string>
     <string name="bricks_set_metrics">Показатели</string>
     <string name="bricks_set_main">Главный</string>
+    <string name="bricks_set_main_note">★ — главный показатель, крупно. Можно отметить два: на плитке от 4 клеток в ширину оба крупно рядом (два циферблата — если оба показаны тахометром).</string>
     <string name="bricks_set_view">Вид</string>
     <string name="bricks_set_size_number">в размере %1$s — числом</string>
     <string name="bricks_set_thresholds">Пороги цвета</string>
