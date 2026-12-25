@@ -140,7 +140,7 @@ git grep -n "fork" -- app/src/main/kotlin | grep -v "/fork/\|/demo/\|/ui/home/"
 | `ui/settings/SettingsStatusMonitor.kt` | `NetworkDiagRow()`; скины |
 | `settings.gradle.kts` | `include(":bricks-core")` |
 | `README.md` | строка о погоде в «Данные и сеть» |
-| `data/backup/BackupManager.kt` | `fork_ledger.db`, `bydmate_bricks`, имена `bydmate_fork_backup_*` |
+| `data/backup/BackupManager.kt` | `fork_ledger.db`, настройки форка (`bydmate_bricks`, `bydmate_skin`, `bydmate_home` — тема, «Оформление», выученный расход; `bydmate_fork_cells`, `bydmate_air`, `bydmate_drl`, `bydmate_weather_location`), имена `bydmate_fork_backup_*` |
 | `data/backup/AutoBackupRunner.kt` | автокопии `bydmate_fork_backup_auto_*` |
 | `ui/settings/SettingsAppVoice.kt` | скины |
 | `ui/navigation/AppNavigation.kt` | `ForkHome`, `hidesBottomBar` (прячет и боковую панель автора), `DONATION_PROMPT`, `ForkUpdateGate()`, `ConsumeForkTab`; скины; `skinRailCard` (боковая панель — карточка схемы, как у плиток); `railKey` (залитый пункт меню на светлых схемах) |

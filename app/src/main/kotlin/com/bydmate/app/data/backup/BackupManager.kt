@@ -93,6 +93,12 @@ class BackupManager(
             SplitPreferencesImpl.PREFS_NAME,
             HudController.PREFS_NAME,
             "bydmate_bricks", // fork: bricks — the home layout
+            "bydmate_skin", // fork: the theme and the colour scheme
+            "bydmate_home", // fork: the home screen and «Оформление» (font, material, relief, icons)
+            "bydmate_fork_cells", // fork: the battery check's settings
+            "bydmate_air", // fork: PM2.5 settings
+            "bydmate_drl", // fork: the DRL scenarios already offered
+            "bydmate_weather_location", // fork: the weather's city or GPS
         )
 
         /** SharedPreferences files carried by a backup. */
