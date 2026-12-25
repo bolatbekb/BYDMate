@@ -3,8 +3,10 @@
 #    release-notes/<tag>.md (required, written by a human), which the
 #    in-app updater (ForkConfig.UPDATE_REPO) picks up;
 #  - a manual run (workflow_dispatch) on any branch: the APK as a build artifact only.
-# Not on every push to main: the PR check already builds an APK, and three builds at once
-# (CI, this one, the tag) hit Maven Central's rate limit (429) on the 5.0.0.3 release.
+# Not on every push to main: every check runs locally before a merge (GitHub minutes are scarce). On a tag this
+# workflow first runs the checks (unit tests, lint, detekt) and builds the release only if they pass — one run per
+# release; ci.yml is only for a manual run. Three builds at once (CI, this one, the tag) once hit Maven Central's
+# rate limit (429) on the 5.0.0.3 release.
 # Signing comes from repo secrets: SIGNING_KEYSTORE_BASE64, SIGNING_STORE_PASSWORD,
 # SIGNING_KEY_ALIAS, SIGNING_KEY_PASSWORD. Kept apart from ci.yml so upstream merges don't touch it.
 name: Fork release APK
@@ -25,7 +27,7 @@ jobs:
   apk:
     if: github.repository == 'bolatbekb/BYDMate'
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v7
 
@@ -44,6 +46,29 @@ jobs:
             echo "::error::release-notes/${GITHUB_REF_NAME}.md is missing or empty: describe what changed before tagging"
             exit 1
           }
+
+      # The checks before a release (tag only: a manual run gives the APK fast). A red check stops the release.
+      - name: Unit tests
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: ./gradlew :bricks-core:test :app:testDebugUnitTest --stacktrace
+
+      - name: Android Lint
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: ./gradlew :app:lintDebug --stacktrace
+
+      - name: detekt
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: ./gradlew :app:detekt --stacktrace
+
+      - name: Check reports on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: reports
+          path: |
+            app/build/reports/
+            bricks-core/build/reports/
+          retention-days: 14
 
       - name: Signing key
         env:
