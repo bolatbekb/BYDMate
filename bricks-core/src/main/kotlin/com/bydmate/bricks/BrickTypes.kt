@@ -60,6 +60,9 @@ object BrickTypes {
     /** «Graphite» (the Graphite home as a brick, owner 2026-12-09): six blocks chosen in the panel ([GraphiteTile]). */
     const val GRAPHITE = "graphite"
 
+    /** «До Нового года» (owner 2026-12-25): the days, hours, minutes and seconds to the next 1 January. */
+    const val NEW_YEAR = "newYear"
+
     /** An app on a virtual display (owner 2026-12-08 navigator map → 2026-12-24 any app, 4×6/6×6/8×6). Id kept for old layouts. */
     const val NAV_MAP = "navMap"
 
@@ -149,6 +152,7 @@ object BrickTypes {
         plain(BUTTONS, CatalogGroup.BUTTONS, SizeRule.COMMON_WIDE.sizes),
         plain(CLOCK, CatalogGroup.INFO),
         plain(WEATHER, CatalogGroup.INFO),
+        plain(NEW_YEAR, CatalogGroup.INFO, NewYear.SIZES),
         group(
             // owner 2026-12-20: total (car / BYDMate), EV (car / BYDMate), ICE (car / BYDMate), then what is left and to full
             RANGE, "range", CatalogGroup.ENERGY,

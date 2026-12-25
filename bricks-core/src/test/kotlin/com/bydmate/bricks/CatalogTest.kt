@@ -62,7 +62,7 @@ class CatalogTest {
         // a tile with enough to show across also takes the wide row (6×1)
         val wide = SizeRule.COMMON_WIDE.sizes
         BrickTypes.ALL.map { it.id }
-            .filter { it !in setOf("single", "clock", "weather", "player", "photos", "climateKeys", "cluster", "twoEnergies", "graphite", "navMap", "disus") }
+            .filter { it !in setOf("single", "clock", "weather", "newYear", "player", "photos", "climateKeys", "cluster", "twoEnergies", "graphite", "navMap", "disus") }
             .forEach { assertEquals(it, wide, BrickTypes.byId(it)!!.sizes) }
         assertEquals(listOf(BrickSize.C1x1, BrickSize.C1x2, BrickSize.C4x2), BrickTypes.byId("disus")!!.sizes)
         assertEquals(listOf(BrickSize.C12x6), BrickTypes.byId("cluster")!!.sizes)
@@ -81,7 +81,7 @@ class CatalogTest {
     }
 
     @Test fun typeTablePinned() {
-        assertEquals(listOf("battery", "climate", "trip", "phev", "single", "player", "buttons", "clock", "weather",
+        assertEquals(listOf("battery", "climate", "trip", "phev", "single", "player", "buttons", "clock", "weather", "newYear",
             "range", "charging", "drive", "speedo", "engine", "motors", "tyres", "body", "cabin", "health", "period", "navigator", "photos", "messages", "climateKeys", "cluster", "twoEnergies", "graphite", "navMap", "disus"),
             BrickTypes.ALL.map { it.id })
         sizesPerType()
@@ -99,9 +99,9 @@ class CatalogTest {
 
     @Test fun catalogOrderAndPhev() {
         assertEquals(listOf("battery", "range", "charging", "twoEnergies", "climate", "drive", "speedo", "motors", "tyres", "body", "cabin",
-            "health", "messages", "climateKeys", "disus", "trip", "period", "clock", "weather", "navigator", "graphite", "navMap", "player", "photos", "buttons", "single"), Catalog.types(false).map { it.id })
+            "health", "messages", "climateKeys", "disus", "trip", "period", "clock", "weather", "newYear", "navigator", "graphite", "navMap", "player", "photos", "buttons", "single"), Catalog.types(false).map { it.id })
         assertEquals(listOf("battery", "range", "charging", "twoEnergies", "phev", "engine", "cluster", "climate", "drive", "speedo", "motors", "tyres", "body",
-            "cabin", "health", "messages", "climateKeys", "disus", "trip", "period", "clock", "weather", "navigator", "graphite", "navMap", "player", "photos", "buttons", "single"), Catalog.types(true).map { it.id })
+            "cabin", "health", "messages", "climateKeys", "disus", "trip", "period", "clock", "weather", "newYear", "navigator", "graphite", "navMap", "player", "photos", "buttons", "single"), Catalog.types(true).map { it.id })
     }
 
     @Test fun `the range tile carries the forecast-vs-car pairs, the levels left and to full`() {

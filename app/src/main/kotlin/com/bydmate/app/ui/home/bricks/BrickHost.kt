@@ -88,7 +88,7 @@ internal fun brickShownKeys(b: BrickInstance, isPhev: Boolean, cellDiag: Boolean
 
 /** How a brick type is drawn: the metric groups, the panels, the schemas and the bricks with their own design. */
 enum class BrickKind {
-    GROUP, SCHEMA, PERIOD, HEALTH, SINGLE, PLAYER, BUTTONS, CLOCK, WEATHER, NAVIGATOR, PHOTOS, MESSAGES, CLIMATE_KEYS, CLUSTER, TWO_ENERGIES, GRAPHITE, NAV_MAP, DISUS,
+    GROUP, SCHEMA, PERIOD, HEALTH, SINGLE, PLAYER, BUTTONS, CLOCK, WEATHER, NAVIGATOR, PHOTOS, MESSAGES, CLIMATE_KEYS, CLUSTER, TWO_ENERGIES, GRAPHITE, NAV_MAP, DISUS, NEW_YEAR,
     UNKNOWN,
 }
 
@@ -116,6 +116,7 @@ internal fun brickKind(typeId: String): BrickKind = when (typeId) {
     BrickTypes.GRAPHITE -> BrickKind.GRAPHITE
     BrickTypes.NAV_MAP -> BrickKind.NAV_MAP
     BrickTypes.DISUS -> BrickKind.DISUS
+    BrickTypes.NEW_YEAR -> BrickKind.NEW_YEAR
     else -> BrickKind.UNKNOWN
 }
 
@@ -143,6 +144,7 @@ fun BrickHost(instance: BrickInstance, values: Map<String, MetricValue?>, cells:
         BrickKind.GRAPHITE -> GraphiteBrick(instance, deps)
         BrickKind.NAV_MAP -> NavMapBrick(instance)
         BrickKind.DISUS -> DisusBrick(instance)
+        BrickKind.NEW_YEAR -> NewYearBrick(instance)
         BrickKind.UNKNOWN -> PlaceholderBrick(instance)
     }
 }
