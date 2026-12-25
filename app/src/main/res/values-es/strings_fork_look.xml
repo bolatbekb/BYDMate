@@ -4,4 +4,7 @@
     <string name="fork_look_title">Acabado</string>
     <string name="fork_look_font_skin">Del esquema</string>
     <string name="fork_look_material_desc">Superficie de las tarjetas para cualquier esquema de colores: el material, el relieve y los bordes 2.5D se ponen sobre sus propias tarjetas</string>
+    <string name="fork_look_art">Iconos y gráficos</string>
+    <string name="fork_look_art_standard">Estándar</string>
+    <string name="fork_look_art_segments">Segmentos</string>
 </resources>

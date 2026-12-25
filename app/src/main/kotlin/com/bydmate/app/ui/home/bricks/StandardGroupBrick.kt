@@ -33,6 +33,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -45,6 +46,8 @@ import com.bydmate.app.fork.bricks.BricksHomeSettings
 import com.bydmate.app.ui.home.common.K
 import com.bydmate.app.ui.graphite.FitText
 import com.bydmate.app.ui.theme.SkinState
+import com.bydmate.app.ui.home.bricks.art.ArtIconImage
+import com.bydmate.app.ui.home.bricks.art.LocalBrickArt
 import com.bydmate.bricks.APPROX_MARK
 import com.bydmate.bricks.BrickInstance
 import com.bydmate.bricks.BrickSettings
@@ -357,8 +360,8 @@ private fun TinyGroup(typeId: String, lay: SizedLayout, values: Map<String, Metr
     val hero = lay.hero
     val valueDp = totalDp * (1f - TINY_ICON_SHARE)
     Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
-        Icon(
-            painterResource(brickIconRes(typeId, null)), contentDescription = null, tint = p.accentGreen,
+        ArtIconImage(
+            brickIcon(typeId, null), tint = p.accentGreen,
             modifier = Modifier.fillMaxWidth().weight(TINY_ICON_SHARE).padding(bottom = 2.dp),
         )
         Box(Modifier.fillMaxWidth().weight(1f - TINY_ICON_SHARE), contentAlignment = Alignment.Center) {
@@ -698,8 +701,13 @@ internal fun barVisible(span: Pair<Float, Float>?): Boolean = span != null && sp
 
 @Composable
 internal fun Bar(span: Pair<Float, Float>?, color: Color, track: Color, modifier: Modifier) {
+    val style = LocalBrickArt.current.bar
     Canvas(modifier) {
-        val r = CornerRadius(size.height / 2f)
+        val r = if (style.rounded) CornerRadius(size.height / 2f) else CornerRadius.Zero
+        if (style.segments > 0) {
+            drawBarSegments(style.segments, span, color, track, r)
+            return@Canvas
+        }
         drawRoundRect(track, cornerRadius = r)
         if (!barVisible(span)) return@Canvas
         val (a, b) = span ?: return@Canvas
@@ -707,6 +715,19 @@ internal fun Bar(span: Pair<Float, Float>?, color: Color, track: Color, modifier
         val to = maxOf(a, b) * size.width
         val w = maxOf(to - from, size.height)
         drawRoundRect(color, topLeft = Offset(from.coerceAtMost(size.width - w), 0f), size = Size(w, size.height), cornerRadius = r)
+    }
+}
+
+/** A segmented bar: [count] cells, lit where the span covers their middle. */
+private fun DrawScope.drawBarSegments(count: Int, span: Pair<Float, Float>?, color: Color, track: Color, r: CornerRadius) {
+    val gap = size.height * SEGMENT_GAP_SHARE
+    val cell = (size.width - gap * (count - 1)) / count
+    val lo = span?.let { minOf(it.first, it.second) }
+    val hi = span?.let { maxOf(it.first, it.second) }
+    for (i in 0 until count) {
+        val mid = (i + 0.5f) / count
+        val lit = barVisible(span) && lo != null && hi != null && mid in lo..hi
+        drawRoundRect(if (lit) color else track, topLeft = Offset(i * (cell + gap), 0f), size = Size(cell, size.height), cornerRadius = r)
     }
 }
 
@@ -721,17 +742,34 @@ internal fun Ring(
     start: Float = RING_START,
     sweep: Float = RING_SWEEP,
 ) {
+    val style = LocalBrickArt.current.ring
     Canvas(modifier) {
-        val stroke = size.minDimension * 0.12f
+        val stroke = size.minDimension * style.strokeShare
         val inset = stroke / 2f
         val box = Size(size.width - stroke, size.height - stroke)
         val tl = Offset(inset, inset)
-        drawArc(track, start, sweep, false, tl, box, style = Stroke(stroke, cap = StrokeCap.Round))
+        val cap = if (style.roundCaps) StrokeCap.Round else StrokeCap.Butt
+        if (style.segments > 0) {
+            // [segments] arcs with a small gap, lit up to the fraction
+            val step = sweep / style.segments
+            val lit = ((fraction ?: 0f) * style.segments + 0.5f).toInt()
+            for (i in 0 until style.segments) {
+                drawArc(
+                    if (i < lit) color else track, start + i * step, step * (1f - SEGMENT_GAP_SHARE), false, tl, box,
+                    style = Stroke(stroke, cap = cap),
+                )
+            }
+            return@Canvas
+        }
+        drawArc(track, start, sweep, false, tl, box, style = Stroke(stroke, cap = cap))
         if (fraction != null && fraction > 0f) {
-            drawArc(color, start, sweep * fraction, false, tl, box, style = Stroke(stroke, cap = StrokeCap.Round))
+            drawArc(color, start, sweep * fraction, false, tl, box, style = Stroke(stroke, cap = cap))
         }
     }
 }
+
+/** The gap between the segments of a segmented ring or bar, as a share of a segment (ring) or of the height (bar). */
+private const val SEGMENT_GAP_SHARE = 0.25f
 
 /** A line of text is about this much taller than its font size. */
 private const val LINE_FACTOR = 1.25f

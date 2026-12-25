@@ -31,6 +31,7 @@ import com.bydmate.app.fork.bricks.BricksHomeSettings
 import com.bydmate.app.ui.home.common.K
 import com.bydmate.app.ui.graphite.FitText
 import com.bydmate.app.ui.theme.SkinState
+import com.bydmate.app.ui.home.bricks.art.ArtIconImage
 import com.bydmate.bricks.BrickInstance
 import com.bydmate.bricks.BrickSize
 import com.bydmate.bricks.profile
@@ -69,8 +70,8 @@ fun SingleValueBrick(instance: BrickInstance, values: Map<String, MetricValue?>)
                 Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Icon(
-                    painterResource(brickIconRes(instance.typeId, def)), contentDescription = null, tint = p.accentGreen,
+                ArtIconImage(
+                    brickIcon(instance.typeId, def), tint = p.accentGreen,
                     modifier = Modifier.fillMaxWidth().weight(TINY_ICON_SHARE).padding(bottom = 2.dp),
                 )
                 Box(Modifier.fillMaxWidth().weight(1f - TINY_ICON_SHARE), contentAlignment = Alignment.Center) {

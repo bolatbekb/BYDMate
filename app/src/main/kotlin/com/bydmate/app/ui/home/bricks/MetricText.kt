@@ -11,6 +11,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import com.bydmate.app.R
+import com.bydmate.app.ui.home.bricks.art.ArtIcon
 import com.bydmate.bricks.APPROX_MARK
 import com.bydmate.bricks.BrickTypes
 import com.bydmate.bricks.MetricDef
@@ -178,38 +179,37 @@ fun brickTitleRes(typeId: String): Int = when (typeId) {
  * Ruling 11: the line icon of a 1×1 brick. A group by its type, a single by its metric's group; anything
  * else (a single without a metric) gets the gauge.
  */
-@DrawableRes
 @Suppress("CyclomaticComplexMethod") // a flat group to icon table
-internal fun brickIconRes(typeId: String, metric: MetricDef?): Int = when (typeId) {
-    BrickTypes.BATTERY -> R.drawable.gr_ic_battery
-    BrickTypes.CLIMATE -> R.drawable.gr_ic_therm
-    BrickTypes.TRIP -> R.drawable.gr_ic_route
-    BrickTypes.PHEV -> R.drawable.gr_ic_fuel
-    BrickTypes.RANGE -> R.drawable.gr_ic_gauge
-    BrickTypes.CHARGING -> R.drawable.gr_ic_plug
-    BrickTypes.DRIVE, BrickTypes.SPEEDO, BrickTypes.MOTORS -> R.drawable.gr_ic_speed
-    BrickTypes.ENGINE -> R.drawable.gr_ic_fuel
-    BrickTypes.TYRES -> R.drawable.gr_ic_wheel
-    BrickTypes.BODY, BrickTypes.PHOTOS -> R.drawable.gr_ic_car
-    BrickTypes.CABIN -> R.drawable.gr_ic_seat
-    BrickTypes.HEALTH, BrickTypes.MESSAGES -> R.drawable.gr_ic_heart
-    BrickTypes.CLIMATE_KEYS -> R.drawable.gr_ic_seat
-    BrickTypes.PERIOD -> R.drawable.gr_ic_clock
-    BrickTypes.NAVIGATOR -> R.drawable.gr_ic_route
-    BrickTypes.DISUS -> R.drawable.gr_ic_car
+internal fun brickIcon(typeId: String, metric: MetricDef?): ArtIcon = when (typeId) {
+    BrickTypes.BATTERY -> ArtIcon.BATTERY
+    BrickTypes.CLIMATE -> ArtIcon.THERMOMETER
+    BrickTypes.TRIP -> ArtIcon.ROUTE
+    BrickTypes.PHEV -> ArtIcon.FUEL
+    BrickTypes.RANGE -> ArtIcon.GAUGE
+    BrickTypes.CHARGING -> ArtIcon.PLUG
+    BrickTypes.DRIVE, BrickTypes.SPEEDO, BrickTypes.MOTORS -> ArtIcon.SPEED
+    BrickTypes.ENGINE -> ArtIcon.FUEL
+    BrickTypes.TYRES -> ArtIcon.WHEEL
+    BrickTypes.BODY, BrickTypes.PHOTOS -> ArtIcon.CAR
+    BrickTypes.CABIN -> ArtIcon.SEAT
+    BrickTypes.HEALTH, BrickTypes.MESSAGES -> ArtIcon.HEART
+    BrickTypes.CLIMATE_KEYS -> ArtIcon.SEAT
+    BrickTypes.PERIOD -> ArtIcon.CLOCK
+    BrickTypes.NAVIGATOR -> ArtIcon.ROUTE
+    BrickTypes.DISUS -> ArtIcon.CAR
     else -> when (metric?.group) {
-        MetricGroup.BATTERY -> R.drawable.gr_ic_battery
-        MetricGroup.RANGE, MetricGroup.TRIP -> R.drawable.gr_ic_route
-        MetricGroup.PHEV -> R.drawable.gr_ic_fuel
-        MetricGroup.CLIMATE -> R.drawable.gr_ic_therm
-        MetricGroup.DRIVE -> R.drawable.gr_ic_speed
-        MetricGroup.TYRES -> R.drawable.gr_ic_wheel
-        MetricGroup.BODY -> R.drawable.gr_ic_car
-        MetricGroup.CABIN -> R.drawable.gr_ic_seat
-        MetricGroup.PERIOD -> R.drawable.gr_ic_clock
-        MetricGroup.HEALTH -> R.drawable.gr_ic_heart
-        MetricGroup.CHARGING -> R.drawable.gr_ic_plug
-        null -> R.drawable.gr_ic_gauge
+        MetricGroup.BATTERY -> ArtIcon.BATTERY
+        MetricGroup.RANGE, MetricGroup.TRIP -> ArtIcon.ROUTE
+        MetricGroup.PHEV -> ArtIcon.FUEL
+        MetricGroup.CLIMATE -> ArtIcon.THERMOMETER
+        MetricGroup.DRIVE -> ArtIcon.SPEED
+        MetricGroup.TYRES -> ArtIcon.WHEEL
+        MetricGroup.BODY -> ArtIcon.CAR
+        MetricGroup.CABIN -> ArtIcon.SEAT
+        MetricGroup.PERIOD -> ArtIcon.CLOCK
+        MetricGroup.HEALTH -> ArtIcon.HEART
+        MetricGroup.CHARGING -> ArtIcon.PLUG
+        null -> ArtIcon.GAUGE
     }
 }
 

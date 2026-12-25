@@ -34,6 +34,7 @@ import com.bydmate.app.fork.bricks.BricksHomeSettings
 import com.bydmate.app.ui.home.common.K
 import com.bydmate.app.ui.graphite.FitText
 import com.bydmate.app.ui.theme.SkinState
+import com.bydmate.app.ui.home.bricks.art.LocalBrickArt
 import com.bydmate.bricks.BrickSize
 import com.bydmate.bricks.STANDARD_DESIGN
 import com.bydmate.bricks.DIAL_ARC
@@ -170,11 +171,13 @@ internal fun Tachometer(
     design: String = STANDARD_DESIGN,
 ) {
     val num = (v as? MetricValue.Num)?.v
+    // the tile's own dial wins; the standard one is the look's (the set may draw another)
+    val dial = if (design == STANDARD_DESIGN) LocalBrickArt.current.dial ?: design else design
     BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
         val side = min(maxWidth.value, maxHeight.value)
         Box(Modifier.size(side.dp)) {
-            DialBack(design, scale, Modifier.fillMaxSize())
-            DialMotion(design, Tacho.fraction(scale, num), Modifier.fillMaxSize())
+            DialBack(dial, scale, Modifier.fillMaxSize())
+            DialMotion(dial, Tacho.fraction(scale, num), Modifier.fillMaxSize())
             DialCentre(key, v, scale, thresholds, side / 2f)
         }
     }

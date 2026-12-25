@@ -53,6 +53,9 @@ import com.bydmate.app.ui.home.bricks.custom.navmap.AppTilePlaceDialog
 import com.bydmate.app.ui.home.bricks.custom.navmap.AppTileZones
 import com.bydmate.app.ui.home.bricks.custom.navmap.LocalAppTileLive
 import com.bydmate.app.ui.home.bricks.custom.navmap.LocalAppTilePick
+import com.bydmate.app.ui.home.bricks.art.BrickArts
+import com.bydmate.app.ui.home.bricks.art.LocalBrickArt
+import com.bydmate.app.ui.skin.AppLook
 import com.bydmate.bricks.NavMap
 import com.bydmate.app.service.TrackingService
 import com.bydmate.app.ui.home.bricks.edit.BricksHint
@@ -354,6 +357,7 @@ fun BricksHome(
         LocalBrickSkin provides brickSkin,
         LocalGr provides graphitePaletteFor(graphiteCards),
         LocalGrLook provides graphiteLookFor(graphiteCards),
+        LocalBrickArt provides BrickArts.byId(AppLook.art),
     ) {
         // A long press anywhere, over the player's and the buttons' own taps, opens the editor when parked. Over an app
         // tile one finger is the app's; two fingers there turn the page or (held) open the editor (owner 2026-12-24).

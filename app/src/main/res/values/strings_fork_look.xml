@@ -4,4 +4,7 @@
     <string name="fork_look_title">Оформление</string>
     <string name="fork_look_font_skin">По схеме</string>
     <string name="fork_look_material_desc">Фактура карточек для любой цветовой схемы: материал, рельеф и 2.5D края ложатся поверх её собственных карточек</string>
+    <string name="fork_look_art">Значки и графики</string>
+    <string name="fork_look_art_standard">Стандартные</string>
+    <string name="fork_look_art_segments">Сегменты</string>
 </resources>

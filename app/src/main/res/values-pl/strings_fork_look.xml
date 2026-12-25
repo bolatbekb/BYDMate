@@ -4,4 +4,7 @@
     <string name="fork_look_title">Wykończenie</string>
     <string name="fork_look_font_skin">Jak w schemacie</string>
     <string name="fork_look_material_desc">Powierzchnia kart dla każdego schematu kolorów: materiał, relief i krawędzie 2.5D kładą się na jego własnych kartach</string>
+    <string name="fork_look_art">Ikony i wykresy</string>
+    <string name="fork_look_art_standard">Standardowe</string>
+    <string name="fork_look_art_segments">Segmenty</string>
 </resources>

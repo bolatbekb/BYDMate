@@ -4,4 +4,7 @@
     <string name="fork_look_title">Look</string>
     <string name="fork_look_font_skin">Scheme\'s own</string>
     <string name="fork_look_material_desc">Card surface for any colour scheme: the material, relief and 2.5D edges lie over its own cards</string>
+    <string name="fork_look_art">Icons and graphs</string>
+    <string name="fork_look_art_standard">Standard</string>
+    <string name="fork_look_art_segments">Segments</string>
 </resources>

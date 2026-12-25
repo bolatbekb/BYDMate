@@ -1,5 +1,6 @@
 package com.bydmate.app.ui.settings
 
+import com.bydmate.app.ui.home.bricks.art.BrickArts
 import com.bydmate.app.ui.skin.AppLook
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -184,10 +185,23 @@ private fun GraphiteLookRows() {
         selectedIndex = reliefs.indexOf(AppLook.relief),
         onSelect = { AppLook.selectRelief(context, reliefs[it]) },
     )
+    val arts = BrickArts.ALL
+    SettingChipRow(
+        title = stringResource(R.string.fork_look_art),
+        options = arts.map { stringResource(artTitleRes(it.id)) },
+        selectedIndex = arts.indexOf(BrickArts.byId(AppLook.art)),
+        onSelect = { AppLook.selectArt(context, arts[it].id) },
+    )
     SettingToggleRow(
         title = stringResource(R.string.home_gr_set_edges),
         description = stringResource(R.string.home_gr_set_edges_desc),
         checked = AppLook.edges25d,
         onCheckedChange = { AppLook.selectEdges25d(context, it) },
     )
+}
+
+/** The name of a set of icons and graphs ([BrickArts]) in «Оформление». */
+private fun artTitleRes(id: String): Int = when (id) {
+    BrickArts.SEGMENTS.id -> R.string.fork_look_art_segments
+    else -> R.string.fork_look_art_standard
 }
