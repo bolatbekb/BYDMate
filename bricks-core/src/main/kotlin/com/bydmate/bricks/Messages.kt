@@ -18,13 +18,13 @@ fun messagesTone(loading: Boolean, noData: Boolean, severities: List<Int>): Mess
 }
 
 /** How many alert rows a size shows at once: none at 1×1 (the circle), one in a row, then as many as fit. */
-fun messagesLines(size: BrickSize): Int = when (size) {
-    BrickSize.C1x1, BrickSize.C1x2 -> 0
-    BrickSize.C2x1, BrickSize.C3x1, BrickSize.C5x1 -> 1
-    BrickSize.S, BrickSize.C4x2 -> 2
-    BrickSize.C3x3, BrickSize.M -> 3
-    BrickSize.C3x4, BrickSize.C4x4, BrickSize.L, BrickSize.C12x6, BrickSize.C6x6, BrickSize.C4x6, BrickSize.C5x6, BrickSize.C7x6, BrickSize.C8x6 -> 4
+fun messagesLines(size: BrickSize): Int = when (size.form) {
+    SizeForm.CELL, SizeForm.COLUMN -> 0
+    SizeForm.ROW -> 1
+    SizeForm.BOX, SizeForm.PAGE -> size.h.coerceAtMost(MESSAGES_MAX_LINES)
 }
+
+private const val MESSAGES_MAX_LINES = 4
 
 /**
  * Where the window of [lines] rows over [keys] stands now: at [lastShownKey] (the top row shown) while it

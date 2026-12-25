@@ -33,6 +33,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -45,6 +46,8 @@ import com.bydmate.app.fork.bricks.BricksHomeSettings
 import com.bydmate.app.ui.home.common.K
 import com.bydmate.app.ui.graphite.FitText
 import com.bydmate.app.ui.theme.SkinState
+import com.bydmate.app.ui.home.bricks.art.ArtIconImage
+import com.bydmate.app.ui.home.bricks.art.LocalBrickArt
 import com.bydmate.bricks.APPROX_MARK
 import com.bydmate.bricks.BrickInstance
 import com.bydmate.bricks.BrickSettings
@@ -167,7 +170,7 @@ internal fun GroupBody(instance: BrickInstance, spec: BrickTypeSpec, values: Map
     val size = sizeOf(instance.rect) ?: BrickSize.M
     val enabled = remember(s, spec, isPhev, cellDiag) { enabledKeys(s, spec, isPhev, cellDiag) }
     // A temperature sensor whose fid returned a sentinel (so its value is null) is hidden, not shown as «—».
-    val shownKeys = enabled.filter { it == s.hero || tempKindOf(it) == null || values[it] != null }
+    val shownKeys = enabled.filter { it == s.hero || it == s.hero2 || tempKindOf(it) == null || values[it] != null }
     // One ticker for every graph of the brick (strip and cells), only when the brick draws a graph.
     val tick = if (shownKeys.any { isGraphView(groupView(s, spec, it, size)) }) rememberGraphTick() else null
     val compact = size.shape == SizeShape.TINY || size.shape == SizeShape.ROW
@@ -176,13 +179,18 @@ internal fun GroupBody(instance: BrickInstance, spec: BrickTypeSpec, values: Map
     ) {
         val maxColumns = columnsFor(maxWidth.value, sizePlan(size, hasGraph = false).columns)
         val lay = remember(shownKeys, s, spec, size, maxColumns) {
-            sizedLayout(shownKeys, s.hero, size, { groupView(s, spec, it, size) }, maxColumns)
+            sizedLayout(shownKeys, s.hero, size, { groupView(s, spec, it, size) }, maxColumns, hero2 = s.hero2)
         }
         val dial = heroTacho(lay.hero, s, spec, size)
+        val dial2 = dial?.let { heroTacho(lay.hero2, s, spec, size) }
         when {
             size.shape == SizeShape.TINY -> TinyGroup(instance.typeId, lay, values, s, maxHeight.value)
             size.shape == SizeShape.ROW ->
                 RowGroup(lay, lay.graph?.let { groupView(s, spec, it, size) }, values, s, maxHeight.value, tick)
+            dial != null && dial2 != null -> TwoDialGroup(
+                instance.typeId, dial to dial2, shownKeys, values, s,
+                GroupCtx(spec, size, tick, instance.designId), maxWidth.value, maxHeight.value,
+            )
             dial != null -> TachoGroup(
                 instance.typeId, dial, shownKeys, values, s,
                 GroupCtx(spec, size, tick, instance.designId), maxWidth.value, maxHeight.value,
@@ -227,7 +235,7 @@ private fun TachoGroup(
     wDp: Float,
     hDp: Float,
 ) {
-    val rest = enabled.filter { it != dial.key }
+    val rest = enabled.filter { it != dial.key && it != s.hero2 }
     val plan = tachoLayout(rest.size, ctx.size, wDp, hDp - HEADER_DP)
     val shown = rest.take(plan.grid.shown)
     val gauge: @Composable (Modifier) -> Unit = { m ->
@@ -248,6 +256,67 @@ private fun TachoGroup(
                     gauge(Modifier.fillMaxWidth().height(plan.side.dp))
                     Spacer(Modifier.height(DIAL_GAP_DP.dp))
                     RestCells(shown, plan.grid.columns, values, s, ctx, Modifier.weight(1f).fillMaxWidth())
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Two main metrics, both dials (the two motors' revs): the pair side by side, and the other metrics in the rest —
+ * to the right when the body is wide enough for a column of cells, else under the pair; with none of them the pair
+ * takes the whole body.
+ */
+@Composable
+@Suppress("LongParameterList")
+private fun TwoDialGroup(
+    typeId: String,
+    dials: Pair<HeroDial, HeroDial>,
+    enabled: List<String>,
+    values: Map<String, MetricValue?>,
+    s: BrickSettings,
+    ctx: GroupCtx,
+    wDp: Float,
+    hDp: Float,
+) {
+    val (a, b) = dials
+    val rest = enabled.filter { it != a.key && it != b.key }
+    val bodyH = hDp - HEADER_DP - 6f
+    val beside = wDp - 2 * bodyH - DIAL_GAP_DP >= MIN_CELLS_W
+    val side = when {
+        rest.isEmpty() -> minOf((wDp - DIAL_GAP_DP) / 2, bodyH)
+        beside -> minOf(bodyH, (wDp * PAIR_SHARE - DIAL_GAP_DP) / 2)
+        else -> minOf((wDp - DIAL_GAP_DP) / 2, bodyH * PAIR_SHARE)
+    }.coerceAtLeast(0f)
+    val columns = if (beside) 1 else (wDp / MIN_CELLS_W).toInt().coerceIn(1, MAX_PAIR_COLUMNS)
+    val rows = if (beside) {
+        ((bodyH + ROW_GAP.value) / (MAX_DIAL_CELL / 2 + ROW_GAP.value)).toInt().coerceAtLeast(1)
+    } else {
+        ((bodyH - side - DIAL_GAP_DP + ROW_GAP.value) / (MAX_DIAL_CELL / 2 + ROW_GAP.value)).toInt().coerceAtLeast(0)
+    }
+    val shown = rest.take(columns * rows)
+    val pair: @Composable (Modifier) -> Unit = { m ->
+        Row(m, horizontalArrangement = Arrangement.spacedBy(DIAL_GAP_DP.dp, Alignment.CenterHorizontally)) {
+            for (d in listOf(a, b)) {
+                Tachometer(d.key, values[d.key], d.scale, Modifier.size(side.dp), s.thresholds[d.key], ctx.design)
+            }
+        }
+    }
+    Column(Modifier.fillMaxSize()) {
+        BrickHeader(s.title ?: stringResource(brickTitleRes(typeId)), rest.size - shown.size)
+        Spacer(Modifier.height(6.dp))
+        Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+            when {
+                shown.isEmpty() -> pair(Modifier.fillMaxWidth())
+                beside -> Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+                    pair(Modifier.width((2 * side + DIAL_GAP_DP).dp))
+                    Spacer(Modifier.width(DIAL_GAP_DP.dp))
+                    RestCells(shown, columns, values, s, ctx, Modifier.weight(1f).fillMaxHeight())
+                }
+                else -> Column(Modifier.fillMaxSize()) {
+                    pair(Modifier.fillMaxWidth().height(side.dp))
+                    Spacer(Modifier.height(DIAL_GAP_DP.dp))
+                    RestCells(shown, columns, values, s, ctx, Modifier.weight(1f).fillMaxWidth())
                 }
             }
         }
@@ -291,8 +360,8 @@ private fun TinyGroup(typeId: String, lay: SizedLayout, values: Map<String, Metr
     val hero = lay.hero
     val valueDp = totalDp * (1f - TINY_ICON_SHARE)
     Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
-        Icon(
-            painterResource(brickIconRes(typeId, null)), contentDescription = null, tint = p.accentGreen,
+        ArtIconImage(
+            brickIcon(typeId, null), tint = p.accentGreen,
             modifier = Modifier.fillMaxWidth().weight(TINY_ICON_SHARE).padding(bottom = 2.dp),
         )
         Box(Modifier.fillMaxWidth().weight(1f - TINY_ICON_SHARE), contentAlignment = Alignment.Center) {
@@ -338,6 +407,19 @@ private fun RowGroup(
                 graph, graphMinutes(graphView ?: ""), p.accentGreen, alert ?: p.accentGreen, p.cardBorder,
                 Modifier.weight(ROW_VALUE_WEIGHT).fillMaxHeight().padding(vertical = 4.dp), tick = tick,
             )
+        } else if (lay.small.size > 1) {
+            // a wide row (6×1): each small value with its own caption
+            for (key in lay.small) {
+                Spacer(Modifier.width(14.dp))
+                Column(Modifier.weight(ROW_VALUE_WEIGHT), verticalArrangement = Arrangement.Center) {
+                    FitText(
+                        text = stringResource(metricLabelRes(key)),
+                        style = brickText(p.textMuted, FontWeight.Medium),
+                        maxSize = f.labelSp * SMALL_RATIO / K, minSize = MIN_LINE_LABEL / K, modifier = Modifier.fillMaxWidth(),
+                    )
+                    RowValue(key, values, s, lineFonts(totalDp * SMALL_RATIO), Modifier.fillMaxWidth())
+                }
+            }
         } else if (small != null) {
             Spacer(Modifier.width(10.dp))
             RowValue(small, values, s, lineFonts(totalDp * SMALL_RATIO), Modifier.weight(ROW_VALUE_WEIGHT))
@@ -373,7 +455,17 @@ private fun GroupRows(
     val split = rowSplit(totalDp, size, lay.graph != null)
     Column(Modifier.fillMaxSize()) {
         val hero = lay.hero
-        if (hero != null) {
+        val hero2 = lay.hero2
+        if (hero != null && hero2 != null) {
+            Row(Modifier.fillMaxWidth().height(split.hero.dp), horizontalArrangement = Arrangement.spacedBy(COL_GAP)) {
+                for (key in listOf(hero, hero2)) {
+                    MetricCell(
+                        key, values[key], groupView(s, spec, key, size), s.thresholds[key], hero = true,
+                        heightDp = split.hero, tick = tick, modifier = Modifier.weight(1f).fillMaxHeight(),
+                    )
+                }
+            }
+        } else if (hero != null) {
             MetricCell(
                 hero, values[hero], groupView(s, spec, hero, size), s.thresholds[hero], hero = true,
                 heightDp = split.hero, tick = tick, modifier = Modifier.fillMaxWidth().height(split.hero.dp),
@@ -609,8 +701,13 @@ internal fun barVisible(span: Pair<Float, Float>?): Boolean = span != null && sp
 
 @Composable
 internal fun Bar(span: Pair<Float, Float>?, color: Color, track: Color, modifier: Modifier) {
+    val style = LocalBrickArt.current.bar
     Canvas(modifier) {
-        val r = CornerRadius(size.height / 2f)
+        val r = if (style.rounded) CornerRadius(size.height / 2f) else CornerRadius.Zero
+        if (style.segments > 0) {
+            drawBarSegments(style.segments, span, color, track, r)
+            return@Canvas
+        }
         drawRoundRect(track, cornerRadius = r)
         if (!barVisible(span)) return@Canvas
         val (a, b) = span ?: return@Canvas
@@ -618,6 +715,19 @@ internal fun Bar(span: Pair<Float, Float>?, color: Color, track: Color, modifier
         val to = maxOf(a, b) * size.width
         val w = maxOf(to - from, size.height)
         drawRoundRect(color, topLeft = Offset(from.coerceAtMost(size.width - w), 0f), size = Size(w, size.height), cornerRadius = r)
+    }
+}
+
+/** A segmented bar: [count] cells, lit where the span covers their middle. */
+private fun DrawScope.drawBarSegments(count: Int, span: Pair<Float, Float>?, color: Color, track: Color, r: CornerRadius) {
+    val gap = size.height * SEGMENT_GAP_SHARE
+    val cell = (size.width - gap * (count - 1)) / count
+    val lo = span?.let { minOf(it.first, it.second) }
+    val hi = span?.let { maxOf(it.first, it.second) }
+    for (i in 0 until count) {
+        val mid = (i + 0.5f) / count
+        val lit = barVisible(span) && lo != null && hi != null && mid in lo..hi
+        drawRoundRect(if (lit) color else track, topLeft = Offset(i * (cell + gap), 0f), size = Size(cell, size.height), cornerRadius = r)
     }
 }
 
@@ -632,17 +742,34 @@ internal fun Ring(
     start: Float = RING_START,
     sweep: Float = RING_SWEEP,
 ) {
+    val style = LocalBrickArt.current.ring
     Canvas(modifier) {
-        val stroke = size.minDimension * 0.12f
+        val stroke = size.minDimension * style.strokeShare
         val inset = stroke / 2f
         val box = Size(size.width - stroke, size.height - stroke)
         val tl = Offset(inset, inset)
-        drawArc(track, start, sweep, false, tl, box, style = Stroke(stroke, cap = StrokeCap.Round))
+        val cap = if (style.roundCaps) StrokeCap.Round else StrokeCap.Butt
+        if (style.segments > 0) {
+            // [segments] arcs with a small gap, lit up to the fraction
+            val step = sweep / style.segments
+            val lit = ((fraction ?: 0f) * style.segments + 0.5f).toInt()
+            for (i in 0 until style.segments) {
+                drawArc(
+                    if (i < lit) color else track, start + i * step, step * (1f - SEGMENT_GAP_SHARE), false, tl, box,
+                    style = Stroke(stroke, cap = cap),
+                )
+            }
+            return@Canvas
+        }
+        drawArc(track, start, sweep, false, tl, box, style = Stroke(stroke, cap = cap))
         if (fraction != null && fraction > 0f) {
-            drawArc(color, start, sweep * fraction, false, tl, box, style = Stroke(stroke, cap = StrokeCap.Round))
+            drawArc(color, start, sweep * fraction, false, tl, box, style = Stroke(stroke, cap = cap))
         }
     }
 }
+
+/** The gap between the segments of a segmented ring or bar, as a share of a segment (ring) or of the height (bar). */
+private const val SEGMENT_GAP_SHARE = 0.25f
 
 /** A line of text is about this much taller than its font size. */
 private const val LINE_FACTOR = 1.25f
@@ -654,6 +781,11 @@ private val ROW_GAP = 6.dp
 /** A dial group's title line and the gap under it (dp), and its tallest small cell. */
 private const val HEADER_DP = 26f
 private const val MAX_DIAL_CELL = 96f
+
+// two dials: the pair's share of the long side, the narrowest column of cells beside it, the columns under it
+private const val PAIR_SHARE = 0.62f
+private const val MIN_CELLS_W = 150f
+private const val MAX_PAIR_COLUMNS = 3
 private val COL_GAP = 16.dp
 
 /** Share of the graph strip's height its label-and-value line takes, and the line's largest value (sp). */

@@ -80,16 +80,11 @@ object BrickTypes {
         "phev.mode",
     )
 
-    /** The slider needs room: from 3x2 (owner). */
-    val PHOTO_SIZES: List<BrickSize> = listOf(
-        BrickSize.S, BrickSize.C4x2, BrickSize.C3x3, BrickSize.M, BrickSize.C3x4, BrickSize.C4x4, BrickSize.L,
-    )
+    /** The slider needs room: a box from 3 cells across (owner). */
+    val PHOTO_SIZES: List<BrickSize> = SizeRule(setOf(SizeForm.BOX), minW = 3).sizes
 
-    /** All keys in a row need at least three cells across; 1x1 / 2x1 only with one / two keys chosen ([ClimateKeysChoice]). */
-    val CLIMATE_KEYS_SIZES: List<BrickSize> = listOf(
-        BrickSize.C3x1, BrickSize.C5x1, BrickSize.S, BrickSize.C4x2, BrickSize.C3x3, BrickSize.M, BrickSize.C4x4, BrickSize.L,
-        BrickSize.C1x1, BrickSize.C2x1,
-    )
+    /** The keys sit in a row: no box taller than wide; 1x1 / 2x1 only with one / two keys chosen ([ClimateKeysChoice]). */
+    val CLIMATE_KEYS_SIZES: List<BrickSize> = SizeRule.COMMON.copy(notTallerThanWide = true).sizes
 
     private val standard = listOf(DesignSpec(STANDARD_DESIGN))
 
@@ -115,7 +110,7 @@ object BrickTypes {
         designs: List<DesignSpec> = standard,
     ) = BrickTypeSpec(
         id, keys(prefix), defaults.map { "$prefix.$it" }, designs, catalog, phevOnly,
-        defaultViews = views.mapKeys { "$prefix.${it.key}" },
+        sizes = SizeRule.COMMON_WIDE.sizes, defaultViews = views.mapKeys { "$prefix.${it.key}" },
     )
 
     /** A group brick over explicit full metric keys (they may span several prefixes); all enabled by default. */
@@ -126,7 +121,7 @@ object BrickTypes {
         views: Map<String, String>,
         phevOnly: Boolean = false,
         designs: List<DesignSpec> = standard,
-    ) = BrickTypeSpec(id, metrics, metrics, designs, catalog, phevOnly, defaultViews = views)
+    ) = BrickTypeSpec(id, metrics, metrics, designs, catalog, phevOnly, sizes = SizeRule.COMMON_WIDE.sizes, defaultViews = views)
 
     private fun plain(id: String, catalog: CatalogGroup, sizes: List<BrickSize> = BrickSize.COMMON) =
         BrickTypeSpec(id, emptyList(), emptyList(), standard, catalog, sizes = sizes)
@@ -150,8 +145,8 @@ object BrickTypes {
             phevOnly = true,
         ),
         plain(SINGLE, CatalogGroup.SINGLE),
-        plain(PLAYER, CatalogGroup.MEDIA, BrickSize.COMMON - BrickSize.C1x1),
-        plain(BUTTONS, CatalogGroup.BUTTONS),
+        plain(PLAYER, CatalogGroup.MEDIA, SizeRule(setOf(SizeForm.ROW, SizeForm.BOX), wideRows = true).sizes),
+        plain(BUTTONS, CatalogGroup.BUTTONS, SizeRule.COMMON_WIDE.sizes),
         plain(CLOCK, CatalogGroup.INFO),
         plain(WEATHER, CatalogGroup.INFO),
         group(
@@ -192,25 +187,25 @@ object BrickTypes {
         group(CABIN, "cabin", CatalogGroup.CAR, listOf("belts", "seats", "lowBeam", "highBeam", "drl", "wipers")),
         group(HEALTH, "health", CatalogGroup.CAR, listOf("v12", "errors", "keyBattery", "alerts")),
         group(PERIOD, "period", CatalogGroup.TRIPS, listOf("todayKm", "cost", "km", "fuel", "kwh100")),
-        plain(NAVIGATOR, CatalogGroup.INFO),
+        plain(NAVIGATOR, CatalogGroup.INFO, SizeRule.COMMON_WIDE.sizes),
         plain(PHOTOS, CatalogGroup.MEDIA, PHOTO_SIZES),
-        plain(MESSAGES, CatalogGroup.CAR),
+        plain(MESSAGES, CatalogGroup.CAR, SizeRule.COMMON_WIDE.sizes),
         plain(CLIMATE_KEYS, CatalogGroup.CAR, CLIMATE_KEYS_SIZES),
         // the whole page and nothing smaller: the dials go under one another and need the room; PHEV only,
         // the engine's dial is the centre of it
         BrickTypeSpec(
             CLUSTER, CLUSTER_METRICS, CLUSTER_METRICS, standard, CatalogGroup.PHEV, phevOnly = true,
-            sizes = listOf(BrickSize.C12x6), custom = true, fixedParts = true,
+            sizes = SizeRule.WHOLE_PAGE.sizes, custom = true, fixedParts = true,
         ),
         // the «Две энергии» home in a brick: its own finished design, nothing to switch; EV and PHEV
-        BrickTypeSpec(TWO_ENERGIES, emptyList(), emptyList(), standard, CatalogGroup.ENERGY, sizes = listOf(BrickSize.C12x6), custom = true, fixedParts = true),
+        BrickTypeSpec(TWO_ENERGIES, emptyList(), emptyList(), standard, CatalogGroup.ENERGY, sizes = SizeRule.WHOLE_PAGE.sizes, custom = true, fixedParts = true),
         // the Graphite home in a brick: its blocks are chosen and swapped in the panel; EV and PHEV
-        BrickTypeSpec(GRAPHITE, emptyList(), emptyList(), standard, CatalogGroup.INFO, sizes = listOf(BrickSize.C12x6), custom = true),
+        BrickTypeSpec(GRAPHITE, emptyList(), emptyList(), standard, CatalogGroup.INFO, sizes = SizeRule.WHOLE_PAGE.sizes, custom = true),
         // any app (the navigator by default for old tiles) on a virtual display, full height; for every car
         BrickTypeSpec(NAV_MAP, emptyList(), emptyList(), standard, CatalogGroup.INFO, sizes = BrickSize.APP_TILE, custom = true),
         // the hydraulic suspension, read only (owner 2026-12-19): its own design (like the weather/clock tiles,
         // custom = false), so it sits in the «Машина» group of the catalog, two sizes
-        BrickTypeSpec(DISUS, emptyList(), emptyList(), standard, CatalogGroup.CAR, sizes = listOf(BrickSize.C1x1, BrickSize.C1x2, BrickSize.C4x2)),
+        BrickTypeSpec(DISUS, emptyList(), emptyList(), standard, CatalogGroup.CAR, sizes = SizeRule.only(BrickSize.C1x1, BrickSize.C1x2, BrickSize.C4x2).sizes),
     )
 
     private val index = ALL.associateBy { it.id }

@@ -34,6 +34,7 @@ import com.bydmate.app.fork.bricks.BricksHomeSettings
 import com.bydmate.app.ui.home.common.K
 import com.bydmate.app.ui.graphite.FitText
 import com.bydmate.app.ui.theme.SkinState
+import com.bydmate.app.ui.home.bricks.art.LocalBrickArt
 import com.bydmate.bricks.BrickSize
 import com.bydmate.bricks.STANDARD_DESIGN
 import com.bydmate.bricks.DIAL_ARC
@@ -123,10 +124,10 @@ private data class TachoTuning(val dialShare: Float, val maxRows: Int, val force
  * 0.6 share — the strip fell below the 96 dp minimum and nothing drew); a 4×3 gives up to four rows; the
  * larger boxes keep the free grid that fills the room.
  */
-private fun tachoTuning(size: BrickSize): TachoTuning = when (size) {
-    BrickSize.C4x2 -> TachoTuning(dialShare = DIAL_SHARE, maxRows = 2, forceCols = 1)
-    BrickSize.C3x3 -> TachoTuning(dialShare = DIAL_SHARE_SQUARE, maxRows = 4, forceCols = 1)
-    BrickSize.M -> TachoTuning(dialShare = DIAL_SHARE, maxRows = 4, forceCols = 1)
+private fun tachoTuning(size: BrickSize): TachoTuning = when {
+    size.h == 2 && size.w >= 4 -> TachoTuning(dialShare = DIAL_SHARE, maxRows = 2, forceCols = 1)
+    size.h == 3 && size.w <= 3 -> TachoTuning(dialShare = DIAL_SHARE_SQUARE, maxRows = 4, forceCols = 1)
+    size.h == 3 -> TachoTuning(dialShare = DIAL_SHARE, maxRows = 4, forceCols = 1)
     else -> TachoTuning(dialShare = DIAL_SHARE, maxRows = Int.MAX_VALUE, forceCols = null)
 }
 
@@ -170,11 +171,13 @@ internal fun Tachometer(
     design: String = STANDARD_DESIGN,
 ) {
     val num = (v as? MetricValue.Num)?.v
+    // the tile's own dial wins; the standard one is the look's (the set may draw another)
+    val dial = if (design == STANDARD_DESIGN) LocalBrickArt.current.dial ?: design else design
     BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
         val side = min(maxWidth.value, maxHeight.value)
         Box(Modifier.size(side.dp)) {
-            DialBack(design, scale, Modifier.fillMaxSize())
-            DialMotion(design, Tacho.fraction(scale, num), Modifier.fillMaxSize())
+            DialBack(dial, scale, Modifier.fillMaxSize())
+            DialMotion(dial, Tacho.fraction(scale, num), Modifier.fillMaxSize())
             DialCentre(key, v, scale, thresholds, side / 2f)
         }
     }

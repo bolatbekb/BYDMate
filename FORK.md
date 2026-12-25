@@ -85,7 +85,14 @@ Room-база `fork/cells/data` (`CellsDatabase`, схема `app/schemas/com.by
 ## Конструктор (bricks)
 
 - **Модули.** Чистая логика (раскладка, сетка, каталог, размеры, погода, шаблоны) — `bricks-core` (plain Kotlin/JVM, свои тесты); приложение — `fork/bricks`, `ui/home/bricks`; строки — `strings_fork_bricks.xml`.
-- **Типы и размеры.** `bricks-core/BrickTypes.kt` (`BrickTypeSpec`: `custom` — своё оформление, `fixedParts` — состав не настраивается). Размеры — из одного профиля `bricks-core/SizeProfile.kt`: 1×1, 2×1, 3×1, S (3×2), 4×2, 3×3, M (4×3), 3×4, 4×4, L (6×4), отдельно 5×1, 6×6 (`BrickSize.C6x6`), 12×6.
+- **Типы и размеры.** `bricks-core/BrickTypes.kt` (`BrickTypeSpec`: `custom` — своё оформление, `fixedParts` — состав не настраивается). Размеры — `BrickSize` в `bricks-core/Layout.kt` (1×1…6×1, 3×2, 4×2, 3×3, 4×3, 3×4, 4×4, 6×4; особые 1×2, 4×6…8×6, 12×6). Форма и масштаб размера — `bricks-core/SizeRule.kt`: клетка / строка / столбик / коробка / страница; S до 3 клеток, M 4…9, L от 10. Допустимые размеры плитки — правило `SizeRule` (формы, границы ширины/высоты, «широкие строки» 6×1, либо `only`), не список.
+- **Раскладка по размеру.** Плитки со своей раскладкой (`Clock`, `WxLook`, `Buttons`, `Messages`, `Nav`, `Themes`, `Player`, циферблаты) и общий движок плиток с показателями (`SizeProfile.profileOf`) читают форму, ширину и высоту — с порогами, без перечисления размеров. Сторож — `bricks-core/.../SizeLayoutGoldenTest.kt`: строка на размер, столбец на плитку.
+- **Как добавить.**
+  - *Размер*: строка в `BrickSize` + строки в `SizeLayoutGoldenTest`; плитки, чьё правило его пропускает, раскладывают его сами.
+  - *Плитку*: тип в `BrickTypes.kt` с `SizeRule`, рисунок в `ui/home/bricks`; своя раскладка — функция от формы/ширины/высоты в `bricks-core` + столбец в тесте; значок — `ArtIcon`.
+  - *Поведение на размере*: порог в функции плитки (общее для показателей — в `profileOf`).
+  - *Набор значков и графиков*: ещё один `BrickArt` в `ui/home/bricks/art/BrickArt.kt` (значки, кольцо, полоса, циферблат; недостающее — из стандартного) + название в `strings_fork_look.xml`; выбор — «Внешний вид → Оформление → Значки и графики» (`AppLook.art`).
+- **Два главных показателя.** `BrickSettings.hero2`: ★ «Главный» отмечает до двух; от 4 клеток в ширину оба крупно, два циферблата рядом, если оба — тахометр.
 - **Каталог.** `CatalogTab` в `bricks-core/Catalog.kt`: «Стандартные», «Кастомные», «На всю страницу»; вкладка выводится из размеров (`catalogTab`: только 12×6 → «На всю страницу»).
 - **Редактор.** Долгое нажатие на стоянке (P или скорость 0): перетаскивание с расталкиванием (`bricks-core/Push.kt`), размеры, настройки, каталог, страницы, шаблоны; на ходу правка закрывается и сохраняется.
 - **Хранение.** Prefs `bydmate_bricks` (в бэкапе), `BrickLayoutStore`; JSON раскладки версии 2 (`col,row,w,h`); «Мои шаблоны» — `page_templates_json`; настройки плитки — в её `extra`.
@@ -133,7 +140,7 @@ git grep -n "fork" -- app/src/main/kotlin | grep -v "/fork/\|/demo/\|/ui/home/"
 | `ui/settings/SettingsStatusMonitor.kt` | `NetworkDiagRow()`; скины |
 | `settings.gradle.kts` | `include(":bricks-core")` |
 | `README.md` | строка о погоде в «Данные и сеть» |
-| `data/backup/BackupManager.kt` | `fork_ledger.db`, `bydmate_bricks`, имена `bydmate_fork_backup_*` |
+| `data/backup/BackupManager.kt` | `fork_ledger.db`, настройки форка (`bydmate_bricks`, `bydmate_skin`, `bydmate_home` — тема, «Оформление», выученный расход; `bydmate_fork_cells`, `bydmate_air`, `bydmate_drl`, `bydmate_weather_location`), имена `bydmate_fork_backup_*` |
 | `data/backup/AutoBackupRunner.kt` | автокопии `bydmate_fork_backup_auto_*` |
 | `ui/settings/SettingsAppVoice.kt` | скины |
 | `ui/navigation/AppNavigation.kt` | `ForkHome`, `hidesBottomBar` (прячет и боковую панель автора), `DONATION_PROMPT`, `ForkUpdateGate()`, `ConsumeForkTab`; скины; `skinRailCard` (боковая панель — карточка схемы, как у плиток); `railKey` (залитый пункт меню на светлых схемах) |

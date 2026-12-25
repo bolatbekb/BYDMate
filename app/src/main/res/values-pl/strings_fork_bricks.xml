@@ -91,8 +91,6 @@
     <!-- editor bar (plan 2, Task 12) -->
     <string name="bricks_edit_add">＋ Dodaj</string>
     <string name="bricks_edit_templates">Szablony</string>
-    <string name="bricks_edit_arrange">Uporządkuj</string>
-    <string name="bricks_edit_arrange_undo">Cofnij</string>
     <string name="bricks_edit_add_page">＋ strona</string>
     <string name="bricks_edit_delete_page">Usuń stronę</string>
     <string name="bricks_edit_delete_page_confirm">Usunąć stronę razem z kafelkami?</string>
@@ -122,6 +120,7 @@
     <string name="bricks_set_title">Podpis</string>
     <string name="bricks_set_metrics">Wskaźniki</string>
     <string name="bricks_set_main">Główny</string>
+    <string name="bricks_set_main_note">★ — główny wskaźnik, duży. Można zaznaczyć dwa: na kafelku od 4 pól szerokości oba duże obok siebie (dwie tarcze, jeśli oba są pokazane jako obrotomierz).</string>
     <string name="bricks_set_view">Widok</string>
     <string name="bricks_set_size_number">w rozmiarze %1$s — jako liczba</string>
     <string name="bricks_set_thresholds">Progi koloru</string>
@@ -395,4 +394,6 @@
     <string name="bricks_climate_key_seat_heat_rear">Tylne siedzenie</string>
     <string name="bricks_climate_side_rear_left">TL</string>
     <string name="bricks_climate_side_rear_right">TP</string>
+    <string name="bricks_panel_settings">Ustawienia panelu</string>
+    <string name="bricks_panel_settings_moved">Ustawienia «Mojego panelu» (kropki stron, kolor wartości, górna linia i jej wskaźniki) są na samym panelu: długie naciśnięcie na postoju → ⚙ «Ustawienia».</string>
 </resources>

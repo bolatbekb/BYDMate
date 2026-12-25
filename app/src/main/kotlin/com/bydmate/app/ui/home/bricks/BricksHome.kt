@@ -53,6 +53,9 @@ import com.bydmate.app.ui.home.bricks.custom.navmap.AppTilePlaceDialog
 import com.bydmate.app.ui.home.bricks.custom.navmap.AppTileZones
 import com.bydmate.app.ui.home.bricks.custom.navmap.LocalAppTileLive
 import com.bydmate.app.ui.home.bricks.custom.navmap.LocalAppTilePick
+import com.bydmate.app.ui.home.bricks.art.BrickArts
+import com.bydmate.app.ui.home.bricks.art.LocalBrickArt
+import com.bydmate.app.ui.skin.AppLook
 import com.bydmate.bricks.NavMap
 import com.bydmate.app.service.TrackingService
 import com.bydmate.app.ui.home.bricks.edit.BricksHint
@@ -73,6 +76,7 @@ import com.bydmate.bricks.Pages
 import com.bydmate.app.ui.home.bricks.edit.EditGrid
 import com.bydmate.app.ui.home.bricks.edit.SETTINGS_MIN_W
 import com.bydmate.app.ui.home.bricks.edit.SETTINGS_SHARE
+import com.bydmate.app.ui.home.bricks.edit.PanelSettingsPanel
 import com.bydmate.app.ui.home.bricks.edit.SettingsPanel
 import com.bydmate.app.ui.home.bricks.edit.longPressAnywhere
 import com.bydmate.bricks.EditSession
@@ -189,6 +193,8 @@ fun BricksHome(
     var ask by remember { mutableStateOf<EditAsk?>(null) }
     // The brick whose settings panel is open (its id), on the session's current page.
     var settingsFor by remember { mutableStateOf<String?>(null) }
+    // «Настройки панели» open in the editor (the home's own settings, owner 2026-12-25)
+    var panelSettings by remember { mutableStateOf(false) }
     // The fill hint on «Готово» is asked once per session (ruling 13).
     var fillAsked by remember { mutableStateOf(false) }
 
@@ -203,6 +209,7 @@ fun BricksHome(
         templates = false
         ask = null
         settingsFor = null
+        panelSettings = false
     }
 
     /** Ends the session as «Готово»: a changed layout is written and becomes the saved one. */
@@ -354,6 +361,7 @@ fun BricksHome(
         LocalBrickSkin provides brickSkin,
         LocalGr provides graphitePaletteFor(graphiteCards),
         LocalGrLook provides graphiteLookFor(graphiteCards),
+        LocalBrickArt provides BrickArts.byId(AppLook.art),
     ) {
         // A long press anywhere, over the player's and the buttons' own taps, opens the editor when parked. Over an app
         // tile one finger is the app's; two fingers there turn the page or (held) open the editor (owner 2026-12-24).
@@ -384,6 +392,7 @@ fun BricksHome(
                             onCancel = ::cancel,
                             onAdd = { catalog = CatalogFor(null) },
                             onTemplates = { templates = true },
+                            onSettings = { settingsFor = null; panelSettings = true },
                             onHint = ::showHint,
                             onAsk = { ask = it },
                         )
@@ -414,7 +423,7 @@ fun BricksHome(
                                 EditGrid(
                                     editing, values, deps, GAP,
                                     onSession = { session = it },
-                                    onSettings = { settingsFor = it },
+                                    onSettings = { settingsFor = it; panelSettings = false },
                                     onGap = { catalog = CatalogFor(it) },
                                 )
                             } else {
@@ -466,6 +475,12 @@ fun BricksHome(
                                         .padding(GAP / 2),
                                 )
                             }
+                        } else if (panelSession != null && panelSettings) {
+                            val panelW = maxOf(SETTINGS_MIN_W, maxWidth * SETTINGS_SHARE).coerceAtMost(maxWidth)
+                            PanelSettingsPanel(
+                                onClose = { panelSettings = false },
+                                modifier = Modifier.align(Alignment.CenterEnd).width(panelW).fillMaxHeight().padding(GAP / 2),
+                            )
                         }
                     }
                 }

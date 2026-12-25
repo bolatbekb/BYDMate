@@ -74,12 +74,14 @@ internal fun LazyListScope.groupMetricItems(
     val others = spec.metrics.filter { k -> k !in enabled && Metrics.byKey(k)?.let { shown(it, isPhev, cellDiag) } == true }
     val hero = s.hero?.takeIf { it in enabled } ?: enabled.firstOrNull()
     item(key = "h-metrics") { SectionTitle(stringResource(R.string.bricks_set_metrics)) }
+    item(key = "h-main-note") { RowNote(stringResource(R.string.bricks_set_main_note)) }
     items(enabled + others, key = { "m-$it" }) { key ->
         val def = Metrics.byKey(key) ?: return@items
         val i = enabled.indexOf(key)
         GroupMetricRow(
             def = def,
-            row = MetricRowState(on = i >= 0, hero = key == hero, index = i, count = enabled.size),
+            row = MetricRowState(on = i >= 0, hero = key == hero || (key == s.hero2 && key in enabled), index = i, count = enabled.size),
+            shownHero = hero,
             settings = s,
             spec = spec,
             size = size,
@@ -96,6 +98,7 @@ private class MetricRowState(val on: Boolean, val hero: Boolean, val index: Int,
 private fun GroupMetricRow(
     def: MetricDef,
     row: MetricRowState,
+    shownHero: String?,
     settings: BrickSettings,
     spec: BrickTypeSpec,
     size: BrickSize,
@@ -118,7 +121,7 @@ private fun GroupMetricRow(
                     if (row.hero) Icons.Filled.Star else Icons.Outlined.StarBorder,
                     stringResource(R.string.bricks_set_main),
                     on = row.hero,
-                ) { onChange(SettingsOps.setHero(settings, key)) }
+                ) { onChange(SettingsOps.toggleHero(settings, key, shownHero)) }
                 RowKey(Icons.Filled.KeyboardArrowUp, "▲", enabled = row.index > 0) {
                     onChange(SettingsOps.move(settings, spec, key, -1))
                 }

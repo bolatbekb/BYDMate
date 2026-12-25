@@ -26,7 +26,7 @@ data class CellRect(val col: Int, val row: Int, val w: Int, val h: Int)
 
 /** Twelve sizes by area (M before 3x4 on equal area); "C" = cells, w columns x h rows. */
 enum class BrickSize(val w: Int, val h: Int) {
-    C1x1(1, 1), C2x1(2, 1), C3x1(3, 1), C5x1(5, 1), S(3, 2), C4x2(4, 2), C3x3(3, 3), M(4, 3), C3x4(3, 4), C4x4(4, 4), L(6, 4),
+    C1x1(1, 1), C2x1(2, 1), C3x1(3, 1), C5x1(5, 1), C6x1(6, 1), S(3, 2), C4x2(4, 2), C3x3(3, 3), M(4, 3), C3x4(3, 4), C4x4(4, 4), L(6, 4),
 
     /** A tall 1×2 cell: only the suspension tile (BrickTypes.DISUS) takes it; kept out of [COMMON]. */
     C1x2(1, 2),
@@ -35,19 +35,19 @@ enum class BrickSize(val w: Int, val h: Int) {
     C12x6(12, 6),
 
     /** Full-height app tiles: only BrickTypes.NAV_MAP (the app tile) takes them — 4 to 8 columns wide, the driver's pick. */
-    C6x6(6, 6),
     C4x6(4, 6),
-    C8x6(8, 6),
     C5x6(5, 6),
+    C6x6(6, 6),
     C7x6(7, 6),
+    C8x6(8, 6),
     ;
 
     companion object {
-        /** The app tile's sizes (BrickTypes.NAV_MAP). */
-        val APP_TILE: List<BrickSize> = listOf(C4x6, C5x6, C6x6, C7x6, C8x6)
+        /** The app tile's sizes (BrickTypes.NAV_MAP): the page's full height, 4 to 8 columns. */
+        val APP_TILE: List<BrickSize> get() = SizeRule(setOf(SizeForm.PAGE), minW = 4, maxW = 8).sizes
 
-        /** Every size but the special ones ([C12x6], the app tile's, the suspension-only [C1x2]): what a brick type takes unless it says otherwise. */
-        val COMMON: List<BrickSize> = entries - C12x6 - APP_TILE.toSet() - C1x2
+        /** What a brick type takes unless it says otherwise ([SizeRule.COMMON]): no column, no page. */
+        val COMMON: List<BrickSize> get() = SizeRule.COMMON.sizes
     }
 }
 
@@ -70,15 +70,10 @@ fun startSettings(typeId: String, size: BrickSize): BrickSettings =
 /** The size whose w x h equals the rect exactly; null for any other rect. */
 fun sizeOf(r: CellRect): BrickSize? = BrickSize.entries.firstOrNull { it.w == r.w && it.h == r.h }
 
-/** How a size reads: TINY 1x1, ROW 2x1 and 3x1, TALL 3x3 and 3x4, BOX S, 4x2, M, 4x4 and L. */
+/** How a size reads: TINY 1×1, ROW a row, TALL a column or a box up to 3 wide and from 3 tall, BOX any other. */
 enum class SizeShape { TINY, ROW, BOX, TALL }
 
-val BrickSize.shape: SizeShape get() = when (this) {
-    BrickSize.C1x1 -> SizeShape.TINY
-    BrickSize.C2x1, BrickSize.C3x1, BrickSize.C5x1 -> SizeShape.ROW
-    BrickSize.C1x2, BrickSize.C3x3, BrickSize.C3x4 -> SizeShape.TALL
-    BrickSize.S, BrickSize.C4x2, BrickSize.M, BrickSize.C4x4, BrickSize.L, BrickSize.C12x6, BrickSize.C6x6, BrickSize.C4x6, BrickSize.C5x6, BrickSize.C7x6, BrickSize.C8x6 -> SizeShape.BOX
-}
+val BrickSize.shape: SizeShape get() = profile.shape
 
 /** Whether a graph fits (see [SizeProfile.graphRoom]): not at 1x1, 2x1, 5x1, S and 4x2. */
 fun graphRoom(size: BrickSize): Boolean = size.profile.graphRoom
@@ -99,13 +94,22 @@ data class AnchoredSnap(val size: BrickSize, val blocked: Boolean)
 /** The [allowed] sizes by |w-sw|+|h-sh| ascending; ties go to the smaller area, then enum order. */
 fun snapOrder(w: Int, h: Int, allowed: Collection<BrickSize> = BrickSize.COMMON): List<BrickSize> =
     BrickSize.entries.filter { it in allowed }
-        .sortedWith(compareBy({ kotlin.math.abs(w - it.w) + kotlin.math.abs(h - it.h) }, { it.w * it.h }))
+        .sortedWith(
+            compareBy(
+                { kotlin.math.abs(w - it.w) + kotlin.math.abs(h - it.h) },
+                // an equal step: a wide row loses (dragging a box to 6×3 stays a box, 4×3), then the smaller
+                { if (it.form == SizeForm.ROW && it.w > ROW_MAX_W) 1 else 0 },
+                { it.w * it.h },
+            ),
+        )
 
 data class Thresholds(val warn: Double?, val alarm: Double?, val above: Boolean = true)
 
 data class BrickSettings(
     val metrics: List<String> = emptyList(),
     val hero: String? = null,
+    /** The second main metric, shown large beside the first where the size has room ([SizeProfile.heroSlots]). */
+    val hero2: String? = null,
     val views: Map<String, String> = emptyMap(),
     val thresholds: Map<String, Thresholds> = emptyMap(),
     val title: String? = null,

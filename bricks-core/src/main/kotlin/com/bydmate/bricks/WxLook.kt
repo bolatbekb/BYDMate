@@ -122,15 +122,22 @@ fun wxAlert(r: WeatherReport, nowMs: Long, n: WeatherNow = r.now): WxAlert? {
 enum class WxArrangement { FULL, WIDE, TALL_HOURS, TALL, MAIN_PANEL, COMPACT, ROW, TINY }
 
 /** Brick size to layout. */
-fun wxArrangement(size: BrickSize): WxArrangement = when (size) {
-    BrickSize.C12x6, BrickSize.C6x6, BrickSize.C4x6, BrickSize.C5x6, BrickSize.C7x6, BrickSize.C8x6, BrickSize.L, BrickSize.C4x4, BrickSize.M -> WxArrangement.FULL
-    BrickSize.C3x4 -> WxArrangement.TALL_HOURS
-    BrickSize.C3x3 -> WxArrangement.TALL
-    BrickSize.C4x2 -> WxArrangement.MAIN_PANEL
-    BrickSize.S -> WxArrangement.COMPACT
-    BrickSize.C1x2, BrickSize.C3x1, BrickSize.C2x1, BrickSize.C5x1 -> WxArrangement.ROW
-    BrickSize.C1x1 -> WxArrangement.TINY
+fun wxArrangement(size: BrickSize): WxArrangement = when (size.form) {
+    SizeForm.CELL, SizeForm.COLUMN -> WxArrangement.TINY
+    SizeForm.ROW -> WxArrangement.ROW
+    SizeForm.BOX, SizeForm.PAGE -> {
+        val wide = size.w >= WX_WIDE_COLS
+        when {
+            size.h <= 2 -> if (wide) WxArrangement.MAIN_PANEL else WxArrangement.COMPACT
+            wide -> WxArrangement.FULL
+            size.h == 3 -> WxArrangement.TALL
+            else -> WxArrangement.TALL_HOURS
+        }
+    }
 }
+
+/** From 4 columns a box is wide: the main panel at 2 rows, the full card from 3. */
+private const val WX_WIDE_COLS = 4
 
 /** The WIDE reference box (mockup px): FULL's 258 height and the width its one row needs. */
 const val WX_WIDE_W = 628f

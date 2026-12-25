@@ -1,5 +1,8 @@
 package com.bydmate.app.ui.home.bricks.edit
 
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.NoteAdd
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -63,6 +66,7 @@ internal fun EditBar(
     onCancel: () -> Unit,
     onAdd: () -> Unit,
     onTemplates: () -> Unit,
+    onSettings: () -> Unit = {},
     onHint: (Int) -> Unit = {},
     onAsk: (EditAsk) -> Unit = {},
 ) {
@@ -72,6 +76,9 @@ internal fun EditBar(
         shape = LocalBrickSkin.current.card,
         colors = CardDefaults.cardColors(containerColor = p.cardSurface, contentColor = p.textPrimary),
     ) {
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+        // a narrow bar (split screen) keeps only the gear of «Настройки»
+        val roomy = maxWidth >= SETTINGS_WORD_MIN_W
         Row(
             Modifier.fillMaxSize().padding(horizontal = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -79,14 +86,10 @@ internal fun EditBar(
         ) {
             EditTextKey(stringResource(R.string.bricks_edit_add), onClick = onAdd)
             EditTextKey(stringResource(R.string.bricks_edit_templates), onClick = onTemplates)
-            if (session.canUndoArrange) {
-                EditTextKey(stringResource(R.string.bricks_edit_arrange_undo)) { onSession(session.undoArrange()) }
-            } else {
-                EditTextKey(stringResource(R.string.bricks_edit_arrange)) { onSession(session.arrange()) }
-            }
+            EditIconKey(Icons.Outlined.Settings, stringResource(R.string.bricks_edit_settings), showText = roomy, onClick = onSettings)
             Spacer(Modifier.weight(1f))
             PageIndicator(session, onSession, onAsk)
-            EditTextKey(stringResource(R.string.bricks_edit_add_page)) {
+            EditIconKey(Icons.Outlined.NoteAdd, stringResource(R.string.bricks_edit_add_page), showText = false) {
                 val next = Pages.add(session.current)
                 if (next == null) {
                     onHint(R.string.bricks_edit_max_pages)
@@ -97,6 +100,31 @@ internal fun EditBar(
             Spacer(Modifier.weight(1f))
             EditTextKey(stringResource(R.string.bricks_edit_cancel), onClick = onCancel)
             EditTextKey(stringResource(R.string.bricks_edit_done), accent = true, onClick = onDone)
+        }
+        }
+    }
+}
+
+/** The bar's width from which «Настройки» has its word beside the gear. */
+private val SETTINGS_WORD_MIN_W = 1000.dp
+
+/** A key with an icon and, when [showText], a word after it; the word is the icon's description either way. */
+@Composable
+private fun EditIconKey(icon: ImageVector, text: String, showText: Boolean, onClick: () -> Unit) {
+    val p = SkinState.palette
+    Card(
+        onClick = onClick,
+        modifier = Modifier.height(EDIT_KEY_H),
+        shape = LocalBrickSkin.current.key,
+        colors = CardDefaults.cardColors(containerColor = p.cardSurface, contentColor = p.textPrimary),
+    ) {
+        Row(
+            Modifier.fillMaxHeight().padding(horizontal = if (showText) 16.dp else 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Icon(icon, contentDescription = text, tint = p.textPrimary, modifier = Modifier.size(26.dp))
+            if (showText) Text(text, style = brickText(p.textPrimary, FontWeight.SemiBold).copy(fontSize = 18.sp), maxLines = 1)
         }
     }
 }

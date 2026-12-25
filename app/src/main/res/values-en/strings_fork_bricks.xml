@@ -91,8 +91,6 @@
     <!-- editor bar (plan 2, Task 12) -->
     <string name="bricks_edit_add">＋ Add</string>
     <string name="bricks_edit_templates">Templates</string>
-    <string name="bricks_edit_arrange">Arrange</string>
-    <string name="bricks_edit_arrange_undo">Undo</string>
     <string name="bricks_edit_add_page">＋ page</string>
     <string name="bricks_edit_delete_page">Delete page</string>
     <string name="bricks_edit_delete_page_confirm">Delete the page with its bricks?</string>
@@ -122,6 +120,7 @@
     <string name="bricks_set_title">Caption</string>
     <string name="bricks_set_metrics">Metrics</string>
     <string name="bricks_set_main">Main</string>
+    <string name="bricks_set_main_note">★ — the main metric, shown large. You can mark two: on a tile 4 cells wide or more both are large side by side (two dials if both are shown as a tachometer).</string>
     <string name="bricks_set_view">View</string>
     <string name="bricks_set_size_number">shown as a number in size %1$s</string>
     <string name="bricks_set_thresholds">Colour thresholds</string>
@@ -395,4 +394,6 @@
     <string name="bricks_climate_key_seat_heat_rear">Rear seat</string>
     <string name="bricks_climate_side_rear_left">RL</string>
     <string name="bricks_climate_side_rear_right">RR</string>
+    <string name="bricks_panel_settings">Panel settings</string>
+    <string name="bricks_panel_settings_moved">«My panel» settings (page dots, value colours, the top line and its readings) are on the panel itself: a long press when parked → ⚙ «Settings».</string>
 </resources>

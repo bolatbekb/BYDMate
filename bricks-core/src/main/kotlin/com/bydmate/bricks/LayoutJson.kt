@@ -36,6 +36,7 @@ object LayoutJson {
         val settings = JSONObject()
         settings.put("metrics", JSONArray(s.metrics))
         s.hero?.let { settings.put("hero", it) }
+        s.hero2?.let { settings.put("hero2", it) }
         settings.put("views", JSONObject(s.views))
         val th = JSONObject()
         for ((k, t) in s.thresholds) {
@@ -143,6 +144,7 @@ object LayoutJson {
         return BrickSettings(
             metrics = metrics,
             hero = optString(sj, "hero"),
+            hero2 = optString(sj, "hero2"),
             views = stringMap(sj.optJSONObject("views")),
             thresholds = decodeThresholds(sj.optJSONObject("thresholds")),
             title = optString(sj, "title"),

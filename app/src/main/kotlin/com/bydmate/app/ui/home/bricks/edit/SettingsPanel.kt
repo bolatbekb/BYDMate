@@ -112,6 +112,8 @@ internal fun SettingsPanel(
         modifier = modifier.clickable(remember { MutableInteractionSource() }, indication = null) {},
         shape = LocalBrickSkin.current.card,
         colors = CardDefaults.cardColors(containerColor = p.cardSurface, contentColor = p.textPrimary),
+        border = sidePanelBorder(),
+        elevation = CardDefaults.cardElevation(defaultElevation = SIDE_PANEL_ELEVATION),
     ) {
         Column(Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 16.dp)) {
             BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {

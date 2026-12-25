@@ -1,6 +1,5 @@
-package com.bydmate.app.ui.home.bricks
+package com.bydmate.bricks
 
-import com.bydmate.bricks.BrickSize
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

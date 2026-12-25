@@ -91,8 +91,6 @@
     <!-- editor bar (plan 2, Task 12) -->
     <string name="bricks_edit_add">＋ 添加</string>
     <string name="bricks_edit_templates">模板</string>
-    <string name="bricks_edit_arrange">整理</string>
-    <string name="bricks_edit_arrange_undo">撤销</string>
     <string name="bricks_edit_add_page">＋ 页面</string>
     <string name="bricks_edit_delete_page">删除页面</string>
     <string name="bricks_edit_delete_page_confirm">删除页面及其中的模块？</string>
@@ -122,6 +120,7 @@
     <string name="bricks_set_title">标题</string>
     <string name="bricks_set_metrics">指标</string>
     <string name="bricks_set_main">主要</string>
+    <string name="bricks_set_main_note">★ — 主要指标，大字显示。可标记两个：在宽度 4 格及以上的磁贴上两者并排大字显示（若两者都显示为转速表，则为两个表盘）。</string>
     <string name="bricks_set_view">显示方式</string>
     <string name="bricks_set_size_number">%1$s 尺寸下显示为数字</string>
     <string name="bricks_set_thresholds">颜色阈值</string>
@@ -395,4 +394,6 @@
     <string name="bricks_climate_key_seat_heat_rear">后排座椅</string>
     <string name="bricks_climate_side_rear_left">后左</string>
     <string name="bricks_climate_side_rear_right">后右</string>
+    <string name="bricks_panel_settings">面板设置</string>
+    <string name="bricks_panel_settings_moved">「我的面板」设置（页面圆点、数值颜色、顶栏及其指标）位于面板本身：驻车时长按 → ⚙「设置」。</string>
 </resources>

@@ -58,19 +58,22 @@ class CatalogTest {
 
     @Test fun sizesPerType() {
         val all = BrickSize.COMMON
+        listOf("single", "clock", "weather").forEach { assertEquals(it, all, BrickTypes.byId(it)!!.sizes) }
+        // a tile with enough to show across also takes the wide row (6×1)
+        val wide = SizeRule.COMMON_WIDE.sizes
         BrickTypes.ALL.map { it.id }
-            .filter { it != "player" && it != "photos" && it != "climateKeys" && it != "cluster" && it != "twoEnergies" && it != "graphite" && it != "navMap" && it != "disus" }
-            .forEach { assertEquals(it, all, BrickTypes.byId(it)!!.sizes) }
+            .filter { it !in setOf("single", "clock", "weather", "player", "photos", "climateKeys", "cluster", "twoEnergies", "graphite", "navMap", "disus") }
+            .forEach { assertEquals(it, wide, BrickTypes.byId(it)!!.sizes) }
         assertEquals(listOf(BrickSize.C1x1, BrickSize.C1x2, BrickSize.C4x2), BrickTypes.byId("disus")!!.sizes)
         assertEquals(listOf(BrickSize.C12x6), BrickTypes.byId("cluster")!!.sizes)
         assertEquals(listOf(BrickSize.C12x6), BrickTypes.byId("twoEnergies")!!.sizes)
         assertEquals(listOf(BrickSize.C12x6), BrickTypes.byId("graphite")!!.sizes)
         assertEquals(BrickSize.APP_TILE, BrickTypes.byId("navMap")!!.sizes)
-        assertEquals(all - BrickSize.C1x1, BrickTypes.byId("player")!!.sizes)
+        assertEquals(wide - BrickSize.C1x1, BrickTypes.byId("player")!!.sizes)
         assertEquals(listOf(BrickSize.S, BrickSize.C4x2, BrickSize.C3x3, BrickSize.M, BrickSize.C3x4, BrickSize.C4x4, BrickSize.L),
             BrickTypes.byId("photos")!!.sizes)
-        assertEquals(listOf(BrickSize.C3x1, BrickSize.C5x1, BrickSize.S, BrickSize.C4x2, BrickSize.C3x3, BrickSize.M, BrickSize.C4x4, BrickSize.L,
-            BrickSize.C1x1, BrickSize.C2x1), BrickTypes.byId("climateKeys")!!.sizes)
+        assertEquals(listOf(BrickSize.C1x1, BrickSize.C2x1, BrickSize.C3x1, BrickSize.C5x1, BrickSize.S, BrickSize.C4x2, BrickSize.C3x3,
+            BrickSize.M, BrickSize.C4x4, BrickSize.L), BrickTypes.byId("climateKeys")!!.sizes)
     }
     @Test fun weatherIsInfo() = assertEquals(CatalogGroup.INFO, BrickTypes.byId("weather")!!.group)
     @Test fun templatesUseAllowedSizes() = listOf(true, false).forEach { phev ->
@@ -186,7 +189,7 @@ class CatalogTest {
         val empty = BrickPage("p", emptyList())
         assertEquals(emptyList<BrickSize>(), Catalog.roomSizes(player, CellRect(11, 5, 1, 1), empty))
         assertEquals(listOf(BrickSize.C1x1), Catalog.roomSizes(bat, CellRect(11, 5, 1, 1), empty))
-        assertEquals(BrickSize.COMMON, Catalog.roomSizes(bat, null, empty))
+        assertEquals(SizeRule.COMMON_WIDE.sizes, Catalog.roomSizes(bat, null, empty))
     }
 
     @Test fun roomSizesOnAFullishPageFollowFirstFree() {
@@ -194,8 +197,8 @@ class CatalogTest {
         // Everything but the last row is taken: only one-row sizes fit, in the type's order.
         val wall = BrickInstance("w", "battery", STANDARD_DESIGN, CellRect(0, 0, 12, 5), BrickSettings())
         val page = BrickPage("p", listOf(wall))
-        assertEquals(listOf(BrickSize.C1x1, BrickSize.C2x1, BrickSize.C3x1, BrickSize.C5x1), Catalog.roomSizes(bat, null, page))
-        assertEquals(listOf(BrickSize.C2x1, BrickSize.C3x1, BrickSize.C5x1), Catalog.roomSizes(BrickTypes.byId("player")!!, null, page))
+        assertEquals(listOf(BrickSize.C1x1, BrickSize.C2x1, BrickSize.C3x1, BrickSize.C5x1, BrickSize.C6x1), Catalog.roomSizes(bat, null, page))
+        assertEquals(listOf(BrickSize.C2x1, BrickSize.C3x1, BrickSize.C5x1, BrickSize.C6x1), Catalog.roomSizes(BrickTypes.byId("player")!!, null, page))
     }
 
     @Test fun playerSkipsOneByOneGap() {

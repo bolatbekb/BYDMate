@@ -91,8 +91,6 @@
     <!-- editor bar (plan 2, Task 12) -->
     <string name="bricks_edit_add">＋ Добавить</string>
     <string name="bricks_edit_templates">Шаблоны</string>
-    <string name="bricks_edit_arrange">Упорядочить</string>
-    <string name="bricks_edit_arrange_undo">Вернуть</string>
     <string name="bricks_edit_add_page">＋ страница</string>
     <string name="bricks_edit_delete_page">Удалить страницу</string>
     <string name="bricks_edit_delete_page_confirm">Удалить страницу вместе с кирпичиками?</string>
@@ -122,6 +120,7 @@
     <string name="bricks_set_title">Подпись</string>
     <string name="bricks_set_metrics">Показатели</string>
     <string name="bricks_set_main">Главный</string>
+    <string name="bricks_set_main_note">★ — главный показатель, крупно. Можно отметить два: на плитке от 4 клеток в ширину оба крупно рядом (два циферблата — если оба показаны тахометром).</string>
     <string name="bricks_set_view">Вид</string>
     <string name="bricks_set_size_number">в размере %1$s — числом</string>
     <string name="bricks_set_thresholds">Пороги цвета</string>
@@ -395,4 +394,6 @@
     <string name="bricks_climate_key_seat_heat_rear">Заднее сиденье</string>
     <string name="bricks_climate_side_rear_left">ЗЛ</string>
     <string name="bricks_climate_side_rear_right">ЗП</string>
+    <string name="bricks_panel_settings">Настройки панели</string>
+    <string name="bricks_panel_settings_moved">Настройки «Моей панели» (точки страниц, цвет значений, верхняя строка и её показатели) — на самой панели: долгое нажатие на стоянке → ⚙ «Настройки».</string>
 </resources>

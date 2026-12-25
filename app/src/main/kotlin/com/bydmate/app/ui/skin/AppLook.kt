@@ -21,6 +21,7 @@ object AppLook {
     private const val KEY_RELIEF = "graphite_relief"
     private const val KEY_EDGES = "graphite_edges25d"
     private const val KEY_FONT = "graphite_font"
+    private const val KEY_ART = "brick_art"
 
     var material: GrMaterial by mutableStateOf(GrMaterial.NONE)
         private set
@@ -33,6 +34,10 @@ object AppLook {
     var font: GrFont by mutableStateOf(GrFont.SKIN)
         private set
 
+    /** The tiles' set of icons, rings, bars and dials (BrickArts): its id; null — the standard set. */
+    var art: String? by mutableStateOf(null)
+        private set
+
     val look: GrLook get() = GrLook(material, relief, edges25d)
 
     /** Loads the saved look; call once at startup, before any UI. */
@@ -43,6 +48,7 @@ object AppLook {
             relief = GrRelief.fromId(prefs.getString(KEY_RELIEF, null))
             edges25d = prefs.getBoolean(KEY_EDGES, false)
             font = GrFont.fromId(prefs.getString(KEY_FONT, null))
+            art = prefs.getString(KEY_ART, null)
         }
     }
 
@@ -74,6 +80,11 @@ object AppLook {
     fun selectFont(context: Context, value: GrFont) {
         font = value
         prefs(context).edit().putString(KEY_FONT, value.id).apply()
+    }
+
+    fun selectArt(context: Context, id: String) {
+        art = id
+        prefs(context).edit().putString(KEY_ART, id).apply()
     }
 
     private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)

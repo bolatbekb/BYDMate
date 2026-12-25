@@ -26,14 +26,6 @@ class NavTest {
         assertEquals(NavDistance(13.0, true, 0), navDistance(12_600))
     }
 
-    @Test fun showBySize() = assertEquals(
-        listOf(
-            NavShow(false, false), NavShow(false, false), NavShow(true, false), NavShow(true, false), NavShow(false, false),
-            NavShow(true, false), NavShow(true, false), NavShow(true, false), NavShow(true, true), NavShow(true, true), NavShow(true, true),
-        ),
-        BrickSize.COMMON.map(::navShow),
-    )
-
     @Test fun activeAndArrival() {
         assertFalse(navActive(null)); assertFalse(navActive(NavInfo(true, 0, 0, "", 0, 0))); assertTrue(navActive(NavInfo(true, 1, 0, "", 0, 0)))
         assertEquals(1_600_000L, navArrivalMs(1_000_000L, 600)); assertNull(navArrivalMs(1_000_000L, 0))

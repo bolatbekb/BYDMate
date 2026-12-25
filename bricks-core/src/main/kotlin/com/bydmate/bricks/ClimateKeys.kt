@@ -95,12 +95,9 @@ object ClimateKeysChoice {
         else -> emptyMap()
     }
 
-    /** How many keys [size] holds: 1×1 one, 2×1 two, any other size all of them. */
-    fun capacity(size: BrickSize?): Int = when (size) {
-        BrickSize.C1x1 -> 1
-        BrickSize.C2x1 -> 2
-        else -> Int.MAX_VALUE
-    }
+    /** How many keys [size] holds: a row up to 2 cells one per cell (1×1 one, 2×1 two), any other size all of them. */
+    fun capacity(size: BrickSize?): Int =
+        if (size != null && size.h == 1 && size.w <= 2) size.w else Int.MAX_VALUE
 
     /** Of [sizes], those that hold [count] keys. */
     fun sizesFor(sizes: List<BrickSize>, count: Int): List<BrickSize> = sizes.filter { capacity(it) >= count }

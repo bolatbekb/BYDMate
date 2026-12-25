@@ -91,8 +91,6 @@
     <!-- editor bar (plan 2, Task 12) -->
     <string name="bricks_edit_add">＋ Añadir</string>
     <string name="bricks_edit_templates">Plantillas</string>
-    <string name="bricks_edit_arrange">Ordenar</string>
-    <string name="bricks_edit_arrange_undo">Deshacer</string>
     <string name="bricks_edit_add_page">＋ página</string>
     <string name="bricks_edit_delete_page">Eliminar página</string>
     <string name="bricks_edit_delete_page_confirm">¿Eliminar la página con todos sus bloques?</string>
@@ -122,6 +120,7 @@
     <string name="bricks_set_title">Título</string>
     <string name="bricks_set_metrics">Indicadores</string>
     <string name="bricks_set_main">Principal</string>
+    <string name="bricks_set_main_note">★ — el indicador principal, en grande. Puede marcar dos: en un bloque de 4 celdas de ancho o más, ambos en grande uno al lado del otro (dos esferas si ambos se muestran como tacómetro).</string>
     <string name="bricks_set_view">Vista</string>
     <string name="bricks_set_size_number">en tamaño %1$s, como número</string>
     <string name="bricks_set_thresholds">Umbrales de color</string>
@@ -395,4 +394,6 @@
     <string name="bricks_climate_key_seat_heat_rear">Asiento trasero</string>
     <string name="bricks_climate_side_rear_left">TI</string>
     <string name="bricks_climate_side_rear_right">TD</string>
+    <string name="bricks_panel_settings">Ajustes del panel</string>
+    <string name="bricks_panel_settings_moved">Los ajustes de «Mi panel» (puntos de página, color de los valores, la línea superior y sus indicadores) están en el propio panel: pulsación larga estando aparcado → ⚙ «Ajustes».</string>
 </resources>

@@ -1,5 +1,6 @@
 package com.bydmate.app.ui.settings
 
+import com.bydmate.app.ui.home.bricks.art.BrickArts
 import com.bydmate.app.ui.skin.AppLook
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -50,94 +51,19 @@ internal fun HomeStylePickerBlock() {
                 selectedIndex = styles.indexOf(HomeStyleState.current),
                 onSelect = { idx -> HomeStyleState.select(context, styles[idx]) },
             )
-            if (HomeStyleState.current == HomeStyle.BRICKS) BricksHomeRows()
+            if (HomeStyleState.current == HomeStyle.BRICKS) {
+                // owner 2026-12-25: the panel's own settings live on the panel (long press → ⚙ «Настройки»)
+                Text(
+                    stringResource(R.string.bricks_panel_settings_moved),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
     }
 }
 
 /** With the «Конструктор» home: its page dots and the parts of its status line. */
-@Composable
-private fun BricksHomeRows() {
-    val context = LocalContext.current
-    val s = BricksHomeSettings
-    SettingDivider()
-    SettingToggleRow(
-        title = stringResource(R.string.bricks_set_dots),
-        description = stringResource(R.string.bricks_set_dots_desc),
-        checked = s.pageDots,
-        onCheckedChange = { s.selectPageDots(context, it) },
-    )
-    SettingToggleRow(
-        title = stringResource(R.string.bricks_set_color),
-        description = stringResource(R.string.bricks_set_color_desc),
-        checked = s.colorful,
-        onCheckedChange = { s.selectColorful(context, it) },
-    )
-    SettingToggleRow(
-        title = stringResource(R.string.bricks_set_status_date),
-        checked = s.statusDate,
-        onCheckedChange = { s.selectStatusDate(context, it) },
-    )
-    SettingToggleRow(
-        title = stringResource(R.string.bricks_set_status_drive),
-        description = stringResource(R.string.bricks_set_status_drive_desc),
-        checked = s.statusDriveMode,
-        onCheckedChange = { s.selectStatusDriveMode(context, it) },
-    )
-    SettingToggleRow(
-        title = stringResource(R.string.bricks_set_status_terrain),
-        description = stringResource(R.string.bricks_set_status_terrain_desc),
-        checked = s.statusTerrain,
-        onCheckedChange = { s.selectStatusTerrain(context, it) },
-    )
-    StatusPillRows()
-}
-
-/** «Показатели в верхней строке»: up to two pills in the middle of the status line; the rest wait for a free place. */
-@Composable
-private fun StatusPillRows() {
-    val context = LocalContext.current
-    val s = BricksHomeSettings
-    SettingDivider()
-    Text(stringResource(R.string.status_pills_title), style = MaterialTheme.typography.titleSmall)
-    Text(
-        stringResource(R.string.status_pills_desc),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-    val rows = listOf(
-        Triple(StatusPill.TEMPS, R.string.status_pill_temps, R.string.status_pill_temps_desc),
-        Triple(StatusPill.PM25, R.string.status_pill_pm25, R.string.status_pill_pm25_desc),
-        Triple(StatusPill.ENERGY, R.string.status_pill_energy, R.string.status_pill_energy_desc),
-        Triple(StatusPill.RANGE, R.string.status_pill_range, R.string.status_pill_range_desc),
-        Triple(StatusPill.SYSTEM, R.string.status_pill_system, R.string.status_pill_system_desc),
-    )
-    for ((pill, title, desc) in rows) {
-        val on = pill in s.statusPills
-        SettingToggleRow(
-            title = stringResource(title),
-            description = stringResource(desc),
-            checked = on,
-            onCheckedChange = { s.toggleStatusPill(context, pill) },
-            enabled = on || s.statusPills.size < MAX_STATUS_PILLS,
-        )
-        if (pill == StatusPill.ENERGY && on) {
-            val shows = EnergyShow.entries
-            SettingChipRow(
-                title = stringResource(R.string.status_energy_show),
-                options = listOf(
-                    stringResource(R.string.status_energy_level),
-                    stringResource(R.string.status_energy_remain),
-                    stringResource(R.string.status_energy_to_full),
-                    stringResource(R.string.status_energy_to_full_pct),
-                ),
-                selectedIndex = shows.indexOf(s.energyShow),
-                onSelect = { s.selectEnergyShow(context, shows[it]) },
-            )
-        }
-    }
-}
-
 /**
  * Settings › Appearance, below «Цвета приложения»: «Оформление» — the type and the cards' material, relief and 2.5D edges,
  * for any colour scheme and any home (owner 2026-12-09; the colours themselves are «Цвета приложения»).
@@ -184,10 +110,23 @@ private fun GraphiteLookRows() {
         selectedIndex = reliefs.indexOf(AppLook.relief),
         onSelect = { AppLook.selectRelief(context, reliefs[it]) },
     )
+    val arts = BrickArts.ALL
+    SettingChipRow(
+        title = stringResource(R.string.fork_look_art),
+        options = arts.map { stringResource(artTitleRes(it.id)) },
+        selectedIndex = arts.indexOf(BrickArts.byId(AppLook.art)),
+        onSelect = { AppLook.selectArt(context, arts[it].id) },
+    )
     SettingToggleRow(
         title = stringResource(R.string.home_gr_set_edges),
         description = stringResource(R.string.home_gr_set_edges_desc),
         checked = AppLook.edges25d,
         onCheckedChange = { AppLook.selectEdges25d(context, it) },
     )
+}
+
+/** The name of a set of icons and graphs ([BrickArts]) in «Оформление». */
+private fun artTitleRes(id: String): Int = when (id) {
+    BrickArts.SEGMENTS.id -> R.string.fork_look_art_segments
+    else -> R.string.fork_look_art_standard
 }

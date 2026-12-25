@@ -304,4 +304,38 @@ class BackupManagerRestoreTest {
         assertEquals("yes", prefs("automation").getString("restored_key", null))
         assertEquals("mine", prefs("bydmate_bricks").getString("layout", null))
     }
+
+    // fork: the theme, «Оформление» and the learned consumption (range forecast) travel with the backup
+    @Test
+    fun `theme, look and the learned consumption restore`() {
+        prefs("bydmate_home").edit().putString("range_est", "mine").putString("brick_art", "standard").commit()
+        prefs("bydmate_skin").edit().putString("skin", "old").commit()
+        val (zip, _) = backupZip(
+            mapOf(
+                "automation" to mapOf("restored_key" to "yes"),
+                "bydmate_home" to mapOf("brick_art" to "segments", "graphite_font" to "inter", "range_est" to "theirs"),
+                "bydmate_skin" to mapOf("skin" to "graphite"),
+            ),
+        )
+
+        restoreWithProductionLists(zip)
+
+        assertEquals("segments", prefs("bydmate_home").getString("brick_art", null))
+        assertEquals("inter", prefs("bydmate_home").getString("graphite_font", null))
+        assertEquals("theirs", prefs("bydmate_home").getString("range_est", null))
+        assertEquals("graphite", prefs("bydmate_skin").getString("skin", null))
+    }
+
+    // fork: an archive made before the theme joined the backup leaves the theme and the look alone
+    @Test
+    fun `archive without the theme files leaves the theme alone`() {
+        prefs("bydmate_skin").edit().putString("skin", "mine").commit()
+        prefs("bydmate_home").edit().putString("brick_art", "segments").commit()
+        val (zip, _) = backupZip()
+
+        restoreWithProductionLists(zip)
+
+        assertEquals("mine", prefs("bydmate_skin").getString("skin", null))
+        assertEquals("segments", prefs("bydmate_home").getString("brick_art", null))
+    }
 }

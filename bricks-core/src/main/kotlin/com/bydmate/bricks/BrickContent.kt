@@ -59,9 +59,9 @@ private fun brickGraphKeys(b: BrickInstance, isPhev: Boolean, cellDiag: Boolean)
     val spec = BrickTypes.byId(b.typeId) ?: return emptyList()
     if (spec.metrics.isEmpty() || (!graphRoom(size) && size.shape == SizeShape.BOX)) return emptyList()
     val enabled = enabledKeys(b.settings, spec, isPhev, cellDiag)
-    val lay = sizedLayout(enabled, b.settings.hero, size, { groupView(b.settings, spec, it, size) })
+    val lay = sizedLayout(enabled, b.settings.hero, size, { groupView(b.settings, spec, it, size) }, hero2 = b.settings.hero2)
     val shown = if (size.shape == SizeShape.TINY || size.shape == SizeShape.ROW) listOfNotNull(lay.graph)
-    else listOfNotNull(lay.hero, lay.graph) + lay.small
+    else listOfNotNull(lay.hero, lay.hero2, lay.graph) + lay.small
     return shown.filter { k ->
         Metrics.byKey(k)?.graphable == true && isGraphView(groupView(b.settings, spec, k, size))
     }
