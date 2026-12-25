@@ -91,8 +91,6 @@
     <!-- editor bar (plan 2, Task 12) -->
     <string name="bricks_edit_add">＋ Дадаць</string>
     <string name="bricks_edit_templates">Шаблоны</string>
-    <string name="bricks_edit_arrange">Упарадкаваць</string>
-    <string name="bricks_edit_arrange_undo">Вярнуць</string>
     <string name="bricks_edit_add_page">＋ старонка</string>
     <string name="bricks_edit_delete_page">Выдаліць старонку</string>
     <string name="bricks_edit_delete_page_confirm">Выдаліць старонку разам з цаглінкамі?</string>
@@ -396,4 +394,6 @@
     <string name="bricks_climate_key_seat_heat_rear">Задняе сядзенне</string>
     <string name="bricks_climate_side_rear_left">ЗЛ</string>
     <string name="bricks_climate_side_rear_right">ЗП</string>
+    <string name="bricks_panel_settings">Налады панэлі</string>
+    <string name="bricks_panel_settings_moved">Налады «Маёй панэлі» (кропкі старонак, колер значэнняў, верхні радок і яго паказчыкі) — на самой панэлі: доўгі націск на стаянцы → ⚙ «Налады».</string>
 </resources>

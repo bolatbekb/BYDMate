@@ -91,8 +91,6 @@
     <!-- editor bar (plan 2, Task 12) -->
     <string name="bricks_edit_add">＋ Dodaj</string>
     <string name="bricks_edit_templates">Szablony</string>
-    <string name="bricks_edit_arrange">Uporządkuj</string>
-    <string name="bricks_edit_arrange_undo">Cofnij</string>
     <string name="bricks_edit_add_page">＋ strona</string>
     <string name="bricks_edit_delete_page">Usuń stronę</string>
     <string name="bricks_edit_delete_page_confirm">Usunąć stronę razem z kafelkami?</string>
@@ -396,4 +394,6 @@
     <string name="bricks_climate_key_seat_heat_rear">Tylne siedzenie</string>
     <string name="bricks_climate_side_rear_left">TL</string>
     <string name="bricks_climate_side_rear_right">TP</string>
+    <string name="bricks_panel_settings">Ustawienia panelu</string>
+    <string name="bricks_panel_settings_moved">Ustawienia «Mojego panelu» (kropki stron, kolor wartości, górna linia i jej wskaźniki) są na samym panelu: długie naciśnięcie na postoju → ⚙ «Ustawienia».</string>
 </resources>

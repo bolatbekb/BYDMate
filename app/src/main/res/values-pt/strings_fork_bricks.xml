@@ -91,8 +91,6 @@
     <!-- editor bar (plan 2, Task 12) -->
     <string name="bricks_edit_add">＋ Adicionar</string>
     <string name="bricks_edit_templates">Modelos</string>
-    <string name="bricks_edit_arrange">Organizar</string>
-    <string name="bricks_edit_arrange_undo">Desfazer</string>
     <string name="bricks_edit_add_page">＋ página</string>
     <string name="bricks_edit_delete_page">Excluir página</string>
     <string name="bricks_edit_delete_page_confirm">Excluir a página com os seus blocos?</string>
@@ -396,4 +394,6 @@
     <string name="bricks_climate_key_seat_heat_rear">Banco traseiro</string>
     <string name="bricks_climate_side_rear_left">TE</string>
     <string name="bricks_climate_side_rear_right">TD</string>
+    <string name="bricks_panel_settings">Definições do painel</string>
+    <string name="bricks_panel_settings_moved">As definições do «Meu painel» (pontos de página, cor dos valores, a linha superior e os seus indicadores) estão no próprio painel: toque longo com o carro estacionado → ⚙ «Definições».</string>
 </resources>

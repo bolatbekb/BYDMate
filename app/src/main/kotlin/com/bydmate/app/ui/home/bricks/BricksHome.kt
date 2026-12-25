@@ -76,6 +76,7 @@ import com.bydmate.bricks.Pages
 import com.bydmate.app.ui.home.bricks.edit.EditGrid
 import com.bydmate.app.ui.home.bricks.edit.SETTINGS_MIN_W
 import com.bydmate.app.ui.home.bricks.edit.SETTINGS_SHARE
+import com.bydmate.app.ui.home.bricks.edit.PanelSettingsPanel
 import com.bydmate.app.ui.home.bricks.edit.SettingsPanel
 import com.bydmate.app.ui.home.bricks.edit.longPressAnywhere
 import com.bydmate.bricks.EditSession
@@ -192,6 +193,8 @@ fun BricksHome(
     var ask by remember { mutableStateOf<EditAsk?>(null) }
     // The brick whose settings panel is open (its id), on the session's current page.
     var settingsFor by remember { mutableStateOf<String?>(null) }
+    // «Настройки панели» open in the editor (the home's own settings, owner 2026-12-25)
+    var panelSettings by remember { mutableStateOf(false) }
     // The fill hint on «Готово» is asked once per session (ruling 13).
     var fillAsked by remember { mutableStateOf(false) }
 
@@ -206,6 +209,7 @@ fun BricksHome(
         templates = false
         ask = null
         settingsFor = null
+        panelSettings = false
     }
 
     /** Ends the session as «Готово»: a changed layout is written and becomes the saved one. */
@@ -388,6 +392,7 @@ fun BricksHome(
                             onCancel = ::cancel,
                             onAdd = { catalog = CatalogFor(null) },
                             onTemplates = { templates = true },
+                            onSettings = { settingsFor = null; panelSettings = true },
                             onHint = ::showHint,
                             onAsk = { ask = it },
                         )
@@ -418,7 +423,7 @@ fun BricksHome(
                                 EditGrid(
                                     editing, values, deps, GAP,
                                     onSession = { session = it },
-                                    onSettings = { settingsFor = it },
+                                    onSettings = { settingsFor = it; panelSettings = false },
                                     onGap = { catalog = CatalogFor(it) },
                                 )
                             } else {
@@ -470,6 +475,19 @@ fun BricksHome(
                                         .padding(GAP / 2),
                                 )
                             }
+                        } else if (panelSession != null && panelSettings) {
+                            val panelW = maxOf(SETTINGS_MIN_W, maxWidth * SETTINGS_SHARE).coerceAtMost(maxWidth)
+                            PanelSettingsPanel(
+                                // the status line as it is now (the edit bar holds its place while editing)
+                                preview = {
+                                    BricksStatusBar(
+                                        graphiteCards, Modifier, brickData.alertsStatus,
+                                        pills = { shown.value.values }, pm25 = sharedPm25, isPhev = isPhev,
+                                    )
+                                },
+                                onClose = { panelSettings = false },
+                                modifier = Modifier.align(Alignment.CenterEnd).width(panelW).fillMaxHeight().padding(GAP / 2),
+                            )
                         }
                     }
                 }
