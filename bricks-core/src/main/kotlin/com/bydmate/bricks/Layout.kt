@@ -70,15 +70,10 @@ fun startSettings(typeId: String, size: BrickSize): BrickSettings =
 /** The size whose w x h equals the rect exactly; null for any other rect. */
 fun sizeOf(r: CellRect): BrickSize? = BrickSize.entries.firstOrNull { it.w == r.w && it.h == r.h }
 
-/** How a size reads: TINY 1x1, ROW 2x1 and 3x1, TALL 3x3 and 3x4, BOX S, 4x2, M, 4x4 and L. */
+/** How a size reads: TINY 1×1, ROW a row, TALL a column or a box up to 3 wide and from 3 tall, BOX any other. */
 enum class SizeShape { TINY, ROW, BOX, TALL }
 
-val BrickSize.shape: SizeShape get() = when (this) {
-    BrickSize.C1x1 -> SizeShape.TINY
-    BrickSize.C2x1, BrickSize.C3x1, BrickSize.C5x1 -> SizeShape.ROW
-    BrickSize.C1x2, BrickSize.C3x3, BrickSize.C3x4 -> SizeShape.TALL
-    BrickSize.S, BrickSize.C4x2, BrickSize.M, BrickSize.C4x4, BrickSize.L, BrickSize.C12x6, BrickSize.C6x6, BrickSize.C4x6, BrickSize.C5x6, BrickSize.C7x6, BrickSize.C8x6 -> SizeShape.BOX
-}
+val BrickSize.shape: SizeShape get() = profile.shape
 
 /** Whether a graph fits (see [SizeProfile.graphRoom]): not at 1x1, 2x1, 5x1, S and 4x2. */
 fun graphRoom(size: BrickSize): Boolean = size.profile.graphRoom

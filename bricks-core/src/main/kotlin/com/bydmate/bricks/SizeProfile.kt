@@ -4,9 +4,8 @@ package com.bydmate.bricks
 enum class SingleViewScope { NUMBER_ONLY, NUMBER_PLUS_GRAPHS, NO_GRAPHS, ALL }
 
 /**
- * Everything the shared layout engine needs to know about one [BrickSize], in one place. Adding a size is
- * one new row in [profileOf] (the single exhaustive `when` — the compiler then forces every field to be
- * filled). The common metric tiles read `size.profile.<field>` instead of each repeating a `when (size)`.
+ * Everything the shared layout engine needs to know about one [BrickSize], computed by [profileOf] from the size's
+ * form, width and height. The common metric tiles read `size.profile.<field>`.
  * A tile with its own sub-element layout (the cluster; the tyres designs) keeps that layout itself (C).
  *
  * `planGraph`/`splitGraph` are the "a graph view is present" variants (the `when`s they replace took a flag);
@@ -35,89 +34,85 @@ data class SizeProfile(
     val playerWide: Boolean,
 )
 
-/** The profile of [size]; the one place a new [BrickSize] must be described. */
-@Suppress("CyclomaticComplexMethod") // one row per size by design — the single exhaustive size table
-fun profileOf(size: BrickSize): SizeProfile = when (size) {
-    BrickSize.C1x1 -> SizeProfile(
-        SizeShape.TINY, graphRoom = false, graphSlot = false,
-        SizePlan(1, 0, false), SizePlan(1, 0, false), Triple(1f, 0f, 0f), Triple(1f, 0f, 0f),
-        SingleViewScope.NUMBER_ONLY, groupForceNumber = true, groupNonGraphToNumber = false,
-        singleShowRange = false, singleWideValue = false, weatherRowCondition = false, playerWide = false,
-    )
-    // suspension-only tall 1×2 (BrickTypes.DISUS draws it itself; this profile is just the fallback)
-    BrickSize.C1x2 -> SizeProfile(
-        SizeShape.TALL, graphRoom = false, graphSlot = false,
-        SizePlan(1, 0, false), SizePlan(1, 0, false), Triple(1f, 0f, 0f), Triple(1f, 0f, 0f),
-        SingleViewScope.NUMBER_ONLY, groupForceNumber = false, groupNonGraphToNumber = false,
-        singleShowRange = false, singleWideValue = false, weatherRowCondition = false, playerWide = false,
-    )
-    BrickSize.C2x1 -> SizeProfile(
-        SizeShape.ROW, graphRoom = false, graphSlot = false,
-        SizePlan(1, 0, false), SizePlan(1, 0, false), Triple(1f, 0f, 0f), Triple(1f, 0f, 0f),
-        SingleViewScope.NUMBER_ONLY, groupForceNumber = true, groupNonGraphToNumber = false,
-        singleShowRange = false, singleWideValue = false, weatherRowCondition = false, playerWide = false,
-    )
-    BrickSize.C3x1 -> SizeProfile(
-        SizeShape.ROW, graphRoom = true, graphSlot = true,
-        SizePlan(1, 1, false), SizePlan(1, 0, true), Triple(1f, 0f, 0f), Triple(1f, 0f, 0f),
-        SingleViewScope.NUMBER_PLUS_GRAPHS, groupForceNumber = false, groupNonGraphToNumber = true,
-        singleShowRange = false, singleWideValue = true, weatherRowCondition = true, playerWide = true,
-    )
-    BrickSize.C5x1 -> SizeProfile(
-        SizeShape.ROW, graphRoom = false, graphSlot = false,
-        SizePlan(1, 1, false), SizePlan(1, 0, true), Triple(1f, 0f, 0f), Triple(1f, 0f, 0f),
-        SingleViewScope.ALL, groupForceNumber = false, groupNonGraphToNumber = false,
-        singleShowRange = false, singleWideValue = false, weatherRowCondition = false, playerWide = false,
-    )
-    BrickSize.S -> SizeProfile(
-        SizeShape.BOX, graphRoom = false, graphSlot = false,
-        SizePlan(2, 1, false), SizePlan(2, 1, false), Triple(0.58f, 0f, 0.42f), Triple(0.58f, 0f, 0.42f),
-        SingleViewScope.NO_GRAPHS, groupForceNumber = false, groupNonGraphToNumber = false,
-        singleShowRange = false, singleWideValue = false, weatherRowCondition = false, playerWide = false,
-    )
-    BrickSize.C4x2 -> SizeProfile(
-        SizeShape.BOX, graphRoom = false, graphSlot = false,
-        SizePlan(3, 1, false), SizePlan(3, 1, false), Triple(0.58f, 0f, 0.42f), Triple(0.58f, 0f, 0.42f),
-        SingleViewScope.NO_GRAPHS, groupForceNumber = false, groupNonGraphToNumber = false,
-        singleShowRange = false, singleWideValue = false, weatherRowCondition = false, playerWide = false,
-    )
-    BrickSize.C3x3 -> SizeProfile(
-        SizeShape.TALL, graphRoom = true, graphSlot = false,
-        SizePlan(1, 3, false), SizePlan(1, 3, false), Triple(0.34f, 0f, 0.22f), Triple(0.34f, 0f, 0.22f),
-        SingleViewScope.ALL, groupForceNumber = false, groupNonGraphToNumber = false,
-        singleShowRange = false, singleWideValue = false, weatherRowCondition = false, playerWide = false,
-    )
-    BrickSize.M -> SizeProfile(
-        SizeShape.BOX, graphRoom = true, graphSlot = false,
-        SizePlan(2, 2, false), SizePlan(2, 2, false), Triple(0.40f, 0f, 0.30f), Triple(0.40f, 0f, 0.30f),
-        SingleViewScope.ALL, groupForceNumber = false, groupNonGraphToNumber = false,
-        singleShowRange = false, singleWideValue = false, weatherRowCondition = false, playerWide = false,
-    )
-    BrickSize.C3x4 -> SizeProfile(
-        SizeShape.TALL, graphRoom = true, graphSlot = true,
-        SizePlan(1, 4, false), SizePlan(1, 3, true, graphLast = true), Triple(0.24f, 0f, 0.19f), Triple(0.26f, 0.20f, 0.18f),
-        SingleViewScope.ALL, groupForceNumber = false, groupNonGraphToNumber = false,
-        singleShowRange = false, singleWideValue = false, weatherRowCondition = false, playerWide = false,
-    )
-    BrickSize.C4x4 -> SizeProfile(
-        SizeShape.BOX, graphRoom = true, graphSlot = true,
-        SizePlan(2, 3, false), SizePlan(2, 2, true, graphLast = true), Triple(0.28f, 0f, 0.24f), Triple(0.30f, 0.26f, 0.22f),
-        SingleViewScope.ALL, groupForceNumber = false, groupNonGraphToNumber = false,
-        singleShowRange = true, singleWideValue = false, weatherRowCondition = false, playerWide = false,
-    )
-    BrickSize.L -> SizeProfile(
-        SizeShape.BOX, graphRoom = true, graphSlot = true,
-        SizePlan(3, 3, false), SizePlan(3, 2, true), Triple(0.28f, 0f, 0.24f), Triple(0.30f, 0.26f, 0.22f),
-        SingleViewScope.ALL, groupForceNumber = false, groupNonGraphToNumber = false,
-        singleShowRange = true, singleWideValue = false, weatherRowCondition = false, playerWide = false,
-    )
-    BrickSize.C12x6, BrickSize.C6x6, BrickSize.C4x6, BrickSize.C5x6, BrickSize.C7x6, BrickSize.C8x6 -> SizeProfile(
-        SizeShape.BOX, graphRoom = true, graphSlot = false,
-        SizePlan(3, 3, false), SizePlan(3, 2, true), Triple(0.28f, 0f, 0.24f), Triple(0.30f, 0.26f, 0.22f),
-        SingleViewScope.ALL, groupForceNumber = false, groupNonGraphToNumber = false,
-        singleShowRange = false, singleWideValue = false, weatherRowCondition = false, playerWide = false,
+/**
+ * The profile of [size], from its form, width and height (the numbers are the tuned ones of the sizes we have):
+ * - a short row (3–4 cells) is the one-line «wide» row with room for a graph; a long row (5+) shows every view but
+ *   no graph; a row up to 2 cells, a cell and a column show only a number;
+ * - a 2-row box: one row of small cells under the hero, no graphs;
+ * - from 3 rows: columns grow with the width (1 to 3), the graph slot comes from 4 rows, the range row from 4×4.
+ * A new size gets its profile from these rules; nothing here lists sizes.
+ */
+fun profileOf(size: BrickSize): SizeProfile {
+    val w = size.w
+    val h = size.h
+    val form = size.form
+    val shortRow = form == SizeForm.ROW && w in 3..4
+    val numberOnly = form == SizeForm.CELL || form == SizeForm.COLUMN || (form == SizeForm.ROW && w <= 2)
+    val shape = when {
+        form == SizeForm.CELL -> SizeShape.TINY
+        form == SizeForm.ROW -> SizeShape.ROW
+        form == SizeForm.COLUMN || (w <= 3 && h >= 3) -> SizeShape.TALL
+        else -> SizeShape.BOX
+    }
+    if (form != SizeForm.BOX && form != SizeForm.PAGE) {
+        val plan = SizePlan(1, if (numberOnly) 0 else 1, false)
+        val scope = when {
+            numberOnly -> SingleViewScope.NUMBER_ONLY
+            shortRow -> SingleViewScope.NUMBER_PLUS_GRAPHS
+            else -> SingleViewScope.ALL
+        }
+        return SizeProfile(
+            shape, graphRoom = shortRow, graphSlot = shortRow,
+            plan, if (numberOnly) plan else SizePlan(1, 0, true), WHOLE, WHOLE, scope,
+            groupForceNumber = form == SizeForm.CELL || (form == SizeForm.ROW && w <= 2), groupNonGraphToNumber = shortRow,
+            singleShowRange = false, singleWideValue = shortRow, weatherRowCondition = shortRow, playerWide = shortRow,
+        )
+    }
+    if (h <= 2) {
+        val plan = SizePlan(w - 1, 1, false)
+        return SizeProfile(
+            shape, graphRoom = false, graphSlot = false, plan, plan, SPLIT_2ROWS, SPLIT_2ROWS, SingleViewScope.NO_GRAPHS,
+            groupForceNumber = false, groupNonGraphToNumber = false,
+            singleShowRange = false, singleWideValue = false, weatherRowCondition = false, playerWide = false,
+        )
+    }
+    val narrow = w <= 3
+    val columns = (w - 2).coerceIn(1, MAX_COLUMNS)
+    val rows = (h - if (columns > 1) 1 else 0).coerceAtMost(MAX_SMALL_ROWS)
+    val noGraph = SizePlan(columns, rows, false)
+    val box = form == SizeForm.BOX
+    val graphSlot = box && h >= 4
+    return SizeProfile(
+        shape, graphRoom = true, graphSlot = graphSlot,
+        noGraph, if (graphSlot) SizePlan(columns, rows - 1, true, graphLast = w <= 4) else noGraph,
+        when {
+            h == 3 -> if (narrow) SPLIT_3ROWS_NARROW else SPLIT_3ROWS
+            narrow -> SPLIT_4ROWS_NARROW
+            else -> SPLIT_4ROWS
+        },
+        when {
+            h == 3 -> if (narrow) SPLIT_3ROWS_NARROW else SPLIT_3ROWS
+            narrow -> SPLIT_4ROWS_NARROW_GRAPH
+            else -> SPLIT_4ROWS_GRAPH
+        },
+        SingleViewScope.ALL,
+        groupForceNumber = false, groupNonGraphToNumber = false,
+        singleShowRange = box && w >= 4 && h >= 4, singleWideValue = false, weatherRowCondition = false, playerWide = false,
     )
 }
+
+private const val MAX_COLUMNS = 3
+private const val MAX_SMALL_ROWS = 4
+
+// the hero's / the graph's / a small row's share of the height, as tuned for each band of sizes
+private val WHOLE = Triple(1f, 0f, 0f)
+private val SPLIT_2ROWS = Triple(0.58f, 0f, 0.42f)
+private val SPLIT_3ROWS_NARROW = Triple(0.34f, 0f, 0.22f)
+private val SPLIT_3ROWS = Triple(0.40f, 0f, 0.30f)
+private val SPLIT_4ROWS_NARROW = Triple(0.24f, 0f, 0.19f)
+private val SPLIT_4ROWS_NARROW_GRAPH = Triple(0.26f, 0.20f, 0.18f)
+private val SPLIT_4ROWS = Triple(0.28f, 0f, 0.24f)
+private val SPLIT_4ROWS_GRAPH = Triple(0.30f, 0.26f, 0.22f)
 
 /** The [SizeProfile] of this size. */
 val BrickSize.profile: SizeProfile get() = profileOf(this)
