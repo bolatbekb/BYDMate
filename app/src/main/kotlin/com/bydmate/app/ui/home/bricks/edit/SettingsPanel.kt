@@ -1,5 +1,6 @@
 package com.bydmate.app.ui.home.bricks.edit
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -112,6 +113,8 @@ internal fun SettingsPanel(
         modifier = modifier.clickable(remember { MutableInteractionSource() }, indication = null) {},
         shape = LocalBrickSkin.current.card,
         colors = CardDefaults.cardColors(containerColor = p.cardSurface, contentColor = p.textPrimary),
+        border = sidePanelBorder(),
+        elevation = CardDefaults.cardElevation(defaultElevation = SIDE_PANEL_ELEVATION),
     ) {
         Column(Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 16.dp)) {
             BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
@@ -350,3 +353,10 @@ private fun NavMapSwitchRow(
         RowNote(stringResource(desc))
     }
 }
+
+/** The side panels of the editor (a brick's settings, the panel's) stand out of the grid: an accent edge and a shadow. */
+@Composable
+internal fun sidePanelBorder(): BorderStroke = BorderStroke(2.dp, SkinState.palette.accentGreen.copy(alpha = SIDE_PANEL_EDGE_ALPHA))
+
+internal val SIDE_PANEL_ELEVATION = 16.dp
+private const val SIDE_PANEL_EDGE_ALPHA = 0.6f

@@ -38,23 +38,21 @@ import com.bydmate.bricks.StatusPill
 /**
  * «Настройки панели» — the home's own settings in the editor (owner 2026-12-25: moved here from Settings › Appearance):
  * the page dots, the coloured values, the status line (date, drive mode, terrain) and its pills. Each change applies
- * at once (they are the home's settings, not the page's: «Отмена» does not take them back). [preview] draws the status
- * line as it is now, at the top of the panel. fork-local.
+ * at once (they are the home's settings, not the page's: «Отмена» does not take them back). fork-local.
  */
 @Composable
-internal fun PanelSettingsPanel(preview: @Composable () -> Unit, onClose: () -> Unit, modifier: Modifier = Modifier) {
+internal fun PanelSettingsPanel(onClose: () -> Unit, modifier: Modifier = Modifier) {
     val p = SkinState.palette
     Card(
         // the panel takes its own taps, so they do not reach the grid under it
         modifier = modifier.clickable(remember { MutableInteractionSource() }, indication = null) {},
         shape = LocalBrickSkin.current.card,
         colors = CardDefaults.cardColors(containerColor = p.cardSurface, contentColor = p.textPrimary),
+        border = sidePanelBorder(),
+        elevation = CardDefaults.cardElevation(defaultElevation = SIDE_PANEL_ELEVATION),
     ) {
         Column(Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 16.dp)) {
-            // the title and the status line stay on top: a change of the rows below shows in it at once
             SectionTitle(stringResource(R.string.bricks_panel_settings))
-            Spacer(Modifier.height(10.dp))
-            preview()
             Spacer(Modifier.height(14.dp))
             LazyColumn(Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 panelRows()

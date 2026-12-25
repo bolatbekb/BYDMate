@@ -478,13 +478,6 @@ fun BricksHome(
                         } else if (panelSession != null && panelSettings) {
                             val panelW = maxOf(SETTINGS_MIN_W, maxWidth * SETTINGS_SHARE).coerceAtMost(maxWidth)
                             PanelSettingsPanel(
-                                // the status line as it is now (the edit bar holds its place while editing)
-                                preview = {
-                                    BricksStatusBar(
-                                        graphiteCards, Modifier, brickData.alertsStatus,
-                                        pills = { shown.value.values }, pm25 = sharedPm25, isPhev = isPhev,
-                                    )
-                                },
                                 onClose = { panelSettings = false },
                                 modifier = Modifier.align(Alignment.CenterEnd).width(panelW).fillMaxHeight().padding(GAP / 2),
                             )
