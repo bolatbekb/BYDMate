@@ -89,7 +89,7 @@ fun PlayerBrick(instance: BrickInstance, deps: BrickDeps) {
     val connected = np.hasTrack || np.sourceLabel != null
     BrickCard {
         when (playerLayout(size)) {
-            PlayerLayout.MINI -> MiniPlayer(np, deps, connected, open, wide = size.profile.playerWide)
+            PlayerLayout.MINI -> MiniPlayer(np, deps, connected, open, wide = size.profile.playerWide || size.w > 3)
             PlayerLayout.COMPACT -> CompactPlayer(np, deps, connected, open, coverRight = false) // 3×2 and 4×2: cover left (owner)
             PlayerLayout.FULL -> FullPlayer(np, deps, playerParts(size), connected, open)
         }

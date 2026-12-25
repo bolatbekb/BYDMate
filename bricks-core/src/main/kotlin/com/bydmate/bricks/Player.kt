@@ -3,9 +3,9 @@ package com.bydmate.bricks
 /** How the player lays out at a size. */
 enum class PlayerLayout { MINI, COMPACT, FULL }
 
-/** A short row (up to 3 cells) is the mini player, a 2-row box the compact one; a long row and a taller box the full one. */
+/** Any row is the mini player (a long row fits no cover), a 2-row box the compact one, a taller box the full one. */
 fun playerLayout(size: BrickSize): PlayerLayout = when {
-    size.form == SizeForm.CELL || (size.form == SizeForm.ROW && size.w <= 3) -> PlayerLayout.MINI
+    size.form == SizeForm.CELL || size.form == SizeForm.ROW -> PlayerLayout.MINI
     size.form == SizeForm.BOX && size.h <= 2 -> PlayerLayout.COMPACT
     else -> PlayerLayout.FULL
 }
