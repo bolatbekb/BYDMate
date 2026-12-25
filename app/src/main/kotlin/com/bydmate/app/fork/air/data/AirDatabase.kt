@@ -7,11 +7,12 @@ import androidx.room.RoomDatabase
 import com.bydmate.app.demo.DemoMode
 
 /** fork-only database of the outside PM2.5 track; separate from the author's AppDatabase (and its trip points). */
-@Database(entities = [AirSample::class], version = 1, exportSchema = true)
+@Database(entities = [AirSample::class], version = AirDatabase.SCHEMA_VERSION, exportSchema = true)
 abstract class AirDatabase : RoomDatabase() {
     abstract fun dao(): AirSampleDao
 
     companion object {
+        const val SCHEMA_VERSION = 1
         const val FILE_NAME = "fork_air.db"
         const val DEMO_FILE_NAME = "fork_air_demo.db"
 

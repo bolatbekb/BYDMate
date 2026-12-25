@@ -130,7 +130,7 @@ git grep -n "fork" -- app/src/main/kotlin | grep -v "/fork/\|/demo/\|/ui/home/"
 | `gradle.properties` | `org.gradle.caching`, `org.gradle.parallel`, `org.gradle.configuration-cache` |
 | `app/build.gradle.kts` | версии форка (конфликт при каждом релизе автора); тесты в UTC; `robolectric.dependency.repo.url`; `:bricks-core`; `FID_RECORDER_ENABLED`; `forkReleaseNotes` для «Что нового» |
 | `buildSrc/.../docs/GenerateInAppDocsTask.kt` | `forkReleaseNotes`: наши `release-notes/v*.md` (`ForkReleaseNotes.kt`) перед CHANGELOG автора в «Что нового» |
-| `BYDMateApp.kt` | `SkinState.init`, `HomeStyleState.init`, `DisplayInfo.init`, `HudCustomIcons.init`, `LedgerBackup.provider`, `ledgerLiveWatcher`, `CellsStartup.start(this)` |
+| `BYDMateApp.kt` | `SkinState.init`, `HomeStyleState.init`, `DisplayInfo.init`, `HudCustomIcons.init`, `LedgerBackup.provider`, `ForkHistoryBackupStartup.init`, `ledgerLiveWatcher`, `CellsStartup.start(this)` |
 | `ui/theme/Theme.kt` | `skinBydColors` (схема → `LocalBydColors`, Material), `SkinState.dark`; `skinTypography`, `skinShapes`, `LocalUserFontScale` |
 | `ui/settings/SettingsScreen.kt` | разделы `MY_CAR`, `LEDGER`, `ALERTS`; `ConsumeSettingsSection`; кнопка пожертвований скрыта; скины, фон |
 | `ui/settings/SettingsSearchIndex.kt` | `SettingsSection.MY_CAR`, `LEDGER`, `ALERTS` |
@@ -140,7 +140,7 @@ git grep -n "fork" -- app/src/main/kotlin | grep -v "/fork/\|/demo/\|/ui/home/"
 | `ui/settings/SettingsStatusMonitor.kt` | `NetworkDiagRow()`; скины |
 | `settings.gradle.kts` | `include(":bricks-core")` |
 | `README.md` | строка о погоде в «Данные и сеть» |
-| `data/backup/BackupManager.kt` | `fork_ledger.db`, настройки форка (`bydmate_bricks`, `bydmate_skin`, `bydmate_home` — тема, «Оформление», выученный расход; `bydmate_fork_cells`, `bydmate_air`, `bydmate_drl`, `bydmate_weather_location`), имена `bydmate_fork_backup_*` |
+| `data/backup/BackupManager.kt` | `fork_ledger.db`, истории `ForkHistoryBackup` (`fork_cells.db`, `fork_air.db`, `fork_range_compare.csv`), настройки форка (`bydmate_bricks`, `bydmate_skin`, `bydmate_home` — тема, «Оформление», выученный расход; `bydmate_fork_cells`, `bydmate_air`, `bydmate_drl`, `bydmate_weather_location`), имена `bydmate_fork_backup_*` |
 | `data/backup/AutoBackupRunner.kt` | автокопии `bydmate_fork_backup_auto_*` |
 | `ui/settings/SettingsAppVoice.kt` | скины |
 | `ui/navigation/AppNavigation.kt` | `ForkHome`, `hidesBottomBar` (прячет и боковую панель автора), `DONATION_PROMPT`, `ForkUpdateGate()`, `ConsumeForkTab`; скины; `skinRailCard` (боковая панель — карточка схемы, как у плиток); `railKey` (залитый пункт меню на светлых схемах) |
