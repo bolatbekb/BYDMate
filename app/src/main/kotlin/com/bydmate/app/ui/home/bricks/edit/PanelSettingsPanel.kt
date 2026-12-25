@@ -1,5 +1,6 @@
 package com.bydmate.app.ui.home.bricks.edit
 
+import androidx.compose.foundation.BorderStroke
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -124,14 +125,17 @@ private fun LazyListScope.pillRows() {
 private fun EnergyShowRow() {
     if (StatusPill.ENERGY !in BricksHomeSettings.statusPills) return
     val c = LocalContext.current
-    val names = listOf(
-        R.string.status_energy_level, R.string.status_energy_remain, R.string.status_energy_to_full, R.string.status_energy_to_full_pct,
+    val names = mapOf(
+        EnergyShow.LEVEL to R.string.status_energy_level, EnergyShow.REMAIN to R.string.status_energy_remain,
+        EnergyShow.TO_FULL to R.string.status_energy_to_full, EnergyShow.TO_FULL_PCT to R.string.status_energy_to_full_pct,
     )
     Column(Modifier.padding(start = 56.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         RowNote(stringResource(R.string.status_energy_show))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            EnergyShow.entries.forEachIndexed { i, show ->
-                EditTextKey(stringResource(names[i]), accent = BricksHomeSettings.energyShow == show) {
+            // a choice with no name here (a newer one) is simply not offered
+            for (show in EnergyShow.entries) {
+                val name = names[show] ?: continue
+                EditTextKey(stringResource(name), accent = BricksHomeSettings.energyShow == show) {
                     BricksHomeSettings.selectEnergyShow(c, show)
                 }
             }
@@ -159,3 +163,10 @@ private fun CheckRow(
         }
     }
 }
+
+/** The side panels of the editor (a brick's settings, the panel's) stand out of the grid: an accent edge and a shadow. */
+@Composable
+internal fun sidePanelBorder(): BorderStroke = BorderStroke(2.dp, SkinState.palette.accentGreen.copy(alpha = SIDE_PANEL_EDGE_ALPHA))
+
+internal val SIDE_PANEL_ELEVATION = 16.dp
+private const val SIDE_PANEL_EDGE_ALPHA = 0.6f
