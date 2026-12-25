@@ -57,7 +57,7 @@ fun profileOf(size: BrickSize): SizeProfile {
         else -> SizeShape.BOX
     }
     if (form != SizeForm.BOX && form != SizeForm.PAGE) {
-        val plan = SizePlan(1, if (numberOnly) 0 else 1, false)
+        val plan = SizePlan(if (w > ROW_MAX_W) w - LONG_ROW_FIXED else 1, if (numberOnly) 0 else 1, false)
         val scope = when {
             numberOnly -> SingleViewScope.NUMBER_ONLY
             shortRow -> SingleViewScope.NUMBER_PLUS_GRAPHS
@@ -106,6 +106,9 @@ fun profileOf(size: BrickSize): SizeProfile {
 }
 
 private const val MAX_COLUMNS = 3
+
+/** A row wider than [ROW_MAX_W] gives the caption and the hero 4 cells; each further cell is a small value. */
+private const val LONG_ROW_FIXED = 4
 
 /** Two main metrics side by side need a box this wide. */
 private const val TWO_HEROES_MIN_W = 4

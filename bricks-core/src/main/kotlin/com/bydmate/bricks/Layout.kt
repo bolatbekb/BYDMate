@@ -26,7 +26,7 @@ data class CellRect(val col: Int, val row: Int, val w: Int, val h: Int)
 
 /** Twelve sizes by area (M before 3x4 on equal area); "C" = cells, w columns x h rows. */
 enum class BrickSize(val w: Int, val h: Int) {
-    C1x1(1, 1), C2x1(2, 1), C3x1(3, 1), C5x1(5, 1), S(3, 2), C4x2(4, 2), C3x3(3, 3), M(4, 3), C3x4(3, 4), C4x4(4, 4), L(6, 4),
+    C1x1(1, 1), C2x1(2, 1), C3x1(3, 1), C5x1(5, 1), C6x1(6, 1), S(3, 2), C4x2(4, 2), C3x3(3, 3), M(4, 3), C3x4(3, 4), C4x4(4, 4), L(6, 4),
 
     /** A tall 1×2 cell: only the suspension tile (BrickTypes.DISUS) takes it; kept out of [COMMON]. */
     C1x2(1, 2),
@@ -94,7 +94,14 @@ data class AnchoredSnap(val size: BrickSize, val blocked: Boolean)
 /** The [allowed] sizes by |w-sw|+|h-sh| ascending; ties go to the smaller area, then enum order. */
 fun snapOrder(w: Int, h: Int, allowed: Collection<BrickSize> = BrickSize.COMMON): List<BrickSize> =
     BrickSize.entries.filter { it in allowed }
-        .sortedWith(compareBy({ kotlin.math.abs(w - it.w) + kotlin.math.abs(h - it.h) }, { it.w * it.h }))
+        .sortedWith(
+            compareBy(
+                { kotlin.math.abs(w - it.w) + kotlin.math.abs(h - it.h) },
+                // an equal step: a wide row loses (dragging a box to 6×3 stays a box, 4×3), then the smaller
+                { if (it.form == SizeForm.ROW && it.w > ROW_MAX_W) 1 else 0 },
+                { it.w * it.h },
+            ),
+        )
 
 data class Thresholds(val warn: Double?, val alarm: Double?, val above: Boolean = true)
 

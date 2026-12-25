@@ -110,7 +110,7 @@ object BrickTypes {
         designs: List<DesignSpec> = standard,
     ) = BrickTypeSpec(
         id, keys(prefix), defaults.map { "$prefix.$it" }, designs, catalog, phevOnly,
-        defaultViews = views.mapKeys { "$prefix.${it.key}" },
+        sizes = SizeRule.COMMON_WIDE.sizes, defaultViews = views.mapKeys { "$prefix.${it.key}" },
     )
 
     /** A group brick over explicit full metric keys (they may span several prefixes); all enabled by default. */
@@ -121,7 +121,7 @@ object BrickTypes {
         views: Map<String, String>,
         phevOnly: Boolean = false,
         designs: List<DesignSpec> = standard,
-    ) = BrickTypeSpec(id, metrics, metrics, designs, catalog, phevOnly, defaultViews = views)
+    ) = BrickTypeSpec(id, metrics, metrics, designs, catalog, phevOnly, sizes = SizeRule.COMMON_WIDE.sizes, defaultViews = views)
 
     private fun plain(id: String, catalog: CatalogGroup, sizes: List<BrickSize> = BrickSize.COMMON) =
         BrickTypeSpec(id, emptyList(), emptyList(), standard, catalog, sizes = sizes)
@@ -145,8 +145,8 @@ object BrickTypes {
             phevOnly = true,
         ),
         plain(SINGLE, CatalogGroup.SINGLE),
-        plain(PLAYER, CatalogGroup.MEDIA, SizeRule(setOf(SizeForm.ROW, SizeForm.BOX)).sizes),
-        plain(BUTTONS, CatalogGroup.BUTTONS),
+        plain(PLAYER, CatalogGroup.MEDIA, SizeRule(setOf(SizeForm.ROW, SizeForm.BOX), wideRows = true).sizes),
+        plain(BUTTONS, CatalogGroup.BUTTONS, SizeRule.COMMON_WIDE.sizes),
         plain(CLOCK, CatalogGroup.INFO),
         plain(WEATHER, CatalogGroup.INFO),
         group(
@@ -187,9 +187,9 @@ object BrickTypes {
         group(CABIN, "cabin", CatalogGroup.CAR, listOf("belts", "seats", "lowBeam", "highBeam", "drl", "wipers")),
         group(HEALTH, "health", CatalogGroup.CAR, listOf("v12", "errors", "keyBattery", "alerts")),
         group(PERIOD, "period", CatalogGroup.TRIPS, listOf("todayKm", "cost", "km", "fuel", "kwh100")),
-        plain(NAVIGATOR, CatalogGroup.INFO),
+        plain(NAVIGATOR, CatalogGroup.INFO, SizeRule.COMMON_WIDE.sizes),
         plain(PHOTOS, CatalogGroup.MEDIA, PHOTO_SIZES),
-        plain(MESSAGES, CatalogGroup.CAR),
+        plain(MESSAGES, CatalogGroup.CAR, SizeRule.COMMON_WIDE.sizes),
         plain(CLIMATE_KEYS, CatalogGroup.CAR, CLIMATE_KEYS_SIZES),
         // the whole page and nothing smaller: the dials go under one another and need the room; PHEV only,
         // the engine's dial is the centre of it

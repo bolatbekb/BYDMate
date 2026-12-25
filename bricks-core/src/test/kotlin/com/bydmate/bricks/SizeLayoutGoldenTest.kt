@@ -43,6 +43,7 @@ class SizeLayoutGoldenTest {
         BrickSize.C2x1 to "tff ROW 2x1 1 ff GROf GROf - - MINI:tftf",
         BrickSize.C3x1 to "tff ROW 3x1 1 tf GROf GROf - - MINI:tftf",
         BrickSize.C5x1 to "tff ROW 5x1 1 tf GROf GROf - - FULL:tftf",
+        BrickSize.C6x1 to "· · 6x1 1 tf GROf GROf - - FULL:tftf",
         BrickSize.S to "ttt COMPACT 2x1 2 ff SUMf SCHf 3f0 2f0 COMPACT:tftf",
         BrickSize.C4x2 to "ttt MAIN_PANEL 3x1 2 tf SUMf SCHf 4f0 3f0 COMPACT:tftf",
         BrickSize.C3x3 to "ttt TALL 2x2 3 tf SCHf SCHt 2t0 3f0 FULL:tfft",
@@ -64,10 +65,10 @@ class SizeLayoutGoldenTest {
     private fun split(t: Triple<Float, Float, Float>) = "${f(t.first)}/${f(t.second)}/${f(t.third)}"
 
     /**
-     * The profile the tiles of metrics read (at the sizes they take: [BrickSize.COMMON]): shape, graph room/slot,
+     * The profile the tiles of metrics read (at the sizes they take: [SizeRule.COMMON_WIDE]): shape, graph room/slot,
      * plans, splits, single-view scope, the six flags, how many main metrics fit.
      */
-    private fun profileRow(size: BrickSize): String = if (size !in BrickSize.COMMON) "·" else size.profile.run {
+    private fun profileRow(size: BrickSize): String = if (size !in SizeRule.COMMON_WIDE.sizes) "·" else size.profile.run {
         listOf(
             shape.name, b(graphRoom) + b(graphSlot), plan(planNoGraph), plan(planGraph), split(splitNoGraph), split(splitGraph),
             singleViewScope.name,
@@ -82,6 +83,7 @@ class SizeLayoutGoldenTest {
         BrickSize.C2x1 to "ROW ff 1.0 1.0 1.0/0/0 1.0/0/0 NUMBER_ONLY tfffff h1",
         BrickSize.C3x1 to "ROW tt 1.1 1.0g 1.0/0/0 1.0/0/0 NUMBER_PLUS_GRAPHS ftfttt h1",
         BrickSize.C5x1 to "ROW ff 1.1 1.0g 1.0/0/0 1.0/0/0 ALL ffffff h1",
+        BrickSize.C6x1 to "ROW ff 2.1 1.0g 1.0/0/0 1.0/0/0 ALL ffffff h1",
         BrickSize.S to "BOX ff 2.1 2.1 .58/0/.42 .58/0/.42 NO_GRAPHS ffffff h1",
         BrickSize.C4x2 to "BOX ff 3.1 3.1 .58/0/.42 .58/0/.42 NO_GRAPHS ffffff h2",
         BrickSize.C3x3 to "TALL tf 1.3 1.3 .34/0/.22 .34/0/.22 ALL ffffff h1",

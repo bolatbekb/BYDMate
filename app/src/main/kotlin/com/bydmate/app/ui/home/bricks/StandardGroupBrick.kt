@@ -404,6 +404,19 @@ private fun RowGroup(
                 graph, graphMinutes(graphView ?: ""), p.accentGreen, alert ?: p.accentGreen, p.cardBorder,
                 Modifier.weight(ROW_VALUE_WEIGHT).fillMaxHeight().padding(vertical = 4.dp), tick = tick,
             )
+        } else if (lay.small.size > 1) {
+            // a wide row (6×1): each small value with its own caption
+            for (key in lay.small) {
+                Spacer(Modifier.width(14.dp))
+                Column(Modifier.weight(ROW_VALUE_WEIGHT), verticalArrangement = Arrangement.Center) {
+                    FitText(
+                        text = stringResource(metricLabelRes(key)),
+                        style = brickText(p.textMuted, FontWeight.Medium),
+                        maxSize = f.labelSp * SMALL_RATIO / K, minSize = MIN_LINE_LABEL / K, modifier = Modifier.fillMaxWidth(),
+                    )
+                    RowValue(key, values, s, lineFonts(totalDp * SMALL_RATIO), Modifier.fillMaxWidth())
+                }
+            }
         } else if (small != null) {
             Spacer(Modifier.width(10.dp))
             RowValue(small, values, s, lineFonts(totalDp * SMALL_RATIO), Modifier.weight(ROW_VALUE_WEIGHT))

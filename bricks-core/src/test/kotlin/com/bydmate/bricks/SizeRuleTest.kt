@@ -23,7 +23,12 @@ class SizeRuleTest {
     }
 
     @Test fun commonIsNoColumnAndNoPage() {
-        assertEquals(BrickSize.entries.filter { it.form != SizeForm.COLUMN && it.form != SizeForm.PAGE }, BrickSize.COMMON)
+        assertEquals(
+            BrickSize.entries.filter { it.form != SizeForm.COLUMN && it.form != SizeForm.PAGE && !(it.form == SizeForm.ROW && it.w > ROW_MAX_W) },
+            BrickSize.COMMON,
+        )
+        assertEquals(BrickSize.COMMON.size + 1, SizeRule.COMMON_WIDE.sizes.size)
+        assertTrue(BrickSize.C6x1 in SizeRule.COMMON_WIDE.sizes)
     }
 
     @Test fun boundsAndShape() {
