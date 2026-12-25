@@ -1,9 +1,11 @@
 name: CI
 
+# fork: GitHub minutes are scarce — every test runs locally before a merge; CI runs only for a release or
+# prerelease tag (v*), or by hand from the Actions tab.
 on:
   push:
-    branches: [main]
-  pull_request:
+    tags: ['v*'] # fork: release / prerelease only
+  workflow_dispatch: # fork: a manual run
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -23,11 +25,9 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v5
 
-      # PR-only: пуши в main всегда проходят полный локальный прогон перед релизом,
-      # гонять 3.5k тестов второй раз на медленном раннере — дубль. На PR локального
-      # прогона нет, там тесты обязательны.
+      # fork: CI runs only for a release tag or by hand, so the unit tests always run here
       - name: Unit tests
-        if: github.event_name == 'pull_request'
+        # fork: no PR-only condition here — the tests run on every CI run
         run: ./gradlew :app:testDebugUnitTest --stacktrace
 
       - name: Android Lint
