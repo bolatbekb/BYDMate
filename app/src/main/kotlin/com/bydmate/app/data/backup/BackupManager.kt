@@ -459,6 +459,7 @@ class BackupManager(
             put(MANIFEST_PARTS, JSONArray(BackupPart.entries.filter { it in parts }.map { it.id }))
         }.toString()
         val ledger = LedgerBackup.snapshot(parts, strings) // fork: ledger, taken before the zip exists
+        val history = com.bydmate.app.fork.backup.ForkHistoryBackup.snapshot(context, parts) // fork: cells, PM2.5, range — never throws
 
         // 6. Write zip to Downloads
         val timestamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
@@ -466,6 +467,7 @@ class BackupManager(
         if (!downloadsDir.exists()) downloadsDir.mkdirs()
         val zipFile = freeBackupFile(downloadsDir, timestamp)
 
+        try { // fork: the history copies are deleted whatever happens to the zip
         ZipOutputStream(FileOutputStream(zipFile)).use { zip ->
             zip.putNextEntry(ZipEntry(if (parts == BackupPart.ALL) ENTRY_DB else ENTRY_PART_DB))
             zip.write(dbSnapshot)
@@ -479,7 +481,9 @@ class BackupManager(
             zip.write(manifestJson.toByteArray(Charsets.UTF_8))
             zip.closeEntry()
             ledger?.writeTo(zip) // fork: ledger
+            history?.writeTo(zip) // fork: cells, PM2.5, range
         }
+        } finally { history?.discard() } // fork: the history copies
 
         return zipFile
     }
@@ -621,6 +625,7 @@ class BackupManager(
             // fork: ledger — validated into a temp file before anything is replaced; swapped in after.
             val ledger = runCatching { LedgerBackup.prepareRestore(context, file, selected) } // fork: ledger
                 .onFailure { BackupDatabaseFiles.deleteWithSideFiles(tmpDbFile) }.getOrThrow() // fork: ledger
+            val historyRestore = com.bydmate.app.fork.backup.ForkHistoryBackup.prepareRestore(context, file, selected) // fork: never throws
 
             if (selected == BackupPart.ALL) {
                 // An archive of v3.17.5 or older carries when each rule last fired on the source
@@ -634,6 +639,7 @@ class BackupManager(
                 mergeAndSwap(tmpDbFile, selected, prefsMap.takeIf { BackupPart.SETTINGS in selected })
             }
             ledger?.let { synchronized(exportLock) { it.commit() } } // fork: ledger, never throws
+            synchronized(exportLock) { historyRestore.commit() } // fork: cells, PM2.5, range — never throws
             // Caller is responsible for restarting the process after this returns.
         }
     }

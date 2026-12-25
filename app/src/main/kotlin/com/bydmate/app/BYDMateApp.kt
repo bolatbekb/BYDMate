@@ -82,6 +82,7 @@ class BYDMateApp : Application(), Configuration.Provider {
         com.bydmate.app.fork.DisplayInfo.init(this) // fork: window size for the diagnostic dump
         com.bydmate.app.fork.hud.HudCustomIcons.init(this) // fork: custom HUD icons switch
         if (!com.bydmate.app.demo.DemoMode.isOn(this)) com.bydmate.app.fork.ledger.backup.LedgerBackup.provider = { ledgerDatabase } // fork: ledger in backups, never the demo one
+        com.bydmate.app.fork.backup.ForkHistoryBackupStartup.init(this) // fork: cell, PM2.5 and range histories in backups, never the demo ones
         if (!com.bydmate.app.demo.DemoMode.isOn(this)) ledgerLiveWatcher.start() // fork: refuel drafts from the tank level
         com.bydmate.app.fork.cells.collect.CellsStartup.start(this) // fork: battery check — cell collector (idle until cell collection is on)
         com.bydmate.app.fork.air.AirTrackRecorder.start(this) // fork: outside PM2.5 with GPS on trips (idle until switched on)

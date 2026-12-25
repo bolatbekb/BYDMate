@@ -6,11 +6,12 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 
 /** fork-only database of the battery check; separate from the author's AppDatabase. */
-@Database(entities = [CellSnapshotEntity::class], version = 1, exportSchema = true)
+@Database(entities = [CellSnapshotEntity::class], version = CellsDatabase.SCHEMA_VERSION, exportSchema = true)
 abstract class CellsDatabase : RoomDatabase() {
     abstract fun dao(): CellDao
 
     companion object {
+        const val SCHEMA_VERSION = 1
         const val FILE_NAME = "fork_cells.db"
         const val DEMO_FILE_NAME = "fork_cells_demo.db"
 
