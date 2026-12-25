@@ -1,5 +1,9 @@
 package com.bydmate.app.ui.home.bricks
 
+import com.bydmate.app.ui.home.bricks.art.ArtIcon
+import com.bydmate.app.ui.home.bricks.art.ArtImage
+import com.bydmate.app.ui.home.bricks.art.BrickArts
+import com.bydmate.bricks.MetricDef
 import com.bydmate.bricks.MetricGroup
 import com.bydmate.bricks.Metrics
 import com.bydmate.app.R
@@ -7,7 +11,15 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Test
 
+/** The standard set's drawable for a tile's icon. */
+internal fun brickIconRes(typeId: String, metric: MetricDef?): Int =
+    (BrickArts.STANDARD.icons.getValue(brickIcon(typeId, metric)) as ArtImage.Res).id
+
 class BrickIconsTest {
+    @Test fun everySetHasEveryIcon() = BrickArts.ALL.forEach { art ->
+        assertEquals(art.id, ArtIcon.entries.toSet(), art.icons.keys)
+    }
+
     @Test fun everyGroupTypeAndMetricGroupHasAnIcon() {
         listOf("battery", "climate", "trip", "phev").forEach { assertNotEquals(it, 0, brickIconRes(it, null)) }
         MetricGroup.entries.forEach { g ->
