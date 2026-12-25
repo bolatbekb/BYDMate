@@ -170,6 +170,7 @@ fun brickTitleRes(typeId: String): Int = when (typeId) {
     BrickTypes.CLUSTER -> R.string.bricks_title_cluster
     BrickTypes.TWO_ENERGIES -> R.string.bricks_title_two_energies
     BrickTypes.GRAPHITE -> R.string.bricks_title_graphite
+    BrickTypes.NEW_YEAR -> R.string.bricks_title_new_year
     BrickTypes.NAV_MAP -> R.string.bricks_title_navmap
     BrickTypes.DISUS -> R.string.bricks_title_disus
     else -> R.string.bricks_label_unknown
@@ -197,6 +198,7 @@ internal fun brickIcon(typeId: String, metric: MetricDef?): ArtIcon = when (type
     BrickTypes.PERIOD -> ArtIcon.CLOCK
     BrickTypes.NAVIGATOR -> ArtIcon.ROUTE
     BrickTypes.DISUS -> ArtIcon.CAR
+    BrickTypes.NEW_YEAR -> ArtIcon.CLOCK
     else -> when (metric?.group) {
         MetricGroup.BATTERY -> ArtIcon.BATTERY
         MetricGroup.RANGE, MetricGroup.TRIP -> ArtIcon.ROUTE

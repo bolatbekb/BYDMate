@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- «До Нового года» tile (fork) -->
+<resources>
+    <string name="bricks_title_new_year">Да Новага года</string>
+    <string name="new_year_until">да Новага года</string>
+    <string name="new_year_happy">З Новым годам!</string>
+    <string name="new_year_h">г</string>
+    <string name="new_year_m">х</string>
+    <string name="new_year_s">с</string>
+    <plurals name="new_year_days">
+        <item quantity="one">дзень</item>
+        <item quantity="few">дні</item>
+        <item quantity="many">дзён</item>
+        <item quantity="other">дня</item>
+    </plurals>
+</resources>

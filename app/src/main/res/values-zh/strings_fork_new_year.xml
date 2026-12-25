@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- «До Нового года» tile (fork) -->
+<resources>
+    <string name="bricks_title_new_year">新年倒计时</string>
+    <string name="new_year_until">距新年</string>
+    <string name="new_year_happy">新年快乐！</string>
+    <string name="new_year_h">时</string>
+    <string name="new_year_m">分</string>
+    <string name="new_year_s">秒</string>
+    <plurals name="new_year_days">
+        <item quantity="other">天</item>
+    </plurals>
+</resources>
