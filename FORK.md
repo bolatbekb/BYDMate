@@ -220,7 +220,7 @@ git grep -n "fork" -- app/src/main/kotlin | grep -v "/fork/\|/demo/\|/ui/home/"
 | `ui/places/*` | скины: `PlaceEditDialog`, `PlacesInline` |
 | `ui/restore/PostRestoreDialog.kt` | скины |
 | `README.md`, `README.en.md`, `README.zh.md` | без значка, ссылки и раздела «Поддержать проект» (и строки о нём в «Диагностике»); `SUPPORT.md`, `docs/donations/*`, `.github/FUNDING.yml` удалены, в `.github/ISSUE_TEMPLATE/config.yml` нет ссылки на донаты. При слиянии с автором оставлять нашу версию |
-| `.github/workflows/ci.yml` | запускается только на тег релиза/пререлиза (`v*`) и вручную; тесты — всегда. Все проверки перед слиянием — локально (экономия минут GitHub) |
+| `.github/workflows/ci.yml` | только ручной запуск; проверки релиза — в `fork-release.yml` (тесты, lint, detekt, затем APK). Все проверки перед слиянием — локально (экономия минут GitHub) |
 | `ui/tech/DtcScanDialog.kt` | строка поддержки только при `ForkConfig.DONATIONS` (выключено) |
 | `ui/tech/*` | скины: `BatteryCellsDialog`, `DtcEraseDialog`, `DtcScanDialog`, `DtcSupportLine`, `EcuFirmwareDialog`, `TechDtcCard`, `TechPanelCards`, `TechTyres`, `TyreIdsDialog`; `CoolantTempRow()` |
 | `ui/trips/*` | скины: `TripDetailDialog`, `TripScrubUi` |
