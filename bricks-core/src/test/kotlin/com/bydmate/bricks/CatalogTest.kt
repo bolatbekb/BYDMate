@@ -69,8 +69,8 @@ class CatalogTest {
         assertEquals(all - BrickSize.C1x1, BrickTypes.byId("player")!!.sizes)
         assertEquals(listOf(BrickSize.S, BrickSize.C4x2, BrickSize.C3x3, BrickSize.M, BrickSize.C3x4, BrickSize.C4x4, BrickSize.L),
             BrickTypes.byId("photos")!!.sizes)
-        assertEquals(listOf(BrickSize.C3x1, BrickSize.C5x1, BrickSize.S, BrickSize.C4x2, BrickSize.C3x3, BrickSize.M, BrickSize.C4x4, BrickSize.L,
-            BrickSize.C1x1, BrickSize.C2x1), BrickTypes.byId("climateKeys")!!.sizes)
+        assertEquals(listOf(BrickSize.C1x1, BrickSize.C2x1, BrickSize.C3x1, BrickSize.C5x1, BrickSize.S, BrickSize.C4x2, BrickSize.C3x3,
+            BrickSize.M, BrickSize.C4x4, BrickSize.L), BrickTypes.byId("climateKeys")!!.sizes)
     }
     @Test fun weatherIsInfo() = assertEquals(CatalogGroup.INFO, BrickTypes.byId("weather")!!.group)
     @Test fun templatesUseAllowedSizes() = listOf(true, false).forEach { phev ->

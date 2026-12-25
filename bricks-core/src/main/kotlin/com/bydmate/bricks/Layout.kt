@@ -35,19 +35,19 @@ enum class BrickSize(val w: Int, val h: Int) {
     C12x6(12, 6),
 
     /** Full-height app tiles: only BrickTypes.NAV_MAP (the app tile) takes them — 4 to 8 columns wide, the driver's pick. */
-    C6x6(6, 6),
     C4x6(4, 6),
-    C8x6(8, 6),
     C5x6(5, 6),
+    C6x6(6, 6),
     C7x6(7, 6),
+    C8x6(8, 6),
     ;
 
     companion object {
-        /** The app tile's sizes (BrickTypes.NAV_MAP). */
-        val APP_TILE: List<BrickSize> = listOf(C4x6, C5x6, C6x6, C7x6, C8x6)
+        /** The app tile's sizes (BrickTypes.NAV_MAP): the page's full height, 4 to 8 columns. */
+        val APP_TILE: List<BrickSize> get() = SizeRule(setOf(SizeForm.PAGE), minW = 4, maxW = 8).sizes
 
-        /** Every size but the special ones ([C12x6], the app tile's, the suspension-only [C1x2]): what a brick type takes unless it says otherwise. */
-        val COMMON: List<BrickSize> = entries - C12x6 - APP_TILE.toSet() - C1x2
+        /** What a brick type takes unless it says otherwise ([SizeRule.COMMON]): no column, no page. */
+        val COMMON: List<BrickSize> get() = SizeRule.COMMON.sizes
     }
 }
 
