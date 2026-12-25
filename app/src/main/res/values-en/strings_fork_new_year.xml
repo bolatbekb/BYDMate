@@ -1,13 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- «До Нового года» tile (fork) -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="bricks_title_new_year">New Year countdown</string>
     <string name="new_year_until">to the New Year</string>
     <string name="new_year_happy">Happy New Year!</string>
     <string name="new_year_h">h</string>
     <string name="new_year_m">m</string>
     <string name="new_year_s">s</string>
-    <plurals name="new_year_days">
+    <!-- the word only: the tile draws the number apart, large -->
+    <plurals name="new_year_days" tools:ignore="ImpliedQuantity">
         <item quantity="one">day</item>
         <item quantity="other">days</item>
     </plurals>
