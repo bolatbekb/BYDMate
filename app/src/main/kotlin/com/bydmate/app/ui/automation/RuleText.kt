@@ -199,6 +199,7 @@ internal fun conditionText(
             else -> lc.getString(R.string.auto_ui_phrase_steering, steeringKeyLabel(lc, code))
         }
     }
+    com.bydmate.app.fork.voicequery.VOICE_QUERY_KIND -> com.bydmate.app.fork.voicequery.voiceQueryPhrase(t, lc) // fork: voice query
     "voice" -> if (t.value.isBlank()) lc.getString(R.string.automation_trigger_type_voice)
         else lc.getString(R.string.auto_ui_phrase_voice, t.value.trim())
     OneShotTrigger.KIND -> OneShotTrigger.momentMs(t.value, zone)
@@ -644,7 +645,8 @@ internal fun eventTriggerWithOthers(triggers: List<TriggerDef>): String? {
     return triggers.firstOrNull { it.kind in EVENT_KINDS }?.kind
 }
 
-private val EVENT_KINDS = setOf("button_press", AutomationEngine.TRIGGER_KIND_STEERING_KEY, "voice")
+private val EVENT_KINDS = setOf("button_press", AutomationEngine.TRIGGER_KIND_STEERING_KEY, "voice",
+    com.bydmate.app.fork.voicequery.VOICE_QUERY_KIND) // fork: voice query
 
 /** The operators a parameter offers: «равно / не равно» for a list, all six for a number. */
 internal fun operatorsFor(option: TriggerParamOption?): List<String> =

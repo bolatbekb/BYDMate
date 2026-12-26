@@ -818,7 +818,8 @@ class AutomationEngine @Inject @Suppress("LongParameterList") constructor( // Hi
             // rule built around a widget button can't be triggered by polling.
             // Same for steering-wheel keys: only the a11y filter fires them,
             // through onSteeringKey(). Voice is fired on demand via fireVoiceRule.
-            "button_press", TRIGGER_KIND_STEERING_KEY, "voice", PowerOffWiperRule.KIND -> false
+            "button_press", TRIGGER_KIND_STEERING_KEY, "voice", PowerOffWiperRule.KIND,
+            com.bydmate.app.fork.voicequery.VOICE_QUERY_KIND /* fork: voice query */ -> false
             // One-shot: from its moment for a day, screen on. The rule is switched off once it fires.
             OneShotTrigger.KIND ->
                 OneShotTrigger.state(trigger.value, nowMs()) == OneShotTrigger.State.DUE && interactiveProvider()

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fork voice query: the «Голос с запросом» trigger -->
+<resources>
+    <string name="automation_trigger_type_voice_query">Voz com consulta</string>
+    <string name="fork_vq_phrase">Por voz «%1$s …»</string>
+    <string name="fork_vq_phrase_empty">O início da frase está vazio</string>
+    <string name="fork_vq_phrase_taken">Este início já é usado: %1$s</string>
+</resources>

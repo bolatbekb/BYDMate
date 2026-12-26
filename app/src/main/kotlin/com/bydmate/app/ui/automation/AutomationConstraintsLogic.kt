@@ -19,6 +19,7 @@ private val INSTANT_EVENT_KINDS = setOf(
     "button_press",
     AutomationEngine.TRIGGER_KIND_STEERING_KEY,
     "voice",
+    com.bydmate.app.fork.voicequery.VOICE_QUERY_KIND, // fork: voice query
     "network_available",
     PowerOffWiperRule.KIND,
 )

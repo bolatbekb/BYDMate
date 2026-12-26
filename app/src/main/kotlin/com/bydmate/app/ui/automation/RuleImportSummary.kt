@@ -86,6 +86,7 @@ internal object RuleImportSummary {
         "button_press" to R.string.automation_trigger_type_button_press,
         "steering_key" to R.string.automation_trigger_type_steering_key,
         "voice" to R.string.automation_trigger_type_voice,
+        com.bydmate.app.fork.voicequery.VOICE_QUERY_KIND to R.string.automation_trigger_type_voice_query, // fork: voice query
         AutomationEngine.TRIGGER_KIND_BT_CONNECTED to R.string.automation_trigger_type_bt_connected,
         AutomationEngine.TRIGGER_KIND_BT_DISCONNECTED to R.string.automation_trigger_type_bt_disconnected,
         AutomationEngine.TRIGGER_KIND_INTERNET_CONNECTED to R.string.auto_ui_constraint_type_internet,
@@ -207,6 +208,7 @@ internal object RuleImportSummary {
         "button_press" -> trigger.value
         "steering_key" -> steeringKeyValue(trigger, lc)
         "voice" -> "«${trigger.value}»"
+        com.bydmate.app.fork.voicequery.VOICE_QUERY_KIND -> com.bydmate.app.fork.voicequery.voiceQuerySample(trigger.value) // fork: voice query
         AutomationEngine.TRIGGER_KIND_BT_CONNECTED,
         AutomationEngine.TRIGGER_KIND_BT_DISCONNECTED -> trigger.displayName.ifBlank { trigger.value }
         AutomationEngine.TRIGGER_KIND_INTERNET_CONNECTED -> internetValue(trigger, lc)

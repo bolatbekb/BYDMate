@@ -118,6 +118,7 @@ object RuleShare {
     internal val KNOWN_TRIGGER_KINDS = setOf(
         "param", "place_enter", "place_exit", "time_of_day", "time_range", "service_start",
         "network_available", "button_press", AutomationEngine.TRIGGER_KIND_STEERING_KEY, "voice",
+        com.bydmate.app.fork.voicequery.VOICE_QUERY_KIND, // fork: voice query
         OneShotTrigger.KIND, PowerOffWiperRule.KIND,
         AutomationEngine.TRIGGER_KIND_BT_CONNECTED, AutomationEngine.TRIGGER_KIND_BT_DISCONNECTED,
     )

@@ -60,6 +60,8 @@ sealed class TriggerValidationError {
     object PowerOffWithOr : TriggerValidationError()
     /** A power-off rule may add only param conditions: no events, places or schedules. */
     object PowerOffWithEvent : TriggerValidationError()
+    object VoiceQueryPhraseEmpty : TriggerValidationError() // fork: voice query
+    data class VoiceQueryPhraseTaken(val rule: String) : TriggerValidationError() // fork: voice query
     object VoicePhraseEmpty : TriggerValidationError()
     /** The phrase already triggers the automation [rule]. */
     data class VoicePhraseTaken(val rule: String) : TriggerValidationError()
@@ -215,6 +217,7 @@ object RuleDraftValidator {
         validateOneShot(triggers, triggerLogic)?.let { return it }
         validatePowerOff(triggers, triggerLogic)?.let { return it }
         validateVoice(triggers, editingId, existingRules)?.let { return it }
+        com.bydmate.app.fork.voicequery.VoiceQueryValidation.check(triggers, existingRules, editingId)?.let { return it } // fork: voice query
         if (triggers.any(::bluetoothDeviceMissing)) return TriggerValidationError.BluetoothDeviceMissing
         val unassignedKey = triggers.any {
             it.kind == AutomationEngine.TRIGGER_KIND_STEERING_KEY && (it.value.toIntOrNull() ?: 0) <= 0
