@@ -25,6 +25,7 @@ import com.bydmate.app.voice.VoiceEarcon
 import com.bydmate.app.voice.VoiceGate
 import com.bydmate.app.voice.VoiceJournal
 import com.bydmate.app.voice.VoiceJournalEntry
+import com.bydmate.app.voice.VoiceRefusal
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -76,6 +77,7 @@ class VoiceQueryControllerTest {
             every { vehicleSnapshot() } returns null
             every { ttsEnabled() } returns true
             every { closeAfterCommand() } returns false
+            every { snapshotAgeMs() } returns null // no live snapshot: a vehicle question is not answered
         }
         val audioCapture = mockk<AudioCapture>(relaxed = true)
         every { audioCapture.captureSession(any(), any<(ShortArray) -> Any?>()) } returns flow { }
@@ -165,6 +167,14 @@ class VoiceQueryControllerTest {
 
         assertEquals(VoiceJournalEntry.Route.NLU, entry.route)
         assertEquals(listOf("车窗关闭"), r.dispatched.toList())
+        coVerify(exactly = 0) { r.engine.fireVoiceRule(any(), any(), any()) }
+    }
+
+    @Test fun `a vehicle question without a live value goes to the agent, not a query rule`() {
+        val r = rig("сколько")
+        val entry = r.say("сколько градусов на улице")
+        assertEquals(VoiceJournalEntry.Route.REFUSED, entry.route)
+        assertEquals(VoiceRefusal.VALUE_UNKNOWN, entry.refusal)
         coVerify(exactly = 0) { r.engine.fireVoiceRule(any(), any(), any()) }
     }
 

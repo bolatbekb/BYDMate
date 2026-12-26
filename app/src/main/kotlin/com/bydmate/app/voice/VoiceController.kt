@@ -760,8 +760,8 @@ class VoiceController @Inject @Suppress("LongParameterList") constructor( // Hil
      *  «открой окно наполовину», «не открывай окно» or «открой окно на палец». */
     private suspend fun resolve(text: String): Resolution {
         automationResolver.match(text)?.let { return Resolution.Auto(it) }
-        val nlu = parse(text) // fork: voice query — «Голос с запросом» takes only what goes to the agent
-        com.bydmate.app.fork.voicequery.VoiceQueryRouting.pick(text, nlu is Resolution.None) { automationResolver.enabledRules() } // fork: voice query
+        val nlu = parse(text) // fork: voice query — «Голос с запросом» takes only what the parser does not recognize
+        com.bydmate.app.fork.voicequery.VoiceQueryRouting.pick(text, nlu is Resolution.None && nlu.reason == VoiceRefusal.UNRECOGNIZED) { automationResolver.enabledRules() } // fork: voice query
             ?.let { return Resolution.Query(it) } // fork: voice query
         return nlu // fork: voice query
     }
@@ -1142,8 +1142,8 @@ class VoiceController @Inject @Suppress("LongParameterList") constructor( // Hil
     }
 
     // fork: voice query — announce() without the voice: «🎤 <query>» in the orb dialog, then the usual clear/close
-    private fun quietQuery(query: String) { // fork: voice query
-        if (stopRequested.get()) return // fork: voice query
+    private suspend fun quietQuery(query: String) { // fork: voice query
+        if (stopRequested.get() || !currentCoroutineContext().isActive) return // fork: voice query — announce()'s per-turn guard
         val overlay = com.bydmate.app.fork.voicequery.VoiceQueryRouting.overlayText(query) // fork: voice query
         showAnswerHook(overlay) // fork: voice query
         scheduleClear(overlay, spoken = false) // fork: voice query

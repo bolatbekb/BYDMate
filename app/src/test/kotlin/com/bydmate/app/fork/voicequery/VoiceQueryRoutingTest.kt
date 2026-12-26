@@ -80,6 +80,10 @@ class VoiceQueryRoutingTest {
     @Test fun noVoiceQueryTriggerNoExample() =
         assertNull(VoiceQueryRouting.exampleFor(listOf(voiceTrigger("x")), listOf(action("youtube", """{"q":"{query}"}"""))))
 
+    @Test fun noActionWithTheTokenNoExample() = assertNull(
+        VoiceQueryRouting.exampleFor(listOf(vqTrigger("найди", example = "Кино")), listOf(action("youtube", """{"q":"обзор"}"""))),
+    )
+
     @Test fun youtubeFirstGivesVideoExample() = assertEquals(
         DEFAULT_EXAMPLE_VIDEO,
         VoiceQueryRouting.exampleFor(

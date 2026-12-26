@@ -51,14 +51,14 @@ object VoiceQueryRouting {
     fun overlayText(query: String): String = "🎤 $query"
 
     /**
-     * The tail a test run puts in place of the voice: null without a «Голос с запросом» trigger;
-     * else the trigger's own example, or a sample by the first action holding [QUERY_TOKEN].
+     * The tail a test run puts in place of the voice: null without a «Голос с запросом» trigger or
+     * without an action holding [QUERY_TOKEN]; else the trigger's own example, or a sample by that action.
      */
     fun exampleFor(triggers: List<TriggerDef>, actions: List<ActionDef>): String? {
         val t = triggers.firstOrNull { it.kind == VOICE_QUERY_KIND } ?: return null
+        val first = actions.firstOrNull { it.payload?.contains(QUERY_TOKEN) == true } ?: return null
         t.example?.trim()?.takeIf { it.isNotEmpty() }?.let { return it }
-        val first = actions.firstOrNull { it.payload?.contains(QUERY_TOKEN) == true }
-        return if (first?.kind == "youtube") DEFAULT_EXAMPLE_VIDEO else DEFAULT_EXAMPLE
+        return if (first.kind == "youtube") DEFAULT_EXAMPLE_VIDEO else DEFAULT_EXAMPLE
     }
 
     /** «Проверка: вместо голоса подставлен пример «…»» in the app language [lc]. */
