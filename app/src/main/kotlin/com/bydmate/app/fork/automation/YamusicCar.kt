@@ -12,6 +12,9 @@ import org.json.JSONObject
 internal const val YAMUSIC_CAR_KIND = "yamusic_car"
 internal const val YAMUSIC_CAR_PACKAGE = "app.yamusic.car"
 
+/** The first Я.Музыка Car with the search deeplink (play and show the results). */
+const val YAMUSIC_CAR_MIN_SEARCH_VERSION = "1.1.50"
+
 // Payload keys, one place.
 internal const val KEY_COMMAND = "command"
 internal const val KEY_ID = "id"

@@ -9,7 +9,7 @@ import com.bydmate.app.voice.VoicePhrase
 
 /**
  * Checks of the «Голос с запросом» trigger: no other trigger beside it, and a phrase start must be
- * filled and unique among such rules.
+ * filled, not repeated inside the rule and unique among such rules.
  */
 object VoiceQueryValidation {
     fun check(triggers: List<TriggerDef>, otherRules: List<RuleEntity>, editingId: Long): TriggerValidationError? {
@@ -26,9 +26,11 @@ object VoiceQueryValidation {
                     .forEach { putIfAbsent(it, rule.name) }
             }
         }
+        val seen = HashSet<String>()
         for (t in mine) {
             val norm = VoicePhrase.normalize(t.value)
             if (norm.isBlank()) return TriggerValidationError.VoiceQueryPhraseEmpty
+            if (!seen.add(norm)) return TriggerValidationError.VoiceQueryPhraseRepeated
             taken[norm]?.let { return TriggerValidationError.VoiceQueryPhraseTaken(it) }
         }
         return null

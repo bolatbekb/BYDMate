@@ -29,6 +29,20 @@ class VoiceQueryRoutingTest {
     private fun action(kind: String, payload: String?) =
         ActionDef(command = "", displayName = kind, kind = kind, payload = payload)
 
+    @Test fun oneRuleWithSeveralStartsFiresOnEach() {
+        val r = RuleEntity(
+            id = 5, name = "Песня", enabled = true, triggerLogic = "OR",
+            triggers = TriggerDef.listToJson(
+                listOf(vqTrigger("включи песню"), vqTrigger("запусти песню"), vqTrigger("найди и включи песню")),
+            ),
+            actions = "[]",
+        )
+        assertEquals(VoiceQueryMatch(5, "Песня", "кино"), VoiceQueryRouting.match("включи песню кино", listOf(r)))
+        assertEquals(VoiceQueryMatch(5, "Песня", "кино"), VoiceQueryRouting.match("запусти песню кино", listOf(r)))
+        assertEquals(VoiceQueryMatch(5, "Песня", "Группа крови"), VoiceQueryRouting.match("найди и включи песню Группа крови", listOf(r)))
+        assertNull(VoiceQueryRouting.match("поставь песню кино", listOf(r)))
+    }
+
     // --- order: built-in commands outrank a query rule ---
 
     @Test fun builtInCommandWinsOverQueryRule() =

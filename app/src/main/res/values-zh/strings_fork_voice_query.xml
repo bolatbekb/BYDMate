@@ -6,6 +6,9 @@
     <string name="fork_vq_phrase_empty">未填写短语开头</string>
     <string name="fork_vq_phrase_taken">此开头已被使用：%1$s</string>
     <string name="fork_vq_not_alone">«语音带查询»只能单独使用——请删除其他条件</string>
+    <string name="fork_vq_phrase_repeated">此开头已在本规则中</string>
+    <string name="fork_min_version_need">需要 %1$s %2$s 或更高版本</string>
+    <string name="fork_min_version_update">已安装 %1$s — 请更新到 %2$s</string>
     <string name="fork_vq_youtube_query_empty">动作 #%1$d：未设置 YouTube 查询</string>
     <string name="fork_vq_test_example">测试：用示例“%1$s”代替语音</string>
     <string name="fork_yt_app_title">YouTube 应用</string>
@@ -23,7 +26,6 @@
     <string name="yamusic_car_field_search_result">结果</string>
     <string name="yamusic_car_result_play">立即播放</string>
     <string name="yamusic_car_result_show">显示列表</string>
-    <string name="yamusic_car_result_show_note">需要支持结果列表的 YamusicCar</string>
     <string name="fork_vq_token_label">🎤 查询</string>
     <string name="fork_vq_add_token">+ 🎤 查询</string>
     <string name="fork_vq_phrase_start">短语开头</string>

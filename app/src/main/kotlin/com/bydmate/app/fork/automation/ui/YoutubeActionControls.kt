@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.bydmate.app.R
 import com.bydmate.app.data.local.entity.ActionDef
+import com.bydmate.app.fork.automation.STREAMTUBE_MIN_VERSION
 import com.bydmate.app.fork.automation.STREAMTUBE_PACKAGE
 import com.bydmate.app.fork.automation.youtubeTargetFor
 import com.bydmate.app.fork.voicequery.MAX_QUERY
@@ -73,5 +74,6 @@ fun YoutubeActionControls(action: ActionDef, onUpdate: (ActionDef) -> Unit, modi
             fontSize = 14.sp,
             color = colors.textSecondary,
         )
+        if (target == STREAMTUBE_PACKAGE) MinVersionNote("StreamTube", STREAMTUBE_PACKAGE, STREAMTUBE_MIN_VERSION, 14.sp)
     }
 }

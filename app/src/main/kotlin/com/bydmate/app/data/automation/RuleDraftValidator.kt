@@ -64,6 +64,7 @@ sealed class TriggerValidationError {
     object VoiceQueryPhraseEmpty : TriggerValidationError() // fork: voice query
     data class VoiceQueryPhraseTaken(val rule: String) : TriggerValidationError() // fork: voice query
     object VoiceQueryNotAlone : TriggerValidationError() // fork: voice query
+    object VoiceQueryPhraseRepeated : TriggerValidationError() // fork: voice query — the same start twice in one rule
     object VoicePhraseEmpty : TriggerValidationError()
     /** The phrase already triggers the automation [rule]. */
     data class VoicePhraseTaken(val rule: String) : TriggerValidationError()

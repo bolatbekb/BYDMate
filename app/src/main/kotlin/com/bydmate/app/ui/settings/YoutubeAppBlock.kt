@@ -14,7 +14,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.bydmate.app.R
+import com.bydmate.app.fork.automation.STREAMTUBE_MIN_VERSION
 import com.bydmate.app.fork.automation.STREAMTUBE_PACKAGE
+import com.bydmate.app.fork.automation.installedVersion
+import com.bydmate.app.fork.automation.outdatedVersion
+import com.bydmate.app.ui.skin.Text
+import com.bydmate.app.ui.theme.BydTheme
+import androidx.compose.ui.unit.sp
 import com.bydmate.app.fork.automation.YoutubeApp
 import com.bydmate.app.fork.automation.YoutubeAppPrefs
 import com.bydmate.app.fork.automation.isLaunchable
@@ -35,7 +41,9 @@ internal fun YoutubeAppBlock() {
         stringResource(R.string.fork_yt_app_youtube),
     )
     val desc = stringResource(R.string.fork_yt_app_desc) +
-        if (missing) " " + stringResource(R.string.fork_yt_app_missing) else ""
+        (if (missing) " " + stringResource(R.string.fork_yt_app_missing) else "") +
+        " " + stringResource(R.string.fork_min_version_need, "StreamTube", STREAMTUBE_MIN_VERSION)
+    val old = remember { outdatedVersion(installedVersion(context, STREAMTUBE_PACKAGE), STREAMTUBE_MIN_VERSION) }
     Card(
         shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(containerColor = CardSurfaceElevated),
@@ -52,6 +60,14 @@ internal fun YoutubeAppBlock() {
                     YoutubeAppPrefs.set(context, apps[i])
                 },
             )
+            if (old != null) {
+                Text(
+                    stringResource(R.string.fork_min_version_update, old, STREAMTUBE_MIN_VERSION),
+                    fontSize = 14.sp,
+                    color = BydTheme.colors.accentOrange,
+                    modifier = Modifier.padding(bottom = 12.dp),
+                )
+            }
         }
     }
 }

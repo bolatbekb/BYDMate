@@ -175,6 +175,7 @@ internal fun triggerErrorText(err: TriggerValidationError): String = when (err) 
     TriggerValidationError.VoiceQueryPhraseEmpty -> "не указано начало голосовой фразы" // fork: voice query
     is TriggerValidationError.VoiceQueryPhraseTaken -> "это начало уже используется автоматизацией «${err.rule}»" // fork: voice query
     TriggerValidationError.VoiceQueryNotAlone -> "«Голос с запросом» работает только один — уберите другие условия" // fork: voice query
+    TriggerValidationError.VoiceQueryPhraseRepeated -> "это начало фразы уже есть в этой автоматизации" // fork: voice query
     TriggerValidationError.VoicePhraseEmpty -> "не указана голосовая фраза"
     is TriggerValidationError.VoicePhraseTaken -> "эта фраза уже используется автоматизацией «${err.rule}»"
 }

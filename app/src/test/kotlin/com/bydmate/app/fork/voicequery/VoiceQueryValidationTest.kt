@@ -115,5 +115,13 @@ class VoiceQueryValidationTest {
         assertNull(RuleDraftValidator.validateActions(listOf(ok)))
     }
 
+    @Test fun `the same start twice in one rule is refused`() {
+        assertEquals(
+            TriggerValidationError.VoiceQueryPhraseRepeated,
+            VoiceQueryValidation.check(listOf(t(VOICE_QUERY_KIND, "Включи песню"), t(VOICE_QUERY_KIND, "включи  песню!")), emptyList(), 0),
+        )
+        assertNull(VoiceQueryValidation.check(listOf(t(VOICE_QUERY_KIND, "включи песню"), t(VOICE_QUERY_KIND, "запусти песню")), emptyList(), 0))
+    }
+
     private val delayOk = ActionDef("", "", "delay", "1000")
 }

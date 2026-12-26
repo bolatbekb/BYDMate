@@ -6,6 +6,9 @@
     <string name="fork_vq_phrase_empty">O início da frase está vazio</string>
     <string name="fork_vq_phrase_taken">Este início já é usado: %1$s</string>
     <string name="fork_vq_not_alone">«Voz com consulta» funciona apenas sozinha — remova as outras condições</string>
+    <string name="fork_vq_phrase_repeated">Este início já está nesta regra</string>
+    <string name="fork_min_version_need">Requer %1$s %2$s ou mais recente</string>
+    <string name="fork_min_version_update">Instalada %1$s — atualize para %2$s</string>
     <string name="fork_vq_youtube_query_empty">Ação nº %1$d: consulta do YouTube não definida</string>
     <string name="fork_vq_test_example">Teste: o exemplo «%1$s» substitui a voz</string>
     <string name="fork_yt_app_title">Aplicativo para o YouTube</string>
@@ -23,7 +26,6 @@
     <string name="yamusic_car_field_search_result">Resultado</string>
     <string name="yamusic_car_result_play">Tocar já</string>
     <string name="yamusic_car_result_show">Mostrar a lista</string>
-    <string name="yamusic_car_result_show_note">Requer o YamusicCar com lista de resultados</string>
     <string name="fork_vq_token_label">🎤 consulta</string>
     <string name="fork_vq_add_token">+ 🎤 consulta</string>
     <string name="fork_vq_phrase_start">Início da frase</string>

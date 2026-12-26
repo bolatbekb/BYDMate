@@ -43,6 +43,9 @@ import com.bydmate.app.R
 import com.bydmate.app.data.local.entity.ActionDef
 import com.bydmate.app.fork.automation.YAMUSIC_CAR_COMMANDS
 import com.bydmate.app.fork.automation.YAMUSIC_CAR_KIND
+import com.bydmate.app.fork.automation.YAMUSIC_CAR_MIN_SEARCH_VERSION
+import com.bydmate.app.fork.automation.YAMUSIC_CAR_PACKAGE
+import com.bydmate.app.fork.automation.ui.MinVersionNote
 import com.bydmate.app.fork.automation.YAMUSIC_CAR_SEARCH
 import com.bydmate.app.fork.voicequery.MAX_QUERY
 import com.bydmate.app.fork.voicequery.ui.LocalRuleHasVoiceQuery
@@ -250,9 +253,7 @@ private fun YamusicCarEditDialog(
                     Text(stringResource(R.string.yamusic_car_field_search_result), fontSize = 14.sp, color = TextSecondary)
                     YamusicCarRadio(draft.result == "play", stringResource(R.string.yamusic_car_result_play)) { draft = draft.copy(result = "play") }
                     YamusicCarRadio(draft.result == "show", stringResource(R.string.yamusic_car_result_show)) { draft = draft.copy(result = "show") }
-                    if (draft.result == "show") {
-                        Text(stringResource(R.string.yamusic_car_result_show_note), fontSize = 12.sp, color = TextMuted)
-                    }
+                    MinVersionNote(stringResource(R.string.yamusic_car_name), YAMUSIC_CAR_PACKAGE, YAMUSIC_CAR_MIN_SEARCH_VERSION)
                 }
                 if (command?.allowsShow != false && !(command?.id == YAMUSIC_CAR_SEARCH && draft.result == "show")) {
                     Spacer(Modifier.height(8.dp))

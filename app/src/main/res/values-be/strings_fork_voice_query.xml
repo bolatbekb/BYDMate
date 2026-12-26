@@ -6,6 +6,9 @@
     <string name="fork_vq_phrase_empty">Не ўказаны пачатак фразы</string>
     <string name="fork_vq_phrase_taken">Гэты пачатак ужо выкарыстоўваецца: %1$s</string>
     <string name="fork_vq_not_alone">«Голас з запытам» працуе толькі адзін — прыбярыце іншыя ўмовы</string>
+    <string name="fork_vq_phrase_repeated">Гэты пачатак фразы ўжо ёсць у гэтым правіле</string>
+    <string name="fork_min_version_need">Патрэбна %1$s %2$s або навейшая</string>
+    <string name="fork_min_version_update">Усталявана %1$s — абнавіце да %2$s</string>
     <string name="fork_vq_youtube_query_empty">Дзеянне #%1$d: не зададзены запыт для YouTube</string>
     <string name="fork_vq_test_example">Праверка: замест голасу падстаўлены прыклад «%1$s»</string>
     <string name="fork_yt_app_title">Праграма для YouTube</string>
@@ -23,7 +26,6 @@
     <string name="yamusic_car_field_search_result">Вынік</string>
     <string name="yamusic_car_result_play">Іграць адразу</string>
     <string name="yamusic_car_result_show">Паказаць спіс</string>
-    <string name="yamusic_car_result_show_note">Патрэбна YamusicCar з пошукам-спісам</string>
     <string name="fork_vq_token_label">🎤 запыт</string>
     <string name="fork_vq_add_token">+ 🎤 запыт</string>
     <string name="fork_vq_phrase_start">Пачатак фразы</string>
