@@ -142,7 +142,6 @@ internal fun ModelSelectionCard(state: SettingsUiState, viewModel: SettingsViewM
             SettingHint(stringResource(R.string.settings_models_hint))
         }
     }
-    YoutubeAppBlock() // fork: voice query — the app for the YouTube commands
 }
 
 @Composable
