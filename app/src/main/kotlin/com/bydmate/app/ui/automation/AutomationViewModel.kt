@@ -792,13 +792,16 @@ class AutomationViewModel @Inject @Suppress("LongParameterList") constructor( //
             val lc = context.appLocalizedContext()
             try {
                 if (e.playSound) OverlayNotificationManager.playNotificationSound(context)
-                val (failed, firstReason) = runTestActions(e.actions, e.requirePark)
+                val example = com.bydmate.app.fork.voicequery.VoiceQueryRouting.exampleFor(e.triggers, e.actions) // fork: voice query
+                val runActions = example?.let { com.bydmate.app.fork.voicequery.VoiceQuery.substitute(e.actions, it) } ?: e.actions // fork: voice query
+                val (failed, firstReason) = runTestActions(runActions, e.requirePark) // fork: voice query — the example in place of the voice
                 val msg = if (failed == 0) {
                     lc.getString(R.string.automation_test_run_done)
                 } else {
                     lc.getString(R.string.automation_test_run_failed, failed, e.actions.size, firstReason)
                 }
-                Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
+                val note = example?.let { com.bydmate.app.fork.voicequery.VoiceQueryRouting.testRunNote(it, lc) + "\n" } ?: "" // fork: voice query
+                Toast.makeText(context, note + msg, Toast.LENGTH_LONG).show() // fork: voice query
             } catch (c: CancellationException) {
                 Toast.makeText(context, lc.getString(R.string.automation_test_run_stopped), Toast.LENGTH_SHORT).show()
                 throw c

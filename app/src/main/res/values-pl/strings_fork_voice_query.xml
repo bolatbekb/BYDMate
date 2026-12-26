@@ -5,6 +5,7 @@
     <string name="fork_vq_phrase">Głosem «%1$s …»</string>
     <string name="fork_vq_phrase_empty">Brak początku frazy</string>
     <string name="fork_vq_phrase_taken">Ten początek jest już używany: %1$s</string>
+    <string name="fork_vq_test_example">Test: zamiast głosu wstawiono przykład „%1$s”</string>
     <string name="fork_yt_app_title">Aplikacja do YouTube</string>
     <string name="fork_yt_app_auto">Auto</string>
     <string name="fork_yt_app_streamtube">StreamTube</string>

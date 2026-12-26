@@ -1195,11 +1195,12 @@ class AutomationEngine @Inject @Suppress("LongParameterList") constructor( // Hi
      * The non-confirm path launches execution in [scope] and returns [VoiceFireResult.Fired]
      * as soon as the actions are handed off, not once they finish running.
      */
-    suspend fun fireVoiceRule(ruleId: Long, data: DiParsData?): VoiceFireResult {
+    suspend fun fireVoiceRule(ruleId: Long, data: DiParsData?, query: String? = null): VoiceFireResult { // fork: voice query — the spoken tail
         val gen = runs.currentGeneration()
         val rule = ruleDao.getById(ruleId) ?: return VoiceFireResult.NotFound
         if (!rule.enabled) return VoiceFireResult.NotFound
         val actions = ActionDef.listFromJson(rule.actions)
+            .let { a -> query?.let { com.bydmate.app.fork.voicequery.VoiceQuery.substitute(a, it) } ?: a } // fork: voice query
         if (actions.isEmpty()) return VoiceFireResult.NotFound
 
         // requirePark: gear 1 = P.

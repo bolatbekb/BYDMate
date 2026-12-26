@@ -760,7 +760,10 @@ class VoiceController @Inject @Suppress("LongParameterList") constructor( // Hil
      *  «открой окно наполовину», «не открывай окно» or «открой окно на палец». */
     private suspend fun resolve(text: String): Resolution {
         automationResolver.match(text)?.let { return Resolution.Auto(it) }
-        return parse(text)
+        val nlu = parse(text) // fork: voice query — «Голос с запросом» takes only what goes to the agent
+        com.bydmate.app.fork.voicequery.VoiceQueryRouting.pick(text, nlu is Resolution.None) { automationResolver.enabledRules() } // fork: voice query
+            ?.let { return Resolution.Query(it) } // fork: voice query
+        return nlu // fork: voice query
     }
 
     private fun parse(text: String): Resolution {
@@ -797,6 +800,7 @@ class VoiceController @Inject @Suppress("LongParameterList") constructor( // Hil
             Resolution.OpenNavigator -> dispatchOpenNavigator(transcript, decodeMs)
             is Resolution.Answer -> answer(res, transcript, decodeMs)
             is Resolution.Auto -> fireAutomation(res.match, transcript, decodeMs)
+            is Resolution.Query -> fireAutomation(VoiceAutomationMatch(res.match.ruleId, res.match.ruleName), transcript, decodeMs, res.match.query) // fork: voice query
             is Resolution.None -> agentFallback(transcript, decodeMs)
         }
     }
@@ -1079,14 +1083,14 @@ class VoiceController @Inject @Suppress("LongParameterList") constructor( // Hil
         announce(res.text, res.text, done = true)
     }
 
-    private suspend fun fireAutomation(match: VoiceAutomationMatch, transcript: String, decodeMs: Long) {
+    private suspend fun fireAutomation(match: VoiceAutomationMatch, transcript: String, decodeMs: Long, query: String? = null) { // fork: voice query
         val lang = agentIdentity().language
         val ruleId = match.ruleId
         fun entry(outcome: VoiceJournalEntry.Outcome, reason: String? = null, refusal: String? = null) =
             VoiceJournalEntry(transcript = transcript, route = VoiceJournalEntry.Route.AUTOMATION,
                 detail = withDecodeMs(transcript, decodeMs), outcome = outcome, reason = reason,
                 command = match.ruleName, refusal = refusal, asrMs = decodeMs)
-        when (val fired = automationEngine.fireVoiceRule(ruleId, gate.vehicleSnapshot())) {
+        when (val fired = automationEngine.fireVoiceRule(ruleId, gate.vehicleSnapshot(), query)) { // fork: voice query
             VoiceFireResult.Fired -> {
                 // Fired means the rule's actions were handed off to the engine's own
                 // scope, not that they already finished (they may still contain a delay);
@@ -1094,14 +1098,14 @@ class VoiceController @Inject @Suppress("LongParameterList") constructor( // Hil
                 earcon.ok(); _state.value = VoiceUiState.Done(transcript)
                 record(entry(VoiceJournalEntry.Outcome.OK),
                     "NLU automation fired: ruleId=$ruleId transcript=\"$transcript\"")
-                announce(VoiceOverlayText.running(lang, transcript), "Выполняю", done = true)
+                if (query != null) quietQuery(query) else announce(VoiceOverlayText.running(lang, transcript), "Выполняю", done = true) // fork: voice query — no speech
                 scope.launch { runCatching { agentOrchestrator.noteAction(transcript) } }
             }
             VoiceFireResult.Confirming -> {
                 earcon.ok(); _state.value = VoiceUiState.Done(transcript)
                 record(entry(VoiceJournalEntry.Outcome.OK),
                     "NLU automation confirming: ruleId=$ruleId transcript=\"$transcript\"")
-                announce(VoiceOverlayText.done(lang, transcript), "Готово", done = true)
+                if (query != null) quietQuery(query) else announce(VoiceOverlayText.done(lang, transcript), "Готово", done = true) // fork: voice query
                 scope.launch { runCatching { agentOrchestrator.noteAction(transcript) } }
             }
             VoiceFireResult.ParkRequired -> {
@@ -1136,6 +1140,15 @@ class VoiceController @Inject @Suppress("LongParameterList") constructor( // Hil
             }
         }
     }
+
+    // fork: voice query — announce() without the voice: «🎤 <query>» in the orb dialog, then the usual clear/close
+    private fun quietQuery(query: String) { // fork: voice query
+        if (stopRequested.get()) return // fork: voice query
+        val overlay = com.bydmate.app.fork.voicequery.VoiceQueryRouting.overlayText(query) // fork: voice query
+        showAnswerHook(overlay) // fork: voice query
+        scheduleClear(overlay, spoken = false) // fork: voice query
+        closeAfterCommand(overlay, spoken = false) // fork: voice query
+    } // fork: voice query
 
     /** LLM-agent fallback for FINAL transcripts no local resolver matched. A disabled or
      *  unconfigured-off agent degrades to the pre-agent NotUnderstood behaviour. The agent's
@@ -1322,6 +1335,7 @@ class VoiceController @Inject @Suppress("LongParameterList") constructor( // Hil
             val label: String get() = "ask:${question.id}"
         }
         data class Auto(val match: VoiceAutomationMatch) : Resolution
+        data class Query(val match: com.bydmate.app.fork.voicequery.VoiceQueryMatch) : Resolution // fork: voice query
         /** Nothing local claimed the phrase: it goes to the agent; [reason] is a VoiceRefusal code. */
         data class None(val reason: String) : Resolution
 
@@ -1330,6 +1344,7 @@ class VoiceController @Inject @Suppress("LongParameterList") constructor( // Hil
             is Cmd -> if (label.startsWith("phrase:")) "phrase" else "nlu"
             is RelTemp, is Vol, Music, is Navigate, OpenNavigator, is Answer -> "nlu"
             is Auto -> "automation"
+            is Query -> "automation" // fork: voice query
             is None -> "agent"
         }
     }

@@ -5,6 +5,7 @@
     <string name="fork_vq_phrase">语音「%1$s …」</string>
     <string name="fork_vq_phrase_empty">未填写短语开头</string>
     <string name="fork_vq_phrase_taken">此开头已被使用：%1$s</string>
+    <string name="fork_vq_test_example">测试：用示例“%1$s”代替语音</string>
     <string name="fork_yt_app_title">YouTube 应用</string>
     <string name="fork_yt_app_auto">自动</string>
     <string name="fork_yt_app_streamtube">StreamTube</string>
