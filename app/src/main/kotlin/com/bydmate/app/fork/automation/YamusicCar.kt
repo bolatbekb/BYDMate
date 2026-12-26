@@ -2,6 +2,8 @@ package com.bydmate.app.fork.automation
 
 import androidx.annotation.StringRes
 import com.bydmate.app.R
+import com.bydmate.app.fork.voicequery.MAX_QUERY
+import com.bydmate.app.fork.voicequery.encodeQuery
 import org.json.JSONObject
 
 // Fork: the automation action «Я.Музыка Car» (kind `yamusic_car`). The commands of the player
@@ -16,6 +18,13 @@ internal const val KEY_ID = "id"
 internal const val KEY_UID = "uid"
 internal const val KEY_KIND = "kind"
 internal const val KEY_SHOW = "show"
+internal const val KEY_TEXT = "text"
+internal const val KEY_TYPE = "type"
+internal const val KEY_RESULT = "result"
+
+internal const val YAMUSIC_CAR_SEARCH = "search"
+internal val YAMUSIC_CAR_SEARCH_TYPES = listOf("track", "album", "artist")
+internal val YAMUSIC_CAR_SEARCH_RESULTS = listOf("play", "show")
 
 /** What the identifier of a command looks like. */
 internal enum class YamusicCarId { NONE, STATION, PLAYLIST }
@@ -56,6 +65,7 @@ internal val YAMUSIC_CAR_COMMANDS: List<YamusicCarCommand> = listOf(
     YamusicCarCommand("repeat_off", R.string.yamusic_car_cmd_repeat_off, "yamusiccar://control/repeat?mode=off"),
     YamusicCarCommand("repeat_all", R.string.yamusic_car_cmd_repeat_all, "yamusiccar://control/repeat?mode=all"),
     YamusicCarCommand("repeat_one", R.string.yamusic_car_cmd_repeat_one, "yamusiccar://control/repeat?mode=one"),
+    YamusicCarCommand(YAMUSIC_CAR_SEARCH, R.string.yamusic_car_cmd_search, "yamusiccar://play/search"),
     YamusicCarCommand("open", R.string.yamusic_car_cmd_open, "yamusiccar://open", allowsShow = false),
 )
 
@@ -87,10 +97,28 @@ private fun idOrNull(kind: YamusicCarId, id: String?): String? = when (kind) {
  */
 internal fun yamusicCarUri(command: String, id: String?, show: Boolean): String? {
     val c = yamusicCarCommand(command) ?: return null
+    if (c.id == YAMUSIC_CAR_SEARCH) return null // needs a text: see yamusicCarSearchUri
     val value = idOrNull(c.idKind, id) ?: return null
     val uri = c.address.replace("{ID}", value)
     if (!show || !c.allowsShow) return uri
     return uri + (if ('?' in uri) "&" else "?") + "ui=show"
+}
+
+/**
+ * The address of the search command, or null for a blank [text]. The text is trimmed, cut to [MAX_QUERY]
+ * and encoded; a [type] outside the list is «track». [result] "show" lists the results instead of playing
+ * and always carries `ui=show`; "play" adds it only when [show] is set.
+ */
+internal fun yamusicCarSearchUri(text: String, type: String, result: String, show: Boolean): String? {
+    val q = text.trim().take(MAX_QUERY).trim()
+    if (q.isEmpty()) return null
+    val t = type.takeIf { it in YAMUSIC_CAR_SEARCH_TYPES } ?: "track"
+    val base = "yamusiccar://play/search?text=${encodeQuery(q)}&type=$t&speak=0"
+    return when {
+        result == "show" -> "$base&mode=show&ui=show"
+        show -> "$base&ui=show"
+        else -> base
+    }
 }
 
 /** The fields of an action as the editor holds them and the payload stores them. */
@@ -100,6 +128,9 @@ internal data class YamusicCarPayload(
     val uid: String = "",
     val kind: String = "",
     val show: Boolean = false,
+    val text: String = "",
+    val type: String = "track",
+    val result: String = "play",
 ) {
     /** Only the fields that apply to [command]; `show` never for the command that opens the player. */
     fun toPayload(): String {
@@ -110,6 +141,7 @@ internal data class YamusicCarPayload(
             YamusicCarId.PLAYLIST -> json.put(KEY_UID, uid.trim()).put(KEY_KIND, kind.trim())
             else -> Unit
         }
+        if (command == YAMUSIC_CAR_SEARCH) json.put(KEY_TEXT, text).put(KEY_TYPE, type).put(KEY_RESULT, result)
         return json.put(KEY_SHOW, show && c?.allowsShow != false).toString()
     }
 
@@ -135,12 +167,16 @@ internal data class YamusicCarPayload(
                 uid = json.optString(KEY_UID),
                 kind = json.optString(KEY_KIND),
                 show = json.optBoolean(KEY_SHOW, false),
+                text = json.optString(KEY_TEXT),
+                type = json.optString(KEY_TYPE).ifEmpty { "track" },
+                result = json.optString(KEY_RESULT).ifEmpty { "play" },
             )
         }
     }
 }
 
-internal fun YamusicCarPayload.uri(): String? = yamusicCarUri(command, idValue(), show)
+internal fun YamusicCarPayload.uri(): String? =
+    if (command == YAMUSIC_CAR_SEARCH) yamusicCarSearchUri(text, type, result, show) else yamusicCarUri(command, idValue(), show)
 
 /** The address of a saved action payload; null when the payload does not describe a valid command. */
 internal fun yamusicCarUriFromPayload(payload: String?): String? = YamusicCarPayload.fromPayload(payload)?.uri()

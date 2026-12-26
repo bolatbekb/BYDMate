@@ -11,4 +11,14 @@
     <string name="fork_yt_app_youtube">YouTube</string>
     <string name="fork_yt_app_desc">Аўта: StreamTube, калі ён усталяваны, інакш YouTube. Для «уключы на ютубе…» і «знайдзі на ютубе…».</string>
     <string name="fork_yt_app_missing">StreamTube не ўсталяваны.</string>
+    <string name="yamusic_car_cmd_search">Пошук</string>
+    <string name="yamusic_car_field_query">Запыт</string>
+    <string name="yamusic_car_field_search_type">Што шукаем</string>
+    <string name="yamusic_car_type_track">Трэк</string>
+    <string name="yamusic_car_type_album">Альбом</string>
+    <string name="yamusic_car_type_artist">Выканаўца</string>
+    <string name="yamusic_car_field_search_result">Вынік</string>
+    <string name="yamusic_car_result_play">Іграць адразу</string>
+    <string name="yamusic_car_result_show">Паказаць спіс</string>
+    <string name="yamusic_car_result_show_note">Патрэбна YamusicCar з пошукам-спісам</string>
 </resources>

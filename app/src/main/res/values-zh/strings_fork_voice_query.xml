@@ -11,4 +11,14 @@
     <string name="fork_yt_app_youtube">YouTube</string>
     <string name="fork_yt_app_desc">自动：已安装 StreamTube 则用它，否则用 YouTube。用于“在 YouTube 上播放…”和“在 YouTube 上搜索…”。</string>
     <string name="fork_yt_app_missing">未安装 StreamTube。</string>
+    <string name="yamusic_car_cmd_search">搜索</string>
+    <string name="yamusic_car_field_query">搜索词</string>
+    <string name="yamusic_car_field_search_type">搜索内容</string>
+    <string name="yamusic_car_type_track">曲目</string>
+    <string name="yamusic_car_type_album">专辑</string>
+    <string name="yamusic_car_type_artist">艺人</string>
+    <string name="yamusic_car_field_search_result">结果</string>
+    <string name="yamusic_car_result_play">立即播放</string>
+    <string name="yamusic_car_result_show">显示列表</string>
+    <string name="yamusic_car_result_show_note">需要支持结果列表的 YamusicCar</string>
 </resources>

@@ -11,4 +11,14 @@
     <string name="fork_yt_app_youtube">YouTube</string>
     <string name="fork_yt_app_desc">Auto: StreamTube if installed, otherwise YouTube. Used by “play on YouTube…” and “search YouTube…”.</string>
     <string name="fork_yt_app_missing">StreamTube is not installed.</string>
+    <string name="yamusic_car_cmd_search">Search</string>
+    <string name="yamusic_car_field_query">Query</string>
+    <string name="yamusic_car_field_search_type">What to search</string>
+    <string name="yamusic_car_type_track">Track</string>
+    <string name="yamusic_car_type_album">Album</string>
+    <string name="yamusic_car_type_artist">Artist</string>
+    <string name="yamusic_car_field_search_result">Result</string>
+    <string name="yamusic_car_result_play">Play at once</string>
+    <string name="yamusic_car_result_show">Show the list</string>
+    <string name="yamusic_car_result_show_note">Needs YamusicCar with the results list</string>
 </resources>

@@ -44,9 +44,10 @@ class YamusicCarTest {
     @Test fun `every command in the list is built`() {
         YAMUSIC_CAR_COMMANDS.forEach { c ->
             val id = when (c.id) { "wave_playlist" -> "1_2"; else -> if (c.idKind == YamusicCarId.NONE) null else "abc" }
-            assertNotNull(c.id, yamusicCarUri(c.id, id, false))
+            val uri = if (c.id == "search") YamusicCarPayload(command = "search", text = "x").uri() else yamusicCarUri(c.id, id, false)
+            assertNotNull(c.id, uri)
         }
-        assertEquals(22, YAMUSIC_CAR_COMMANDS.size)
+        assertEquals(23, YAMUSIC_CAR_COMMANDS.size)
     }
 
     @Test fun `show appends ui=show with the right separator and never to open`() {
@@ -140,5 +141,41 @@ class YamusicCarTest {
     @Test fun `picking another command still clears the ids`() {
         val p = YamusicCarPayload(command = "wave_artist", id = "abc_1")
         assertEquals("", p.withCommand("wave_track").id)
+    }
+
+    private val BLOOD = "%D0%93%D1%80%D1%83%D0%BF%D0%BF%D0%B0%20%D0%BA%D1%80%D0%BE%D0%B2%D0%B8"
+
+    @Test fun `search address play, show flag, list mode`() {
+        assertEquals("yamusiccar://play/search?text=$BLOOD&type=track&speak=0",
+            yamusicCarSearchUri("Группа крови", "track", "play", false))
+        assertEquals("yamusiccar://play/search?text=$BLOOD&type=track&speak=0&ui=show",
+            yamusicCarSearchUri("Группа крови", "track", "play", true))
+        listOf(false, true).forEach {
+            assertEquals("yamusiccar://play/search?text=$BLOOD&type=album&speak=0&mode=show&ui=show",
+                yamusicCarSearchUri("Группа крови", "album", "show", it))
+        }
+    }
+
+    @Test fun `search bad type becomes track, empty text is null, long text cut to 200`() {
+        assertEquals("yamusiccar://play/search?text=a&type=track&speak=0", yamusicCarSearchUri(" a ", "bogus", "play", false))
+        assertNull(yamusicCarSearchUri("   ", "track", "play", false))
+        val uri = yamusicCarSearchUri("a".repeat(250), "artist", "play", false)!!
+        assertEquals("a".repeat(200), uri.substringAfter("text=").substringBefore("&"))
+        assertNull(yamusicCarUri("search", null, false))
+    }
+
+    @Test fun `search payload round trip and old payload unchanged`() {
+        val p = YamusicCarPayload(command = "search", text = "кино", type = "artist", result = "show", show = true)
+        assertEquals(p, YamusicCarPayload.fromPayload(p.toPayload()))
+        assertEquals("yamusiccar://play/search?text=%D0%BA%D0%B8%D0%BD%D0%BE&type=artist&speak=0&mode=show&ui=show", p.uri())
+        assertEquals(setOf("command", "show"), JSONObject(YamusicCarPayload().toPayload()).keys().asSequence().toSet())
+        assertEquals(YamusicCarPayload(), YamusicCarPayload.fromPayload("""{"command":"wave"}"""))
+    }
+
+    @Test fun `switching command clears search fields`() {
+        val p = YamusicCarPayload(command = "search", text = "x", type = "album", result = "show")
+        val w = p.withCommand("wave")
+        assertEquals("", w.text); assertEquals("track", w.type); assertEquals("play", w.result)
+        assertEquals(p, p.withCommand("search"))
     }
 }
