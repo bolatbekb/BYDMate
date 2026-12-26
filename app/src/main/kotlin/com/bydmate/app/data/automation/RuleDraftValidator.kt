@@ -34,6 +34,7 @@ sealed class ActionValidationError {
     /** A pause that is empty, not a number, negative or above [ActionDispatcher.MAX_DELAY_MS]. */
     data class DelayInvalid(val index: Int) : ActionValidationError()
     data class YamusicCarInvalid(val index: Int) : ActionValidationError() // fork: yamusic_car — bad command or ID
+    data class YoutubeQueryEmpty(val index: Int) : ActionValidationError() // fork: voice query
     /** A wait whose condition is not complete, or whose time is out of range. */
     data class WaitConditionInvalid(val index: Int) : ActionValidationError()
 }
@@ -62,6 +63,7 @@ sealed class TriggerValidationError {
     object PowerOffWithEvent : TriggerValidationError()
     object VoiceQueryPhraseEmpty : TriggerValidationError() // fork: voice query
     data class VoiceQueryPhraseTaken(val rule: String) : TriggerValidationError() // fork: voice query
+    object VoiceQueryNotAlone : TriggerValidationError() // fork: voice query
     object VoicePhraseEmpty : TriggerValidationError()
     /** The phrase already triggers the automation [rule]. */
     data class VoicePhraseTaken(val rule: String) : TriggerValidationError()
@@ -132,6 +134,7 @@ object RuleDraftValidator {
                         return ActionValidationError.UrlNoScheme(n)
                     }
                 }
+                "youtube" -> if (payloadJson(a.payload).optString("query").isBlank()) return ActionValidationError.YoutubeQueryEmpty(n) // fork: voice query
                 "yamusic_car" -> if (com.bydmate.app.fork.automation.yamusicCarUriFromPayload(a.payload) == null) return ActionValidationError.YamusicCarInvalid(n) // fork: yamusic_car
                 "yandex_music" -> {
                     val mode = payloadJson(a.payload).optString("mode")

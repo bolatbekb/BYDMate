@@ -1,6 +1,8 @@
 package com.bydmate.app.fork.voicequery
 
+import com.bydmate.app.data.automation.ActionValidationError
 import com.bydmate.app.data.automation.RuleShare
+import com.bydmate.app.data.automation.RuleShareUrl
 import com.bydmate.app.data.automation.RuleDraftValidator
 import com.bydmate.app.data.automation.RuleParseResult
 import com.bydmate.app.data.automation.SharedRule
@@ -8,6 +10,7 @@ import com.bydmate.app.data.automation.TriggerValidationError
 import com.bydmate.app.data.local.entity.ActionDef
 import com.bydmate.app.data.local.entity.RuleEntity
 import com.bydmate.app.data.local.entity.TriggerDef
+import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -77,5 +80,40 @@ class VoiceQueryValidationTest {
         assertEquals(VOICE_QUERY_KIND, back.kind)
         assertEquals("найди", back.value)
         assertEquals("Группа крови", back.example)
+        val action = parsed.rule.actions.single()
+        assertEquals("https://example.com/?q={query}", JSONObject(action.payload!!).getString("url"))
+        assertEquals("https://example.com/?q={query}", action.displayName)
     }
+
+    @Test fun `export keeps the query token in a path and drops credentials around it`() {
+        val url = VoiceQueryShare.stripUrl("https://example.com/s/{query}?token=abc&q={query}", RuleShareUrl::strip)
+        assertEquals("https://example.com/s/{query}?q={query}", url.url)
+        assertTrue(url.paramsStripped)
+    }
+
+    @Test fun `a url without the token is stripped as before`() {
+        assertEquals(RuleShareUrl.strip("https://a.b/?key=1&x=2"), VoiceQueryShare.stripUrl("https://a.b/?key=1&x=2", RuleShareUrl::strip))
+    }
+
+    @Test fun `voice query with any other trigger is refused`() {
+        assertEquals(
+            TriggerValidationError.VoiceQueryNotAlone,
+            VoiceQueryValidation.check(listOf(t(VOICE_QUERY_KIND, "найди"), t("voice", "найди")), emptyList(), 0),
+        )
+        assertEquals(
+            TriggerValidationError.VoiceQueryNotAlone,
+            VoiceQueryValidation.check(listOf(t(VOICE_QUERY_KIND, "найди"), t("", "1")), emptyList(), 0),
+        )
+        assertNull(VoiceQueryValidation.check(listOf(t("voice", "найди"), t("", "1")), emptyList(), 0))
+    }
+
+    @Test fun `a youtube action with an empty query blocks save`() {
+        val empty = ActionDef("", "YouTube", "youtube", """{"query":"  ","mode":"play"}""")
+        assertEquals(ActionValidationError.YoutubeQueryEmpty(2), RuleDraftValidator.validateActions(listOf(delayOk, empty)))
+        assertEquals(ActionValidationError.YoutubeQueryEmpty(1), RuleDraftValidator.validateActions(listOf(ActionDef("", "", "youtube", null))))
+        val ok = ActionDef("", "YouTube", "youtube", """{"query":"{query}","mode":"play"}""")
+        assertNull(RuleDraftValidator.validateActions(listOf(ok)))
+    }
+
+    private val delayOk = ActionDef("", "", "delay", "1000")
 }

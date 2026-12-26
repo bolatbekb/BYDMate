@@ -5,6 +5,8 @@
     <string name="fork_vq_phrase">Por voz «%1$s …»</string>
     <string name="fork_vq_phrase_empty">Falta el inicio de la frase</string>
     <string name="fork_vq_phrase_taken">Este inicio ya se usa: %1$s</string>
+    <string name="fork_vq_not_alone">«Voz con consulta» funciona solo — quite las demás condiciones</string>
+    <string name="fork_vq_youtube_query_empty">Acción #%1$d: consulta de YouTube vacía</string>
     <string name="fork_vq_test_example">Prueba: en lugar de la voz se usa el ejemplo «%1$s»</string>
     <string name="fork_yt_app_title">Aplicación para YouTube</string>
     <string name="fork_yt_app_auto">Auto</string>

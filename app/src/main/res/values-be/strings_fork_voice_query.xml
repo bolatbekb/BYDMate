@@ -5,6 +5,8 @@
     <string name="fork_vq_phrase">Голасам «%1$s …»</string>
     <string name="fork_vq_phrase_empty">Не ўказаны пачатак фразы</string>
     <string name="fork_vq_phrase_taken">Гэты пачатак ужо выкарыстоўваецца: %1$s</string>
+    <string name="fork_vq_not_alone">«Голас з запытам» працуе толькі адзін — прыбярыце іншыя ўмовы</string>
+    <string name="fork_vq_youtube_query_empty">Дзеянне #%1$d: не зададзены запыт для YouTube</string>
     <string name="fork_vq_test_example">Праверка: замест голасу падстаўлены прыклад «%1$s»</string>
     <string name="fork_yt_app_title">Праграма для YouTube</string>
     <string name="fork_yt_app_auto">Аўта</string>

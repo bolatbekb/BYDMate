@@ -1849,7 +1849,7 @@ class ActionDispatcher @Inject @Suppress("LongParameterList") constructor( // Hi
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             else -> return DispatchResult(false, appStrings.get(R.string.dispatch_youtube_mode_unknown, mode))
         }
-        val result = tryStartActivity(intent, "youtube_$mode:$query")
+        val result = tryStartActivity(intent, "youtube_$mode:${query.length}") // fork: voice query — no query text in the label
         if (result.success) maybeMinimize(payload)
         return result
     }

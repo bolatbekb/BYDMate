@@ -66,9 +66,16 @@ class AutomationEngineVoiceQueryTest {
         coVerify(timeout = 2000) { dispatcher.dispatch(match { it.payload!!.contains("\"text\":\"кино\"") }, any()) }
     }
 
-    @Test fun `without a query the action stays as stored`() = runBlocking {
+    @Test fun `without a query the example stands in for the voice`() = runBlocking {
         val dispatcher = mockk<ActionDispatcher> { coEvery { dispatch(any(), any()) } returns DispatchResult(true, null) }
         engine(dao(rule()), dispatcher).fireVoiceRule(7, diParsData())
+        coVerify(timeout = 2000) { dispatcher.dispatch(match { it.payload!!.contains("\"text\":\"Группа крови\"") }, any()) }
+    }
+
+    @Test fun `without a query a rule with no voice-query trigger keeps the action as stored`() = runBlocking {
+        val dispatcher = mockk<ActionDispatcher> { coEvery { dispatch(any(), any()) } returns DispatchResult(true, null) }
+        val plain = rule().copy(triggers = """[{"param":"","chineseName":"","operator":"==","value":"песня","displayName":"песня","kind":"voice"}]""")
+        engine(dao(plain), dispatcher).fireVoiceRule(7, diParsData())
         coVerify(timeout = 2000) { dispatcher.dispatch(match { it.payload!!.contains("{query}") }, any()) }
     }
 

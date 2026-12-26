@@ -23,6 +23,12 @@ class VoiceQueryTest {
         assertEquals("ёжик", VoiceQuery.tail("найди песню ёжик", "найди песню"))
     }
 
+    @Test fun hyphenatedWordMatchesTwoPhraseWords() {
+        assertEquals("весёлое", VoiceQuery.tail("найди что-нибудь весёлое", "найди что нибудь"))
+        assertEquals("весёлое", VoiceQuery.tail("найди что нибудь весёлое", "найди что-нибудь"))
+        assertNull(VoiceQuery.tail("найди что-нибудь", "найди что"))
+    }
+
     @Test fun tailCapped() =
         assertEquals(200, VoiceQuery.tail("найди песню " + "а".repeat(300), "найди песню")!!.length)
 

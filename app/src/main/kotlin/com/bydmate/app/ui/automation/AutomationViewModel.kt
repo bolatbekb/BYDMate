@@ -592,6 +592,7 @@ class AutomationViewModel @Inject @Suppress("LongParameterList") constructor( //
         TriggerValidationError.PowerOffWithEvent -> ctx.getString(R.string.auto_ui_err_power_off_event)
         TriggerValidationError.VoiceQueryPhraseEmpty -> ctx.getString(R.string.fork_vq_phrase_empty) // fork: voice query
         is TriggerValidationError.VoiceQueryPhraseTaken -> ctx.getString(R.string.fork_vq_phrase_taken, err.rule) // fork: voice query
+        TriggerValidationError.VoiceQueryNotAlone -> ctx.getString(R.string.fork_vq_not_alone) // fork: voice query
         TriggerValidationError.VoicePhraseEmpty -> ctx.getString(R.string.automation_voice_phrase_empty)
         is TriggerValidationError.VoicePhraseTaken -> ctx.getString(R.string.automation_voice_phrase_taken, err.rule)
     }

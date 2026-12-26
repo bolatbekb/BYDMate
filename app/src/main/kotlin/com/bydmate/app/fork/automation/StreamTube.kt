@@ -62,7 +62,9 @@ internal suspend fun dispatchStreamTube(
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     // The label never carries the query text: only the mode and the length.
     val result = start(intent, "streamtube_$mode:${query.trim().take(MAX_QUERY).length}")
-    if (result.success) minimize(payload)
+    // StreamTube refused the address: stock YouTube, when there is one, gets the command instead.
+    if (!result.success) return if (YOUTUBE_PACKAGES.any(installed)) null else result
+    minimize(payload)
     return result
 }
 

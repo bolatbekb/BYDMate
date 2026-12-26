@@ -25,6 +25,8 @@ internal fun encodeQuery(s: String): String =
         .replace("%7E", "~")
 
 object VoiceQuery {
+    private val WHITESPACE = Regex("\\s+")
+
     /** The rule with the longest matching phrase (first one on ties) and its spoken tail. */
     fun match(heard: String, rules: List<VoiceQueryRule>): VoiceQueryMatch? =
         rules.mapNotNull { r ->
@@ -36,15 +38,17 @@ object VoiceQuery {
     fun tail(heard: String, phrase: String): String? {
         val need = VoicePhrase.words(phrase)
         if (need.isEmpty()) return null
-        val tokens = heard.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
+        val tokens = heard.trim().split(WHITESPACE).filter { it.isNotEmpty() }
         var matched = 0
         var idx = 0
         while (idx < tokens.size && matched < need.size) {
-            val f = VoiceText.fold(tokens[idx])
-            when {
-                f == need[matched] -> matched++
-                f.isEmpty() || f in VoicePhrase.FILLERS -> Unit
-                else -> return null
+            // «что-нибудь» folds to two words: each must match (or be a filler), the whole token is used.
+            for (f in VoiceText.fold(tokens[idx]).split(' ')) {
+                when {
+                    f.isEmpty() || f in VoicePhrase.FILLERS -> Unit
+                    matched < need.size && f == need[matched] -> matched++
+                    else -> return null
+                }
             }
             idx++
         }

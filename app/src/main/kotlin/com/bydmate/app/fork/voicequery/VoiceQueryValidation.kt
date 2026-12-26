@@ -7,11 +7,15 @@ import com.bydmate.app.data.local.entity.RuleEntity
 import com.bydmate.app.data.local.entity.TriggerDef
 import com.bydmate.app.voice.VoicePhrase
 
-/** Checks of the «Голос с запросом» trigger: a phrase start must be filled and unique among such rules. */
+/**
+ * Checks of the «Голос с запросом» trigger: no other trigger beside it, and a phrase start must be
+ * filled and unique among such rules.
+ */
 object VoiceQueryValidation {
     fun check(triggers: List<TriggerDef>, otherRules: List<RuleEntity>, editingId: Long): TriggerValidationError? {
         val mine = triggers.filter { it.kind == VOICE_QUERY_KIND }
         if (mine.isEmpty()) return null
+        if (mine.size < triggers.size) return TriggerValidationError.VoiceQueryNotAlone
         val taken = buildMap {
             for (rule in otherRules) {
                 if (rule.id == editingId) continue

@@ -699,5 +699,6 @@ internal fun ActionValidationError.toMissing(lc: Context): Missing.Action = when
     is ActionValidationError.TelegramReportEmpty -> Missing.Action(index, lc.getString(R.string.auto_msg_tg_report_empty, index))
     is ActionValidationError.DelayInvalid -> Missing.Action(index, lc.getString(R.string.auto_msg_delay_invalid, index))
     is ActionValidationError.YamusicCarInvalid -> Missing.Action(index, lc.getString(R.string.auto_msg_yamusic_car_invalid, index)) // fork: yamusic_car
+    is ActionValidationError.YoutubeQueryEmpty -> Missing.Action(index, lc.getString(R.string.fork_vq_youtube_query_empty, index)) // fork: voice query
     is ActionValidationError.WaitConditionInvalid -> Missing.Action(index, lc.getString(R.string.auto_msg_wait_invalid, index))
 }

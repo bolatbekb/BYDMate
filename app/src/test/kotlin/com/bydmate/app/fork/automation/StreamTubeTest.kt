@@ -80,4 +80,23 @@ class StreamTubeDispatchTest {
         assertNull(run("""{"query":"x"}""", YoutubeApp.AUTO, false, false))
         assertTrue(sent.isEmpty())
     }
+
+    private fun runFailing(yt: Boolean): DispatchResult? = runBlocking {
+        dispatchStreamTube(
+            JSONObject("""{"query":"обзор"}"""), YoutubeApp.AUTO, { it == STREAMTUBE_PACKAGE || yt },
+            { i, l -> sent += i to l; DispatchResult(false, "boom") }, { minimized++ },
+        )
+    }
+
+    @Test fun `a failed StreamTube start falls back to stock YouTube when it is installed`() {
+        assertNull(runFailing(yt = true))
+        assertEquals(1, sent.size)
+        assertEquals(0, minimized)
+    }
+
+    @Test fun `a failed StreamTube start without stock YouTube reports the failure`() {
+        val r = runFailing(yt = false)
+        assertTrue(r != null && !r.success)
+        assertEquals(0, minimized)
+    }
 }
