@@ -46,36 +46,47 @@ data class CardBox(val x: Int, val y: Int, val w: Int, val h: Int)
  * Pure, so the choice is unit-tested. All values are screen pixels.
  */
 object MusicPanelPlacement {
+    /** Where the panel fits around the card: each side on its own. */
+    private data class Room(val right: Boolean, val left: Boolean, val below: Boolean, val above: Boolean, val leftHalf: Boolean)
+
     @Suppress("LongParameterList") // the card's box, the panel's size, the gap, the pocket and the screen: one decision
     fun place(
         card: CardBox, panelW: Int, panelH: Int, screenW: Int, screenH: Int,
         side: MusicPanelSidePref, gap: Int = 0, pocket: Int = 0,
     ): MusicPanelSpot {
-        val right = card.x + card.w + gap + panelW <= screenW
-        val left = card.x - gap - panelW >= 0
         val belowY = card.y + card.h + pocket + gap
-        val below = belowY + panelH <= screenH
-        val above = card.y - gap - panelH >= 0
-        val leftHalf = card.x + card.w / 2 < screenW / 2
-        val vertical = if (below || !above) MusicPanelSide.BELOW else MusicPanelSide.ABOVE
-        val chosen = when (side) {
-            MusicPanelSidePref.AUTO -> when {
-                leftHalf && right -> MusicPanelSide.RIGHT
-                !leftHalf && left -> MusicPanelSide.LEFT
-                right -> MusicPanelSide.RIGHT
-                left -> MusicPanelSide.LEFT
-                else -> vertical
-            }
-            MusicPanelSidePref.RIGHT -> if (right) MusicPanelSide.RIGHT else if (left) MusicPanelSide.LEFT else vertical
-            MusicPanelSidePref.LEFT -> if (left) MusicPanelSide.LEFT else if (right) MusicPanelSide.RIGHT else vertical
-            MusicPanelSidePref.BELOW -> if (below || !above) MusicPanelSide.BELOW else MusicPanelSide.ABOVE
-            MusicPanelSidePref.ABOVE -> if (above || !below) MusicPanelSide.ABOVE else MusicPanelSide.BELOW
-        }
-        return when (chosen) {
+        val room = Room(
+            right = card.x + card.w + gap + panelW <= screenW,
+            left = card.x - gap - panelW >= 0,
+            below = belowY + panelH <= screenH,
+            above = card.y - gap - panelH >= 0,
+            leftHalf = card.x + card.w / 2 < screenW / 2,
+        )
+        return when (val chosen = choose(side, room)) {
             MusicPanelSide.RIGHT -> MusicPanelSpot(card.x + card.w + gap, card.y, chosen)
             MusicPanelSide.LEFT -> MusicPanelSpot(card.x - gap - panelW, card.y, chosen)
             MusicPanelSide.BELOW -> MusicPanelSpot(card.x, belowY.coerceAtMost((screenH - panelH).coerceAtLeast(0)), chosen)
             MusicPanelSide.ABOVE -> MusicPanelSpot(card.x, (card.y - gap - panelH).coerceAtLeast(0), chosen)
+        }
+    }
+
+    private fun choose(side: MusicPanelSidePref, room: Room): MusicPanelSide = when (side) {
+        MusicPanelSidePref.AUTO -> beside(if (room.leftHalf) MusicPanelSide.RIGHT else MusicPanelSide.LEFT, room)
+        MusicPanelSidePref.RIGHT -> beside(MusicPanelSide.RIGHT, room)
+        MusicPanelSidePref.LEFT -> beside(MusicPanelSide.LEFT, room)
+        MusicPanelSidePref.BELOW -> if (room.below || !room.above) MusicPanelSide.BELOW else MusicPanelSide.ABOVE
+        MusicPanelSidePref.ABOVE -> if (room.above || !room.below) MusicPanelSide.ABOVE else MusicPanelSide.BELOW
+    }
+
+    /** [first] beside the card if it fits, else the other side, else below (above when only that fits). */
+    private fun beside(first: MusicPanelSide, room: Room): MusicPanelSide {
+        fun fits(s: MusicPanelSide) = if (s == MusicPanelSide.RIGHT) room.right else room.left
+        val other = if (first == MusicPanelSide.RIGHT) MusicPanelSide.LEFT else MusicPanelSide.RIGHT
+        return when {
+            fits(first) -> first
+            fits(other) -> other
+            room.below || !room.above -> MusicPanelSide.BELOW
+            else -> MusicPanelSide.ABOVE
         }
     }
 
