@@ -24,3 +24,33 @@ class MusicPanelPlacementTest {
     @Test fun aLeftCardAtTheEdgeOfRoomStillOpensRight() =
         assertEquals(MusicPanelSide.RIGHT, MusicPanelPlacement.spot(sw / 2 - w, 0, w, h, sw, sh).side)
 }
+
+class MusicPanelGapTest {
+    @Test fun theGapSeparatesThePanelOnEverySide() {
+        assertEquals(MusicPanelSpot(40 + 520 + 24, 100, MusicPanelSide.RIGHT), MusicPanelPlacement.spot(40, 100, 520, 216, 2560, 1440, 24))
+        assertEquals(MusicPanelSpot(2000 - 24 - 520, 900, MusicPanelSide.LEFT), MusicPanelPlacement.spot(2000, 900, 520, 216, 2560, 1440, 24))
+        assertEquals(MusicPanelSpot(0, 100 + 216 + 24, MusicPanelSide.BELOW), MusicPanelPlacement.spot(0, 100, 900, 216, 1000, 1440, 24))
+        assertEquals(MusicPanelSpot(0, 1200 - 24 - 216, MusicPanelSide.ABOVE), MusicPanelPlacement.spot(0, 1200, 900, 216, 1000, 1440, 24))
+    }
+
+    @Test fun theGapCountsInTheRoom() {
+        // 437 + 520 + 520 = 1477 fits a 1500 screen, with the gap of 24 it does not: no room beside, it opens below
+        assertEquals(MusicPanelSide.RIGHT, MusicPanelPlacement.spot(437, 0, 520, 216, 1500, 1440).side)
+        assertEquals(MusicPanelSide.BELOW, MusicPanelPlacement.spot(437, 0, 520, 216, 1500, 1440, 24).side)
+    }
+}
+
+class MusicPanelVisibilityTest {
+    private val grace = MusicPanelVisibility.PAUSE_GRACE_MS
+
+    @Test fun playingShows() = assertEquals(true, MusicPanelVisibility.shows(true, true, 10_000, 0))
+
+    @Test fun noTrackHides() = assertEquals(false, MusicPanelVisibility.shows(false, true, 10_000, 10_000))
+
+    @Test fun pausedSinceTheStartHides() = assertEquals(false, MusicPanelVisibility.shows(true, false, 10_000, 0))
+
+    @Test fun aFreshPauseStaysForTheGrace() =
+        assertEquals(true, MusicPanelVisibility.shows(true, false, 10_000 + grace - 1, 10_000))
+
+    @Test fun aLongPauseHides() = assertEquals(false, MusicPanelVisibility.shows(true, false, 10_000 + grace, 10_000))
+}
