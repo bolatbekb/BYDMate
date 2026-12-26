@@ -22,4 +22,14 @@
     <string name="yamusic_car_result_play">Играть сразу</string>
     <string name="yamusic_car_result_show">Показать список</string>
     <string name="yamusic_car_result_show_note">Нужна YamusicCar с поиском-списком</string>
+    <string name="fork_vq_token_label">🎤 запрос</string>
+    <string name="fork_vq_add_token">+ 🎤 запрос</string>
+    <string name="fork_vq_phrase_start">Начало фразы</string>
+    <string name="fork_vq_example_label">Пример запроса</string>
+    <string name="fork_vq_say_hint">Скажите: «%1$s %2$s»</string>
+    <string name="fork_yt_mode_play">Включить</string>
+    <string name="fork_yt_mode_search">Найти</string>
+    <string name="fork_yt_query_hint">Что найти на YouTube</string>
+    <string name="fork_yt_opens_streamtube">Откроется в StreamTube</string>
+    <string name="fork_yt_opens_youtube">Откроется в YouTube</string>
 </resources>

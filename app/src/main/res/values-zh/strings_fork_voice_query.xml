@@ -22,4 +22,14 @@
     <string name="yamusic_car_result_play">立即播放</string>
     <string name="yamusic_car_result_show">显示列表</string>
     <string name="yamusic_car_result_show_note">需要支持结果列表的 YamusicCar</string>
+    <string name="fork_vq_token_label">🎤 查询</string>
+    <string name="fork_vq_add_token">+ 🎤 查询</string>
+    <string name="fork_vq_phrase_start">短语开头</string>
+    <string name="fork_vq_example_label">查询示例</string>
+    <string name="fork_vq_say_hint">请说：“%1$s %2$s”</string>
+    <string name="fork_yt_mode_play">播放</string>
+    <string name="fork_yt_mode_search">搜索</string>
+    <string name="fork_yt_query_hint">在 YouTube 上找什么</string>
+    <string name="fork_yt_opens_streamtube">将在 StreamTube 中打开</string>
+    <string name="fork_yt_opens_youtube">将在 YouTube 中打开</string>
 </resources>

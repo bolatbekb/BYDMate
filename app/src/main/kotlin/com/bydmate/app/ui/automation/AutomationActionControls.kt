@@ -682,17 +682,7 @@ private fun UrlEditDialog(
     val urlValid = trimmed.matches(Regex("^[a-zA-Z][a-zA-Z0-9+.\\-]*:.+"))
     val canSave = trimmed.isNotBlank() && urlValid
 
-    val fieldColors = OutlinedTextFieldDefaults.colors(
-        focusedTextColor = colors.textPrimary,
-        unfocusedTextColor = colors.textPrimary,
-        focusedBorderColor = colors.accentGreen,
-        unfocusedBorderColor = colors.cardBorder,
-        focusedLabelColor = colors.accentGreen,
-        unfocusedLabelColor = colors.textSecondary,
-        cursorColor = colors.accentGreen,
-        errorBorderColor = colors.socRed,
-        errorLabelColor = colors.socRed
-    )
+    // fork: voice query — removed fieldColors, the URL field is QueryTokenField now
 
     AppAlertDialog(
         onDismissRequest = onDismiss,
@@ -700,17 +690,7 @@ private fun UrlEditDialog(
         title = { Text(stringResource(R.string.automation_url_dialog_title), color = colors.textPrimary, fontSize = 16.sp) },
         text = {
             Column {
-                OutlinedTextField(
-                    value = urlText,
-                    onValueChange = { urlText = it },
-                    label = { Text(stringResource(R.string.automation_url_field_label)) },
-                    singleLine = true,
-                    isError = urlText.isNotBlank() && !urlValid,
-                    shape = RoundedCornerShape(8.dp),
-                    colors = fieldColors,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
-                    modifier = Modifier.fillMaxWidth()
-                )
+                com.bydmate.app.fork.voicequery.ui.QueryTokenField(urlText, { urlText = it }, com.bydmate.app.fork.voicequery.ui.LocalRuleHasVoiceQuery.current, stringResource(R.string.automation_url_field_label), Modifier.fillMaxWidth(), KeyboardType.Uri, urlText.isNotBlank() && !urlValid) // fork: voice query
                 Spacer(Modifier.height(8.dp))
                 Row(
                     modifier = Modifier

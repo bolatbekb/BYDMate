@@ -22,4 +22,14 @@
     <string name="yamusic_car_result_play">Tocar já</string>
     <string name="yamusic_car_result_show">Mostrar a lista</string>
     <string name="yamusic_car_result_show_note">Requer o YamusicCar com lista de resultados</string>
+    <string name="fork_vq_token_label">🎤 consulta</string>
+    <string name="fork_vq_add_token">+ 🎤 consulta</string>
+    <string name="fork_vq_phrase_start">Início da frase</string>
+    <string name="fork_vq_example_label">Exemplo de consulta</string>
+    <string name="fork_vq_say_hint">Diga: “%1$s %2$s”</string>
+    <string name="fork_yt_mode_play">Reproduzir</string>
+    <string name="fork_yt_mode_search">Pesquisar</string>
+    <string name="fork_yt_query_hint">O que procurar no YouTube</string>
+    <string name="fork_yt_opens_streamtube">Abre no StreamTube</string>
+    <string name="fork_yt_opens_youtube">Abre no YouTube</string>
 </resources>

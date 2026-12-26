@@ -45,6 +45,8 @@ import com.bydmate.app.fork.automation.YAMUSIC_CAR_COMMANDS
 import com.bydmate.app.fork.automation.YAMUSIC_CAR_KIND
 import com.bydmate.app.fork.automation.YAMUSIC_CAR_SEARCH
 import com.bydmate.app.fork.voicequery.MAX_QUERY
+import com.bydmate.app.fork.voicequery.ui.LocalRuleHasVoiceQuery
+import com.bydmate.app.fork.voicequery.ui.QueryTokenField
 import com.bydmate.app.fork.automation.YamusicCarId
 import com.bydmate.app.fork.automation.yamusicCarCommand
 import com.bydmate.app.fork.automation.YamusicCarPayload
@@ -229,15 +231,13 @@ private fun YamusicCarEditDialog(
                 }
                 if (command?.id == YAMUSIC_CAR_SEARCH) {
                     Spacer(Modifier.height(8.dp))
-                    OutlinedTextField(
+                    QueryTokenField(
                         value = draft.text,
                         onValueChange = { draft = draft.copy(text = it.take(MAX_QUERY)) },
-                        label = { Text(stringResource(R.string.yamusic_car_field_query)) },
-                        isError = draft.text.isNotEmpty() && draft.text.isBlank(),
-                        singleLine = true,
-                        shape = RoundedCornerShape(8.dp),
-                        colors = fieldColors,
+                        tokenAllowed = LocalRuleHasVoiceQuery.current,
+                        placeholder = stringResource(R.string.yamusic_car_field_query),
                         modifier = Modifier.fillMaxWidth(),
+                        isError = draft.text.isNotEmpty() && draft.text.isBlank(),
                     )
                     Spacer(Modifier.height(8.dp))
                     Text(stringResource(R.string.yamusic_car_field_search_type), fontSize = 14.sp, color = TextSecondary)

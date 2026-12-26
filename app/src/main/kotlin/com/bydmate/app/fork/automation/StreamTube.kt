@@ -76,3 +76,10 @@ fun youtubeAliasPackages(context: Context, author: List<String>): List<String> {
     )
     return if (target == STREAMTUBE_PACKAGE) listOf(STREAMTUBE_PACKAGE) + author else author
 }
+
+/** Where the YouTube action goes on this head unit by the setting: [STREAMTUBE_PACKAGE], [YOUTUBE_STOCK] or null. */
+fun youtubeTargetFor(context: Context): String? = youtubeTarget(
+    YoutubeAppPrefs.get(context),
+    isLaunchable(context, STREAMTUBE_PACKAGE),
+    YOUTUBE_PACKAGES.any { isLaunchable(context, it) },
+)
