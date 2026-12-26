@@ -1199,8 +1199,7 @@ class AutomationEngine @Inject @Suppress("LongParameterList") constructor( // Hi
         val gen = runs.currentGeneration()
         val rule = ruleDao.getById(ruleId) ?: return VoiceFireResult.NotFound
         if (!rule.enabled) return VoiceFireResult.NotFound
-        val actions = ActionDef.listFromJson(rule.actions)
-            .let { a -> (query ?: com.bydmate.app.fork.voicequery.VoiceQueryRouting.exampleFor(TriggerDef.listFromJson(rule.triggers), a))?.let { com.bydmate.app.fork.voicequery.VoiceQuery.substitute(a, it) } ?: a } // fork: voice query — no voice: the example
+        val actions = com.bydmate.app.fork.voicequery.VoiceQueryRouting.firedActions(rule, query) // fork: voice query — the spoken tail, without a voice the example
         if (actions.isEmpty()) return VoiceFireResult.NotFound
 
         // requirePark: gear 1 = P.

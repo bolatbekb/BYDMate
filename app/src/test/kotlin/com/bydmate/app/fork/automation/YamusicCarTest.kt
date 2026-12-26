@@ -143,15 +143,15 @@ class YamusicCarTest {
         assertEquals("", p.withCommand("wave_track").id)
     }
 
-    private val BLOOD = "%D0%93%D1%80%D1%83%D0%BF%D0%BF%D0%B0%20%D0%BA%D1%80%D0%BE%D0%B2%D0%B8"
+    private val blood = "%D0%93%D1%80%D1%83%D0%BF%D0%BF%D0%B0%20%D0%BA%D1%80%D0%BE%D0%B2%D0%B8"
 
     @Test fun `search address play, show flag, list mode`() {
-        assertEquals("yamusiccar://play/search?text=$BLOOD&type=track&speak=0",
+        assertEquals("yamusiccar://play/search?text=$blood&type=track&speak=0",
             yamusicCarSearchUri("Группа крови", "track", "play", false))
-        assertEquals("yamusiccar://play/search?text=$BLOOD&type=track&speak=0&ui=show",
+        assertEquals("yamusiccar://play/search?text=$blood&type=track&speak=0&ui=show",
             yamusicCarSearchUri("Группа крови", "track", "play", true))
         listOf(false, true).forEach {
-            assertEquals("yamusiccar://play/search?text=$BLOOD&type=album&speak=0&mode=show&ui=show",
+            assertEquals("yamusiccar://play/search?text=$blood&type=album&speak=0&mode=show&ui=show",
                 yamusicCarSearchUri("Группа крови", "album", "show", it))
         }
     }

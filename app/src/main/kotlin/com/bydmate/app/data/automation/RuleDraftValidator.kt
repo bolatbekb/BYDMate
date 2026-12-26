@@ -61,14 +61,16 @@ sealed class TriggerValidationError {
     object PowerOffWithOr : TriggerValidationError()
     /** A power-off rule may add only param conditions: no events, places or schedules. */
     object PowerOffWithEvent : TriggerValidationError()
-    object VoiceQueryPhraseEmpty : TriggerValidationError() // fork: voice query
-    data class VoiceQueryPhraseTaken(val rule: String) : TriggerValidationError() // fork: voice query
-    object VoiceQueryNotAlone : TriggerValidationError() // fork: voice query
-    object VoiceQueryPhraseRepeated : TriggerValidationError() // fork: voice query — the same start twice in one rule
+    object VoiceQueryPhraseEmpty : TriggerValidationError(), VoiceQueryTriggerError // fork: voice query
+    data class VoiceQueryPhraseTaken(val rule: String) : TriggerValidationError(), VoiceQueryTriggerError // fork: voice query
+    object VoiceQueryNotAlone : TriggerValidationError(), VoiceQueryTriggerError // fork: voice query
+    object VoiceQueryPhraseRepeated : TriggerValidationError(), VoiceQueryTriggerError // fork: voice query — the same start twice in one rule
     object VoicePhraseEmpty : TriggerValidationError()
     /** The phrase already triggers the automation [rule]. */
     data class VoicePhraseTaken(val rule: String) : TriggerValidationError()
 }
+
+sealed interface VoiceQueryTriggerError // fork: voice query — «Голос с запросом» errors, texts in fork/voicequery
 
 /** Reason the «Только если» part of a draft failed validation. */
 sealed class ConstraintValidationError {

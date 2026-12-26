@@ -61,6 +61,22 @@ object VoiceQueryRouting {
         return if (first.kind == "youtube") DEFAULT_EXAMPLE_VIDEO else DEFAULT_EXAMPLE
     }
 
+    /** The actions a test run dispatches and the line put before its result («» without an example). */
+    data class TestRun(val actions: List<ActionDef>, val note: String)
+
+    /** A test run: the example in place of the voice, and «Проверка: …» with a line break before the result. */
+    fun testRun(triggers: List<TriggerDef>, actions: List<ActionDef>, lc: Context): TestRun {
+        val example = exampleFor(triggers, actions) ?: return TestRun(actions, "")
+        return TestRun(VoiceQuery.substitute(actions, example), testRunNote(example, lc) + "\n")
+    }
+
+    /** The actions of [rule] fired by voice: [query] substituted, or the example when there is no voice. */
+    fun firedActions(rule: RuleEntity, query: String?): List<ActionDef> {
+        val actions = ActionDef.listFromJson(rule.actions)
+        val q = query ?: exampleFor(TriggerDef.listFromJson(rule.triggers), actions) ?: return actions
+        return VoiceQuery.substitute(actions, q)
+    }
+
     /** «Проверка: вместо голоса подставлен пример «…»» in the app language [lc]. */
     fun testRunNote(example: String, lc: Context): String = lc.getString(R.string.fork_vq_test_example, example)
 }

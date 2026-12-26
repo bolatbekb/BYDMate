@@ -1,8 +1,10 @@
 package com.bydmate.app.fork.voicequery
 
 import android.content.Context
+import androidx.annotation.StringRes
 import com.bydmate.app.R
 import com.bydmate.app.data.automation.TriggerValidationError
+import com.bydmate.app.data.automation.VoiceQueryTriggerError
 import com.bydmate.app.data.local.entity.RuleEntity
 import com.bydmate.app.data.local.entity.TriggerDef
 import com.bydmate.app.voice.VoicePhrase
@@ -39,6 +41,18 @@ object VoiceQueryValidation {
 
 /** «<начало> …» as shown in rule texts and the import preview. */
 fun voiceQuerySample(start: String): String = "«${start.trim()} …»"
+
+/** The import-preview value of a «Голос с запросом» trigger; null for any other kind. */
+fun voiceQueryValue(t: TriggerDef): String? = if (t.kind == VOICE_QUERY_KIND) voiceQuerySample(t.value) else null
+
+/** The editor text of a «Голос с запросом» validation error; [otherRes] for any other error. */
+fun voiceQueryErrorText(err: TriggerValidationError, ctx: Context, @StringRes otherRes: Int): String = when (err) {
+    !is VoiceQueryTriggerError -> ctx.getString(otherRes)
+    TriggerValidationError.VoiceQueryPhraseEmpty -> ctx.getString(R.string.fork_vq_phrase_empty)
+    is TriggerValidationError.VoiceQueryPhraseTaken -> ctx.getString(R.string.fork_vq_phrase_taken, err.rule)
+    TriggerValidationError.VoiceQueryNotAlone -> ctx.getString(R.string.fork_vq_not_alone)
+    TriggerValidationError.VoiceQueryPhraseRepeated -> ctx.getString(R.string.fork_vq_phrase_repeated)
+}
 
 internal fun voiceQueryPhrase(t: TriggerDef, lc: Context): String =
     if (t.value.isBlank()) lc.getString(R.string.automation_trigger_type_voice_query)

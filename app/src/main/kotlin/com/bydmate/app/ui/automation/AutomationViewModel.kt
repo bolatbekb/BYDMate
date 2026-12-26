@@ -590,11 +590,8 @@ class AutomationViewModel @Inject @Suppress("LongParameterList") constructor( //
         TriggerValidationError.OneShotTwice -> ctx.getString(R.string.auto_ui_err_one_shot_twice)
         TriggerValidationError.PowerOffWithOr -> ctx.getString(R.string.auto_ui_err_power_off_or)
         TriggerValidationError.PowerOffWithEvent -> ctx.getString(R.string.auto_ui_err_power_off_event)
-        TriggerValidationError.VoiceQueryPhraseEmpty -> ctx.getString(R.string.fork_vq_phrase_empty) // fork: voice query
-        is TriggerValidationError.VoiceQueryPhraseTaken -> ctx.getString(R.string.fork_vq_phrase_taken, err.rule) // fork: voice query
-        TriggerValidationError.VoiceQueryNotAlone -> ctx.getString(R.string.fork_vq_not_alone) // fork: voice query
-        TriggerValidationError.VoiceQueryPhraseRepeated -> ctx.getString(R.string.fork_vq_phrase_repeated) // fork: voice query
-        TriggerValidationError.VoicePhraseEmpty -> ctx.getString(R.string.automation_voice_phrase_empty)
+        TriggerValidationError.VoicePhraseEmpty, is com.bydmate.app.data.automation.VoiceQueryTriggerError -> // fork: voice query — one entry keeps the complexity
+            com.bydmate.app.fork.voicequery.voiceQueryErrorText(err, ctx, R.string.automation_voice_phrase_empty) // fork: voice query
         is TriggerValidationError.VoicePhraseTaken -> ctx.getString(R.string.automation_voice_phrase_taken, err.rule)
     }
 
@@ -794,16 +791,14 @@ class AutomationViewModel @Inject @Suppress("LongParameterList") constructor( //
             val lc = context.appLocalizedContext()
             try {
                 if (e.playSound) OverlayNotificationManager.playNotificationSound(context)
-                val example = com.bydmate.app.fork.voicequery.VoiceQueryRouting.exampleFor(e.triggers, e.actions) // fork: voice query
-                val runActions = example?.let { com.bydmate.app.fork.voicequery.VoiceQuery.substitute(e.actions, it) } ?: e.actions // fork: voice query
-                val (failed, firstReason) = runTestActions(runActions, e.requirePark) // fork: voice query — the example in place of the voice
+                val test = com.bydmate.app.fork.voicequery.VoiceQueryRouting.testRun(e.triggers, e.actions, lc) // fork: voice query — the example in place of the voice
+                val (failed, firstReason) = runTestActions(test.actions, e.requirePark) // fork: voice query
                 val msg = if (failed == 0) {
                     lc.getString(R.string.automation_test_run_done)
                 } else {
                     lc.getString(R.string.automation_test_run_failed, failed, e.actions.size, firstReason)
                 }
-                val note = example?.let { com.bydmate.app.fork.voicequery.VoiceQueryRouting.testRunNote(it, lc) + "\n" } ?: "" // fork: voice query
-                Toast.makeText(context, note + msg, Toast.LENGTH_LONG).show() // fork: voice query
+                Toast.makeText(context, test.note + msg, Toast.LENGTH_LONG).show() // fork: voice query
             } catch (c: CancellationException) {
                 Toast.makeText(context, lc.getString(R.string.automation_test_run_stopped), Toast.LENGTH_SHORT).show()
                 throw c

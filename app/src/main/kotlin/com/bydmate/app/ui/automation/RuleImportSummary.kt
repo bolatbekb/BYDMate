@@ -208,11 +208,10 @@ internal object RuleImportSummary {
         "button_press" -> trigger.value
         "steering_key" -> steeringKeyValue(trigger, lc)
         "voice" -> "«${trigger.value}»"
-        com.bydmate.app.fork.voicequery.VOICE_QUERY_KIND -> com.bydmate.app.fork.voicequery.voiceQuerySample(trigger.value) // fork: voice query
         AutomationEngine.TRIGGER_KIND_BT_CONNECTED,
         AutomationEngine.TRIGGER_KIND_BT_DISCONNECTED -> trigger.displayName.ifBlank { trigger.value }
         AutomationEngine.TRIGGER_KIND_INTERNET_CONNECTED -> internetValue(trigger, lc)
-        else -> null
+        else -> com.bydmate.app.fork.voicequery.voiceQueryValue(trigger) // fork: voice query — null for other kinds
     }
 
     private fun steeringKeyValue(trigger: TriggerDef, lc: Context): String {
