@@ -98,6 +98,7 @@ class BackupManager(
             "bydmate_fork_cells", // fork: the battery check's settings
             "bydmate_air", // fork: PM2.5 settings
             "bydmate_drl", // fork: the DRL scenarios already offered
+            com.bydmate.app.fork.widget.WidgetMusicPanelPrefs.PREFS, // fork: the widget player panel (switch, look, side)
             "bydmate_weather_location", // fork: the weather's city or GPS
         )
 

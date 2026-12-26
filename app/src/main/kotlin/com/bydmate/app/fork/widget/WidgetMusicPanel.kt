@@ -33,11 +33,14 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
-/** The «Панель плеера» switch of the floating widget (off by default, owner 2026-12-24). */
+/** The «Панель плеера» settings of the floating widget: the switch (off by default, owner 2026-12-24), the look and the side (2026-12-27). */
 object WidgetMusicPanelPrefs {
-    private const val PREFS = "bydmate_widget_music"
+    const val PREFS = "bydmate_widget_music"
     private const val KEY_ON = "enabled"
+    private const val KEY_STYLE = "style"
+    private const val KEY_SIDE = "side"
     private val on = MutableStateFlow<Boolean?>(null)
+    private val look = MutableStateFlow<Pair<MusicPanelStyle, MusicPanelSidePref>?>(null)
 
     fun enabled(context: Context): StateFlow<Boolean?> {
         if (on.value == null) on.value = prefs(context).getBoolean(KEY_ON, false)
@@ -49,6 +52,31 @@ object WidgetMusicPanelPrefs {
     fun setEnabled(context: Context, value: Boolean) {
         prefs(context).edit().putBoolean(KEY_ON, value).apply()
         on.value = value
+    }
+
+    /** The look and its side (a side the look does not offer reads as the look's default). */
+    fun look(context: Context): StateFlow<Pair<MusicPanelStyle, MusicPanelSidePref>?> {
+        if (look.value == null) {
+            val p = prefs(context)
+            val style = MusicPanelStyle.fromKey(p.getString(KEY_STYLE, null))
+            look.value = style to style.sideOrDefault(MusicPanelSidePref.fromKey(p.getString(KEY_SIDE, null)))
+        }
+        return look.asStateFlow()
+    }
+
+    fun currentLook(context: Context): Pair<MusicPanelStyle, MusicPanelSidePref> = look(context).value!!
+
+    fun setStyle(context: Context, style: MusicPanelStyle) {
+        val side = style.sideOrDefault(currentLook(context).second)
+        prefs(context).edit().putString(KEY_STYLE, style.key).putString(KEY_SIDE, side.key).apply()
+        look.value = style to side
+    }
+
+    fun setSide(context: Context, side: MusicPanelSidePref) {
+        val style = currentLook(context).first
+        val s = style.sideOrDefault(side)
+        prefs(context).edit().putString(KEY_SIDE, s.key).apply()
+        look.value = style to s
     }
 
     private fun prefs(context: Context) = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -75,6 +103,7 @@ object WidgetMusicPanel {
     private var lifecycle: OverlayLifecycleOwner? = null
     private var params: WindowManager.LayoutParams? = null
     private val scale = mutableStateOf(1f)
+    private val style = mutableStateOf(MusicPanelStyle.TWIN)
     private var lastPlayingMs = 0L
 
     /** The card's outline colour as it draws now (classic: the status colour), null = no outline. */
@@ -136,9 +165,16 @@ object WidgetMusicPanel {
         val h = card.height - dy
         val cardScale = h / (MusicPanelSize.HEIGHT_DP * metrics.density)
         val gap = (WidgetButtonLayout.GAP_DP * metrics.density * cardScale).toInt()
-        val spot = MusicPanelPlacement.spot(at[0] + dx, at[1] + dy, w, h, metrics.widthPixels, metrics.heightPixels, gap)
+        // the widget buttons slide out under the card inside the same window: the window grows by their pocket
+        val pocket = ((card.parent as? View)?.height ?: card.height).minus(card.height).coerceAtLeast(0)
+        val (look, side) = WidgetMusicPanelPrefs.currentLook(app)
+        val panelH = if (look == MusicPanelStyle.STRIP) (h * MusicPanelSize.STRIP_HEIGHT_DP / MusicPanelSize.HEIGHT_DP) else h
+        val spot = MusicPanelPlacement.place(
+            CardBox(at[0] + dx, at[1] + dy, w, h), w, panelH, metrics.widthPixels, metrics.heightPixels, side, gap, pocket,
+        )
         scale.value = cardScale
-        show(app, spot, w, h)
+        style.value = look
+        show(app, spot, w, panelH)
     }
 
     private fun show(app: Context, spot: MusicPanelSpot, w: Int, h: Int) {
@@ -163,7 +199,7 @@ object WidgetMusicPanel {
             setViewTreeSavedStateRegistryOwner(owner)
             setContent {
                 BYDMateOverlayTheme(context = app, applyFontScale = false) {
-                    MusicPanelView(scale.value)
+                    if (style.value == MusicPanelStyle.STRIP) MusicStripView(scale.value) else MusicPanelView(scale.value)
                 }
             }
         }
