@@ -5,4 +5,10 @@
     <string name="fork_vq_phrase">Голасам «%1$s …»</string>
     <string name="fork_vq_phrase_empty">Не ўказаны пачатак фразы</string>
     <string name="fork_vq_phrase_taken">Гэты пачатак ужо выкарыстоўваецца: %1$s</string>
+    <string name="fork_yt_app_title">Праграма для YouTube</string>
+    <string name="fork_yt_app_auto">Аўта</string>
+    <string name="fork_yt_app_streamtube">StreamTube</string>
+    <string name="fork_yt_app_youtube">YouTube</string>
+    <string name="fork_yt_app_desc">Аўта: StreamTube, калі ён усталяваны, інакш YouTube. Для «уключы на ютубе…» і «знайдзі на ютубе…».</string>
+    <string name="fork_yt_app_missing">StreamTube не ўсталяваны.</string>
 </resources>

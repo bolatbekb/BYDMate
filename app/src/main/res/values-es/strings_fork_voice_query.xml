@@ -5,4 +5,10 @@
     <string name="fork_vq_phrase">Por voz «%1$s …»</string>
     <string name="fork_vq_phrase_empty">Falta el inicio de la frase</string>
     <string name="fork_vq_phrase_taken">Este inicio ya se usa: %1$s</string>
+    <string name="fork_yt_app_title">Aplicación para YouTube</string>
+    <string name="fork_yt_app_auto">Auto</string>
+    <string name="fork_yt_app_streamtube">StreamTube</string>
+    <string name="fork_yt_app_youtube">YouTube</string>
+    <string name="fork_yt_app_desc">Auto: StreamTube si está instalado, si no YouTube. Sirve para «pon en YouTube…» y «busca en YouTube…».</string>
+    <string name="fork_yt_app_missing">StreamTube no está instalado.</string>
 </resources>

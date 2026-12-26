@@ -99,6 +99,7 @@ class BackupManager(
             "bydmate_air", // fork: PM2.5 settings
             "bydmate_drl", // fork: the DRL scenarios already offered
             "bydmate_weather_location", // fork: the weather's city or GPS
+            "bydmate_youtube_app", // fork: voice query — the YouTube app choice
         )
 
         /** SharedPreferences files carried by a backup. */

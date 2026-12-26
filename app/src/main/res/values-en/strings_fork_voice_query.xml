@@ -5,4 +5,10 @@
     <string name="fork_vq_phrase">By voice «%1$s …»</string>
     <string name="fork_vq_phrase_empty">The start of the phrase is empty</string>
     <string name="fork_vq_phrase_taken">This start is already used: %1$s</string>
+    <string name="fork_yt_app_title">App for YouTube</string>
+    <string name="fork_yt_app_auto">Auto</string>
+    <string name="fork_yt_app_streamtube">StreamTube</string>
+    <string name="fork_yt_app_youtube">YouTube</string>
+    <string name="fork_yt_app_desc">Auto: StreamTube if installed, otherwise YouTube. Used by “play on YouTube…” and “search YouTube…”.</string>
+    <string name="fork_yt_app_missing">StreamTube is not installed.</string>
 </resources>

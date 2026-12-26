@@ -5,4 +5,10 @@
     <string name="fork_vq_phrase">语音「%1$s …」</string>
     <string name="fork_vq_phrase_empty">未填写短语开头</string>
     <string name="fork_vq_phrase_taken">此开头已被使用：%1$s</string>
+    <string name="fork_yt_app_title">YouTube 应用</string>
+    <string name="fork_yt_app_auto">自动</string>
+    <string name="fork_yt_app_streamtube">StreamTube</string>
+    <string name="fork_yt_app_youtube">YouTube</string>
+    <string name="fork_yt_app_desc">自动：已安装 StreamTube 则用它，否则用 YouTube。用于“在 YouTube 上播放…”和“在 YouTube 上搜索…”。</string>
+    <string name="fork_yt_app_missing">未安装 StreamTube。</string>
 </resources>
