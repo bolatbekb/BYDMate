@@ -1,0 +1,42 @@
+{
+  "format": "bydmate_rule",
+  "version": 1,
+  "app_version": "5.2.1.1",
+  "rule": {
+    "name": "Я.Музыка: найди альбом",
+    "trigger_logic": "OR",
+    "triggers": [
+      {
+        "param": "VoiceQuery",
+        "chineseName": "语音查询",
+        "operator": "==",
+        "value": "найди альбом",
+        "displayName": "Голос с запросом",
+        "kind": "voice_query",
+        "example": "Звезда по имени Солнце"
+      },
+      {
+        "param": "VoiceQuery",
+        "chineseName": "语音查询",
+        "operator": "==",
+        "value": "поищи альбом",
+        "displayName": "Голос с запросом",
+        "kind": "voice_query",
+        "example": "Звезда по имени Солнце"
+      }
+    ],
+    "actions": [
+      {
+        "command": "",
+        "displayName": "Я.Музыка Car: Поиск — альбом, список",
+        "kind": "yamusic_car",
+        "payload": "{\"command\": \"search\", \"text\": \"{query}\", \"type\": \"album\", \"result\": \"show\", \"show\": false}"
+      }
+    ],
+    "cooldown_seconds": 5,
+    "require_park": false,
+    "confirm_before_execute": false,
+    "fire_once_per_trip": false,
+    "play_sound": false
+  }
+}
