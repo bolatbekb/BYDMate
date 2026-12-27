@@ -38,6 +38,7 @@ data class TriggerDef(
     val placeName: String? = null,         // cached for display
     val press: String? = null,             // "double" for steering_key double press; null = single
     val holdSeconds: Int = 0,              // "param" only: how long it must stay true; 0 = fires at once
+    val example: String? = null,           // fork: voice query — sample spoken tail shown in the editor
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("param", param)
@@ -50,6 +51,7 @@ data class TriggerDef(
         if (placeName != null) put("placeName", placeName)
         if (press != null) put("press", press)
         if (holdSeconds > 0) put("holdSeconds", holdSeconds)
+        if (example != null) put("example", example) // fork: voice query
     }
 
     companion object {
@@ -66,6 +68,7 @@ data class TriggerDef(
             placeName = if (json.has("placeName") && !json.isNull("placeName")) json.getString("placeName") else null,
             press = if (json.has("press") && !json.isNull("press")) json.getString("press").ifBlank { null } else null,
             holdSeconds = json.optInt("holdSeconds", 0).coerceAtLeast(0),
+            example = if (json.has("example") && !json.isNull("example")) json.getString("example") else null, // fork: voice query
         )
 
         fun listFromJson(jsonStr: String): List<TriggerDef> = parseListOrNull(jsonStr).orEmpty()

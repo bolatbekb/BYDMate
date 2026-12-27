@@ -34,6 +34,7 @@ sealed class ActionValidationError {
     /** A pause that is empty, not a number, negative or above [ActionDispatcher.MAX_DELAY_MS]. */
     data class DelayInvalid(val index: Int) : ActionValidationError()
     data class YamusicCarInvalid(val index: Int) : ActionValidationError() // fork: yamusic_car — bad command or ID
+    data class YoutubeQueryEmpty(val index: Int) : ActionValidationError() // fork: voice query
     /** A wait whose condition is not complete, or whose time is out of range. */
     data class WaitConditionInvalid(val index: Int) : ActionValidationError()
 }
@@ -60,10 +61,16 @@ sealed class TriggerValidationError {
     object PowerOffWithOr : TriggerValidationError()
     /** A power-off rule may add only param conditions: no events, places or schedules. */
     object PowerOffWithEvent : TriggerValidationError()
+    object VoiceQueryPhraseEmpty : TriggerValidationError(), VoiceQueryTriggerError // fork: voice query
+    data class VoiceQueryPhraseTaken(val rule: String) : TriggerValidationError(), VoiceQueryTriggerError // fork: voice query
+    object VoiceQueryNotAlone : TriggerValidationError(), VoiceQueryTriggerError // fork: voice query
+    object VoiceQueryPhraseRepeated : TriggerValidationError(), VoiceQueryTriggerError // fork: voice query — the same start twice in one rule
     object VoicePhraseEmpty : TriggerValidationError()
     /** The phrase already triggers the automation [rule]. */
     data class VoicePhraseTaken(val rule: String) : TriggerValidationError()
 }
+
+sealed interface VoiceQueryTriggerError // fork: voice query — «Голос с запросом» errors, texts in fork/voicequery
 
 /** Reason the «Только если» part of a draft failed validation. */
 sealed class ConstraintValidationError {
@@ -130,6 +137,7 @@ object RuleDraftValidator {
                         return ActionValidationError.UrlNoScheme(n)
                     }
                 }
+                "youtube" -> if (payloadJson(a.payload).optString("query").isBlank()) return ActionValidationError.YoutubeQueryEmpty(n) // fork: voice query
                 "yamusic_car" -> if (com.bydmate.app.fork.automation.yamusicCarUriFromPayload(a.payload) == null) return ActionValidationError.YamusicCarInvalid(n) // fork: yamusic_car
                 "yandex_music" -> {
                     val mode = payloadJson(a.payload).optString("mode")
@@ -215,6 +223,7 @@ object RuleDraftValidator {
         validateOneShot(triggers, triggerLogic)?.let { return it }
         validatePowerOff(triggers, triggerLogic)?.let { return it }
         validateVoice(triggers, editingId, existingRules)?.let { return it }
+        com.bydmate.app.fork.voicequery.VoiceQueryValidation.check(triggers, existingRules, editingId)?.let { return it } // fork: voice query
         if (triggers.any(::bluetoothDeviceMissing)) return TriggerValidationError.BluetoothDeviceMissing
         val unassignedKey = triggers.any {
             it.kind == AutomationEngine.TRIGGER_KIND_STEERING_KEY && (it.value.toIntOrNull() ?: 0) <= 0

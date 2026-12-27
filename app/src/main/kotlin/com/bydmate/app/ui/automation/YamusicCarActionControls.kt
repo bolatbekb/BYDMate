@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import com.bydmate.app.ui.skin.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -42,6 +43,13 @@ import com.bydmate.app.R
 import com.bydmate.app.data.local.entity.ActionDef
 import com.bydmate.app.fork.automation.YAMUSIC_CAR_COMMANDS
 import com.bydmate.app.fork.automation.YAMUSIC_CAR_KIND
+import com.bydmate.app.fork.automation.YAMUSIC_CAR_MIN_SEARCH_VERSION
+import com.bydmate.app.fork.automation.YAMUSIC_CAR_PACKAGE
+import com.bydmate.app.fork.automation.ui.MinVersionNote
+import com.bydmate.app.fork.automation.YAMUSIC_CAR_SEARCH
+import com.bydmate.app.fork.voicequery.MAX_QUERY
+import com.bydmate.app.fork.voicequery.ui.LocalRuleHasVoiceQuery
+import com.bydmate.app.fork.voicequery.ui.QueryTokenField
 import com.bydmate.app.fork.automation.YamusicCarId
 import com.bydmate.app.fork.automation.yamusicCarCommand
 import com.bydmate.app.fork.automation.YamusicCarPayload
@@ -224,7 +232,30 @@ private fun YamusicCarEditDialog(
                     }
                     else -> Unit
                 }
-                if (command?.allowsShow != false) {
+                if (command?.id == YAMUSIC_CAR_SEARCH) {
+                    Spacer(Modifier.height(8.dp))
+                    QueryTokenField(
+                        value = draft.text,
+                        onValueChange = { draft = draft.copy(text = it.take(MAX_QUERY)) },
+                        tokenAllowed = LocalRuleHasVoiceQuery.current,
+                        placeholder = stringResource(R.string.yamusic_car_field_query),
+                        modifier = Modifier.fillMaxWidth(),
+                        isError = draft.text.isNotEmpty() && draft.text.isBlank(),
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Text(stringResource(R.string.yamusic_car_field_search_type), fontSize = 14.sp, color = TextSecondary)
+                    listOf(
+                        "track" to R.string.yamusic_car_type_track,
+                        "album" to R.string.yamusic_car_type_album,
+                        "artist" to R.string.yamusic_car_type_artist,
+                    ).forEach { (v, res) -> YamusicCarRadio(draft.type == v, stringResource(res)) { draft = draft.copy(type = v) } }
+                    Spacer(Modifier.height(8.dp))
+                    Text(stringResource(R.string.yamusic_car_field_search_result), fontSize = 14.sp, color = TextSecondary)
+                    YamusicCarRadio(draft.result == "play", stringResource(R.string.yamusic_car_result_play)) { draft = draft.copy(result = "play") }
+                    YamusicCarRadio(draft.result == "show", stringResource(R.string.yamusic_car_result_show)) { draft = draft.copy(result = "show") }
+                    MinVersionNote(stringResource(R.string.yamusic_car_name), YAMUSIC_CAR_PACKAGE, YAMUSIC_CAR_MIN_SEARCH_VERSION)
+                }
+                if (command?.allowsShow != false && !(command?.id == YAMUSIC_CAR_SEARCH && draft.result == "show")) {
                     Spacer(Modifier.height(8.dp))
                     Row(
                         modifier = Modifier
@@ -258,6 +289,18 @@ private fun YamusicCarEditDialog(
             }
         },
     )
+}
+
+@Composable
+private fun YamusicCarRadio(selected: Boolean, label: String, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(if (selected) "●" else "○", fontSize = 16.sp, color = if (selected) AccentGreen else CardBorder)
+        Spacer(Modifier.width(8.dp))
+        Text(label, fontSize = 16.sp, color = TextPrimary)
+    }
 }
 
 private fun stationIdLabel(command: String): Int = when (command) {

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fork voice query: the «Голос с запросом» trigger -->
+<resources>
+    <string name="automation_trigger_type_voice_query">Voice with a query</string>
+    <string name="fork_vq_phrase">By voice «%1$s …»</string>
+    <string name="fork_vq_phrase_empty">The start of the phrase is empty</string>
+    <string name="fork_vq_phrase_taken">This start is already used: %1$s</string>
+    <string name="fork_vq_not_alone">«Voice with a query» works only alone — remove the other conditions</string>
+    <string name="fork_vq_phrase_repeated">This phrase start is already in this rule</string>
+    <string name="fork_min_version_need">Needs %1$s %2$s or newer</string>
+    <string name="fork_min_version_update">Installed %1$s — update to %2$s</string>
+    <string name="fork_vq_youtube_query_empty">Action #%1$d: YouTube query is not set</string>
+    <string name="fork_vq_test_example">Test: the example “%1$s” stands in for the voice</string>
+    <string name="fork_yt_app_title">App for YouTube</string>
+    <string name="fork_yt_app_auto">Auto</string>
+    <string name="fork_yt_app_streamtube">StreamTube</string>
+    <string name="fork_yt_app_youtube">YouTube</string>
+    <string name="fork_yt_app_desc">Auto: StreamTube if installed, otherwise YouTube. Used by “play on YouTube…” and “search YouTube…”.</string>
+    <string name="fork_yt_app_missing">StreamTube is not installed.</string>
+    <string name="yamusic_car_cmd_search">Search</string>
+    <string name="yamusic_car_field_query">Query</string>
+    <string name="yamusic_car_field_search_type">What to search</string>
+    <string name="yamusic_car_type_track">Track</string>
+    <string name="yamusic_car_type_album">Album</string>
+    <string name="yamusic_car_type_artist">Artist</string>
+    <string name="yamusic_car_field_search_result">Result</string>
+    <string name="yamusic_car_result_play">Play at once</string>
+    <string name="yamusic_car_result_show">Show the list</string>
+    <string name="fork_vq_token_label">🎤 query</string>
+    <string name="fork_vq_add_token">+ 🎤 query</string>
+    <string name="fork_vq_phrase_start">Start of the phrase</string>
+    <string name="fork_vq_example_label">Sample query</string>
+    <string name="fork_vq_say_hint">Say: “%1$s %2$s”</string>
+    <string name="fork_yt_mode_play">Play</string>
+    <string name="fork_yt_mode_search">Search</string>
+    <string name="fork_yt_query_hint">What to find on YouTube</string>
+    <string name="fork_yt_opens_streamtube">Opens in StreamTube</string>
+    <string name="fork_yt_opens_youtube">Opens in YouTube</string>
+</resources>

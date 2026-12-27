@@ -7,5 +7,14 @@
     <string name="fork_widget_range_car">Car</string>
     <string name="fork_widget_range_bydmate">BYDMate forecast</string>
     <string name="fork_widget_music_panel">Player panel</string>
-    <string name="fork_widget_music_panel_hint">A panel with the playing track slides out beside the widget: cover, title, progress and ⏮ ⏯ ⏭. Tap the cover to open the app that is playing. It opens on the side with more room.</string>
+    <string name="fork_widget_music_panel_hint">While music plays, a panel with the track appears beside the widget: cover, title, progress and keys. Tap the cover to open the playing app.</string>
+    <string name="fork_widget_music_panel_look">Panel look</string>
+    <string name="fork_widget_music_panel_twin">Twin</string>
+    <string name="fork_widget_music_panel_strip">Strip</string>
+    <string name="fork_widget_music_panel_side">Side</string>
+    <string name="fork_widget_music_panel_auto">Auto</string>
+    <string name="fork_widget_music_panel_right">Right</string>
+    <string name="fork_widget_music_panel_left">Left</string>
+    <string name="fork_widget_music_panel_below">Below</string>
+    <string name="fork_widget_music_panel_above">Above</string>
 </resources>

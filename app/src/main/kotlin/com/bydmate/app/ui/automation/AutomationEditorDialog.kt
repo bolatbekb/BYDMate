@@ -206,6 +206,7 @@ internal fun EditorDialog(
             }
             val hasOneShot = editing.triggers.any { it.kind == OneShotTrigger.KIND }
 
+            com.bydmate.app.fork.voicequery.ui.ProvideVoiceQuery(editing.triggers, editing.actions) { // fork: voice query
             Box(Modifier.fillMaxSize().padding(horizontal = 32.dp, vertical = 20.dp)) {
                 Column(
                     modifier = Modifier
@@ -540,6 +541,7 @@ internal fun EditorDialog(
                 }
                 message?.let { MessagePill(it, Modifier.align(Alignment.BottomCenter)) }
             }
+            } // fork: voice query
         }
     }
 
@@ -845,6 +847,7 @@ internal fun triggerIcon(kind: String): ImageVector = when (kind) {
     "button_press" -> Icons.Outlined.TouchApp
     AutomationEngine.TRIGGER_KIND_STEERING_KEY -> Icons.Outlined.Gamepad
     "voice" -> Icons.Outlined.RecordVoiceOver
+    com.bydmate.app.fork.voicequery.VOICE_QUERY_KIND -> com.bydmate.app.fork.voicequery.ui.VOICE_QUERY_ICON // fork: voice query
     OneShotTrigger.KIND -> Icons.Outlined.CalendarMonth
     else -> Icons.Outlined.Tune
 }
@@ -863,6 +866,7 @@ private fun triggerTitle(kind: String): String = stringResource(
         "button_press" -> R.string.auto_ui_event_button
         AutomationEngine.TRIGGER_KIND_STEERING_KEY -> R.string.auto_ui_event_key
         "voice" -> R.string.auto_ui_event_voice
+        com.bydmate.app.fork.voicequery.VOICE_QUERY_KIND -> R.string.automation_trigger_type_voice_query // fork: voice query
         OneShotTrigger.KIND -> R.string.auto_ui_trigger_once
         else -> R.string.automation_trigger_type_param
     }
@@ -935,6 +939,7 @@ private fun TriggerRow(
                 AutomationEngine.TRIGGER_KIND_STEERING_KEY ->
                     SteeringKeyTriggerControls(trigger, highlight = Missing.Key(n) in missing, onUpdate = onUpdate)
                 "voice" -> VoiceTriggerControls(trigger, onUpdate)
+                com.bydmate.app.fork.voicequery.VOICE_QUERY_KIND -> com.bydmate.app.fork.voicequery.ui.VoiceQueryTriggerControls(trigger, onUpdate) // fork: voice query
                 OneShotTrigger.KIND -> OneShotTriggerControls(trigger, onUpdate)
                 else -> TRIGGER_PARAMS.find { it.param == trigger.param }?.let { option ->
                     ParamTriggerControls(

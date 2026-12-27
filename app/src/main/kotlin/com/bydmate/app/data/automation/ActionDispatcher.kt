@@ -2032,6 +2032,7 @@ class ActionDispatcher @Inject @Suppress("LongParameterList") constructor( // Hi
 
     private suspend fun launchYoutube(action: ActionDef): DispatchResult {
         val payload = parsePayload(action.payload)
+        com.bydmate.app.fork.automation.dispatchStreamTube(payload, context, ::tryStartActivity, ::maybeMinimize)?.let { return it } // fork: voice query
         val query = payload?.optString("query")?.takeIf(String::isNotBlank)
             ?: return DispatchResult(false, appStrings.get(R.string.dispatch_query_missing))
         val pkg = YOUTUBE_PACKAGES.firstOrNull { isPackageInstalled(it) }
@@ -2052,7 +2053,7 @@ class ActionDispatcher @Inject @Suppress("LongParameterList") constructor( // Hi
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             else -> return DispatchResult(false, appStrings.get(R.string.dispatch_youtube_mode_unknown, mode))
         }
-        val result = tryStartActivity(intent, "youtube_$mode:$query")
+        val result = tryStartActivity(intent, "youtube_$mode:${query.length}") // fork: voice query — no query text in the label
         if (result.success) maybeMinimize(payload)
         return result
     }

@@ -149,6 +149,7 @@ internal fun ActionRow(
                 "yandex_music" ->
                     YandexMusicActionControls(action = action, onUpdate = onUpdate, modifier = fill)
                 "yamusic_car" -> YamusicCarActionControls(action = action, onUpdate = onUpdate, modifier = fill) // fork: yamusic_car
+                "youtube" -> com.bydmate.app.fork.automation.ui.YoutubeActionControls(action = action, onUpdate = onUpdate, modifier = fill) // fork: voice query
                 "delay" ->
                     DelayActionControls(action = action, onUpdate = onUpdate, modifier = fill)
                 WaitConditionAction.KIND ->

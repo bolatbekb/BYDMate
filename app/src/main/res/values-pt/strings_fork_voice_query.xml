@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fork voice query: the «Голос с запросом» trigger -->
+<resources>
+    <string name="automation_trigger_type_voice_query">Voz com consulta</string>
+    <string name="fork_vq_phrase">Por voz «%1$s …»</string>
+    <string name="fork_vq_phrase_empty">O início da frase está vazio</string>
+    <string name="fork_vq_phrase_taken">Este início já é usado: %1$s</string>
+    <string name="fork_vq_not_alone">«Voz com consulta» funciona apenas sozinha — remova as outras condições</string>
+    <string name="fork_vq_phrase_repeated">Este início já está nesta regra</string>
+    <string name="fork_min_version_need">Requer %1$s %2$s ou mais recente</string>
+    <string name="fork_min_version_update">Instalada %1$s — atualize para %2$s</string>
+    <string name="fork_vq_youtube_query_empty">Ação nº %1$d: consulta do YouTube não definida</string>
+    <string name="fork_vq_test_example">Teste: o exemplo «%1$s» substitui a voz</string>
+    <string name="fork_yt_app_title">Aplicativo para o YouTube</string>
+    <string name="fork_yt_app_auto">Auto</string>
+    <string name="fork_yt_app_streamtube">StreamTube</string>
+    <string name="fork_yt_app_youtube">YouTube</string>
+    <string name="fork_yt_app_desc">Auto: StreamTube, se instalado, senão o YouTube. Vale para «toque no YouTube…» e «procure no YouTube…».</string>
+    <string name="fork_yt_app_missing">O StreamTube não está instalado.</string>
+    <string name="yamusic_car_cmd_search">Busca</string>
+    <string name="yamusic_car_field_query">Consulta</string>
+    <string name="yamusic_car_field_search_type">O que buscar</string>
+    <string name="yamusic_car_type_track">Faixa</string>
+    <string name="yamusic_car_type_album">Álbum</string>
+    <string name="yamusic_car_type_artist">Artista</string>
+    <string name="yamusic_car_field_search_result">Resultado</string>
+    <string name="yamusic_car_result_play">Tocar já</string>
+    <string name="yamusic_car_result_show">Mostrar a lista</string>
+    <string name="fork_vq_token_label">🎤 consulta</string>
+    <string name="fork_vq_add_token">+ 🎤 consulta</string>
+    <string name="fork_vq_phrase_start">Início da frase</string>
+    <string name="fork_vq_example_label">Exemplo de consulta</string>
+    <string name="fork_vq_say_hint">Diga: “%1$s %2$s”</string>
+    <string name="fork_yt_mode_play">Reproduzir</string>
+    <string name="fork_yt_mode_search">Pesquisar</string>
+    <string name="fork_yt_query_hint">O que procurar no YouTube</string>
+    <string name="fork_yt_opens_streamtube">Abre no StreamTube</string>
+    <string name="fork_yt_opens_youtube">Abre no YouTube</string>
+</resources>

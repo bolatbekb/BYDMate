@@ -19,7 +19,7 @@
 | Плитка «Подвеска» (DiSus, только чтение): уровень (вкл. сверхнизкий/сверхвысокий), подъём/опускание, клиренс и высота; шапка с редактируемым названием, как у других плиток | каталог → «Машина» | `fork/disus`, `ui/home/bricks/custom/disus` |
 | Плитка «До Нового года»: дни до 1 января крупно и часы/минуты/секунды вживую, гирлянда и снег; в последние сутки — часы крупно, 1 января — «С Новым годом!», год автоматический; 1×1, 2×1, 3×1, 3×2 | каталог «Инфо» | `ui/home/bricks/NewYearBrick.kt`, `bricks-core/.../NewYear.kt`, `strings_fork_new_year.xml` |
 | Плитка «Климат: кнопки»: обогрев руля, обогрев и обдув передних сидений, тап — следующий уровень по кругу, двойной тап — окошко выбора уровня (кубики + «Выкл/1/2/3», текущий выделен); команда та же, что у автоматизаций; Leopard 8 — 3 уровня у передних сидений и руля; в настройках плитки выбираются показываемые кнопки; размеры 1×1 (одна кнопка) и 2×1 (две) — прямо из каталога, на них новая кнопка заменяет прежнюю; кнопки задних сидений скрыты (команда не сработала) | каталог «Машина» | `ui/home/bricks/ClimateKeysBrick.kt`, `ui/home/bricks/edit/ClimateKeysRows.kt`, `fork/bricks/climate`, `bricks-core/.../ClimateKeys.kt` |
-| Панель плеера у плавающего виджета (вкл. в настройках виджета): обложка, трек, прогресс, ⏮ ⏯ ⏭, тап по обложке — приложение-источник; сторона — где больше места | «Плавающий виджет» | `fork/widget/WidgetMusicPanel.kt`, `fork/widget/MusicPanel*.kt` |
+| Панель плеера у плавающего виджета (вкл. в настройках виджета): вид «Близнец» (карточка рядом: авто/справа/слева) или «Полоса» (снизу/сверху; опускается под выдвинутые кнопки виджета), только пока играет музыка (после паузы прячется через 5 с): обложка, трек, прогресс, ⏮ ⏯ ⏭, тап по обложке — приложение-источник; сторона — где больше места | «Плавающий виджет» | `fork/widget/WidgetMusicPanel.kt`, `fork/widget/MusicPanel*.kt` |
 | Ретро-главные «Стойка KX» и «Стойка Integra»: кассетная дека с управлением музыкой; на электромобиле — без бака и бензина, со здоровьем батареи (SOH) | «Главный экран» | `ui/home/kenwood`, `ui/home/onkyo` |
 | Быстрое открытие: первый кадр без ожидания базы, тип машины и значения плиток — с прошлого запуска | — | `fork/startup`, `fork/bricks/BrickWarm.kt` |
 | **Запас хода и топливо** | | |
@@ -35,6 +35,8 @@
 | **Плеер и Я.Музыка** | | |
 | Карточка плеера: тап открывает играющее приложение, «Мне нравится», «Перемешать» | плитка «Graphite» | `ui/graphite/GraphiteMedia*.kt` |
 | Действие «Я.Музыка Car»: 22 команды плеера `app.yamusic.car`; в журнал — только команда | Автоматизация → «Приложения» | `fork/automation/YamusicCar*.kt` |
+| «Голос с запросом»: условие «начало фразы + что угодно», хвост фразы подставляется блоком «🎤 запрос» (`{query}`) в ссылку, YouTube и поиск Я.Музыка Car (играть / показать список); работает только одно, без других условий; проверка — с примером запроса; запрос не пишется в журнал; нужны StreamTube 0.3.8+ и Я.Музыка Car 1.1.50+ (более старая версия — подсказка «обновите», сохранять не мешает) | Автоматизация → условие «Голос с запросом» | `fork/voicequery`, `fork/automation/StreamTube.kt` |
+| Действие «YouTube» (играть / искать) и настройка «Приложение для YouTube» (авто / StreamTube / YouTube): StreamTube по `streamtube://`, при отказе — штатный YouTube | Автоматизация → «Приложения»; Настройки → Ассистент | `fork/automation/StreamTube.kt`, `fork/automation/YoutubeAppPrefs.kt`, `fork/automation/ui/YoutubeActionControls.kt`, `fork/automation/AppVersion.kt`, `fork/automation/ui/MinVersionNote.kt`, `ui/settings/YoutubeAppBlock.kt` |
 | **Диагностика** | | |
 | Проверка батареи по ячейкам (поток GB, только чтение): честные замеры, вердикт «норма / следить / в сервис», история, CSV | «Статус и монитор» → «Диагностика батареи»; «Машина» → нажатие на «Батарея сейчас» или «Лимиты BMS» → выбор «Ячейки сейчас» (окно автора) или «Диагностика ВВБ» | `fork/cells` |
 | Условия сценариев на PHEV: «Режим EV/HEV» (равен / не равен EV или HEV) и «Температура ОЖ» (где найден датчик) | Сценарии → условие | `fork/automation/PowertrainTriggers.kt` |
@@ -141,7 +143,7 @@ git grep -n "fork" -- app/src/main/kotlin | grep -v "/fork/\|/demo/\|/ui/home/"
 | `ui/settings/SettingsStatusMonitor.kt` | `NetworkDiagRow()`; скины |
 | `settings.gradle.kts` | `include(":bricks-core")` |
 | `README.md` | строка о погоде в «Данные и сеть» |
-| `data/backup/BackupManager.kt` | `fork_ledger.db`, истории `ForkHistoryBackup` (`fork_cells.db`, `fork_air.db`, `fork_range_compare.csv`), настройки форка (`bydmate_bricks`, `bydmate_skin`, `bydmate_home` — тема, «Оформление», выученный расход; `bydmate_fork_cells`, `bydmate_air`, `bydmate_drl`, `bydmate_weather_location`), имена `bydmate_fork_backup_*` |
+| `data/backup/BackupManager.kt` | `fork_ledger.db`, истории `ForkHistoryBackup` (`fork_cells.db`, `fork_air.db`, `fork_range_compare.csv`), настройки форка (`bydmate_bricks`, `bydmate_skin`, `bydmate_home` — тема, «Оформление», выученный расход; `bydmate_fork_cells`, `bydmate_air`, `bydmate_drl`, `bydmate_weather_location`, `bydmate_widget_music` — панель плеера, `bydmate_youtube_app`), имена `bydmate_fork_backup_*` |
 | `data/backup/AutoBackupRunner.kt` | автокопии `bydmate_fork_backup_auto_*` |
 | `ui/settings/SettingsAppVoice.kt` | скины |
 | `ui/navigation/AppNavigation.kt` | `ForkHome`, `hidesBottomBar` (прячет и боковую панель автора), `DONATION_PROMPT`, `ForkUpdateGate()`, `ConsumeForkTab`; скины; `skinRailCard` (боковая панель — карточка схемы, как у плиток); `railKey` (залитый пункт меню на светлых схемах) |
@@ -154,11 +156,11 @@ git grep -n "fork" -- app/src/main/kotlin | grep -v "/fork/\|/demo/\|/ui/home/"
 | `ui/settings/DiagnosticDumpWriter.kt` | `DisplayInfo.lines()`, `LiveTripDiagnostics.lines()` |
 | `data/autoservice/AdbOnDeviceClient.kt` | `screencap()` |
 | `data/charging/AutoserviceChargingDetector.kt` | `anchorFresh` |
-| `data/automation/AutomationEngine.kt` | кеш условий |
+| `data/automation/AutomationEngine.kt` | кеш условий; «Голос с запросом»: `fireVoiceRule(…, query)` подставляет запрос (без голоса — пример), не срабатывает по опросу |
 | `data/local/EnergyDataReader.kt` | кеш `isAvailable()` |
 | `domain/calculator/OdometerConsumptionBuffer.kt` | кеш строк окна |
 | `ui/widget/WidgetController.kt` | `throttleLatest`; `WithSantaHat`; `widgetRangeSlots` (запас хода: машина или прогноз); `WidgetMusicPanel.follow/stop` (панель плеера) |
-| `ui/widget/FloatingWidgetView.kt` | без тени при неполной непрозрачности |
+| `ui/widget/FloatingWidgetView.kt` | без тени при неполной непрозрачности; `WidgetMusicPanel.publishEdge` (панель плеера повторяет рамку карточки) |
 | `test/.../OdometerConsumptionBufferTest.kt` | тесты кеша |
 | `hud/HudPushLoop.kt` | `HudCustomIcons.pickIcon` |
 | `hud/HudCheck.kt` | свой значок первым |
@@ -198,7 +200,7 @@ git grep -n "fork" -- app/src/main/kotlin | grep -v "/fork/\|/demo/\|/ui/home/"
 | `BYDMateApp.kt` | `AirTrackRecorder.start(this)`, `CoolantNow.start(this)` |
 | `ui/automation/AutomationCatalog.kt` | `AIR_TRIGGER_PARAMS` (условия PM2.5), `PowertrainTriggers.TRIGGER_PARAMS` (режим EV/HEV, ОЖ), `PARKED_TRIGGER_PARAMS` («Стоим, мин») |
 | `data/automation/AutomationParamEval.kt` | `ForkConditions.value` (PM2.5, режим EV/HEV, ОЖ, «Стоим, мин») |
-| `ui/automation/AutomationViewModel.kt` | `AirRuleTemplates.insertOnce` (шаблоны PM2.5), `DrlRuleTemplates.insertOnce` (шаблоны ДХО) |
+| `ui/automation/AutomationViewModel.kt` | `AirRuleTemplates.insertOnce` (шаблоны PM2.5), `DrlRuleTemplates.insertOnce` (шаблоны ДХО); тексты ошибок «Голоса с запросом», проверка с примером запроса |
 | `test/.../AutomationI18nGoldenTest.kt` | эталон — только условия автора (без PM2.5, режима EV/HEV, ОЖ и «Стоим, мин») |
 | `ui/navigation/AppNavigation.kt` | `knownStart(context)` |
 | `ui/settings/SettingsService.kt` | `FidScanBlock()` |
@@ -210,7 +212,7 @@ git grep -n "fork" -- app/src/main/kotlin | grep -v "/fork/\|/demo/\|/ui/home/"
 | `ui/settings/UpdateDialog.kt` | скины |
 | `ui/settings/TariffPeriodsScreen.kt` | скины, фон |
 | `ui/automation/*` | скины: `AutomationActionControls`, `AutomationActionRow`, `AutomationCallNavControls`, `AutomationJournalDialog`, `AutomationPickers`, `AutomationShareDialogs`, `AutomationShared`, `AutomationSplitControls` |
-| `ui/automation/AutomationEditorDialog.kt` | скины; `FIELD_SHAPE`; список условий через `PowertrainTriggers.visible` |
+| `ui/automation/AutomationEditorDialog.kt` | скины; `FIELD_SHAPE`; список условий через `PowertrainTriggers.visible`; «Голос с запросом»: `ProvideVoiceQuery`, значок, название, поля условия |
 | `ui/automation/AutomationConstraintRow.kt` | скины; список условий «Только если» / «Ждать условие» через `PowertrainTriggers.visible` |
 | `ui/automation/AutomationRuleList.kt` | скины; `RULE_CARD_SHAPE` |
 | `ui/charges/ChargeEditDialog.kt` | скины |
@@ -228,8 +230,8 @@ git grep -n "fork" -- app/src/main/kotlin | grep -v "/fork/\|/demo/\|/ui/home/"
 | `res/values/themes.xml` | `fork_window_background` |
 | `.gitignore` | `/tmp/` |
 | `AndroidManifest.xml` | `<queries>` для `app.yamusic.car` |
-| `agent/AgentTools.kt` | `YamusicCarInvalid` |
-| `data/automation/ActionDispatcher.kt` | `"yamusic_car"` → `dispatchYamusicCar` |
+| `agent/AgentTools.kt` | `YamusicCarInvalid`; `YoutubeQueryEmpty`; «ютуб» по настройке «Приложение для YouTube», псевдонимы StreamTube |
+| `data/automation/ActionDispatcher.kt` | `"yamusic_car"` → `dispatchYamusicCar`; `"youtube"` → `dispatchStreamTube`, в метке запуска только длина запроса |
 | `data/automation/ActionDispatcher.kt` | `seatHeatDriverState(live)` |
 | `data/automation/ActionDispatcher.kt` | `seatHeatPassengerState(live)` |
 | `data/automation/ActionDispatcher.kt` | вентиляция сидений: состояние с dev=1023 (`FrontSeatVentState`), `seatVentDriverState` / `seatVentPassengerState` |
@@ -238,13 +240,22 @@ git grep -n "fork" -- app/src/main/kotlin | grep -v "/fork/\|/demo/\|/ui/home/"
 | `data/vehicle/VehicleApiImpl.kt` | `rearSeatHeatLevel` → `RearSeatHeatChannel.level` |
 | `data/vehicle/RearSeatHeat.kt` | `RearSeatHeatChannel.level(seat)` (текущий уровень) |
 | `data/nativestack/FidCatalogManager.kt` | символы `FrontSeatVentState` в каталоге |
-| `data/automation/RuleDraftValidator.kt` | проверка `"yamusic_car"` |
+| `data/automation/RuleDraftValidator.kt` | проверка `"yamusic_car"`; ошибки и проверка «Голоса с запросом» (`VoiceQueryValidation`), пустой запрос `"youtube"` |
 | `data/automation/RuleJournal.kt` | «Я.Музыка Car» без ID |
-| `data/automation/RuleShare.kt` | `"yamusic_car"` как есть |
-| `ui/automation/AutomationActionRow.kt` | `YamusicCarActionControls` |
-| `ui/automation/AutomationPickers.kt` | плитка «Я.Музыка Car» |
-| `ui/automation/RuleImportSummary.kt` | `yamusicCarDetail` |
-| `ui/automation/RuleText.kt` | `yamusicCarLine` |
+| `data/automation/RuleShare.kt` | `"yamusic_car"` как есть; условие `voice_query`; `{query}` в ссылке переживает экспорт (`VoiceQueryShare`) |
+| `ui/automation/AutomationActionRow.kt` | `YamusicCarActionControls`; `YoutubeActionControls` |
+| `ui/automation/AutomationPickers.kt` | плитка «Я.Музыка Car»; плитка «YouTube»; пункт условия «Голос с запросом» |
+| `ui/automation/RuleImportSummary.kt` | `yamusicCarDetail`; условие «Голос с запросом» в предпросмотре |
+| `ui/automation/RuleText.kt` | `yamusicCarLine`; текст условия «Голос с запросом», `YoutubeQueryEmpty` |
+| `ui/automation/AutomationActionControls.kt` | поле адреса — `QueryTokenField` (блок «🎤 запрос») |
+| `ui/automation/AutomationConstraintsLogic.kt` | `voice_query` — мгновенное событие |
+| `agent/AgentAutomationV3.kt` | тексты ошибок «Голоса с запросом» |
+| `data/camera/CameraStateMonitor.kt` | StreamTube в списке YouTube-приложений |
+| `data/local/entity/RuleEntity.kt` | `TriggerDef.example` (пример запроса) |
+| `ui/settings/SettingsAssistant.kt` | `YoutubeAppBlock()` |
+| `voice/VoiceAutomationResolver.kt` | `enabledRules()` для «Голоса с запросом» |
+| `voice/VoiceController.kt` | «Голос с запросом» после встроенного разбора; запуск с запросом без озвучки («🎤 запрос» в окне) |
+| тест автора `BackupManagerRestoreTest` | восстановление `bydmate_youtube_app` |
 | `data/trips/TripRecorder.kt` | `HybridEnergy.plausibleGain` |
 | `ui/trips/TripDetailDialog.kt` | `tripTankRow` |
 | `data/local/HistoryImporter.kt` | `resolveEnergy`: прирост заряда PHEV (`HybridEnergy.plausibleGain`) |
@@ -266,7 +277,7 @@ git grep -n "fork" -- app/src/main/kotlin | grep -v "/fork/\|/demo/\|/ui/home/"
 | Скины | `ui/theme/Skins.kt`, `ui/theme/SkinBydColors.kt`, `ui/theme/SkinTokens.kt`, `ui/skin/*`, `tools/skin-imports.*`, `tools/skin-author-files.txt` |
 | Запас хода, топливо, деньги | `fork/range/*`, `fork/tank/*`, `fork/ledger/*`, `fork/hybrid/*`, `app/schemas/…LedgerDatabase/*.json` |
 | Диагностика | `fork/cells/*`, `fork/fidprobe/*`, `fork/fidscan/*`, `fork/alerts/*`, `fork/nav/ForkNavRequest.kt`, `app/schemas/…CellsDatabase/1.json` |
-| Поездки, обновления, HUD, автоматизация | `fork/trips/*`, `fork/update/*`, `fork/hud/*`, `assets/navi_fork/*`, `tools/hud-icons/*`, `fork/automation/YamusicCar*.kt`, `fork/automation/PowertrainTriggers.kt`, `ui/automation/YamusicCarActionControls.kt` |
+| Поездки, обновления, HUD, автоматизация | `fork/trips/*`, `fork/update/*`, `fork/hud/*`, `assets/navi_fork/*`, `tools/hud-icons/*`, `fork/automation/YamusicCar*.kt`, `fork/automation/PowertrainTriggers.kt`, `ui/automation/YamusicCarActionControls.kt`, `fork/voicequery/*`, `fork/automation/StreamTube.kt`, `fork/automation/YoutubeAppPrefs.kt`, `fork/automation/ui/YoutubeActionControls.kt`, `fork/automation/AppVersion.kt`, `fork/automation/ui/MinVersionNote.kt`, `ui/settings/YoutubeAppBlock.kt` |
 | Прочее | `fork/ForkConfig.kt`, `fork/DisplayInfo.kt`, `fork/DriveModeSupport.kt`, `fork/ScreenshotTaker.kt`, `fork/widget/*`, `demo/*`, блоки и разделы настроек `ui/settings/*Block.kt`, `*Section.kt`, `*Switch.kt` форка |
 | Сборка, релиз, инструменты | `.github/workflows/fork-release.yml`, `release-notes/*`, `tools/fork-marks.sh`, `tools/webp.sh`, `tools/SamePixels.java` |
 | Тесты | `app/src/test/…` в тех же пакетах, тесты `bricks-core` |

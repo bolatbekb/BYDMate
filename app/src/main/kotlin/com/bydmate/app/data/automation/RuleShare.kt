@@ -118,6 +118,7 @@ object RuleShare {
     internal val KNOWN_TRIGGER_KINDS = setOf(
         "param", "place_enter", "place_exit", "time_of_day", "time_range", "service_start",
         "network_available", "button_press", AutomationEngine.TRIGGER_KIND_STEERING_KEY, "voice",
+        com.bydmate.app.fork.voicequery.VOICE_QUERY_KIND, // fork: voice query
         OneShotTrigger.KIND, PowerOffWiperRule.KIND,
         AutomationEngine.TRIGGER_KIND_BT_CONNECTED, AutomationEngine.TRIGGER_KIND_BT_DISCONNECTED,
     )
@@ -209,7 +210,7 @@ object RuleShare {
             // A marker from an earlier export (imported straight into the payload) survives even
             // when this address is already clean and nothing new is stripped from it.
             val strippedBefore = json.optBoolean(PARAMS_STRIPPED, false)
-            val stripped = RuleShareUrl.strip(json.optString("url"))
+            val stripped = com.bydmate.app.fork.voicequery.VoiceQueryShare.stripUrl(json.optString("url"), RuleShareUrl::strip) // fork: voice query — keeps {query}
             json.put("url", stripped.url)
             json.remove(CONTACT_REQUIRED)
             json.remove(URL_REQUIRED)
