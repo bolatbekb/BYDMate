@@ -7,5 +7,14 @@
     <string name="fork_widget_range_car">Carro</string>
     <string name="fork_widget_range_bydmate">Previsão BYDMate</string>
     <string name="fork_widget_music_panel">Painel do leitor</string>
-    <string name="fork_widget_music_panel_hint">Ao lado do widget abre um painel com a faixa em reprodução: capa, título, progresso e ⏮ ⏯ ⏭. Toque na capa para abrir o app que está tocando. Abre do lado com mais espaço.</string>
+    <string name="fork_widget_music_panel_hint">Enquanto a música toca, ao lado do widget aparece um painel com a faixa: capa, título, progresso e botões. Toque na capa para abrir o app que está tocando.</string>
+    <string name="fork_widget_music_panel_look">Aspeto do painel</string>
+    <string name="fork_widget_music_panel_twin">Gémeo</string>
+    <string name="fork_widget_music_panel_strip">Faixa</string>
+    <string name="fork_widget_music_panel_side">Lado</string>
+    <string name="fork_widget_music_panel_auto">Auto</string>
+    <string name="fork_widget_music_panel_right">Direita</string>
+    <string name="fork_widget_music_panel_left">Esquerda</string>
+    <string name="fork_widget_music_panel_below">Abaixo</string>
+    <string name="fork_widget_music_panel_above">Acima</string>
 </resources>

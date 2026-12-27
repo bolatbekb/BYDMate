@@ -7,5 +7,14 @@
     <string name="fork_widget_range_car">Samochód</string>
     <string name="fork_widget_range_bydmate">Prognoza BYDMate</string>
     <string name="fork_widget_music_panel">Panel odtwarzacza</string>
-    <string name="fork_widget_music_panel_hint">Obok widżetu wysuwa się panel z odtwarzanym utworem: okładka, tytuł, postęp i ⏮ ⏯ ⏭. Dotknięcie okładki otwiera aplikację, która gra. Wysuwa się po stronie z większym miejscem.</string>
+    <string name="fork_widget_music_panel_hint">Gdy gra muzyka, obok widżetu pojawia się panel z utworem: okładka, tytuł, postęp i przyciski. Dotknięcie okładki otwiera grającą aplikację.</string>
+    <string name="fork_widget_music_panel_look">Wygląd panelu</string>
+    <string name="fork_widget_music_panel_twin">Bliźniak</string>
+    <string name="fork_widget_music_panel_strip">Pasek</string>
+    <string name="fork_widget_music_panel_side">Strona</string>
+    <string name="fork_widget_music_panel_auto">Auto</string>
+    <string name="fork_widget_music_panel_right">Z prawej</string>
+    <string name="fork_widget_music_panel_left">Z lewej</string>
+    <string name="fork_widget_music_panel_below">Pod spodem</string>
+    <string name="fork_widget_music_panel_above">Nad</string>
 </resources>

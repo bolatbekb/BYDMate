@@ -7,5 +7,14 @@
     <string name="fork_widget_range_car">车辆</string>
     <string name="fork_widget_range_bydmate">BYDMate 预测</string>
     <string name="fork_widget_music_panel">播放器面板</string>
-    <string name="fork_widget_music_panel_hint">在悬浮窗旁展开正在播放的曲目面板：封面、标题、进度和 ⏮ ⏯ ⏭。点击封面打开正在播放的应用。面板在空间更大的一侧展开。</string>
+    <string name="fork_widget_music_panel_hint">播放音乐时，悬浮窗旁会出现曲目面板：封面、标题、进度和按键。点击封面打开正在播放的应用。</string>
+    <string name="fork_widget_music_panel_look">面板样式</string>
+    <string name="fork_widget_music_panel_twin">双卡</string>
+    <string name="fork_widget_music_panel_strip">横条</string>
+    <string name="fork_widget_music_panel_side">位置</string>
+    <string name="fork_widget_music_panel_auto">自动</string>
+    <string name="fork_widget_music_panel_right">右侧</string>
+    <string name="fork_widget_music_panel_left">左侧</string>
+    <string name="fork_widget_music_panel_below">下方</string>
+    <string name="fork_widget_music_panel_above">上方</string>
 </resources>

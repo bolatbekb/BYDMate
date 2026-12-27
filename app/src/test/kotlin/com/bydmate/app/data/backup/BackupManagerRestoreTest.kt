@@ -326,6 +326,22 @@ class BackupManagerRestoreTest {
         assertEquals("graphite", prefs("bydmate_skin").getString("skin", null))
     }
 
+    // fork: the widget player panel's switch, look and side travel with the backup
+    @Test
+    fun `widget player panel settings restore`() {
+        val (zip, _) = backupZip(
+            mapOf(
+                "automation" to mapOf("restored_key" to "yes"),
+                "bydmate_widget_music" to mapOf("enabled" to "true", "style" to "strip", "side" to "above"),
+            ),
+        )
+
+        restoreWithProductionLists(zip)
+
+        assertEquals("strip", prefs("bydmate_widget_music").getString("style", null))
+        assertEquals("above", prefs("bydmate_widget_music").getString("side", null))
+    }
+
     // fork: an archive made before the theme joined the backup leaves the theme and the look alone
     @Test
     fun `archive without the theme files leaves the theme alone`() {
