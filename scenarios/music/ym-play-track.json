@@ -1,0 +1,42 @@
+{
+  "format": "bydmate_rule",
+  "version": 1,
+  "app_version": "5.2.1.1",
+  "rule": {
+    "name": "Я.Музыка: включи песню",
+    "trigger_logic": "OR",
+    "triggers": [
+      {
+        "param": "VoiceQuery",
+        "chineseName": "语音查询",
+        "operator": "==",
+        "value": "включи песню",
+        "displayName": "Голос с запросом",
+        "kind": "voice_query",
+        "example": "Группа крови"
+      },
+      {
+        "param": "VoiceQuery",
+        "chineseName": "语音查询",
+        "operator": "==",
+        "value": "поставь песню",
+        "displayName": "Голос с запросом",
+        "kind": "voice_query",
+        "example": "Группа крови"
+      }
+    ],
+    "actions": [
+      {
+        "command": "",
+        "displayName": "Я.Музыка Car: Поиск — трек, играть",
+        "kind": "yamusic_car",
+        "payload": "{\"command\": \"search\", \"text\": \"{query}\", \"type\": \"track\", \"result\": \"play\", \"show\": false}"
+      }
+    ],
+    "cooldown_seconds": 5,
+    "require_park": false,
+    "confirm_before_execute": false,
+    "fire_once_per_trip": false,
+    "play_sound": false
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "format": "bydmate_rule",
+  "version": 1,
+  "app_version": "5.2.1.1",
+  "rule": {
+    "name": "ДХО: выключить на стоянке",
+    "trigger_logic": "AND",
+    "triggers": [
+      {
+        "param": "ParkedMin",
+        "chineseName": "驻车时长",
+        "operator": ">=",
+        "value": "10",
+        "displayName": "Стоим (P) ≥ 10 мин · включайте в паре со сценарием «ДХО: включить вне стоянки»",
+        "kind": "param"
+      }
+    ],
+    "actions": [
+      {
+        "command": "关闭日行灯",
+        "displayName": "Выключить ДХО",
+        "kind": "param"
+      }
+    ],
+    "cooldown_seconds": 600,
+    "require_park": false,
+    "confirm_before_execute": false,
+    "fire_once_per_trip": false,
+    "play_sound": false
+  }
+}

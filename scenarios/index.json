@@ -1,0 +1,398 @@
+{
+  "format": "bydmate_library",
+  "version": 1,
+  "groups": [
+    {
+      "id": "lights",
+      "title": {
+        "ru": "Свет",
+        "en": "Lights",
+        "zh": "灯光",
+        "pt": "Luzes",
+        "pl": "Światła",
+        "be": "Святло",
+        "es": "Luces"
+      },
+      "items": [
+        {
+          "id": "drl-off-parked",
+          "file": "lights/drl-off-parked.json",
+          "version": 1,
+          "title": {
+            "ru": "ДХО: выключить на стоянке",
+            "en": "DRL: off when parked",
+            "zh": "驻车时关闭日行灯",
+            "pt": "DRL: desligar estacionado",
+            "pl": "DRL: wyłącz na postoju",
+            "be": "ДХА: выключыць на стаянцы",
+            "es": "DRL: apagar al estacionar"
+          },
+          "description": {
+            "ru": "Стоим на P 10 минут — ДХО выключаются. Ставьте вместе с «ДХО: включить вне стоянки».",
+            "en": "Parked on P for 10 minutes — the DRL go off. Add together with «DRL: on when not parked».",
+            "zh": "挂P档停车10分钟后关闭日行灯。请与「离开驻车时打开日行灯」一起添加。",
+            "pt": "Parado em P por 10 minutos — os DRL desligam. Adicione junto com «DRL: ligar fora do estacionamento».",
+            "pl": "Postój na P przez 10 minut — DRL gasną. Dodaj razem z «DRL: włącz poza postojem».",
+            "be": "Стаім на P 10 хвілін — ДХА выключаюцца. Дадавайце разам з «ДХА: уключыць па-за стаянкай».",
+            "es": "Detenido en P 10 minutos: las DRL se apagan. Añádalo junto con «DRL: encender fuera del estacionamiento»."
+          },
+          "min_app": "5.2.1.1",
+          "vehicle": "any",
+          "author": "bolatbekb"
+        },
+        {
+          "id": "drl-on-driving",
+          "file": "lights/drl-on-driving.json",
+          "version": 1,
+          "title": {
+            "ru": "ДХО: включить вне стоянки",
+            "en": "DRL: on when not parked",
+            "zh": "离开驻车时打开日行灯",
+            "pt": "DRL: ligar fora do estacionamento",
+            "pl": "DRL: włącz poza postojem",
+            "be": "ДХА: уключыць па-за стаянкай",
+            "es": "DRL: encender fuera del estacionamiento"
+          },
+          "description": {
+            "ru": "Передача не P — ДХО включаются.",
+            "en": "Gear is not P — the DRL go on.",
+            "zh": "挡位不是P时打开日行灯。",
+            "pt": "Marcha diferente de P — os DRL ligam.",
+            "pl": "Bieg inny niż P — DRL się włączają.",
+            "be": "Перадача не P — ДХА ўключаюцца.",
+            "es": "Marcha distinta de P: las DRL se encienden."
+          },
+          "min_app": "5.2.1.1",
+          "vehicle": "any",
+          "author": "bolatbekb"
+        }
+      ]
+    },
+    {
+      "id": "air",
+      "title": {
+        "ru": "Воздух",
+        "en": "Air",
+        "zh": "空气",
+        "pt": "Ar",
+        "pl": "Powietrze",
+        "be": "Паветра",
+        "es": "Aire"
+      },
+      "items": [
+        {
+          "id": "pm25-dirty-recirculation",
+          "file": "air/pm25-dirty-recirculation.json",
+          "version": 1,
+          "title": {
+            "ru": "Грязный воздух снаружи",
+            "en": "Dirty air outside",
+            "zh": "车外空气污染",
+            "pt": "Ar sujo lá fora",
+            "pl": "Brudne powietrze na zewnątrz",
+            "be": "Бруднае паветра звонку",
+            "es": "Aire sucio fuera"
+          },
+          "description": {
+            "ru": "PM2.5 снаружи выше 55 µg/m³ — рециркуляция внутри и закрыть окна.",
+            "en": "Outside PM2.5 above 55 µg/m³ — recirculation and windows closed.",
+            "zh": "车外PM2.5高于55 µg/m³时开启内循环并关闭车窗。",
+            "pt": "PM2.5 externo acima de 55 µg/m³ — recirculação e janelas fechadas.",
+            "pl": "PM2.5 na zewnątrz powyżej 55 µg/m³ — obieg wewnętrzny i zamknięte okna.",
+            "be": "PM2.5 звонку вышэй 55 µg/m³ — рэцыркуляцыя і зачыніць вокны.",
+            "es": "PM2.5 exterior por encima de 55 µg/m³: recirculación y ventanas cerradas."
+          },
+          "min_app": "5.2.1.1",
+          "vehicle": "any",
+          "author": "bolatbekb"
+        },
+        {
+          "id": "pm25-clean-fresh-air",
+          "file": "air/pm25-clean-fresh-air.json",
+          "version": 1,
+          "title": {
+            "ru": "Чистый воздух снаружи",
+            "en": "Clean air outside",
+            "zh": "车外空气清新",
+            "pt": "Ar limpo lá fora",
+            "pl": "Czyste powietrze na zewnątrz",
+            "be": "Чыстае паветра звонку",
+            "es": "Aire limpio fuera"
+          },
+          "description": {
+            "ru": "PM2.5 снаружи ниже 35 µg/m³ при рециркуляции — снова внешний воздух.",
+            "en": "Outside PM2.5 below 35 µg/m³ while recirculating — fresh air again.",
+            "zh": "内循环时车外PM2.5低于35 µg/m³则切回外循环。",
+            "pt": "PM2.5 externo abaixo de 35 µg/m³ com recirculação — volta o ar externo.",
+            "pl": "PM2.5 na zewnątrz poniżej 35 µg/m³ przy obiegu wewnętrznym — znów powietrze z zewnątrz.",
+            "be": "PM2.5 звонку ніжэй 35 µg/m³ пры рэцыркуляцыі — зноў знешняе паветра.",
+            "es": "PM2.5 exterior por debajo de 35 µg/m³ con recirculación: vuelve el aire exterior."
+          },
+          "min_app": "5.2.1.1",
+          "vehicle": "any",
+          "author": "bolatbekb"
+        }
+      ]
+    },
+    {
+      "id": "music",
+      "title": {
+        "ru": "Музыка",
+        "en": "Music",
+        "zh": "音乐",
+        "pt": "Música",
+        "pl": "Muzyka",
+        "be": "Музыка",
+        "es": "Música"
+      },
+      "items": [
+        {
+          "id": "ym-play-track",
+          "file": "music/ym-play-track.json",
+          "version": 1,
+          "title": {
+            "ru": "Я.Музыка: включи песню",
+            "en": "Я.Музыка: play song",
+            "zh": "Я.Музыка：播放歌曲",
+            "pt": "Я.Музыка: tocar música",
+            "pl": "Я.Музыка: włącz piosenkę",
+            "be": "Я.Музыка: уключы песню",
+            "es": "Я.Музыка: reproducir canción"
+          },
+          "description": {
+            "ru": "Скажите «включи песню / поставь песню …» — Я.Музыка Car сразу играет найденное.",
+            "en": "Say «включи песню / поставь песню …» (in Russian) — Я.Музыка Car plays what it finds.",
+            "zh": "说「включи песню / поставь песню …」（俄语）— Я.Музыка Car 立即播放。",
+            "pt": "Diga «включи песню / поставь песню …» (em russo) — o Я.Музыка Car toca o que encontrar.",
+            "pl": "Powiedz «включи песню / поставь песню …» (po rosyjsku) — Я.Музыка Car od razu gra.",
+            "be": "Скажыце «включи песню / поставь песню …» — Я.Музыка Car адразу грае знойдзенае.",
+            "es": "Diga «включи песню / поставь песню …» (en ruso): Я.Музыка Car reproduce lo encontrado."
+          },
+          "min_app": "5.2.1.1",
+          "vehicle": "any",
+          "author": "bolatbekb",
+          "needs": [
+            "Я.Музыка Car 1.1.50"
+          ]
+        },
+        {
+          "id": "ym-play-album",
+          "file": "music/ym-play-album.json",
+          "version": 1,
+          "title": {
+            "ru": "Я.Музыка: включи альбом",
+            "en": "Я.Музыка: play album",
+            "zh": "Я.Музыка：播放专辑",
+            "pt": "Я.Музыка: tocar álbum",
+            "pl": "Я.Музыка: włącz album",
+            "be": "Я.Музыка: уключы альбом",
+            "es": "Я.Музыка: reproducir álbum"
+          },
+          "description": {
+            "ru": "Скажите «включи альбом / поставь альбом …» — Я.Музыка Car сразу играет найденное.",
+            "en": "Say «включи альбом / поставь альбом …» (in Russian) — Я.Музыка Car plays what it finds.",
+            "zh": "说「включи альбом / поставь альбом …」（俄语）— Я.Музыка Car 立即播放。",
+            "pt": "Diga «включи альбом / поставь альбом …» (em russo) — o Я.Музыка Car toca o que encontrar.",
+            "pl": "Powiedz «включи альбом / поставь альбом …» (po rosyjsku) — Я.Музыка Car od razu gra.",
+            "be": "Скажыце «включи альбом / поставь альбом …» — Я.Музыка Car адразу грае знойдзенае.",
+            "es": "Diga «включи альбом / поставь альбом …» (en ruso): Я.Музыка Car reproduce lo encontrado."
+          },
+          "min_app": "5.2.1.1",
+          "vehicle": "any",
+          "author": "bolatbekb",
+          "needs": [
+            "Я.Музыка Car 1.1.50"
+          ]
+        },
+        {
+          "id": "ym-play-artist",
+          "file": "music/ym-play-artist.json",
+          "version": 1,
+          "title": {
+            "ru": "Я.Музыка: включи исполнителя",
+            "en": "Я.Музыка: play artist",
+            "zh": "Я.Музыка：播放歌手",
+            "pt": "Я.Музыка: tocar artista",
+            "pl": "Я.Музыка: włącz wykonawcę",
+            "be": "Я.Музыка: уключы выканаўцу",
+            "es": "Я.Музыка: reproducir artista"
+          },
+          "description": {
+            "ru": "Скажите «включи исполнителя / поставь группу …» — Я.Музыка Car сразу играет найденное.",
+            "en": "Say «включи исполнителя / поставь группу …» (in Russian) — Я.Музыка Car plays what it finds.",
+            "zh": "说「включи исполнителя / поставь группу …」（俄语）— Я.Музыка Car 立即播放。",
+            "pt": "Diga «включи исполнителя / поставь группу …» (em russo) — o Я.Музыка Car toca o que encontrar.",
+            "pl": "Powiedz «включи исполнителя / поставь группу …» (po rosyjsku) — Я.Музыка Car od razu gra.",
+            "be": "Скажыце «включи исполнителя / поставь группу …» — Я.Музыка Car адразу грае знойдзенае.",
+            "es": "Diga «включи исполнителя / поставь группу …» (en ruso): Я.Музыка Car reproduce lo encontrado."
+          },
+          "min_app": "5.2.1.1",
+          "vehicle": "any",
+          "author": "bolatbekb",
+          "needs": [
+            "Я.Музыка Car 1.1.50"
+          ]
+        },
+        {
+          "id": "ym-find-track",
+          "file": "music/ym-find-track.json",
+          "version": 1,
+          "title": {
+            "ru": "Я.Музыка: найди песню",
+            "en": "Я.Музыка: find song",
+            "zh": "Я.Музыка：搜索歌曲",
+            "pt": "Я.Музыка: buscar música",
+            "pl": "Я.Музыка: znajdź piosenkę",
+            "be": "Я.Музыка: знайдзі песню",
+            "es": "Я.Музыка: buscar canción"
+          },
+          "description": {
+            "ru": "Скажите «найди песню / поищи песню …» — Я.Музыка Car открывает список результатов.",
+            "en": "Say «найди песню / поищи песню …» (in Russian) — Я.Музыка Car shows the results.",
+            "zh": "说「найди песню / поищи песню …」（俄语）— Я.Музыка Car 显示结果列表。",
+            "pt": "Diga «найди песню / поищи песню …» (em russo) — o Я.Музыка Car mostra os resultados.",
+            "pl": "Powiedz «найди песню / поищи песню …» (po rosyjsku) — Я.Музыка Car pokazuje wyniki.",
+            "be": "Скажыце «найди песню / поищи песню …» — Я.Музыка Car адкрывае спіс вынікаў.",
+            "es": "Diga «найди песню / поищи песню …» (en ruso): Я.Музыка Car muestra los resultados."
+          },
+          "min_app": "5.2.1.1",
+          "vehicle": "any",
+          "author": "bolatbekb",
+          "needs": [
+            "Я.Музыка Car 1.1.50"
+          ]
+        },
+        {
+          "id": "ym-find-album",
+          "file": "music/ym-find-album.json",
+          "version": 1,
+          "title": {
+            "ru": "Я.Музыка: найди альбом",
+            "en": "Я.Музыка: find album",
+            "zh": "Я.Музыка：搜索专辑",
+            "pt": "Я.Музыка: buscar álbum",
+            "pl": "Я.Музыка: znajdź album",
+            "be": "Я.Музыка: знайдзі альбом",
+            "es": "Я.Музыка: buscar álbum"
+          },
+          "description": {
+            "ru": "Скажите «найди альбом / поищи альбом …» — Я.Музыка Car открывает список результатов.",
+            "en": "Say «найди альбом / поищи альбом …» (in Russian) — Я.Музыка Car shows the results.",
+            "zh": "说「найди альбом / поищи альбом …」（俄语）— Я.Музыка Car 显示结果列表。",
+            "pt": "Diga «найди альбом / поищи альбом …» (em russo) — o Я.Музыка Car mostra os resultados.",
+            "pl": "Powiedz «найди альбом / поищи альбом …» (po rosyjsku) — Я.Музыка Car pokazuje wyniki.",
+            "be": "Скажыце «найди альбом / поищи альбом …» — Я.Музыка Car адкрывае спіс вынікаў.",
+            "es": "Diga «найди альбом / поищи альбом …» (en ruso): Я.Музыка Car muestra los resultados."
+          },
+          "min_app": "5.2.1.1",
+          "vehicle": "any",
+          "author": "bolatbekb",
+          "needs": [
+            "Я.Музыка Car 1.1.50"
+          ]
+        },
+        {
+          "id": "ym-find-artist",
+          "file": "music/ym-find-artist.json",
+          "version": 1,
+          "title": {
+            "ru": "Я.Музыка: найди исполнителя",
+            "en": "Я.Музыка: find artist",
+            "zh": "Я.Музыка：搜索歌手",
+            "pt": "Я.Музыка: buscar artista",
+            "pl": "Я.Музыка: znajdź wykonawcę",
+            "be": "Я.Музыка: знайдзі выканаўцу",
+            "es": "Я.Музыка: buscar artista"
+          },
+          "description": {
+            "ru": "Скажите «найди исполнителя / найди группу …» — Я.Музыка Car открывает список результатов.",
+            "en": "Say «найди исполнителя / найди группу …» (in Russian) — Я.Музыка Car shows the results.",
+            "zh": "说「найди исполнителя / найди группу …」（俄语）— Я.Музыка Car 显示结果列表。",
+            "pt": "Diga «найди исполнителя / найди группу …» (em russo) — o Я.Музыка Car mostra os resultados.",
+            "pl": "Powiedz «найди исполнителя / найди группу …» (po rosyjsku) — Я.Музыка Car pokazuje wyniki.",
+            "be": "Скажыце «найди исполнителя / найди группу …» — Я.Музыка Car адкрывае спіс вынікаў.",
+            "es": "Diga «найди исполнителя / найди группу …» (en ruso): Я.Музыка Car muestra los resultados."
+          },
+          "min_app": "5.2.1.1",
+          "vehicle": "any",
+          "author": "bolatbekb",
+          "needs": [
+            "Я.Музыка Car 1.1.50"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "video",
+      "title": {
+        "ru": "Видео",
+        "en": "Video",
+        "zh": "视频",
+        "pt": "Vídeo",
+        "pl": "Wideo",
+        "be": "Відэа",
+        "es": "Vídeo"
+      },
+      "items": [
+        {
+          "id": "st-play",
+          "file": "video/st-play.json",
+          "version": 1,
+          "title": {
+            "ru": "StreamTube: включи на ютубе",
+            "en": "StreamTube: play on YouTube",
+            "zh": "StreamTube：播放YouTube",
+            "pt": "StreamTube: tocar no YouTube",
+            "pl": "StreamTube: włącz na YouTube",
+            "be": "StreamTube: уключы на ютубе",
+            "es": "StreamTube: reproducir en YouTube"
+          },
+          "description": {
+            "ru": "Скажите «включи / поставь на ютубе …» — StreamTube включает первое видео.",
+            "en": "Say «включи / поставь на ютубе …» (in Russian) — StreamTube plays the first video.",
+            "zh": "说「включи / поставь на ютубе …」（俄语）— StreamTube 播放第一个视频。",
+            "pt": "Diga «включи / поставь на ютубе …» (em russo) — o StreamTube toca o primeiro vídeo.",
+            "pl": "Powiedz «включи / поставь на ютубе …» (po rosyjsku) — StreamTube włącza pierwszy film.",
+            "be": "Скажыце «включи / поставь на ютубе …» — StreamTube уключае першае відэа.",
+            "es": "Diga «включи / поставь на ютубе …» (en ruso): StreamTube reproduce el primer vídeo."
+          },
+          "min_app": "5.2.1.1",
+          "vehicle": "any",
+          "author": "bolatbekb",
+          "needs": [
+            "StreamTube 0.3.8"
+          ]
+        },
+        {
+          "id": "st-find",
+          "file": "video/st-find.json",
+          "version": 1,
+          "title": {
+            "ru": "StreamTube: найди на ютубе",
+            "en": "StreamTube: find on YouTube",
+            "zh": "StreamTube：搜索YouTube",
+            "pt": "StreamTube: buscar no YouTube",
+            "pl": "StreamTube: znajdź na YouTube",
+            "be": "StreamTube: знайдзі на ютубе",
+            "es": "StreamTube: buscar en YouTube"
+          },
+          "description": {
+            "ru": "Скажите «найди / поищи на ютубе …» — StreamTube показывает результаты поиска.",
+            "en": "Say «найди / поищи на ютубе …» (in Russian) — StreamTube shows the search results.",
+            "zh": "说「найди / поищи на ютубе …」（俄语）— StreamTube 显示搜索结果。",
+            "pt": "Diga «найди / поищи на ютубе …» (em russo) — o StreamTube mostra os resultados.",
+            "pl": "Powiedz «найди / поищи на ютубе …» (po rosyjsku) — StreamTube pokazuje wyniki.",
+            "be": "Скажыце «найди / поищи на ютубе …» — StreamTube паказвае вынікі пошуку.",
+            "es": "Diga «найди / поищи на ютубе …» (en ruso): StreamTube muestra los resultados."
+          },
+          "min_app": "5.2.1.1",
+          "vehicle": "any",
+          "author": "bolatbekb",
+          "needs": [
+            "StreamTube 0.3.8"
+          ]
+        }
+      ]
+    }
+  ]
+}

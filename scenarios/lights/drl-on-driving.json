@@ -1,0 +1,31 @@
+{
+  "format": "bydmate_rule",
+  "version": 1,
+  "app_version": "5.2.1.1",
+  "rule": {
+    "name": "ДХО: включить вне стоянки",
+    "trigger_logic": "AND",
+    "triggers": [
+      {
+        "param": "Gear",
+        "chineseName": "档位",
+        "operator": "!=",
+        "value": "1",
+        "displayName": "Передача ≠ P",
+        "kind": "param"
+      }
+    ],
+    "actions": [
+      {
+        "command": "打开日行灯",
+        "displayName": "Включить ДХО",
+        "kind": "param"
+      }
+    ],
+    "cooldown_seconds": 0,
+    "require_park": false,
+    "confirm_before_execute": false,
+    "fire_once_per_trip": false,
+    "play_sound": false
+  }
+}

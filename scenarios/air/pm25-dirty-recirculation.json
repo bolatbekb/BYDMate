@@ -1,0 +1,36 @@
+{
+  "format": "bydmate_rule",
+  "version": 1,
+  "app_version": "5.2.1.1",
+  "rule": {
+    "name": "Грязный воздух снаружи",
+    "trigger_logic": "AND",
+    "triggers": [
+      {
+        "param": "PM25Out",
+        "chineseName": "车外PM2.5",
+        "operator": ">",
+        "value": "55",
+        "displayName": "PM2.5 снаружи > 55 µg/m³",
+        "kind": "param"
+      }
+    ],
+    "actions": [
+      {
+        "command": "内循环",
+        "displayName": "Рециркуляция",
+        "kind": "param"
+      },
+      {
+        "command": "车窗关闭",
+        "displayName": "Закрыть все окна",
+        "kind": "param"
+      }
+    ],
+    "cooldown_seconds": 600,
+    "require_park": false,
+    "confirm_before_execute": false,
+    "fire_once_per_trip": false,
+    "play_sound": false
+  }
+}
