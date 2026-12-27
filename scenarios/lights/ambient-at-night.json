@@ -1,0 +1,31 @@
+{
+  "format": "bydmate_rule",
+  "version": 1,
+  "app_version": "5.2.1.2",
+  "rule": {
+    "name": "Ночью: амбиент",
+    "trigger_logic": "AND",
+    "triggers": [
+      {
+        "param": "LightLevel",
+        "chineseName": "光照等级",
+        "operator": "==",
+        "value": "1",
+        "displayName": "Освещённость = 1 (темно)",
+        "kind": "param"
+      }
+    ],
+    "actions": [
+      {
+        "command": "氛围灯打开",
+        "displayName": "Амбиент вкл",
+        "kind": "param"
+      }
+    ],
+    "cooldown_seconds": 1800,
+    "require_park": false,
+    "confirm_before_execute": false,
+    "fire_once_per_trip": false,
+    "play_sound": false
+  }
+}

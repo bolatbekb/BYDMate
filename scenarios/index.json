@@ -65,6 +65,203 @@
           "min_app": "5.2.1.1",
           "vehicle": "any",
           "author": "bolatbekb"
+        },
+        {
+          "id": "ambient-at-night",
+          "file": "lights/ambient-at-night.json",
+          "version": 1,
+          "title": {
+            "ru": "Ночью: амбиент",
+            "en": "At night: ambient light",
+            "zh": "夜间：氛围灯",
+            "pt": "À noite: luz ambiente",
+            "pl": "Nocą: oświetlenie nastrojowe",
+            "be": "Ноччу: амбіент",
+            "es": "De noche: luz ambiental"
+          },
+          "description": {
+            "ru": "Стемнело — включается подсветка салона (амбиент).",
+            "en": "It got dark — the ambient light goes on.",
+            "zh": "天黑时打开车内氛围灯。",
+            "pt": "Escureceu — a luz ambiente liga.",
+            "pl": "Zrobiło się ciemno — włącza się oświetlenie nastrojowe.",
+            "be": "Сцямнела — уключаецца падсветка салона (амбіент).",
+            "es": "Oscureció: se enciende la luz ambiental."
+          },
+          "min_app": "5.2.1.1",
+          "vehicle": "any",
+          "author": "bolatbekb"
+        }
+      ]
+    },
+    {
+      "id": "comfort",
+      "title": {
+        "ru": "Комфорт",
+        "en": "Comfort",
+        "zh": "舒适",
+        "pt": "Conforto",
+        "pl": "Komfort",
+        "be": "Камфорт",
+        "es": "Confort"
+      },
+      "items": [
+        {
+          "id": "rain-close-windows",
+          "file": "comfort/rain-close-windows.json",
+          "version": 1,
+          "title": {
+            "ru": "Дождь: закрыть окна и люк",
+            "en": "Rain: close windows and sunroof",
+            "zh": "下雨：关窗和天窗",
+            "pt": "Chuva: fechar janelas e teto",
+            "pl": "Deszcz: zamknij okna i szyberdach",
+            "be": "Дождж: зачыніць вокны і люк",
+            "es": "Lluvia: cerrar ventanas y techo"
+          },
+          "description": {
+            "ru": "Датчик дождя сработал — окна и люк закрываются.",
+            "en": "The rain sensor fires — windows and sunroof close.",
+            "zh": "雨量传感器触发时关闭车窗和天窗。",
+            "pt": "O sensor de chuva dispara — janelas e teto fecham.",
+            "pl": "Czujnik deszczu zadziałał — okna i szyberdach się zamykają.",
+            "be": "Датчык дажджу спрацаваў — вокны і люк зачыняюцца.",
+            "es": "El sensor de lluvia se activa: se cierran ventanas y techo."
+          },
+          "min_app": "5.2.1.1",
+          "vehicle": "any",
+          "author": "bolatbekb"
+        },
+        {
+          "id": "rain-defog",
+          "file": "comfort/rain-defog.json",
+          "version": 1,
+          "title": {
+            "ru": "Дождь в холод: обдув стекла",
+            "en": "Cold rain: windshield defog",
+            "zh": "冷雨：前挡除雾",
+            "pt": "Chuva fria: desembaçar para-brisa",
+            "pl": "Zimny deszcz: nawiew na szybę",
+            "be": "Халодны дождж: абдзьмух шкла",
+            "es": "Lluvia fría: desempañar parabrisas"
+          },
+          "description": {
+            "ru": "Идёт дождь и снаружи ниже 10 °C — включается обдув лобового стекла.",
+            "en": "Rain and below 10 °C outside — the windshield defog goes on.",
+            "zh": "下雨且车外低于10 °C时打开前挡吹风。",
+            "pt": "Chuva e menos de 10 °C lá fora — o desembaçador liga.",
+            "pl": "Pada i na zewnątrz poniżej 10 °C — włącza się nawiew na szybę.",
+            "be": "Ідзе дождж і звонку ніжэй 10 °C — уключаецца абдзьмух лабавога шкла.",
+            "es": "Llueve y fuera hay menos de 10 °C: se activa el desempañado."
+          },
+          "min_app": "5.2.1.1",
+          "vehicle": "any",
+          "author": "bolatbekb"
+        },
+        {
+          "id": "winter-start",
+          "file": "comfort/winter-start.json",
+          "version": 1,
+          "title": {
+            "ru": "Зимний старт",
+            "en": "Winter start",
+            "zh": "冬季启动",
+            "pt": "Partida de inverno",
+            "pl": "Zimowy start",
+            "be": "Зімовы старт",
+            "es": "Arranque de invierno"
+          },
+          "description": {
+            "ru": "Запуск BYDMate при морозе — подогрев сиденья водителя и зеркал.",
+            "en": "BYDMate starts in frost — driver seat and mirror heating.",
+            "zh": "严寒中启动 BYDMate 时加热主驾座椅和后视镜。",
+            "pt": "BYDMate inicia no frio — aquecimento do banco do motorista e espelhos.",
+            "pl": "Start BYDMate w mróz — podgrzewanie fotela kierowcy i lusterek.",
+            "be": "Запуск BYDMate у мароз — падагрэў сядзення кіроўцы і люстэркаў.",
+            "es": "BYDMate arranca con helada: calefacción del asiento del conductor y espejos."
+          },
+          "min_app": "5.2.1.1",
+          "vehicle": "any",
+          "author": "bolatbekb",
+          "builtin": {
+            "ru": "Стартовое правило BYDMate — может уже быть в списке сценариев.",
+            "en": "A BYDMate starter rule — it may already be in your scenarios.",
+            "zh": "BYDMate 的初始规则——可能已在场景列表中。",
+            "pt": "Regra inicial do BYDMate — pode já estar nos seus cenários.",
+            "pl": "Reguła startowa BYDMate — może już być na liście scenariuszy.",
+            "be": "Стартавае правіла BYDMate — можа ўжо быць у спісе сцэнарыяў.",
+            "es": "Regla inicial de BYDMate: puede que ya esté en sus escenarios."
+          }
+        },
+        {
+          "id": "summer-cooling",
+          "file": "comfort/summer-cooling.json",
+          "version": 1,
+          "title": {
+            "ru": "Летнее охлаждение",
+            "en": "Summer cooling",
+            "zh": "夏季制冷",
+            "pt": "Resfriamento de verão",
+            "pl": "Letnie chłodzenie",
+            "be": "Летняе ахаладжэнне",
+            "es": "Refrigeración de verano"
+          },
+          "description": {
+            "ru": "Запуск BYDMate, в салоне выше 30 °C — вентиляция сиденья и климат.",
+            "en": "BYDMate starts, cabin above 30 °C — seat ventilation and climate.",
+            "zh": "启动 BYDMate 时车内高于30 °C，开启座椅通风和空调。",
+            "pt": "BYDMate inicia, cabine acima de 30 °C — ventilação do banco e climatização.",
+            "pl": "Start BYDMate, w kabinie powyżej 30 °C — wentylacja fotela i klimatyzacja.",
+            "be": "Запуск BYDMate, у салоне вышэй 30 °C — вентыляцыя сядзення і клімат.",
+            "es": "BYDMate arranca, cabina por encima de 30 °C: ventilación del asiento y climatización."
+          },
+          "min_app": "5.2.1.1",
+          "vehicle": "any",
+          "author": "bolatbekb",
+          "builtin": {
+            "ru": "Стартовое правило BYDMate — может уже быть в списке сценариев.",
+            "en": "A BYDMate starter rule — it may already be in your scenarios.",
+            "zh": "BYDMate 的初始规则——可能已在场景列表中。",
+            "pt": "Regra inicial do BYDMate — pode já estar nos seus cenários.",
+            "pl": "Reguła startowa BYDMate — może już być na liście scenariuszy.",
+            "be": "Стартавае правіла BYDMate — можа ўжо быць у спісе сцэнарыяў.",
+            "es": "Regla inicial de BYDMate: puede que ya esté en sus escenarios."
+          }
+        },
+        {
+          "id": "close-windows-highway",
+          "file": "comfort/close-windows-highway.json",
+          "version": 1,
+          "title": {
+            "ru": "Закрыть окна на трассе",
+            "en": "Close windows on highway",
+            "zh": "高速关窗",
+            "pt": "Fechar janelas na estrada",
+            "pl": "Zamknij okna na trasie",
+            "be": "Зачыніць вокны на трасе",
+            "es": "Cerrar ventanas en autopista"
+          },
+          "description": {
+            "ru": "Скорость выше 100 км/ч — все окна закрываются.",
+            "en": "Above 100 km/h — all windows close.",
+            "zh": "车速超过100 km/h时关闭所有车窗。",
+            "pt": "Acima de 100 km/h — todas as janelas fecham.",
+            "pl": "Powyżej 100 km/h — wszystkie okna się zamykają.",
+            "be": "Хуткасць вышэй 100 км/г — усе вокны зачыняюцца.",
+            "es": "Por encima de 100 km/h: se cierran todas las ventanas."
+          },
+          "min_app": "5.2.1.1",
+          "vehicle": "any",
+          "author": "bolatbekb",
+          "builtin": {
+            "ru": "Стартовое правило BYDMate — может уже быть в списке сценариев.",
+            "en": "A BYDMate starter rule — it may already be in your scenarios.",
+            "zh": "BYDMate 的初始规则——可能已在场景列表中。",
+            "pt": "Regra inicial do BYDMate — pode já estar nos seus cenários.",
+            "pl": "Reguła startowa BYDMate — może już być na liście scenariuszy.",
+            "be": "Стартавае правіла BYDMate — можа ўжо быць у спісе сцэнарыяў.",
+            "es": "Regla inicial de BYDMate: puede que ya esté en sus escenarios."
+          }
         }
       ]
     },
@@ -131,6 +328,292 @@
           "min_app": "5.2.1.1",
           "vehicle": "any",
           "author": "bolatbekb"
+        }
+      ]
+    },
+    {
+      "id": "charging",
+      "title": {
+        "ru": "Зарядка",
+        "en": "Charging",
+        "zh": "充电",
+        "pt": "Carregamento",
+        "pl": "Ładowanie",
+        "be": "Зарадка",
+        "es": "Carga"
+      },
+      "items": [
+        {
+          "id": "charge-done",
+          "file": "charging/charge-done.json",
+          "version": 1,
+          "title": {
+            "ru": "Зарядка закончилась",
+            "en": "Charging finished",
+            "zh": "充电完成",
+            "pt": "Carga concluída",
+            "pl": "Ładowanie zakończone",
+            "be": "Зарадка скончылася",
+            "es": "Carga terminada"
+          },
+          "description": {
+            "ru": "Кабель подключён, зарядка остановилась на 80 % и выше — уведомление.",
+            "en": "Cable in, charging stopped at 80 % or more — a notification.",
+            "zh": "已连接充电线且在80 %以上停止充电时发送通知。",
+            "pt": "Cabo ligado, carga parou em 80 % ou mais — notificação.",
+            "pl": "Kabel podłączony, ładowanie zatrzymane przy 80 % lub więcej — powiadomienie.",
+            "be": "Кабель падлучаны, зарадка спынілася на 80 % і вышэй — апавяшчэнне.",
+            "es": "Cable conectado, la carga se detuvo al 80 % o más: notificación."
+          },
+          "min_app": "5.2.1.1",
+          "vehicle": "any",
+          "author": "bolatbekb"
+        },
+        {
+          "id": "battery-preheat-at-charger",
+          "file": "charging/battery-preheat-at-charger.json",
+          "version": 1,
+          "title": {
+            "ru": "Подогрев батареи у зарядки",
+            "en": "Battery preheat at the charger",
+            "zh": "到达充电站预热电池",
+            "pt": "Pré-aquecer bateria no carregador",
+            "pl": "Podgrzewanie baterii przy ładowarce",
+            "be": "Падагрэў батарэі ля зарадкі",
+            "es": "Precalentar batería en el cargador"
+          },
+          "description": {
+            "ru": "Въезд в место «Зарядка» в мороз — батарея греется для быстрой зарядки. Место «Зарядка» выберите при добавлении.",
+            "en": "Entering the place «Зарядка» in frost — the battery warms up for fast charging. Pick the place when adding.",
+            "zh": "严寒中进入「Зарядка」地点时预热电池以便快充。添加时选择地点。",
+            "pt": "Ao entrar no local «Зарядка» no frio — a bateria aquece para carga rápida. Escolha o local ao adicionar.",
+            "pl": "Wjazd do miejsca «Зарядка» w mróz — bateria się nagrzewa do szybkiego ładowania. Wybierz miejsce przy dodawaniu.",
+            "be": "Уезд у месца «Зарядка» ў мароз — батарэя грэецца для хуткай зарадкі. Месца выберыце пры даданні.",
+            "es": "Al entrar en el lugar «Зарядка» con helada: la batería se calienta para carga rápida. Elija el lugar al añadir."
+          },
+          "min_app": "5.2.1.1",
+          "vehicle": "ev",
+          "author": "bolatbekb"
+        },
+        {
+          "id": "eco-low-soc",
+          "file": "charging/eco-low-soc.json",
+          "version": 1,
+          "title": {
+            "ru": "Эко при низком заряде",
+            "en": "ECO at low SOC",
+            "zh": "低电量ECO",
+            "pt": "ECO com carga baixa",
+            "pl": "ECO przy niskim naładowaniu",
+            "be": "Эка пры нізкім зарадзе",
+            "es": "ECO con batería baja"
+          },
+          "description": {
+            "ru": "Заряд ниже 15 % — режим ECO.",
+            "en": "Charge below 15 % — ECO mode.",
+            "zh": "电量低于15 %时切换ECO模式。",
+            "pt": "Carga abaixo de 15 % — modo ECO.",
+            "pl": "Naładowanie poniżej 15 % — tryb ECO.",
+            "be": "Зарад ніжэй 15 % — рэжым ECO.",
+            "es": "Carga por debajo del 15 %: modo ECO."
+          },
+          "min_app": "5.2.1.1",
+          "vehicle": "any",
+          "author": "bolatbekb",
+          "builtin": {
+            "ru": "Стартовое правило BYDMate — может уже быть в списке сценариев.",
+            "en": "A BYDMate starter rule — it may already be in your scenarios.",
+            "zh": "BYDMate 的初始规则——可能已在场景列表中。",
+            "pt": "Regra inicial do BYDMate — pode já estar nos seus cenários.",
+            "pl": "Reguła startowa BYDMate — może już być na liście scenariuszy.",
+            "be": "Стартавае правіла BYDMate — можа ўжо быць у спісе сцэнарыяў.",
+            "es": "Regla inicial de BYDMate: puede que ya esté en sus escenarios."
+          }
+        },
+        {
+          "id": "tyre-pressure-low",
+          "file": "charging/tyre-pressure-low.json",
+          "version": 1,
+          "title": {
+            "ru": "Низкое давление в шине",
+            "en": "Low tyre pressure",
+            "zh": "胎压低",
+            "pt": "Pressão baixa no pneu",
+            "pl": "Niskie ciśnienie w oponie",
+            "be": "Нізкі ціск у шыне",
+            "es": "Presión baja de neumático"
+          },
+          "description": {
+            "ru": "Давление любой шины ниже 200 кПа — уведомление.",
+            "en": "Any tyre below 200 kPa — a notification.",
+            "zh": "任一轮胎低于200 kPa时发送通知。",
+            "pt": "Qualquer pneu abaixo de 200 kPa — notificação.",
+            "pl": "Dowolna opona poniżej 200 kPa — powiadomienie.",
+            "be": "Ціск любой шыны ніжэй 200 кПа — апавяшчэнне.",
+            "es": "Cualquier neumático por debajo de 200 kPa: notificación."
+          },
+          "min_app": "5.2.1.1",
+          "vehicle": "any",
+          "author": "bolatbekb",
+          "builtin": {
+            "ru": "BYDMate уже следит за давлением шин: Настройки → «Предупреждения».",
+            "en": "BYDMate already watches tyre pressure: Settings → «Alerts».",
+            "zh": "BYDMate 已监测胎压：设置 →「警告」。",
+            "pt": "O BYDMate já monitora a pressão dos pneus: Configurações → «Alertas».",
+            "pl": "BYDMate już pilnuje ciśnienia opon: Ustawienia → «Ostrzeżenia».",
+            "be": "BYDMate ужо сочыць за ціскам шын: Налады → «Папярэджанні».",
+            "es": "BYDMate ya vigila la presión: Ajustes → «Avisos»."
+          }
+        }
+      ]
+    },
+    {
+      "id": "places",
+      "title": {
+        "ru": "Места",
+        "en": "Places",
+        "zh": "地点",
+        "pt": "Locais",
+        "pl": "Miejsca",
+        "be": "Месцы",
+        "es": "Lugares"
+      },
+      "items": [
+        {
+          "id": "home-arrive",
+          "file": "places/home-arrive.json",
+          "version": 1,
+          "title": {
+            "ru": "Дом: закрыть окна и люк",
+            "en": "Home: close windows and sunroof",
+            "zh": "到家：关窗和天窗",
+            "pt": "Casa: fechar janelas e teto",
+            "pl": "Dom: zamknij okna i szyberdach",
+            "be": "Дом: зачыніць вокны і люк",
+            "es": "Casa: cerrar ventanas y techo"
+          },
+          "description": {
+            "ru": "Въезд в место «Дом» — окна и люк закрываются. Место «Дом» выберите при добавлении.",
+            "en": "Entering «Дом» — windows and sunroof close. Pick the place when adding.",
+            "zh": "进入「Дом」时关闭车窗和天窗。添加时选择地点。",
+            "pt": "Ao entrar em «Дом» — janelas e teto fecham. Escolha o local ao adicionar.",
+            "pl": "Wjazd do «Дом» — okna i szyberdach się zamykają. Wybierz miejsce przy dodawaniu.",
+            "be": "Уезд у «Дом» — вокны і люк зачыняюцца. Месца выберыце пры даданні.",
+            "es": "Al entrar en «Дом»: se cierran ventanas y techo. Elija el lugar al añadir."
+          },
+          "min_app": "5.2.1.1",
+          "vehicle": "any",
+          "author": "bolatbekb"
+        },
+        {
+          "id": "home-leave",
+          "file": "places/home-leave.json",
+          "version": 1,
+          "title": {
+            "ru": "Отъезд из дома: климат",
+            "en": "Leaving home: climate",
+            "zh": "离家：空调",
+            "pt": "Saindo de casa: climatização",
+            "pl": "Wyjazd z domu: klimatyzacja",
+            "be": "Ад’езд з дому: клімат",
+            "es": "Salir de casa: climatización"
+          },
+          "description": {
+            "ru": "Выезд из места «Дом» — включается климат в авто. Место «Дом» выберите при добавлении.",
+            "en": "Leaving «Дом» — the climate goes on in auto. Pick the place when adding.",
+            "zh": "离开「Дом」时开启自动空调。添加时选择地点。",
+            "pt": "Ao sair de «Дом» — a climatização liga no automático. Escolha o local ao adicionar.",
+            "pl": "Wyjazd z «Дом» — włącza się klimatyzacja w trybie auto. Wybierz miejsce przy dodawaniu.",
+            "be": "Выезд з «Дом» — уключаецца клімат у аўта. Месца выберыце пры даданні.",
+            "es": "Al salir de «Дом»: se enciende la climatización automática. Elija el lugar al añadir."
+          },
+          "min_app": "5.2.1.1",
+          "vehicle": "any",
+          "author": "bolatbekb"
+        }
+      ]
+    },
+    {
+      "id": "voice",
+      "title": {
+        "ru": "Голос",
+        "en": "Voice",
+        "zh": "语音",
+        "pt": "Voz",
+        "pl": "Głos",
+        "be": "Голас",
+        "es": "Voz"
+      },
+      "items": [
+        {
+          "id": "trunk",
+          "file": "voice/trunk.json",
+          "version": 1,
+          "title": {
+            "ru": "Голос: багажник",
+            "en": "Voice: trunk",
+            "zh": "语音：后备箱",
+            "pt": "Voz: porta-malas",
+            "pl": "Głos: bagażnik",
+            "be": "Голас: багажнік",
+            "es": "Voz: maletero"
+          },
+          "description": {
+            "ru": "Скажите «открой багажник» — багажник открывается.",
+            "en": "Say «открой багажник» — the trunk opens.",
+            "zh": "说「открой багажник」——打开后备箱。",
+            "pt": "Diga «открой багажник» — o porta-malas abre.",
+            "pl": "Powiedz «открой багажник» — bagażnik się otwiera.",
+            "be": "Скажыце «открой багажник» — багажнік адчыняецца.",
+            "es": "Diga «открой багажник»: se abre el maletero."
+          },
+          "min_app": "5.2.1.1",
+          "vehicle": "any",
+          "author": "bolatbekb",
+          "builtin": {
+            "ru": "Встроенная голосовая команда BYDMate: «открой / закрой багажник» работает без сценария.",
+            "en": "A built-in BYDMate voice command: «открой / закрой багажник» works without a scenario.",
+            "zh": "BYDMate 内置语音命令：无需场景即可使用。",
+            "pt": "Comando de voz do BYDMate: funciona sem cenário.",
+            "pl": "Wbudowane polecenie głosowe BYDMate: działa bez scenariusza.",
+            "be": "Убудаваная галасавая каманда BYDMate: працуе без сцэнарыя.",
+            "es": "Comando de voz integrado de BYDMate: funciona sin escenario."
+          }
+        },
+        {
+          "id": "drive-mode-snow",
+          "file": "voice/drive-mode-snow.json",
+          "version": 1,
+          "title": {
+            "ru": "Голос: режим снег",
+            "en": "Voice: snow mode",
+            "zh": "语音：雪地模式",
+            "pt": "Voz: modo neve",
+            "pl": "Głos: tryb śnieg",
+            "be": "Голас: рэжым снег",
+            "es": "Voz: modo nieve"
+          },
+          "description": {
+            "ru": "Скажите «режим снег» — режим движения «Снег».",
+            "en": "Say «режим снег» — snow drive mode.",
+            "zh": "说「режим снег」——雪地模式。",
+            "pt": "Diga «режим снег» — modo neve.",
+            "pl": "Powiedz «режим снег» — tryb śnieg.",
+            "be": "Скажыце «режим снег» — рэжым «Снег».",
+            "es": "Diga «режим снег»: modo nieve."
+          },
+          "min_app": "5.2.1.1",
+          "vehicle": "any",
+          "author": "bolatbekb",
+          "builtin": {
+            "ru": "Встроенная голосовая команда BYDMate: режимы движения («режим снег», «режим спорт») работают без сценария.",
+            "en": "A built-in BYDMate voice command: drive modes work without a scenario.",
+            "zh": "BYDMate 内置语音命令：驾驶模式无需场景。",
+            "pt": "Comando de voz do BYDMate: modos de condução funcionam sem cenário.",
+            "pl": "Wbudowane polecenie głosowe BYDMate: tryby jazdy działają bez scenariusza.",
+            "be": "Убудаваная галасавая каманда BYDMate: рэжымы руху працуюць без сцэнарыя.",
+            "es": "Comando de voz integrado de BYDMate: los modos de conducción funcionan sin escenario."
+          }
         }
       ]
     },

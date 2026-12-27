@@ -1,0 +1,47 @@
+{
+  "format": "bydmate_rule",
+  "version": 3,
+  "app_version": "5.2.1.2",
+  "rule": {
+    "name": "Летнее охлаждение",
+    "trigger_logic": "AND",
+    "triggers": [
+      {
+        "param": "ServiceStart",
+        "chineseName": "服务启动",
+        "operator": "==",
+        "value": "true",
+        "displayName": "Запуск BYDMate",
+        "kind": "service_start"
+      }
+    ],
+    "actions": [
+      {
+        "command": "主驾座椅通风1档",
+        "displayName": "Вентиляция водителя 1",
+        "kind": "param"
+      },
+      {
+        "command": "自动空调",
+        "displayName": "Авто AC",
+        "kind": "param"
+      }
+    ],
+    "cooldown_seconds": 600,
+    "require_park": false,
+    "confirm_before_execute": false,
+    "fire_once_per_trip": false,
+    "play_sound": false,
+    "constraint_logic": "AND",
+    "constraints": [
+      {
+        "param": "InsideTemp",
+        "chineseName": "车内温度",
+        "operator": ">",
+        "value": "30",
+        "displayName": "Темп. салона > 30°C",
+        "kind": "param"
+      }
+    ]
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "format": "bydmate_rule",
+  "version": 1,
+  "app_version": "5.2.1.2",
+  "rule": {
+    "name": "Закрыть окна на трассе",
+    "trigger_logic": "AND",
+    "triggers": [
+      {
+        "param": "Speed",
+        "chineseName": "车速",
+        "operator": ">",
+        "value": "100",
+        "displayName": "Скорость > 100 км/ч",
+        "kind": "param"
+      }
+    ],
+    "actions": [
+      {
+        "command": "车窗关闭",
+        "displayName": "Закрыть все окна",
+        "kind": "param"
+      }
+    ],
+    "cooldown_seconds": 60,
+    "require_park": false,
+    "confirm_before_execute": false,
+    "fire_once_per_trip": false,
+    "play_sound": false
+  }
+}

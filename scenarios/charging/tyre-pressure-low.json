@@ -1,0 +1,56 @@
+{
+  "format": "bydmate_rule",
+  "version": 1,
+  "app_version": "5.2.1.2",
+  "rule": {
+    "name": "Низкое давление в шине",
+    "trigger_logic": "OR",
+    "triggers": [
+      {
+        "param": "TirePressFL",
+        "chineseName": "左前轮气压",
+        "operator": "<",
+        "value": "200",
+        "displayName": "Давление ПЛ < 200 кПа",
+        "kind": "param"
+      },
+      {
+        "param": "TirePressFR",
+        "chineseName": "右前轮气压",
+        "operator": "<",
+        "value": "200",
+        "displayName": "Давление ПП < 200 кПа",
+        "kind": "param"
+      },
+      {
+        "param": "TirePressRL",
+        "chineseName": "左后轮气压",
+        "operator": "<",
+        "value": "200",
+        "displayName": "Давление ЗЛ < 200 кПа",
+        "kind": "param"
+      },
+      {
+        "param": "TirePressRR",
+        "chineseName": "右后轮气压",
+        "operator": "<",
+        "value": "200",
+        "displayName": "Давление ЗП < 200 кПа",
+        "kind": "param"
+      }
+    ],
+    "actions": [
+      {
+        "command": "",
+        "displayName": "Уведомление",
+        "kind": "notification",
+        "payload": "{\"title\": \"Низкое давление в шине\", \"text\": \"Проверьте шины\"}"
+      }
+    ],
+    "cooldown_seconds": 3600,
+    "require_park": false,
+    "confirm_before_execute": false,
+    "fire_once_per_trip": false,
+    "play_sound": false
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "format": "bydmate_rule",
+  "version": 3,
+  "app_version": "5.2.1.2",
+  "rule": {
+    "name": "Зимний старт",
+    "trigger_logic": "AND",
+    "triggers": [
+      {
+        "param": "ServiceStart",
+        "chineseName": "服务启动",
+        "operator": "==",
+        "value": "true",
+        "displayName": "Запуск BYDMate",
+        "kind": "service_start"
+      }
+    ],
+    "actions": [
+      {
+        "command": "主驾座椅加热2档",
+        "displayName": "Подогрев водителя 2",
+        "kind": "param"
+      },
+      {
+        "command": "后视镜加热",
+        "displayName": "Подогрев зеркал вкл",
+        "kind": "param"
+      }
+    ],
+    "cooldown_seconds": 600,
+    "require_park": false,
+    "confirm_before_execute": false,
+    "fire_once_per_trip": false,
+    "play_sound": false,
+    "constraint_logic": "AND",
+    "constraints": [
+      {
+        "param": "ExtTemp",
+        "chineseName": "车外温度",
+        "operator": "<",
+        "value": "0",
+        "displayName": "Темп. снаружи < 0°C",
+        "kind": "param"
+      }
+    ]
+  }
+}

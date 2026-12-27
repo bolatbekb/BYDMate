@@ -1,0 +1,39 @@
+{
+  "format": "bydmate_rule",
+  "version": 1,
+  "app_version": "5.2.1.2",
+  "rule": {
+    "name": "Дождь в холод: обдув стекла",
+    "trigger_logic": "AND",
+    "triggers": [
+      {
+        "param": "Rain",
+        "chineseName": "雨量",
+        "operator": ">",
+        "value": "0",
+        "displayName": "Дождь > 0 (идёт)",
+        "kind": "param"
+      },
+      {
+        "param": "ExtTemp",
+        "chineseName": "车外温度",
+        "operator": "<",
+        "value": "10",
+        "displayName": "Снаружи < 10 °C",
+        "kind": "param"
+      }
+    ],
+    "actions": [
+      {
+        "command": "吹前挡",
+        "displayName": "Обдув лобового вкл",
+        "kind": "param"
+      }
+    ],
+    "cooldown_seconds": 900,
+    "require_park": false,
+    "confirm_before_execute": false,
+    "fire_once_per_trip": false,
+    "play_sound": false
+  }
+}
