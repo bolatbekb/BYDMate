@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fork voice query: the «Голос с запросом» trigger -->
+<resources>
+    <string name="automation_trigger_type_voice_query">Голас з запытам</string>
+    <string name="fork_vq_phrase">Голасам «%1$s …»</string>
+    <string name="fork_vq_phrase_empty">Не ўказаны пачатак фразы</string>
+    <string name="fork_vq_phrase_taken">Гэты пачатак ужо выкарыстоўваецца: %1$s</string>
+    <string name="fork_vq_not_alone">«Голас з запытам» працуе толькі адзін — прыбярыце іншыя ўмовы</string>
+    <string name="fork_vq_phrase_repeated">Гэты пачатак фразы ўжо ёсць у гэтым правіле</string>
+    <string name="fork_min_version_need">Патрэбна %1$s %2$s або навейшая</string>
+    <string name="fork_min_version_update">Усталявана %1$s — абнавіце да %2$s</string>
+    <string name="fork_vq_youtube_query_empty">Дзеянне #%1$d: не зададзены запыт для YouTube</string>
+    <string name="fork_vq_test_example">Праверка: замест голасу падстаўлены прыклад «%1$s»</string>
+    <string name="fork_yt_app_title">Праграма для YouTube</string>
+    <string name="fork_yt_app_auto">Аўта</string>
+    <string name="fork_yt_app_streamtube">StreamTube</string>
+    <string name="fork_yt_app_youtube">YouTube</string>
+    <string name="fork_yt_app_desc">Аўта: StreamTube, калі ён усталяваны, інакш YouTube. Для «уключы на ютубе…» і «знайдзі на ютубе…».</string>
+    <string name="fork_yt_app_missing">StreamTube не ўсталяваны.</string>
+    <string name="yamusic_car_cmd_search">Пошук</string>
+    <string name="yamusic_car_field_query">Запыт</string>
+    <string name="yamusic_car_field_search_type">Што шукаем</string>
+    <string name="yamusic_car_type_track">Трэк</string>
+    <string name="yamusic_car_type_album">Альбом</string>
+    <string name="yamusic_car_type_artist">Выканаўца</string>
+    <string name="yamusic_car_field_search_result">Вынік</string>
+    <string name="yamusic_car_result_play">Іграць адразу</string>
+    <string name="yamusic_car_result_show">Паказаць спіс</string>
+    <string name="fork_vq_token_label">🎤 запыт</string>
+    <string name="fork_vq_add_token">+ 🎤 запыт</string>
+    <string name="fork_vq_phrase_start">Пачатак фразы</string>
+    <string name="fork_vq_example_label">Прыклад запыту</string>
+    <string name="fork_vq_say_hint">Скажыце: «%1$s %2$s»</string>
+    <string name="fork_yt_mode_play">Уключыць</string>
+    <string name="fork_yt_mode_search">Знайсці</string>
+    <string name="fork_yt_query_hint">Што знайсці на YouTube</string>
+    <string name="fork_yt_opens_streamtube">Адкрыецца ў StreamTube</string>
+    <string name="fork_yt_opens_youtube">Адкрыецца ў YouTube</string>
+</resources>

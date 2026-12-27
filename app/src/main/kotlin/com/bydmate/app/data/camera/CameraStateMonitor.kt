@@ -310,6 +310,7 @@ class CameraStateMonitor @Inject constructor(
             "com.google.android.youtube.tv",
             "app.revanced.android.youtube",
             "app.rvx.android.youtube",
+            "io.github.streamtube.android", // fork: voice query
         )
 
         fun isYoutubePackage(pkg: String?): Boolean = pkg != null && pkg in YOUTUBE_PACKAGES

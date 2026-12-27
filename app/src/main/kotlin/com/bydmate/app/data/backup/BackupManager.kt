@@ -100,6 +100,7 @@ class BackupManager(
             "bydmate_drl", // fork: the DRL scenarios already offered
             com.bydmate.app.fork.widget.WidgetMusicPanelPrefs.PREFS, // fork: the widget player panel (switch, look, side)
             "bydmate_weather_location", // fork: the weather's city or GPS
+            "bydmate_youtube_app", // fork: voice query — the YouTube app choice
         )
 
         /** SharedPreferences files carried by a backup. */

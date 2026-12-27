@@ -73,4 +73,20 @@ class YamusicCarDispatchTest {
         }
         verify(exactly = 0) { context.startActivity(any()) }
     }
+
+    @Test fun `search starts with the address, the label has no query text`() {
+        every { packageManager.getPackageInfo("app.yamusic.car", 0) } returns PackageInfo()
+        val captured = slot<Intent>()
+        every { context.startActivity(capture(captured)) } returns Unit
+        val result = runBlocking { dispatcher.dispatch(action("""{"command":"search","text":"кино","type":"artist","result":"show"}"""), null) }
+        assertTrue(result.success)
+        assertEquals("yamusiccar://play/search?text=%D0%BA%D0%B8%D0%BD%D0%BE&type=artist&speak=0&mode=show&ui=show", captured.captured.data.toString())
+    }
+
+    @Test fun `search with empty text fails`() {
+        every { packageManager.getPackageInfo("app.yamusic.car", 0) } returns PackageInfo()
+        val result = runBlocking { dispatcher.dispatch(action("""{"command":"search","text":" "}"""), null) }
+        assertFalse(result.success)
+        verify(exactly = 0) { context.startActivity(any()) }
+    }
 }

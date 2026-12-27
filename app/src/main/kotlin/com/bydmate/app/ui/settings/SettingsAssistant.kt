@@ -164,6 +164,7 @@ internal fun VoiceSettingsContent(
             )
             SectionHeader(text = stringResource(R.string.settings_assistant_persona_header))
             AssistantPersonaAndMemory(state = state, viewModel = viewModel)
+            YoutubeAppBlock() // fork: voice query — the app for the YouTube commands
             AssistantMoreRow(onClick = { openPage(AssistantPage.MORE) })
         }
         AssistantPage.LANGUAGE -> AssistantLanguagePage(

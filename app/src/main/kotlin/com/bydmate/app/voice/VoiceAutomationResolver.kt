@@ -22,4 +22,6 @@ class VoiceAutomationResolver @Inject constructor(
         ruleDao.getEnabled().firstOrNull { rule ->
             TriggerDef.listFromJson(rule.triggers).any { it.kind == "voice" && VoicePhrase.isExact(transcript, it.value) }
         }?.let { VoiceAutomationMatch(it.id, it.name) }
+
+    suspend fun enabledRules() = ruleDao.getEnabled() // fork: voice query — the «Голос с запросом» lookup reads the same rules
 }

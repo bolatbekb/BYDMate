@@ -2180,7 +2180,8 @@ class AgentTools @Inject @Suppress("LongParameterList") constructor( // Hilt-inj
         val needle = name.lowercase()
         // Alias hit: resolve to the first candidate package present in the launcher list, so an
         // alias never launches an app this car does not have; miss falls through to label match.
-        val candidates = if (needle == NAVIGATOR_ALIAS) chosenNavigatorPackages() else APP_ALIASES[needle]
+        val candidates = (if (needle == NAVIGATOR_ALIAS) chosenNavigatorPackages() else APP_ALIASES[needle])
+            ?.let { if (needle == "ютуб") com.bydmate.app.fork.automation.youtubeAliasPackages(context, it) else it } // fork: voice query — the YouTube app setting
         val aliasMatch = candidates?.firstNotNullOfOrNull { pkg ->
             apps.firstOrNull { it.second == pkg }
         }
@@ -2914,6 +2915,7 @@ class AgentTools @Inject @Suppress("LongParameterList") constructor( // Hilt-inj
                 "длительность паузы вне 0..${ActionDispatcher.MAX_DELAY_MS} мс (действие ${err.index})"
             is ActionValidationError.YamusicCarInvalid -> // fork: yamusic_car — exhaustive branch only, the agent does not build this action
                 "неверная команда Я.Музыка Car (действие ${err.index})"
+            is ActionValidationError.YoutubeQueryEmpty -> "не задан запрос для YouTube (действие ${err.index})" // fork: voice query
             is ActionValidationError.WaitConditionInvalid ->
                 "не заполнено ожидание условия (действие ${err.index})"
         }
@@ -3082,6 +3084,8 @@ class AgentTools @Inject @Suppress("LongParameterList") constructor( // Hilt-inj
             "браузер" to listOf("com.android.chrome"),
             "хром" to listOf("com.android.chrome"),
             "ютуб" to listOf("anddea.youtube", "com.google.android.youtube"),
+            "стримтюб" to listOf("io.github.streamtube.android"), // fork: voice query
+            "stream tube" to listOf("io.github.streamtube.android"), // fork: voice query
             "настройки машины" to listOf("com.byd.carsettings"),
             "настройки автомобиля" to listOf("com.byd.carsettings"),
             "файлы" to listOf("com.byd.filemanager"),

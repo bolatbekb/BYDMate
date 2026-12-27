@@ -354,4 +354,15 @@ class BackupManagerRestoreTest {
         assertEquals("mine", prefs("bydmate_skin").getString("skin", null))
         assertEquals("segments", prefs("bydmate_home").getString("brick_art", null))
     }
+
+    // fork: voice query — the YouTube app choice travels with the backup
+    @Test
+    fun `youtube app choice restores`() {
+        prefs("bydmate_youtube_app").edit().putString("target", "auto").commit()
+        val (zip, _) = backupZip(mapOf("bydmate_youtube_app" to mapOf("target" to "streamtube")))
+
+        restoreWithProductionLists(zip)
+
+        assertEquals("streamtube", prefs("bydmate_youtube_app").getString("target", null))
+    }
 }

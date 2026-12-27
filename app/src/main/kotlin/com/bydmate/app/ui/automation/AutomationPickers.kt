@@ -209,6 +209,7 @@ private fun pickerSections(): List<PickerSection> {
                 PickerTile(lc.getString(R.string.automation_action_app_close)) { newAppCloseAction(it) },
                 PickerTile(lc.getString(R.string.automation_action_yandex_music)) { newYandexMusicAction(it) },
                 PickerTile(lc.getString(R.string.yamusic_car_name)) { newYamusicCarAction(it) }, // fork: yamusic_car
+                PickerTile(lc.getString(R.string.widget_button_icon_youtube)) { com.bydmate.app.fork.automation.ui.newYoutubeAction(it) }, // fork: voice query
                 PickerTile(lc.getString(R.string.automation_action_media_play)) { newMediaKeyAction(it, "play") },
                 PickerTile(lc.getString(R.string.automation_action_media_pause)) { newMediaKeyAction(it, "pause") },
                 PickerTile(lc.getString(R.string.automation_action_media_play_pause)) { newMediaKeyAction(it, "play_pause") },
@@ -480,6 +481,10 @@ internal fun AddTriggerButton(
                     text = { Text(stringResource(R.string.automation_trigger_type_voice), fontSize = EDITOR_TEXT) },
                     onClick = { add(newVoiceTrigger(context)) }
                 )
+                DropdownMenuItem( // fork: voice query
+                    text = { Text(stringResource(R.string.automation_trigger_type_voice_query), fontSize = EDITOR_TEXT) }, // fork: voice query
+                    onClick = { add(com.bydmate.app.fork.voicequery.ui.newVoiceQueryTrigger(context)) }, // fork: voice query
+                ) // fork: voice query
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.automation_trigger_type_bt_connected), fontSize = EDITOR_TEXT) },
                     onClick = { add(newBluetoothTrigger(AutomationEngine.TRIGGER_KIND_BT_CONNECTED)) }
