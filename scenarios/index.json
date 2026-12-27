@@ -843,7 +843,7 @@
           "vehicle": "any",
           "author": "bolatbekb",
           "needs": [
-            "StreamTube 0.3.8"
+            "StreamTube 0.4.0"
           ]
         },
         {
@@ -872,7 +872,7 @@
           "vehicle": "any",
           "author": "bolatbekb",
           "needs": [
-            "StreamTube 0.3.8"
+            "StreamTube 0.4.0"
           ]
         }
       ]
