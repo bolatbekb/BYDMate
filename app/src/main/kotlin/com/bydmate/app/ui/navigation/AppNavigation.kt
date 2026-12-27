@@ -2,6 +2,7 @@ package com.bydmate.app.ui.navigation
 
 import android.content.Intent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -63,6 +64,9 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
@@ -143,18 +147,26 @@ fun AppNavigation(
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = navBackStackEntry?.destination
 
-    val startContext = LocalContext.current // fork: no empty first frame (open lag)
-    var startDestination by remember { mutableStateOf(com.bydmate.app.fork.startup.knownStart(startContext)) } // fork: was null
+    val autoCheckContext = LocalContext.current
+    val localePrefs = remember(autoCheckContext) { LocalePreferences(autoCheckContext) }
+    // Fast path: once setup was completed, render Dashboard on the very first frame using the
+    // synchronous SharedPreferences mirror instead of waiting for a Room read.
+    var startDestination by remember {
+        mutableStateOf(if (localePrefs.isSetupCompletedMirror()) "dashboard" else null)
+    }
 
     LaunchedEffect(Unit) {
-        startDestination = if (settingsRepository.isSetupCompleted()) "dashboard" else "welcome"
+        if (startDestination == null) {
+            val completed = settingsRepository.isSetupCompleted()
+            if (completed) localePrefs.markSetupCompletedMirror()
+            startDestination = if (completed) "dashboard" else "welcome"
+        }
     }
 
     if (startDestination == null) return // Loading
 
     // Автоматическая проверка обновлений при запуске приложения.
     // UpdateChecker сам throttle-ит запросы (10 мин между реальными походами в GitHub).
-    val autoCheckContext = LocalContext.current
     val autoCheckScope = rememberCoroutineScope()
     var autoUpdateInfo by remember { mutableStateOf<UpdateChecker.UpdateInfo?>(null) }
     var autoUpdateState by remember { mutableStateOf<UpdateState?>(null) }
@@ -170,7 +182,6 @@ fun AppNavigation(
         (packageInfo != null && packageInfo.lastUpdateTime > packageInfo.firstInstallTime) ||
             UpdateChecker.getLastSeenVersion(autoCheckContext) != null
     }
-    val localePrefs = remember(autoCheckContext) { LocalePreferences(autoCheckContext) }
     var showUpdateBadge by remember { mutableStateOf(false) }
     LaunchedEffect(startDestination, currentAppVersion, isUpgradeInstall) {
         showUpdateBadge = ChangelogBadgePolicy.evaluateAndSeedIfCleanInstall(
@@ -413,10 +424,38 @@ private fun AppNavigationRail(
     onSelect: (Screen) -> Unit,
 ) {
     val colors = BydTheme.colors
+    val polish = BydTheme.polish
     val renderRailItem: @Composable (Screen, Modifier) -> Unit = { screen, itemModifier ->
         val isSelected = currentDestination?.hierarchy?.any { it.route == screen.route } == true
         val contentColor = if (isSelected) colors.accentGreen else colors.navInactive
         val railKey = com.bydmate.app.ui.skin.railKey(isSelected, colors.navIndicator, contentColor) // fork: light schemes
+        val pillShape = RoundedCornerShape(16.dp)
+        val indicatorModifier = if (isSelected && railKey.first != colors.navIndicator) { // fork: filled lit key on the light schemes
+            Modifier.size(width = 52.dp, height = 32.dp).clip(pillShape).background(railKey.first) // fork: filled lit key
+        } else if (isSelected) {
+            Modifier
+                .size(width = 52.dp, height = 32.dp)
+                .clip(pillShape)
+                .background(Brush.verticalGradient(listOf(polish.pillActiveTop, polish.pillActiveBottom)), pillShape)
+                .border(1.dp, polish.pillActiveBorder, pillShape)
+                .drawWithContent {
+                    drawContent()
+                    val insetX = 12.dp.toPx()
+                    val strokePx = 1.dp.toPx()
+                    if (size.width > insetX * 2f) {
+                        drawLine(
+                            color = polish.glassHighlight,
+                            start = Offset(insetX, strokePx * 0.5f),
+                            end = Offset(size.width - insetX, strokePx * 0.5f),
+                            strokeWidth = strokePx,
+                        )
+                    }
+                }
+        } else {
+            Modifier
+                .size(width = 52.dp, height = 32.dp)
+                .clip(pillShape)
+        }
         Column(
             modifier = itemModifier
                 .fillMaxWidth()
@@ -427,10 +466,7 @@ private fun AppNavigationRail(
             verticalArrangement = Arrangement.Center,
         ) {
             Box(
-                modifier = Modifier
-                    .size(width = 52.dp, height = 32.dp)
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(if (isSelected) railKey.first else Color.Transparent), // fork: filled lit key on the light schemes
+                modifier = indicatorModifier,
                 contentAlignment = Alignment.Center,
             ) {
                 NavTabIconBox(

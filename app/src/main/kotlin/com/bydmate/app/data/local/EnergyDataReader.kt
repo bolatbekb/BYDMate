@@ -44,6 +44,7 @@ open class EnergyDataReader @Inject constructor(
         private const val TAG = "EnergyDataReader"
         private const val ENERGY_DIR_PATH = "/storage/emulated/0/energydata"
         private const val LOCAL_DB_NAME = "vehicle_ec.db"
+        private const val AVAILABILITY_CACHE_TTL_MS = 5_000L
         // Known BYD energy database filenames
         private val KNOWN_DB_NAMES = listOf(
             "EC_database.db",
@@ -59,6 +60,7 @@ open class EnergyDataReader @Inject constructor(
      * does not silently skip the next event.
      */
     fun peekSourceChanged(context: Context): Boolean {
+        availabilityCache = null
         val prefs = context.getSharedPreferences("energydata_sync", Context.MODE_PRIVATE)
         val dir = energyDataDir()
         if (!dir.exists()) return false
@@ -79,6 +81,7 @@ open class EnergyDataReader @Inject constructor(
 
     /** Persist current source-file fingerprint. Call only after successful import. */
     fun markSourceProcessed(context: Context) {
+        availabilityCache = null
         val dir = energyDataDir()
         if (!dir.exists()) return
         val sourceDb = findSourceDb(dir) ?: return
@@ -92,6 +95,7 @@ open class EnergyDataReader @Inject constructor(
 
     /** Force re-detection on next [peekSourceChanged]. Used by one-shot recovery flows. */
     fun resetWatermark(context: Context) {
+        availabilityCache = null
         context.getSharedPreferences("energydata_sync", Context.MODE_PRIVATE).edit()
             .remove("lastModified")
             .remove("fileSize")
@@ -167,9 +171,12 @@ open class EnergyDataReader @Inject constructor(
     /** Hook for tests to swap the dir. Default points at the real ENERGY_DIR_PATH. */
     internal open fun energyDataDir(): File = File(ENERGY_DIR_PATH)
 
+    @Volatile private var availabilityCache: Triple<String, Long, Boolean>? = null
+
     /**
      * Phase 1.5 mode switch: does the BYD energydata directory hold a readable trips DB?
-     * Reuses existing find helpers — no new file probing logic.
+     * Cached for [AVAILABILITY_CACHE_TTL_MS] per directory path so 1 Hz ticks in TripRecorder
+     * do not stat the flash filesystem every second.
      */
     fun isAvailable(): Boolean {
         // fork (perf): called on every poll tick (TripRecorder, SharedAdaptiveLoop); the answer
@@ -183,9 +190,16 @@ open class EnergyDataReader @Inject constructor(
 
     private fun probeAvailable(): Boolean {
         val dir = energyDataDir()
-        if (!dir.exists() || !dir.isDirectory) return false
-        val db = findSourceDb(dir) ?: return false
-        return db.canRead() && db.length() >= 16
+        val now = com.bydmate.app.diagnostics.PerfMetrics.elapsedMs
+        availabilityCache?.let { (cachedPath, cachedAt, cachedVal) ->
+            if (cachedPath == dir.path && now >= cachedAt && now - cachedAt < AVAILABILITY_CACHE_TTL_MS) {
+                return cachedVal
+            }
+        }
+        val available = dir.exists() && dir.isDirectory &&
+            findSourceDb(dir)?.let { it.canRead() && it.length() >= 16 } == true
+        availabilityCache = Triple(dir.path, now, available)
+        return available
     }
 
     /**

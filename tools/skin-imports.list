@@ -46,7 +46,6 @@ app/src/main/kotlin/com/bydmate/app/ui/charges/ChargesScreen.kt                 
 # components
 app/src/main/kotlin/com/bydmate/app/ui/components/AdbVerdictDialog.kt           # Button, OutlinedButton, Text, RoundedCornerShape
 app/src/main/kotlin/com/bydmate/app/ui/components/AppLaunchPicker.kt            # Checkbox, OutlinedTextField, Text, TextButton, RoundedCornerShape
-app/src/main/kotlin/com/bydmate/app/ui/components/CardDetailDialog.kt           # Card, Text, RoundedCornerShape
 app/src/main/kotlin/com/bydmate/app/ui/components/Components.kt                 # Text, RoundedCornerShape
 app/src/main/kotlin/com/bydmate/app/ui/components/HelpHint.kt                   # Text, RoundedCornerShape
 # dashboard
