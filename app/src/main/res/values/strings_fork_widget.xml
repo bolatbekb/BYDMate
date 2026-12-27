@@ -7,5 +7,14 @@
     <string name="fork_widget_range_car">Машина</string>
     <string name="fork_widget_range_bydmate">Прогноз BYDMate</string>
     <string name="fork_widget_music_panel">Панель плеера</string>
-    <string name="fork_widget_music_panel_hint">Рядом с виджетом выдвигается панель с играющим треком: обложка, название, прогресс и кнопки ⏮ ⏯ ⏭. Нажатие на обложку открывает приложение, которое играет. Сторона — там, где больше места.</string>
+    <string name="fork_widget_music_panel_hint">Рядом с виджетом, пока играет музыка, появляется панель с треком: обложка, название, прогресс и кнопки. Нажатие на обложку открывает приложение, которое играет.</string>
+    <string name="fork_widget_music_panel_look">Вид панели</string>
+    <string name="fork_widget_music_panel_twin">Близнец</string>
+    <string name="fork_widget_music_panel_strip">Полоса</string>
+    <string name="fork_widget_music_panel_side">Сторона</string>
+    <string name="fork_widget_music_panel_auto">Авто</string>
+    <string name="fork_widget_music_panel_right">Справа</string>
+    <string name="fork_widget_music_panel_left">Слева</string>
+    <string name="fork_widget_music_panel_below">Снизу</string>
+    <string name="fork_widget_music_panel_above">Сверху</string>
 </resources>

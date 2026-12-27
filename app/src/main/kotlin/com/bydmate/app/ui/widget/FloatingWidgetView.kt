@@ -164,6 +164,8 @@ fun FloatingWidgetView(
         } ?: Modifier
     }
 
+    androidx.compose.runtime.SideEffect { com.bydmate.app.fork.widget.WidgetMusicPanel.publishEdge(theme, status, listening, borderColor, style.crit) } // fork: the player panel wears the card's edge
+
     val context = LocalContext.current
     val durationText by produceState(initialValue = formatDurationShort(context, sessionStartedAt), sessionStartedAt) {
         while (true) {
