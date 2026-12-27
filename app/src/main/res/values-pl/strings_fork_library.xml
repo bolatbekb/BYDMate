@@ -9,7 +9,7 @@
     <string name="fork_lib_offline_empty">Brak sieci i brak zapisanej listy</string>
     <string name="fork_lib_offline">Brak sieci — pokazano zapisaną listę</string>
     <string name="fork_lib_newer_version">Jest nowa wersja</string>
-    <string name="fork_lib_added">Dodany</string>
+    <string name="fork_lib_added">Już jest</string>
     <string name="fork_lib_checking">Sprawdzanie…</string>
     <string name="fork_lib_file_failed">Nie udało się odczytać scenariusza</string>
     <string name="fork_lib_fits">Pasuje do tego auta</string>
@@ -26,4 +26,7 @@
     <string name="fork_lib_f_command">Polecenie nieznane tej wersji: %1$s</string>
     <string name="fork_lib_f_app_missing">Nie zainstalowano: %1$s</string>
     <string name="fork_lib_f_app_version">%1$s: zainstalowana %2$s, potrzebna %3$s</string>
+    <string name="fork_lib_builtin_badge">Już w BYDMate</string>
+    <string name="fork_lib_exists_rule">Scenariusz «%1$s» robi już to samo.</string>
+    <string name="fork_lib_add_anyway">Dodaj mimo to</string>
 </resources>

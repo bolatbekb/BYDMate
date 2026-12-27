@@ -36,7 +36,7 @@ class AppVersionTest {
     }
 
     @Test fun `minimum constants`() {
-        assertEquals("0.3.8", STREAMTUBE_MIN_VERSION)
+        assertEquals("0.4.0", STREAMTUBE_MIN_VERSION)
         assertEquals("1.1.50", YAMUSIC_CAR_MIN_SEARCH_VERSION)
     }
 

@@ -14,7 +14,7 @@ import org.json.JSONObject
 const val STREAMTUBE_PACKAGE = "io.github.streamtube.android"
 
 /** The first StreamTube that takes `streamtube://play` and `streamtube://search`. */
-const val STREAMTUBE_MIN_VERSION = "0.3.8"
+const val STREAMTUBE_MIN_VERSION = "0.4.0"
 
 /** Marker: the target is stock YouTube, the author's code picks its package. */
 const val YOUTUBE_STOCK = "youtube"

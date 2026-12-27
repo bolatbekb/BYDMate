@@ -103,4 +103,25 @@ class ScenarioLibraryTest {
         assertEquals(first.index, second.index)
         assertNull(ScenarioLibrarySource(createTempDirectory().toFile()) { null }.loadIndex().index)
     }
+
+    @Test fun `the author's starter rules are found as already there, by what they do`() {
+        val starters = com.bydmate.app.ui.automation.starterTemplates("ru")
+        val byName = starters.associateBy { it.name }
+        mapOf(
+            "winter-start" to "Зимний старт", "summer-cooling" to "Летнее охлаждение",
+            "close-windows-highway" to "Закрыть окна на трассе", "eco-low-soc" to "Эко при низком заряде",
+        ).forEach { (id, starter) ->
+            val rule = rule(item(id))
+            assertEquals(id, starter, ScenarioMatch.existing(rule, starters)?.name)
+            // Another name, other captions, another cooldown: still the same rule.
+            val renamed = byName.getValue(starter).copy(name = "Моё", cooldownSeconds = 5, enabled = true)
+            assertEquals(id, "Моё", ScenarioMatch.existing(rule, listOf(renamed))?.name)
+        }
+        assertNull(ScenarioMatch.existing(rule(item("rain-defog")), starters))
+    }
+
+    @Test fun `built-in notes are read from the index`() {
+        assertTrue(item("trunk").builtin!!.of("ru").contains("Встроенная"))
+        assertNull(item("rain-defog").builtin)
+    }
 }

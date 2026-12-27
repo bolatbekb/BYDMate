@@ -258,7 +258,7 @@ fun AutomationScreen(
     if (showPlaces) {
         PlacesDialog(onDismiss = { showPlaces = false })
     }
-    if (showLibrary) com.bydmate.app.fork.library.ui.ScenarioLibraryDialog(state.rules.map { it.name }.toSet(), viewModel::pickImportFile) { showLibrary = false } // fork: the scenario library
+    if (showLibrary) com.bydmate.app.fork.library.ui.ScenarioLibraryDialog(state.rules, viewModel::pickImportFile) { showLibrary = false } // fork: the scenario library
 
     state.importFiles?.let { files ->
         ImportPickDialog(
