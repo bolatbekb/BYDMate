@@ -1,6 +1,6 @@
 # Форк BYDMate
 
-Это форк [AndyShaman/BYDMate](https://github.com/AndyShaman/BYDMate): `bolatbekb/BYDMate`. Форк самостоятельный: добавляет свои функции и регулярно забирает изменения автора. Цель — головные устройства BYD DiLink машин Leopard и Denza: SoC Qualcomm SM7325 (Snapdragon 778G), Android 12 (API 31); под эту платформу оцениваются скорость, память и анимации. Основа — релиз автора 5.2.0 (`4ed26a66`); версия форка — `versionName` в `app/build.gradle.kts`. Как пользоваться приложением — [README.md](README.md); здесь — чем форк отличается от оригинала и как его поддерживать.
+Это форк [AndyShaman/BYDMate](https://github.com/AndyShaman/BYDMate): `bolatbekb/BYDMate`. Форк самостоятельный: добавляет свои функции и регулярно забирает изменения автора. Цель — головные устройства BYD DiLink машин Leopard и Denza: SoC Qualcomm SM7325 (Snapdragon 778G), Android 12 (API 31); под эту платформу оцениваются скорость, память и анимации. Основа — релиз автора 5.2.1 (`0dc66281`); версия форка — `versionName` в `app/build.gradle.kts`. Как пользоваться приложением — [README.md](README.md); здесь — чем форк отличается от оригинала и как его поддерживать.
 
 Пути `.kt` даны от `app/src/main/kotlin/com/bydmate/app/`, `bricks-core/<Файл>.kt` — от `bricks-core/src/main/kotlin/com/bydmate/bricks/`.
 
@@ -79,11 +79,10 @@ Room-база `fork/cells/data` (`CellsDatabase`, схема `app/schemas/com.by
 - Шрифты скинов `res/font/skin_exo2.ttf`, `skin_manrope.ttf`, `skin_roboto_condensed.ttf` — SIL OFL 1.1, `assets/licenses/{exo2,manrope,robotocondensed}-OFL.txt`.
 
 ### Оптимизации опроса машины
-- `AutoserviceChargingDetector` пишет якорь стоянки только при изменении SOC, сдвиге на 0,2 км или раз в минуту.
-- `AutomationEngine` кеширует разобранные условия (LRU, 64); `EnergyDataReader.isAvailable()` — на 30 с.
+- `EnergyDataReader.isAvailable()` кешируется на 30 с.
 - `SharedAdaptiveLoop` при выключенном экране опрашивает раз в 5 с вместо 1 с.
 - Главные получают данные не чаще раза в секунду и только при изменении (`ui/home/HomeDataFlow.kt`, `ui/home/common/FlowSampling.kt`); анимации — от общих часов 12 кадров/с, которые стоят вне экрана (`GraphiteClock.kt`).
-- В файлах автора — `OdometerConsumptionBuffer` и `WidgetController`, см. таблицу правок.
+- В файлах автора — `WidgetController`, см. таблицу правок.
 
 ## Конструктор (bricks)
 
@@ -155,13 +154,11 @@ git grep -n "fork" -- app/src/main/kotlin | grep -v "/fork/\|/demo/\|/ui/home/"
 | `res/xml/file_paths.xml` | `update_apks` |
 | `ui/settings/DiagnosticDumpWriter.kt` | `DisplayInfo.lines()`, `LiveTripDiagnostics.lines()` |
 | `data/autoservice/AdbOnDeviceClient.kt` | `screencap()` |
-| `data/charging/AutoserviceChargingDetector.kt` | `anchorFresh` |
-| `data/automation/AutomationEngine.kt` | кеш условий; «Голос с запросом»: `fireVoiceRule(…, query)` подставляет запрос (без голоса — пример), не срабатывает по опросу |
+| `data/automation/AutomationEngine.kt` | «Голос с запросом»: `fireVoiceRule(…, query)` подставляет запрос (без голоса — пример), не срабатывает по опросу |
 | `data/local/EnergyDataReader.kt` | кеш `isAvailable()` |
-| `domain/calculator/OdometerConsumptionBuffer.kt` | кеш строк окна |
 | `ui/widget/WidgetController.kt` | `throttleLatest`; `WithSantaHat`; `widgetRangeSlots` (запас хода: машина или прогноз); `WidgetMusicPanel.follow/stop` (панель плеера) |
 | `ui/widget/FloatingWidgetView.kt` | без тени при неполной непрозрачности; `WidgetMusicPanel.publishEdge` (панель плеера повторяет рамку карточки) |
-| `test/.../OdometerConsumptionBufferTest.kt` | тесты кеша |
+| `test/.../OdometerConsumptionBufferTest.kt` | тест: окно читается один раз без новых строк |
 | `hud/HudPushLoop.kt` | `HudCustomIcons.pickIcon` |
 | `hud/HudCheck.kt` | свой значок первым |
 | `ui/settings/SettingsWidgetDisplay.kt` | `HudCustomIconsSwitch()`, `WidgetSantaHatSwitch`, `WidgetRangeSourceRow`; скины |
@@ -202,7 +199,6 @@ git grep -n "fork" -- app/src/main/kotlin | grep -v "/fork/\|/demo/\|/ui/home/"
 | `data/automation/AutomationParamEval.kt` | `ForkConditions.value` (PM2.5, режим EV/HEV, ОЖ, «Стоим, мин») |
 | `ui/automation/AutomationViewModel.kt` | `AirRuleTemplates.insertOnce` (шаблоны PM2.5), `DrlRuleTemplates.insertOnce` (шаблоны ДХО); тексты ошибок «Голоса с запросом», проверка с примером запроса |
 | `test/.../AutomationI18nGoldenTest.kt` | эталон — только условия автора (без PM2.5, режима EV/HEV, ОЖ и «Стоим, мин») |
-| `ui/navigation/AppNavigation.kt` | `knownStart(context)` |
 | `ui/settings/SettingsService.kt` | `FidScanBlock()` |
 | `helper/push/FidRecorder.kt` | `FidRawTap` |
 | `data/push/FidRecorderReceiver.kt` | `FID_RECORDER_ENABLED` (запись в релизе) |
@@ -216,7 +212,7 @@ git grep -n "fork" -- app/src/main/kotlin | grep -v "/fork/\|/demo/\|/ui/home/"
 | `ui/automation/AutomationConstraintRow.kt` | скины; список условий «Только если» / «Ждать условие» через `PowertrainTriggers.visible` |
 | `ui/automation/AutomationRuleList.kt` | скины; `RULE_CARD_SHAPE` |
 | `ui/charges/ChargeEditDialog.kt` | скины |
-| `ui/components/*` | скины: `AdbVerdictDialog`, `AppLaunchPicker`, `CardDetailDialog`, `Components`, `HelpHint` |
+| `ui/components/*` | скины: `AdbVerdictDialog`, `AppLaunchPicker`, `BydPolish`, `Components`, `HelpHint` |
 | `ui/dashboard/DashboardCards.kt` | скины |
 | `ui/dashboard/DashboardDialogs.kt` | скины; `FilterChip` с полным именем |
 | `ui/debug/VoiceJournalScreen.kt` | скины |
