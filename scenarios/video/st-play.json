@@ -1,0 +1,42 @@
+{
+  "format": "bydmate_rule",
+  "version": 1,
+  "app_version": "5.2.1.1",
+  "rule": {
+    "name": "StreamTube: включи на ютубе",
+    "trigger_logic": "OR",
+    "triggers": [
+      {
+        "param": "VoiceQuery",
+        "chineseName": "语音查询",
+        "operator": "==",
+        "value": "включи на ютубе",
+        "displayName": "Голос с запросом",
+        "kind": "voice_query",
+        "example": "обзор BYD Seal"
+      },
+      {
+        "param": "VoiceQuery",
+        "chineseName": "语音查询",
+        "operator": "==",
+        "value": "поставь на ютубе",
+        "displayName": "Голос с запросом",
+        "kind": "voice_query",
+        "example": "обзор BYD Seal"
+      }
+    ],
+    "actions": [
+      {
+        "command": "",
+        "displayName": "YouTube",
+        "kind": "youtube",
+        "payload": "{\"query\": \"{query}\", \"mode\": \"play\"}"
+      }
+    ],
+    "cooldown_seconds": 5,
+    "require_park": false,
+    "confirm_before_execute": false,
+    "fire_once_per_trip": false,
+    "play_sound": false
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "format": "bydmate_rule",
+  "version": 1,
+  "app_version": "5.2.1.1",
+  "rule": {
+    "name": "Я.Музыка: включи исполнителя",
+    "trigger_logic": "OR",
+    "triggers": [
+      {
+        "param": "VoiceQuery",
+        "chineseName": "语音查询",
+        "operator": "==",
+        "value": "включи исполнителя",
+        "displayName": "Голос с запросом",
+        "kind": "voice_query",
+        "example": "Кино"
+      },
+      {
+        "param": "VoiceQuery",
+        "chineseName": "语音查询",
+        "operator": "==",
+        "value": "поставь группу",
+        "displayName": "Голос с запросом",
+        "kind": "voice_query",
+        "example": "Кино"
+      }
+    ],
+    "actions": [
+      {
+        "command": "",
+        "displayName": "Я.Музыка Car: Поиск — исполнитель, играть",
+        "kind": "yamusic_car",
+        "payload": "{\"command\": \"search\", \"text\": \"{query}\", \"type\": \"artist\", \"result\": \"play\", \"show\": false}"
+      }
+    ],
+    "cooldown_seconds": 5,
+    "require_park": false,
+    "confirm_before_execute": false,
+    "fire_once_per_trip": false,
+    "play_sound": false
+  }
+}

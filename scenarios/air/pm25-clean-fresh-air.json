@@ -1,0 +1,39 @@
+{
+  "format": "bydmate_rule",
+  "version": 1,
+  "app_version": "5.2.1.1",
+  "rule": {
+    "name": "Чистый воздух снаружи",
+    "trigger_logic": "AND",
+    "triggers": [
+      {
+        "param": "PM25Out",
+        "chineseName": "车外PM2.5",
+        "operator": "<",
+        "value": "35",
+        "displayName": "PM2.5 снаружи < 35 µg/m³",
+        "kind": "param"
+      },
+      {
+        "param": "ACCirc",
+        "chineseName": "空调循环方式",
+        "operator": "==",
+        "value": "1",
+        "displayName": "Рециркуляция включена",
+        "kind": "param"
+      }
+    ],
+    "actions": [
+      {
+        "command": "外循环",
+        "displayName": "Внешний воздух",
+        "kind": "param"
+      }
+    ],
+    "cooldown_seconds": 600,
+    "require_park": false,
+    "confirm_before_execute": false,
+    "fire_once_per_trip": false,
+    "play_sound": false
+  }
+}
