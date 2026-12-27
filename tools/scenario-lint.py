@@ -3,6 +3,8 @@
 
 Errors fail the check; warnings are for the reviewer (safety, personal data). What BYDMate knows (trigger and action
 kinds, car parameters, car commands) is read from the app's own Kotlin sources, so the lint never drifts from the app.
+Kept up to date: the unit test ScenarioLintScriptTest runs this script in every full test run, so a change in the
+app that breaks the lint (a renamed set, a new index field) fails the build until the lint is fixed too.
 
     tools/scenario-lint.py [--base <git ref>] [--markdown <file>]
 
@@ -24,6 +26,8 @@ ID = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
 FILE = re.compile(r"^[a-z0-9-]+/[a-z0-9-]+\.json$")
 NEEDS = re.compile(r"^(Я\.Музыка Car|StreamTube) \d+(\.\d+)*$")
 VERSION = re.compile(r"^\d+(\.\d+)*$")
+# Fields of an index entry the app reads (fork/library/ScenarioLibrary.kt); a new one is added here and there together.
+ITEM_KEYS = {"id", "file", "version", "title", "description", "min_app", "vehicle", "needs", "author", "builtin"}
 
 # Car commands that move something people can be caught in, or open the car: the reviewer looks twice.
 RISKY = {
@@ -42,6 +46,16 @@ PERSONAL = [
 
 
 # ---------- what the app knows, read from its sources ----------
+
+class KnownCommands:
+    """The car commands BYDMate takes: the literal ones and the families its CommandTranslator parses."""
+
+    def __init__(self, literal, patterns):
+        self.literal, self.patterns = literal, patterns
+
+    def __contains__(self, cmd):
+        return cmd in self.literal or any(p.match(cmd) for p in self.patterns)
+
 
 def kotlin_files():
     return list(SRC.rglob("*.kt"))
@@ -99,6 +113,11 @@ def app_knowledge():
     params.add("RangeKm")
     translator = (SRC / "com/bydmate/app/data/vehicle/CommandTranslator.kt").read_text(encoding="utf-8")
     commands.update(re.findall(r'^\s*"([^"]+)"\s+to\s+Resolved\(', translator, re.M))
+    # Command families the translator parses (temperature, fan, seat levels, window positions…).
+    patterns = [re.compile("^" + r + "$") for r in re.findall(r'Regex\("""(.+?)"""\)', translator)]
+    for prefix in re.findall(r'"([^"]+)"\s+to\s+(?:SeatGroup|RearSeat)\.', translator):
+        patterns.append(re.compile("^" + re.escape(prefix) + r"\d档$"))
+    commands = KnownCommands(commands, patterns)
     version = re.search(r'versionName = "([0-9.]+)"', (ROOT / "app/build.gradle.kts").read_text(encoding="utf-8")).group(1)
     return triggers, actions, params, commands, version
 
@@ -243,6 +262,11 @@ def lint(base=None):
             for n in it.get("needs", []) or []:
                 if not NEEDS.match(str(n)):
                     rep.err(w, f"needs «{n}»: «Я.Музыка Car 1.1.50» или «StreamTube 0.3.8»")
+            if "builtin" in it:
+                texts(rep, w, it, "builtin")
+            for key in it:
+                if key not in ITEM_KEYS:
+                    rep.err(w, f"поле «{key}» приложение не знает (опечатка?)")
             if not str(it.get("author", "")).strip():
                 rep.err(w, "нет author (логин на GitHub)")
             path = LIB / f

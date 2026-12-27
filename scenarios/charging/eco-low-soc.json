@@ -1,0 +1,31 @@
+{
+  "format": "bydmate_rule",
+  "version": 1,
+  "app_version": "5.2.1.2",
+  "rule": {
+    "name": "Эко при низком заряде",
+    "trigger_logic": "AND",
+    "triggers": [
+      {
+        "param": "SOC",
+        "chineseName": "电量百分比",
+        "operator": "<",
+        "value": "15",
+        "displayName": "SOC < 15%",
+        "kind": "param"
+      }
+    ],
+    "actions": [
+      {
+        "command": "ECO模式",
+        "displayName": "ECO режим",
+        "kind": "param"
+      }
+    ],
+    "cooldown_seconds": 300,
+    "require_park": false,
+    "confirm_before_execute": false,
+    "fire_once_per_trip": false,
+    "play_sound": false
+  }
+}

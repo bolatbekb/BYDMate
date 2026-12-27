@@ -1,0 +1,31 @@
+{
+  "format": "bydmate_rule",
+  "version": 1,
+  "app_version": "5.2.1.2",
+  "rule": {
+    "name": "Голос: багажник",
+    "trigger_logic": "AND",
+    "triggers": [
+      {
+        "param": "Voice",
+        "chineseName": "语音",
+        "operator": "==",
+        "value": "открой багажник",
+        "displayName": "Голос: «открой багажник»",
+        "kind": "voice"
+      }
+    ],
+    "actions": [
+      {
+        "command": "开后备箱",
+        "displayName": "Открыть багажник",
+        "kind": "param"
+      }
+    ],
+    "cooldown_seconds": 5,
+    "require_park": false,
+    "confirm_before_execute": false,
+    "fire_once_per_trip": false,
+    "play_sound": false
+  }
+}
