@@ -91,6 +91,7 @@ app/src/main/kotlin/com/bydmate/app/data/automation/TrunkRuleMigration.kt
 app/src/main/kotlin/com/bydmate/app/data/automation/VoiceFireResult.kt
 app/src/main/kotlin/com/bydmate/app/data/automation/WaitConditionPayload.kt
 app/src/main/kotlin/com/bydmate/app/data/automation/WaitConditionRunner.kt
+app/src/main/kotlin/com/bydmate/app/data/autoservice/AdbBatchReader.kt
 app/src/main/kotlin/com/bydmate/app/data/autoservice/AdbCertificate.kt
 app/src/main/kotlin/com/bydmate/app/data/autoservice/AdbConnectFailure.kt
 app/src/main/kotlin/com/bydmate/app/data/autoservice/AdbKeyStore.kt
@@ -164,11 +165,13 @@ app/src/main/kotlin/com/bydmate/app/data/local/DataThinningWorker.kt
 app/src/main/kotlin/com/bydmate/app/data/local/EnergyDataDeadDetector.kt
 app/src/main/kotlin/com/bydmate/app/data/local/EnergyDataLivenessStore.kt
 app/src/main/kotlin/com/bydmate/app/data/local/EnergyDataReader.kt
+app/src/main/kotlin/com/bydmate/app/data/local/GpsPointAttacher.kt
 app/src/main/kotlin/com/bydmate/app/data/local/HistoryImporter.kt
 app/src/main/kotlin/com/bydmate/app/data/local/LocaleBootstrap.kt
 app/src/main/kotlin/com/bydmate/app/data/local/LocalePreferences.kt
 app/src/main/kotlin/com/bydmate/app/data/local/TripEnergySanity.kt
 app/src/main/kotlin/com/bydmate/app/data/local/dao/BatterySnapshotDao.kt
+app/src/main/kotlin/com/bydmate/app/data/local/dao/CachingRuleDao.kt
 app/src/main/kotlin/com/bydmate/app/data/local/dao/CellSnapshotDao.kt
 app/src/main/kotlin/com/bydmate/app/data/local/dao/ChargeDao.kt
 app/src/main/kotlin/com/bydmate/app/data/local/dao/ChargePointDao.kt
@@ -223,6 +226,7 @@ app/src/main/kotlin/com/bydmate/app/data/nativestack/NativeParsReader.kt
 app/src/main/kotlin/com/bydmate/app/data/nativestack/ParamDecoder.kt
 app/src/main/kotlin/com/bydmate/app/data/nativestack/ParsReader.kt
 app/src/main/kotlin/com/bydmate/app/data/nativestack/PollFieldValues.kt
+app/src/main/kotlin/com/bydmate/app/data/nativestack/TieredFidBatch.kt
 app/src/main/kotlin/com/bydmate/app/data/nativestack/VehicleKindDetector.kt
 app/src/main/kotlin/com/bydmate/app/data/nativestack/VehicleKindMonitor.kt
 app/src/main/kotlin/com/bydmate/app/data/nativestack/WriteFidSymbols.kt
@@ -246,6 +250,8 @@ app/src/main/kotlin/com/bydmate/app/data/remote/IternioTelemetryClient.kt
 app/src/main/kotlin/com/bydmate/app/data/remote/LocalInsightEngine.kt
 app/src/main/kotlin/com/bydmate/app/data/remote/OpenRouterClient.kt
 app/src/main/kotlin/com/bydmate/app/data/remote/SendTally.kt
+app/src/main/kotlin/com/bydmate/app/data/remote/WebhookOutbox.kt
+app/src/main/kotlin/com/bydmate/app/data/remote/WebhookSendQueue.kt
 app/src/main/kotlin/com/bydmate/app/data/remote/WebhookTelemetryClient.kt
 app/src/main/kotlin/com/bydmate/app/data/repository/BatteryHealthRepository.kt
 app/src/main/kotlin/com/bydmate/app/data/repository/CellSnapshotCoordinator.kt
@@ -288,6 +294,7 @@ app/src/main/kotlin/com/bydmate/app/data/vehicle/HelperBootstrap.kt
 app/src/main/kotlin/com/bydmate/app/data/vehicle/HelperClient.kt
 app/src/main/kotlin/com/bydmate/app/data/vehicle/HudSwitchChannel.kt
 app/src/main/kotlin/com/bydmate/app/data/vehicle/NativeAssistant.kt
+app/src/main/kotlin/com/bydmate/app/data/vehicle/PriorityMutex.kt
 app/src/main/kotlin/com/bydmate/app/data/vehicle/RearSeatHeat.kt
 app/src/main/kotlin/com/bydmate/app/data/vehicle/SeatChannelStore.kt
 app/src/main/kotlin/com/bydmate/app/data/vehicle/SeatCommandJournal.kt
@@ -313,6 +320,7 @@ app/src/main/kotlin/com/bydmate/app/diagnostics/LogRecorder.kt
 app/src/main/kotlin/com/bydmate/app/diagnostics/LogSendRoute.kt
 app/src/main/kotlin/com/bydmate/app/diagnostics/LogTelegramSender.kt
 app/src/main/kotlin/com/bydmate/app/diagnostics/LogcatPipe.kt
+app/src/main/kotlin/com/bydmate/app/diagnostics/PerfMetrics.kt
 app/src/main/kotlin/com/bydmate/app/diagnostics/SupportSummaryBuilder.kt
 app/src/main/kotlin/com/bydmate/app/diagnostics/Trace.kt
 app/src/main/kotlin/com/bydmate/app/diagnostics/TraceJournal.kt
@@ -461,6 +469,7 @@ app/src/main/kotlin/com/bydmate/app/service/GrantSelfHeal.kt
 app/src/main/kotlin/com/bydmate/app/service/HybridRangeTrace.kt
 app/src/main/kotlin/com/bydmate/app/service/LiveRange.kt
 app/src/main/kotlin/com/bydmate/app/service/LiveTelemetrySender.kt
+app/src/main/kotlin/com/bydmate/app/service/PushBatchDispatcher.kt
 app/src/main/kotlin/com/bydmate/app/service/ServiceStartWorker.kt
 app/src/main/kotlin/com/bydmate/app/service/SessionPersistence.kt
 app/src/main/kotlin/com/bydmate/app/service/StarA11yReassert.kt
@@ -522,6 +531,7 @@ app/src/main/kotlin/com/bydmate/app/ui/components/AdbVerdictDialog.kt
 app/src/main/kotlin/com/bydmate/app/ui/components/AppAlertDialog.kt
 app/src/main/kotlin/com/bydmate/app/ui/components/AppLaunchPicker.kt
 app/src/main/kotlin/com/bydmate/app/ui/components/BydComponents.kt
+app/src/main/kotlin/com/bydmate/app/ui/components/BydPolish.kt
 app/src/main/kotlin/com/bydmate/app/ui/components/CardDetailDialog.kt
 app/src/main/kotlin/com/bydmate/app/ui/components/Components.kt
 app/src/main/kotlin/com/bydmate/app/ui/components/HelpHint.kt
@@ -566,6 +576,7 @@ app/src/main/kotlin/com/bydmate/app/ui/settings/ManualRangeTableDialog.kt
 app/src/main/kotlin/com/bydmate/app/ui/settings/RearSeatHeatDiagnostics.kt
 app/src/main/kotlin/com/bydmate/app/ui/settings/RecordingDumpFormat.kt
 app/src/main/kotlin/com/bydmate/app/ui/settings/RecordingEndSnapshot.kt
+app/src/main/kotlin/com/bydmate/app/ui/settings/RouteNavigatorStatus.kt
 app/src/main/kotlin/com/bydmate/app/ui/settings/SeatsDiagnostics.kt
 app/src/main/kotlin/com/bydmate/app/ui/settings/SettingRows.kt
 app/src/main/kotlin/com/bydmate/app/ui/settings/SettingsAppVoice.kt
@@ -714,6 +725,7 @@ app/src/main/kotlin/com/bydmate/app/voice/VoiceModelDownloads.kt
 app/src/main/kotlin/com/bydmate/app/voice/VoiceNormalizer.kt
 app/src/main/kotlin/com/bydmate/app/voice/VoiceOverlayText.kt
 app/src/main/kotlin/com/bydmate/app/voice/VoicePhrase.kt
+app/src/main/kotlin/com/bydmate/app/voice/VoicePrewarmPolicy.kt
 app/src/main/kotlin/com/bydmate/app/voice/VoiceSamples.kt
 app/src/main/kotlin/com/bydmate/app/voice/VoiceSlots.kt
 app/src/main/kotlin/com/bydmate/app/voice/VoiceText.kt

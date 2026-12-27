@@ -77,6 +77,7 @@ class BYDMateApp : Application(), Configuration.Provider {
     override fun onCreate() {
         com.bydmate.app.fork.startup.VehicleKindSeed.init(this) // fork: before Hilt builds VehicleKindMonitor
         super.onCreate()
+        com.bydmate.app.diagnostics.PerfMetrics.markProcessStart()
         com.bydmate.app.ui.theme.SkinState.init(this)
         com.bydmate.app.ui.home.HomeStyleState.init(this)
         com.bydmate.app.fork.DisplayInfo.init(this) // fork: window size for the diagnostic dump
@@ -112,7 +113,7 @@ class BYDMateApp : Application(), Configuration.Provider {
         installCrashHandler()
         bootstrapLocale()
         themeModeController.start(appScope)
-        initOsmdroid()
+        appScope.launch { initOsmdroid() }
         appScope.launch {
             // Migrate legacy z.ai key into the custom slot (also runs after restoring an older backup).
             llmConnectionMigration.run()
@@ -143,7 +144,7 @@ class BYDMateApp : Application(), Configuration.Provider {
             historyImporter.cleanupDuplicates()
             // Only sync if setup is completed (prevents duplicates during first wizard run)
             if (settingsRepository.isSetupCompleted()) {
-                historyImporter.runSync()
+                historyImporter.runSync(minIntervalMs = HistoryImporter.STARTUP_SYNC_COALESCE_MS)
             }
         }
         scheduleDataThinning()
