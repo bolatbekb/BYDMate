@@ -1,0 +1,40 @@
+{
+  "format": "bydmate_rule",
+  "version": 1,
+  "app_version": "5.2.1.2",
+  "rule": {
+    "name": "Зарядка закончилась",
+    "trigger_logic": "AND",
+    "triggers": [
+      {
+        "param": "ChargingStatus",
+        "chineseName": "充电状态",
+        "operator": "==",
+        "value": "1",
+        "displayName": "Зарядка: подключено, не заряжается",
+        "kind": "param"
+      },
+      {
+        "param": "SOC",
+        "chineseName": "电量百分比",
+        "operator": ">=",
+        "value": "80",
+        "displayName": "SOC ≥ 80 %",
+        "kind": "param"
+      }
+    ],
+    "actions": [
+      {
+        "command": "",
+        "displayName": "Уведомление",
+        "kind": "notification",
+        "payload": "{\"title\": \"Зарядка закончилась\", \"text\": \"Можно отключать кабель\"}"
+      }
+    ],
+    "cooldown_seconds": 3600,
+    "require_park": false,
+    "confirm_before_execute": false,
+    "fire_once_per_trip": false,
+    "play_sound": false
+  }
+}

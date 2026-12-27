@@ -1,0 +1,37 @@
+{
+  "format": "bydmate_rule",
+  "version": 1,
+  "app_version": "5.2.1.2",
+  "rule": {
+    "name": "Дом: закрыть окна и люк",
+    "trigger_logic": "AND",
+    "triggers": [
+      {
+        "param": "Place",
+        "chineseName": "位置",
+        "operator": "==",
+        "value": "enter",
+        "displayName": "Въезд в «Дом»",
+        "kind": "place_enter",
+        "placeName": "Дом"
+      }
+    ],
+    "actions": [
+      {
+        "command": "车窗关闭",
+        "displayName": "Закрыть все окна",
+        "kind": "param"
+      },
+      {
+        "command": "天窗打开0",
+        "displayName": "Люк закрыть",
+        "kind": "param"
+      }
+    ],
+    "cooldown_seconds": 600,
+    "require_park": false,
+    "confirm_before_execute": false,
+    "fire_once_per_trip": false,
+    "play_sound": false
+  }
+}

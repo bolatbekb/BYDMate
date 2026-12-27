@@ -1,0 +1,40 @@
+{
+  "format": "bydmate_rule",
+  "version": 1,
+  "app_version": "5.2.1.2",
+  "rule": {
+    "name": "Подогрев батареи у зарядки",
+    "trigger_logic": "AND",
+    "triggers": [
+      {
+        "param": "Place",
+        "chineseName": "位置",
+        "operator": "==",
+        "value": "enter",
+        "displayName": "Въезд в «Зарядка»",
+        "kind": "place_enter",
+        "placeName": "Зарядка"
+      },
+      {
+        "param": "ExtTemp",
+        "chineseName": "车外温度",
+        "operator": "<",
+        "value": "0",
+        "displayName": "Снаружи < 0 °C",
+        "kind": "param"
+      }
+    ],
+    "actions": [
+      {
+        "command": "打开电池预热",
+        "displayName": "Подогрев батареи: включить",
+        "kind": "param"
+      }
+    ],
+    "cooldown_seconds": 1800,
+    "require_park": false,
+    "confirm_before_execute": false,
+    "fire_once_per_trip": false,
+    "play_sound": false
+  }
+}

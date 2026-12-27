@@ -1,0 +1,33 @@
+# The scenario library check: only on pull requests that touch scenarios/, a few seconds of Python, no Gradle.
+name: Scenario library
+on:
+  pull_request:
+    paths:
+      - "scenarios/**"
+      - "tools/scenario-lint.py"
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Lint scenarios
+        id: lint
+        run: python3 tools/scenario-lint.py --base "origin/${{ github.base_ref }}" --markdown lint.md
+      - name: Report on the pull request
+        if: always() && github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test -f lint.md || exit 0
+          cat lint.md >> "$GITHUB_STEP_SUMMARY"
+          gh pr comment "${{ github.event.pull_request.number }}" --body-file lint.md --edit-last || \
+            gh pr comment "${{ github.event.pull_request.number }}" --body-file lint.md
+      - name: Summary for forks
+        if: always() && github.event.pull_request.head.repo.full_name != github.repository
+        run: test -f lint.md && cat lint.md >> "$GITHUB_STEP_SUMMARY" || true

@@ -65,6 +65,98 @@
           "min_app": "5.2.1.1",
           "vehicle": "any",
           "author": "bolatbekb"
+        },
+        {
+          "id": "ambient-at-night",
+          "file": "lights/ambient-at-night.json",
+          "version": 1,
+          "title": {
+            "ru": "Ночью: амбиент",
+            "en": "At night: ambient light",
+            "zh": "夜间：氛围灯",
+            "pt": "À noite: luz ambiente",
+            "pl": "Nocą: oświetlenie nastrojowe",
+            "be": "Ноччу: амбіент",
+            "es": "De noche: luz ambiental"
+          },
+          "description": {
+            "ru": "Стемнело — включается подсветка салона (амбиент).",
+            "en": "It got dark — the ambient light goes on.",
+            "zh": "天黑时打开车内氛围灯。",
+            "pt": "Escureceu — a luz ambiente liga.",
+            "pl": "Zrobiło się ciemno — włącza się oświetlenie nastrojowe.",
+            "be": "Сцямнела — уключаецца падсветка салона (амбіент).",
+            "es": "Oscureció: se enciende la luz ambiental."
+          },
+          "min_app": "5.2.1.1",
+          "vehicle": "any",
+          "author": "bolatbekb"
+        }
+      ]
+    },
+    {
+      "id": "comfort",
+      "title": {
+        "ru": "Комфорт",
+        "en": "Comfort",
+        "zh": "舒适",
+        "pt": "Conforto",
+        "pl": "Komfort",
+        "be": "Камфорт",
+        "es": "Confort"
+      },
+      "items": [
+        {
+          "id": "rain-close-windows",
+          "file": "comfort/rain-close-windows.json",
+          "version": 1,
+          "title": {
+            "ru": "Дождь: закрыть окна и люк",
+            "en": "Rain: close windows and sunroof",
+            "zh": "下雨：关窗和天窗",
+            "pt": "Chuva: fechar janelas e teto",
+            "pl": "Deszcz: zamknij okna i szyberdach",
+            "be": "Дождж: зачыніць вокны і люк",
+            "es": "Lluvia: cerrar ventanas y techo"
+          },
+          "description": {
+            "ru": "Датчик дождя сработал — окна и люк закрываются.",
+            "en": "The rain sensor fires — windows and sunroof close.",
+            "zh": "雨量传感器触发时关闭车窗和天窗。",
+            "pt": "O sensor de chuva dispara — janelas e teto fecham.",
+            "pl": "Czujnik deszczu zadziałał — okna i szyberdach się zamykają.",
+            "be": "Датчык дажджу спрацаваў — вокны і люк зачыняюцца.",
+            "es": "El sensor de lluvia se activa: se cierran ventanas y techo."
+          },
+          "min_app": "5.2.1.1",
+          "vehicle": "any",
+          "author": "bolatbekb"
+        },
+        {
+          "id": "rain-defog",
+          "file": "comfort/rain-defog.json",
+          "version": 1,
+          "title": {
+            "ru": "Дождь в холод: обдув стекла",
+            "en": "Cold rain: windshield defog",
+            "zh": "冷雨：前挡除雾",
+            "pt": "Chuva fria: desembaçar para-brisa",
+            "pl": "Zimny deszcz: nawiew na szybę",
+            "be": "Халодны дождж: абдзьмух шкла",
+            "es": "Lluvia fría: desempañar parabrisas"
+          },
+          "description": {
+            "ru": "Идёт дождь и снаружи ниже 10 °C — включается обдув лобового стекла.",
+            "en": "Rain and below 10 °C outside — the windshield defog goes on.",
+            "zh": "下雨且车外低于10 °C时打开前挡吹风。",
+            "pt": "Chuva e menos de 10 °C lá fora — o desembaçador liga.",
+            "pl": "Pada i na zewnątrz poniżej 10 °C — włącza się nawiew na szybę.",
+            "be": "Ідзе дождж і звонку ніжэй 10 °C — уключаецца абдзьмух лабавога шкла.",
+            "es": "Llueve y fuera hay menos de 10 °C: se activa el desempañado."
+          },
+          "min_app": "5.2.1.1",
+          "vehicle": "any",
+          "author": "bolatbekb"
         }
       ]
     },
@@ -127,6 +219,138 @@
             "pl": "PM2.5 na zewnątrz poniżej 35 µg/m³ przy obiegu wewnętrznym — znów powietrze z zewnątrz.",
             "be": "PM2.5 звонку ніжэй 35 µg/m³ пры рэцыркуляцыі — зноў знешняе паветра.",
             "es": "PM2.5 exterior por debajo de 35 µg/m³ con recirculación: vuelve el aire exterior."
+          },
+          "min_app": "5.2.1.1",
+          "vehicle": "any",
+          "author": "bolatbekb"
+        }
+      ]
+    },
+    {
+      "id": "charging",
+      "title": {
+        "ru": "Зарядка",
+        "en": "Charging",
+        "zh": "充电",
+        "pt": "Carregamento",
+        "pl": "Ładowanie",
+        "be": "Зарадка",
+        "es": "Carga"
+      },
+      "items": [
+        {
+          "id": "charge-done",
+          "file": "charging/charge-done.json",
+          "version": 1,
+          "title": {
+            "ru": "Зарядка закончилась",
+            "en": "Charging finished",
+            "zh": "充电完成",
+            "pt": "Carga concluída",
+            "pl": "Ładowanie zakończone",
+            "be": "Зарадка скончылася",
+            "es": "Carga terminada"
+          },
+          "description": {
+            "ru": "Кабель подключён, зарядка остановилась на 80 % и выше — уведомление.",
+            "en": "Cable in, charging stopped at 80 % or more — a notification.",
+            "zh": "已连接充电线且在80 %以上停止充电时发送通知。",
+            "pt": "Cabo ligado, carga parou em 80 % ou mais — notificação.",
+            "pl": "Kabel podłączony, ładowanie zatrzymane przy 80 % lub więcej — powiadomienie.",
+            "be": "Кабель падлучаны, зарадка спынілася на 80 % і вышэй — апавяшчэнне.",
+            "es": "Cable conectado, la carga se detuvo al 80 % o más: notificación."
+          },
+          "min_app": "5.2.1.1",
+          "vehicle": "any",
+          "author": "bolatbekb"
+        },
+        {
+          "id": "battery-preheat-at-charger",
+          "file": "charging/battery-preheat-at-charger.json",
+          "version": 1,
+          "title": {
+            "ru": "Подогрев батареи у зарядки",
+            "en": "Battery preheat at the charger",
+            "zh": "到达充电站预热电池",
+            "pt": "Pré-aquecer bateria no carregador",
+            "pl": "Podgrzewanie baterii przy ładowarce",
+            "be": "Падагрэў батарэі ля зарадкі",
+            "es": "Precalentar batería en el cargador"
+          },
+          "description": {
+            "ru": "Въезд в место «Зарядка» в мороз — батарея греется для быстрой зарядки. Место «Зарядка» выберите при добавлении.",
+            "en": "Entering the place «Зарядка» in frost — the battery warms up for fast charging. Pick the place when adding.",
+            "zh": "严寒中进入「Зарядка」地点时预热电池以便快充。添加时选择地点。",
+            "pt": "Ao entrar no local «Зарядка» no frio — a bateria aquece para carga rápida. Escolha o local ao adicionar.",
+            "pl": "Wjazd do miejsca «Зарядка» w mróz — bateria się nagrzewa do szybkiego ładowania. Wybierz miejsce przy dodawaniu.",
+            "be": "Уезд у месца «Зарядка» ў мароз — батарэя грэецца для хуткай зарадкі. Месца выберыце пры даданні.",
+            "es": "Al entrar en el lugar «Зарядка» con helada: la batería se calienta para carga rápida. Elija el lugar al añadir."
+          },
+          "min_app": "5.2.1.1",
+          "vehicle": "ev",
+          "author": "bolatbekb"
+        }
+      ]
+    },
+    {
+      "id": "places",
+      "title": {
+        "ru": "Места",
+        "en": "Places",
+        "zh": "地点",
+        "pt": "Locais",
+        "pl": "Miejsca",
+        "be": "Месцы",
+        "es": "Lugares"
+      },
+      "items": [
+        {
+          "id": "home-arrive",
+          "file": "places/home-arrive.json",
+          "version": 1,
+          "title": {
+            "ru": "Дом: закрыть окна и люк",
+            "en": "Home: close windows and sunroof",
+            "zh": "到家：关窗和天窗",
+            "pt": "Casa: fechar janelas e teto",
+            "pl": "Dom: zamknij okna i szyberdach",
+            "be": "Дом: зачыніць вокны і люк",
+            "es": "Casa: cerrar ventanas y techo"
+          },
+          "description": {
+            "ru": "Въезд в место «Дом» — окна и люк закрываются. Место «Дом» выберите при добавлении.",
+            "en": "Entering «Дом» — windows and sunroof close. Pick the place when adding.",
+            "zh": "进入「Дом」时关闭车窗和天窗。添加时选择地点。",
+            "pt": "Ao entrar em «Дом» — janelas e teto fecham. Escolha o local ao adicionar.",
+            "pl": "Wjazd do «Дом» — okna i szyberdach się zamykają. Wybierz miejsce przy dodawaniu.",
+            "be": "Уезд у «Дом» — вокны і люк зачыняюцца. Месца выберыце пры даданні.",
+            "es": "Al entrar en «Дом»: se cierran ventanas y techo. Elija el lugar al añadir."
+          },
+          "min_app": "5.2.1.1",
+          "vehicle": "any",
+          "author": "bolatbekb"
+        },
+        {
+          "id": "home-leave",
+          "file": "places/home-leave.json",
+          "version": 1,
+          "title": {
+            "ru": "Отъезд из дома: климат",
+            "en": "Leaving home: climate",
+            "zh": "离家：空调",
+            "pt": "Saindo de casa: climatização",
+            "pl": "Wyjazd z domu: klimatyzacja",
+            "be": "Ад’езд з дому: клімат",
+            "es": "Salir de casa: climatización"
+          },
+          "description": {
+            "ru": "Выезд из места «Дом» — включается климат в авто. Место «Дом» выберите при добавлении.",
+            "en": "Leaving «Дом» — the climate goes on in auto. Pick the place when adding.",
+            "zh": "离开「Дом」时开启自动空调。添加时选择地点。",
+            "pt": "Ao sair de «Дом» — a climatização liga no automático. Escolha o local ao adicionar.",
+            "pl": "Wyjazd z «Дом» — włącza się klimatyzacja w trybie auto. Wybierz miejsce przy dodawaniu.",
+            "be": "Выезд з «Дом» — уключаецца клімат у аўта. Месца выберыце пры даданні.",
+            "es": "Al salir de «Дом»: se enciende la climatización automática. Elija el lugar al añadir."
           },
           "min_app": "5.2.1.1",
           "vehicle": "any",
