@@ -17,7 +17,7 @@ import com.bydmate.app.ui.theme.CardSurfaceElevated
 
 /**
  * The fork's blocks inside the author's Settings › Appearance (5.0.0): home screen style, the weather location, app
- * colours, then the Graphite look. fork-local.
+ * colours, the Graphite look, then the saved looks. fork-local.
  */
 @Composable
 internal fun ForkAppearanceBlocks() {
@@ -25,6 +25,7 @@ internal fun ForkAppearanceBlocks() {
     WeatherLocationBlock()
     SkinPickerBlock()
     GraphiteLookBlock()
+    LookSnapshotsBlock()
 }
 
 /**

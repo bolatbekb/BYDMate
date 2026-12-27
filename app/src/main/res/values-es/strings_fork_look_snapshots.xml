@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fork_look_snap_header">Aspectos guardados</string>
+    <string name="fork_look_snap_save_title">Guardar el aspecto actual</string>
+    <string name="fork_look_snap_save_desc">«Mi panel», tema, esquema de colores y «Estilo». Hasta %1$d copias, la más antigua se borra.</string>
+    <string name="fork_look_snap_save">Guardar</string>
+    <string name="fork_look_snap_restore">Restaurar</string>
+    <string name="fork_look_snap_delete">Eliminar</string>
+    <string name="fork_look_snap_name">Nombre</string>
+    <string name="fork_look_snap_restore_title">¿Restaurar «%1$s»?</string>
+    <string name="fork_look_snap_restore_desc">El panel y el aspecto actuales se sustituyen por los guardados; la app se reinicia.</string>
+</resources>

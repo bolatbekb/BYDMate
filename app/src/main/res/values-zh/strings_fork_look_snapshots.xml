@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fork_look_snap_header">已保存的外观</string>
+    <string name="fork_look_snap_save_title">保存当前外观</string>
+    <string name="fork_look_snap_save_desc">「我的面板」、主题、配色方案和「样式」。最多 %1$d 个快照，最旧的会被删除。</string>
+    <string name="fork_look_snap_save">保存</string>
+    <string name="fork_look_snap_restore">恢复</string>
+    <string name="fork_look_snap_delete">删除</string>
+    <string name="fork_look_snap_name">名称</string>
+    <string name="fork_look_snap_restore_title">恢复「%1$s」？</string>
+    <string name="fork_look_snap_restore_desc">当前面板和外观将被保存的版本替换，应用将重启。</string>
+</resources>

@@ -69,6 +69,8 @@ fun repairEdit(old: String, new: String): TokenEdit? {
     val tokens = tokenRanges(old).map { it.first to it.last + 1 }
     if (remStart == remEnd) {
         val host = tokens.firstOrNull { (a, b) -> a < remStart && remStart < b } ?: return null
+        // «{» typed right before a block diffs as if typed inside it; the block standing whole after it means it was not.
+        if (new.startsWith(inserted + QUERY_TOKEN, host.first)) return null
         val end = host.second
         return TokenEdit(old.substring(0, end) + inserted + old.substring(end), end + inserted.length)
     }

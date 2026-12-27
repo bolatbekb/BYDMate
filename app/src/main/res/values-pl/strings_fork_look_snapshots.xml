@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fork_look_snap_header">Zapisane wyglądy</string>
+    <string name="fork_look_snap_save_title">Zapisz obecny wygląd</string>
+    <string name="fork_look_snap_save_desc">«Mój panel», motyw, schemat kolorów i «Styl». Do %1$d migawek, najstarsza znika.</string>
+    <string name="fork_look_snap_save">Zapisz</string>
+    <string name="fork_look_snap_restore">Przywróć</string>
+    <string name="fork_look_snap_delete">Usuń</string>
+    <string name="fork_look_snap_name">Nazwa</string>
+    <string name="fork_look_snap_restore_title">Przywrócić «%1$s»?</string>
+    <string name="fork_look_snap_restore_desc">Obecny panel i wygląd zostaną zastąpione zapisanymi; aplikacja uruchomi się ponownie.</string>
+</resources>

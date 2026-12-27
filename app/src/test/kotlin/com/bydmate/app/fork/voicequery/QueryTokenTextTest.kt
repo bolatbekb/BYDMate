@@ -73,4 +73,13 @@ class QueryTokenTextTest {
         assertEquals(DEFAULT_EXAMPLE, defaultExample(listOf(url, yt)))
         assertEquals(DEFAULT_EXAMPLE, defaultExample(emptyList()))
     }
+
+    @Test fun `a brace typed right before the block stays before it`() {
+        assertNull(repairEdit("{query}", "{{query}"))
+        assertNull(repairEdit("a {query}", "a {{query}"))
+    }
+
+    @Test fun `typing inside the block still lands after it`() {
+        assertEquals(TokenEdit("{query}x", 8), repairEdit("{query}", "{quxery}"))
+    }
 }

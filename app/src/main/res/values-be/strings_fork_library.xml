@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fork_lib_button">Бібліятэка</string>
+    <string name="fork_lib_title">Бібліятэка сцэнарыяў</string>
+    <string name="fork_lib_refresh">Абнавіць</string>
+    <string name="fork_lib_close">Закрыць</string>
+    <string name="fork_lib_loading">Загрузка…</string>
+    <string name="fork_lib_newer">Бібліятэка навейшая за гэту версію BYDMate — абнавіце праграму</string>
+    <string name="fork_lib_offline_empty">Няма сеткі, а захаванага спіса яшчэ няма</string>
+    <string name="fork_lib_offline">Няма сеткі — паказаны захаваны спіс</string>
+    <string name="fork_lib_newer_version">Ёсць новая версія</string>
+    <string name="fork_lib_added">Дададзены</string>
+    <string name="fork_lib_checking">Праверка…</string>
+    <string name="fork_lib_file_failed">Не ўдалося прачытаць сцэнарый</string>
+    <string name="fork_lib_fits">Падыходзіць гэтай машыне</string>
+    <string name="fork_lib_warn">Падыходзіць з агаворкамі</string>
+    <string name="fork_lib_block">Не падыходзіць</string>
+    <string name="fork_lib_unknown">Не ўдалося праверыць датчыкі</string>
+    <string name="fork_lib_needs">Трэба: %1$s</string>
+    <string name="fork_lib_added_off">Сцэнарый дадасца выключаным — уключыце яго, калі праверыце.</string>
+    <string name="fork_lib_add">Дадаць</string>
+    <string name="fork_lib_f_app_old">Патрэбна BYDMate %1$s або навейшая</string>
+    <string name="fork_lib_f_vehicle">Сцэнарый для %1$s</string>
+    <string name="fork_lib_f_sensor">Датчык не знойдзены: %1$s</string>
+    <string name="fork_lib_f_no_data">Няма даных ад машыны — датчыкі не правераны</string>
+    <string name="fork_lib_f_command">Каманда невядомая гэтай версіі: %1$s</string>
+    <string name="fork_lib_f_app_missing">Не ўсталявана: %1$s</string>
+    <string name="fork_lib_f_app_version">%1$s: усталявана %2$s, патрэбна %3$s</string>
+</resources>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fork_lib_button">Библиотека</string>
+    <string name="fork_lib_title">Библиотека сценариев</string>
+    <string name="fork_lib_refresh">Обновить</string>
+    <string name="fork_lib_close">Закрыть</string>
+    <string name="fork_lib_loading">Загрузка…</string>
+    <string name="fork_lib_newer">Библиотека новее этой версии BYDMate — обновите приложение</string>
+    <string name="fork_lib_offline_empty">Нет сети, а сохранённого списка ещё нет</string>
+    <string name="fork_lib_offline">Нет сети — показан сохранённый список</string>
+    <string name="fork_lib_newer_version">Есть новая версия</string>
+    <string name="fork_lib_added">Добавлен</string>
+    <string name="fork_lib_checking">Проверка…</string>
+    <string name="fork_lib_file_failed">Не удалось прочитать сценарий</string>
+    <string name="fork_lib_fits">Подходит этой машине</string>
+    <string name="fork_lib_warn">Подходит с оговорками</string>
+    <string name="fork_lib_block">Не подходит</string>
+    <string name="fork_lib_unknown">Не удалось проверить датчики</string>
+    <string name="fork_lib_needs">Нужно: %1$s</string>
+    <string name="fork_lib_added_off">Сценарий добавится выключенным — включите его, когда проверите.</string>
+    <string name="fork_lib_add">Добавить</string>
+    <string name="fork_lib_f_app_old">Нужна BYDMate %1$s или новее</string>
+    <string name="fork_lib_f_vehicle">Сценарий для %1$s</string>
+    <string name="fork_lib_f_sensor">Датчик не найден: %1$s</string>
+    <string name="fork_lib_f_no_data">Нет данных от машины — датчики не проверены</string>
+    <string name="fork_lib_f_command">Команда не знакома этой версии: %1$s</string>
+    <string name="fork_lib_f_app_missing">Не установлено: %1$s</string>
+    <string name="fork_lib_f_app_version">%1$s: установлена %2$s, нужна %3$s</string>
+</resources>

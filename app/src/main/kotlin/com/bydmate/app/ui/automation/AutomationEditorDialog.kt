@@ -314,6 +314,7 @@ internal fun EditorDialog(
                                             copy(
                                                 triggers = triggers + t,
                                                 triggerLogic = defaultTriggerLogicOnAdd(this, t),
+                                                actions = com.bydmate.app.fork.voicequery.prefillOnTriggerAdded(actions, t), // fork: voice query — blank query fields get the block
                                             )
                                         }
                                     },
@@ -391,7 +392,7 @@ internal fun EditorDialog(
                                 AddActionButton(
                                     highlight = Missing.NoActions in missing,
                                     modifier = Modifier.anchor(false, "addAction"),
-                                    onAdd = { a -> onUpdate { copy(actions = actions + a) } },
+                                    onAdd = { a -> onUpdate { copy(actions = actions + com.bydmate.app.fork.voicequery.prefillNewAction(a, triggers, context)) } }, // fork: voice query — the block goes in by itself
                                 )
                             }
 

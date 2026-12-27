@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fork_look_snap_header">Saved looks</string>
+    <string name="fork_look_snap_save_title">Save the current look</string>
+    <string name="fork_look_snap_save_desc">«My panel», theme, colour scheme and «Style». Up to %1$d snapshots, the oldest goes.</string>
+    <string name="fork_look_snap_save">Save</string>
+    <string name="fork_look_snap_restore">Restore</string>
+    <string name="fork_look_snap_delete">Delete</string>
+    <string name="fork_look_snap_name">Name</string>
+    <string name="fork_look_snap_restore_title">Restore «%1$s»?</string>
+    <string name="fork_look_snap_restore_desc">The current panel and look are replaced by the saved one; the app restarts.</string>
+</resources>

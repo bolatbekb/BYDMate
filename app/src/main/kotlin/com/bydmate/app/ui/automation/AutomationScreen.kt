@@ -31,6 +31,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import com.bydmate.app.ui.skin.RoundedCornerShape // fork: skin
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.FileOpen
+import androidx.compose.material.icons.outlined.LibraryBooks // fork: the scenario library
 import androidx.compose.material.icons.outlined.Place
 import com.bydmate.app.ui.components.AppAlertDialog
 import com.bydmate.app.ui.skin.Button // fork: skin
@@ -66,6 +67,7 @@ fun AutomationScreen(
     val colors = BydTheme.colors
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var showPlaces by rememberSaveable { mutableStateOf(false) }
+    var showLibrary by rememberSaveable { mutableStateOf(false) } // fork: the scenario library
     val filtered = remember(state.rules, state.filter) {
         when (state.filter) {
             RuleFilter.ALL -> state.rules
@@ -117,6 +119,7 @@ fun AutomationScreen(
                             .background(colors.cardBorder)
                             .align(Alignment.CenterVertically)
                     )
+                    HeaderOutlinedButton(stringResource(R.string.fork_lib_button), Icons.Outlined.LibraryBooks) { showLibrary = true } // fork: the scenario library
                     HeaderOutlinedButton(stringResource(R.string.automation_import_button), Icons.Outlined.FileOpen) { viewModel.openImport() }
                     Button(
                         onClick = { viewModel.openNewRule() },
@@ -255,6 +258,7 @@ fun AutomationScreen(
     if (showPlaces) {
         PlacesDialog(onDismiss = { showPlaces = false })
     }
+    if (showLibrary) com.bydmate.app.fork.library.ui.ScenarioLibraryDialog(state.rules.map { it.name }.toSet(), viewModel::pickImportFile) { showLibrary = false } // fork: the scenario library
 
     state.importFiles?.let { files ->
         ImportPickDialog(

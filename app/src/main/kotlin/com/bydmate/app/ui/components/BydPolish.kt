@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import com.bydmate.app.ui.skin.RoundedCornerShape // fork: skin
 import com.bydmate.app.ui.skin.Text // fork: skin
+import com.bydmate.app.ui.skin.skinGlassSurface // fork: a fork scheme draws its own card
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -58,6 +59,7 @@ fun Modifier.bydGlassSurface(
     accentWash: Color? = null,
     borderOverride: Color? = null,
 ): Modifier = composed {
+    if (!com.bydmate.app.ui.skin.authorPolishOn()) return@composed Modifier.skinGlassSurface(cornerRadius, subtle, accentBarColor, borderOverride, BydTheme.colors) // fork: a fork scheme draws its own card
     val polish = BydTheme.polish
     val shape = RoundedCornerShape(cornerRadius)
     val topColor = if (subtle) polish.rowGlassTop else polish.glassTop

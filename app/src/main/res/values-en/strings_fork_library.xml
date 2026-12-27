@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fork_lib_button">Library</string>
+    <string name="fork_lib_title">Scenario library</string>
+    <string name="fork_lib_refresh">Refresh</string>
+    <string name="fork_lib_close">Close</string>
+    <string name="fork_lib_loading">Loading…</string>
+    <string name="fork_lib_newer">The library is newer than this BYDMate — update the app</string>
+    <string name="fork_lib_offline_empty">No network and no saved list yet</string>
+    <string name="fork_lib_offline">No network — showing the saved list</string>
+    <string name="fork_lib_newer_version">New version available</string>
+    <string name="fork_lib_added">Added</string>
+    <string name="fork_lib_checking">Checking…</string>
+    <string name="fork_lib_file_failed">Could not read the scenario</string>
+    <string name="fork_lib_fits">Fits this car</string>
+    <string name="fork_lib_warn">Fits with notes</string>
+    <string name="fork_lib_block">Does not fit</string>
+    <string name="fork_lib_unknown">Sensors could not be checked</string>
+    <string name="fork_lib_needs">Needs: %1$s</string>
+    <string name="fork_lib_added_off">The scenario is added switched off — switch it on once checked.</string>
+    <string name="fork_lib_add">Add</string>
+    <string name="fork_lib_f_app_old">Needs BYDMate %1$s or newer</string>
+    <string name="fork_lib_f_vehicle">Made for %1$s</string>
+    <string name="fork_lib_f_sensor">Sensor not found: %1$s</string>
+    <string name="fork_lib_f_no_data">No data from the car — sensors not checked</string>
+    <string name="fork_lib_f_command">Command unknown to this version: %1$s</string>
+    <string name="fork_lib_f_app_missing">Not installed: %1$s</string>
+    <string name="fork_lib_f_app_version">%1$s: %2$s installed, %3$s needed</string>
+</resources>
