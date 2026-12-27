@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import com.bydmate.app.R
 import com.bydmate.app.fork.voicequery.MAX_QUERY
 import com.bydmate.app.fork.voicequery.encodeQuery
+import com.bydmate.app.fork.voicequery.oneLineQuery
 import org.json.JSONObject
 
 // Fork: the automation action «Я.Музыка Car» (kind `yamusic_car`). The commands of the player
@@ -108,13 +109,12 @@ internal fun yamusicCarUri(command: String, id: String?, show: Boolean): String?
 }
 
 /**
- * The address of the search command, or null for a blank [text]. The text is trimmed, cut to [MAX_QUERY]
+ * The address of the search command, or null for a blank [text]. The text is made one line, cut to [MAX_QUERY]
  * and encoded; a [type] outside the list is «track». [result] "show" lists the results instead of playing
  * and always carries `ui=show`; "play" adds it only when [show] is set.
  */
 internal fun yamusicCarSearchUri(text: String, type: String, result: String, show: Boolean): String? {
-    val q = text.trim().take(MAX_QUERY).trim()
-    if (q.isEmpty()) return null
+    val q = oneLineQuery(text) ?: return null
     val t = type.takeIf { it in YAMUSIC_CAR_SEARCH_TYPES } ?: "track"
     val base = "yamusiccar://play/search?text=${encodeQuery(q)}&type=$t&speak=0"
     return when {

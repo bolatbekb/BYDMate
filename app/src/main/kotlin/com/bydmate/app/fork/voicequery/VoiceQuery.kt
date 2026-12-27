@@ -17,6 +17,14 @@ data class VoiceQueryRule(val ruleId: Long, val ruleName: String, val phrase: St
 
 data class VoiceQueryMatch(val ruleId: Long, val ruleName: String, val query: String)
 
+/**
+ * One line of ordinary text up to [MAX_QUERY] characters, or null when blank: control characters become
+ * spaces (Я.Музыка Car refuses a text with them), runs of spaces shrink to one.
+ */
+internal fun oneLineQuery(s: String): String? =
+    s.map { if (Character.isISOControl(it)) ' ' else it }.joinToString("")
+        .trim().replace(Regex("\\s+"), " ").take(MAX_QUERY).trim().ifEmpty { null }
+
 /** Percent-encoding like android `Uri.encode` for ordinary text, usable in JVM tests. */
 internal fun encodeQuery(s: String): String =
     URLEncoder.encode(s, "UTF-8")

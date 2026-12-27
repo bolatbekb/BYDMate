@@ -7,6 +7,7 @@ import com.bydmate.app.data.local.entity.ActionDef
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.json.JSONObject
 import org.junit.Test
 
@@ -177,5 +178,15 @@ class YamusicCarTest {
         val w = p.withCommand("wave")
         assertEquals("", w.text); assertEquals("track", w.type); assertEquals("play", w.result)
         assertEquals(p, p.withCommand("search"))
+    }
+
+    @Test fun `search text with control characters is one line`() {
+        assertEquals("yamusiccar://play/search?text=a%20b&type=track&speak=0",
+            yamusicCarSearchUri("a\n\tb", "track", "play", false))
+        assertNull(yamusicCarSearchUri("\n\t", "track", "play", false))
+    }
+
+    @Test fun `longest cyrillic search fits the address Я Музыка Car accepts`() {
+        assertTrue(yamusicCarSearchUri("я".repeat(250), "album", "show", true)!!.length <= 2048)
     }
 }

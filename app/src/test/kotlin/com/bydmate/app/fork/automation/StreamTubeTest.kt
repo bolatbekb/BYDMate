@@ -28,6 +28,22 @@ class StreamTubeTest {
         assertEquals("streamtube://play?q=" + "a".repeat(200), streamTubeUri("play", "a".repeat(250)))
     }
 
+    @Test fun `long cyrillic query is cut to fit the address StreamTube accepts`() {
+        val uri = streamTubeUri("play", "я".repeat(200))!!
+        assertTrue(uri.length <= STREAMTUBE_MAX_URI)
+        assertEquals("streamtube://play?q=" + "%D1%8F".repeat(167), uri)
+    }
+
+    @Test fun `cut never splits an emoji`() {
+        val uri = streamTubeUri("search", "\uD83C\uDFB5".repeat(100))!!
+        assertTrue(uri.length <= STREAMTUBE_MAX_URI)
+        assertTrue(uri.endsWith("%F0%9F%8E%B5"))
+    }
+
+    @Test fun `control characters become spaces`() {
+        assertEquals("streamtube://play?q=a%20b%20c", streamTubeUri("play", "a\nb\t\tc"))
+    }
+
     @Test fun `reserved characters are escaped`() {
         assertEquals("streamtube://play?q=a%26b%23c%3Fd%25", streamTubeUri("play", "a&b#c?d%"))
     }

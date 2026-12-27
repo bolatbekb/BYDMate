@@ -6,6 +6,7 @@ import android.net.Uri
 import com.bydmate.app.data.automation.DispatchResult
 import com.bydmate.app.fork.voicequery.MAX_QUERY
 import com.bydmate.app.fork.voicequery.encodeQuery
+import com.bydmate.app.fork.voicequery.oneLineQuery
 import org.json.JSONObject
 
 // fork: voice query — YouTube commands to StreamTube.
@@ -20,11 +21,19 @@ const val YOUTUBE_STOCK = "youtube"
 
 private val YOUTUBE_PACKAGES = listOf("anddea.youtube", "com.google.android.youtube")
 
-/** streamtube://play?q=… or streamtube://search?q=…; null for an empty query. */
+/** StreamTube ignores a longer address (its `AppLink.MAX_URI`): 200 Cyrillic letters encode to 1200. */
+internal const val STREAMTUBE_MAX_URI = 1024
+
+/** streamtube://play?q=… or streamtube://search?q=…; null for an empty query. A query too long to fit [STREAMTUBE_MAX_URI] once encoded loses its tail. */
 fun streamTubeUri(mode: String, query: String): String? {
-    val q = query.trim().take(MAX_QUERY).takeIf { it.isNotEmpty() } ?: return null
-    val cmd = if (mode == "search") "search" else "play"
-    return "streamtube://$cmd?q=" + encodeQuery(q)
+    var q = oneLineQuery(query) ?: return null
+    val prefix = "streamtube://${if (mode == "search") "search" else "play"}?q="
+    var enc = encodeQuery(q)
+    while (prefix.length + enc.length > STREAMTUBE_MAX_URI) {
+        q = q.dropLast(if (q.length > 1 && q[q.length - 1].isLowSurrogate()) 2 else 1).trimEnd()
+        enc = encodeQuery(q)
+    }
+    return prefix + enc
 }
 
 /** The StreamTube package, [YOUTUBE_STOCK], or null when neither app is installed. */
