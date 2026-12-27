@@ -53,7 +53,7 @@ class FrontierResolverTest {
     fun `second candidate wins when the first answers garbage out of range`() = runBlocking {
         // custom spec with two candidates: the first returns 182 (out of range), the second 55 (plausible).
         val spec = FrontierSignalSpec(
-            id = FrontierSignal.MOTOR_T_FRONT, important = false,
+            id = FrontierSignal.ELEC_AEC_50KM, important = false,
             candidates = listOf(
                 FidCandidate(9, 1, range = -39..150, source = "first"),
                 FidCandidate(9, 2, range = -39..150, source = "second"),
@@ -61,7 +61,7 @@ class FrontierResolverTest {
         )
         val probe = ScriptProbe(mapOf((9 to 1) to listOf(182), (9 to 2) to listOf(55)))
         val out = FrontierResolver(listOf(spec)).resolve(VehicleKind.EV, autoType = null, probe = probe)
-        val r = out.resolved[FrontierSignal.MOTOR_T_FRONT] as Resolution.Accepted
+        val r = out.resolved[FrontierSignal.ELEC_AEC_50KM] as Resolution.Accepted
         assertEquals(2, r.candidate.fid)
         assertFalse("non-important signal is not confirmed", r.confirmed)
     }
@@ -120,6 +120,6 @@ class FrontierResolverTest {
             VehicleKind.HYBRID, autoType = null, probe = probe, only = setOf(FrontierSignal.COOLANT_C),
         )
         assertTrue(out.resolved[FrontierSignal.COOLANT_C] is Resolution.Accepted)
-        assertEquals(null, out.resolved[FrontierSignal.MOTOR_T_FRONT]) // not probed
+        assertEquals(null, out.resolved[FrontierSignal.ELEC_AEC_50KM]) // not probed
     }
 }

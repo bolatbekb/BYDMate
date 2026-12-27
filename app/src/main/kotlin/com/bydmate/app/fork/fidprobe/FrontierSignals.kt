@@ -5,16 +5,13 @@ import com.bydmate.app.data.nativestack.VehicleKind
 
 /**
  * fork: «фронтирные» сигналы — те, чьи fid различаются по машинам и которых на части платформ нет вовсе
- * (температура ОЖ, температуры моторов/инверторов). В отличие от ядровых сигналов `FidMap`, здесь нет одной
+ * (температура ОЖ, недавний расход). Температуры моторов/инверторов сюда не входят: их источник выбирает
+ * `fork.cells.motors.MotorFrameChoice` (сначала fid автора, кадр 0x4DA — запасной только на Leopard 5/8). В отличие от ядровых сигналов `FidMap`, здесь нет одной
  * L3-константы с symbol: у каждого сигнала свой УПОРЯДОЧЕННЫЙ список кандидатов, и движок ([FrontierResolver])
  * пробой выбирает первый рабочий, либо честно возвращает [Resolution.Unsupported]. Только чтение, без записи.
  */
 enum class FrontierSignal {
     COOLANT_C,
-    MOTOR_T_FRONT,
-    MOTOR_T_REAR,
-    INVERTER_T_FRONT,
-    INVERTER_T_REAR,
 
     /** Недавний средний расход за последние 50 км, который машина считает сама: электро кВт·ч/100 и бензин
      *  л/100. Float-кандидаты (tx=7). Нужны честному прогнозу запаса (реальный недавний расход, не CLTC). */
@@ -88,10 +85,6 @@ object FrontierRegistry {
                 ),
             ),
         ),
-        motorSpec(FrontierSignal.MOTOR_T_FRONT, dm40 = 1302331672, what = "front motor"),
-        motorSpec(FrontierSignal.MOTOR_T_REAR, dm40 = 1302331756, what = "rear motor"),
-        motorSpec(FrontierSignal.INVERTER_T_FRONT, dm40 = 1302331648, what = "front inverter"),
-        motorSpec(FrontierSignal.INVERTER_T_REAR, dm40 = 1302331748, what = "rear inverter"),
         // Недавний расход за 50 км (float, tx=7). Коды совпали на L5 и L8 — без привязки к модели: резолвер
         // пробует кандидаты живыми и кэширует рабочий. Envelope — f.toInt() попадает в диапазон (отсекает
         // сентинелы и абсурд). Имена символов по каталогам разные, ориентир — код.
@@ -115,17 +108,6 @@ object FrontierRegistry {
         ),
     )
 
-    /** Моторы/инверторы: детектор проверяет только _DM40-кадр (dev 1039), подтверждённый на L5. Если _DM40 нет —
-     *  откат на авторские fid из `DiParsData` (они уже переставлены каталогом и живут в основном опросе), поэтому
-     *  авторский адрес НЕ кладём кандидатом: его нельзя хардкодить (на другой прошивке у него другой номер). */
-    private fun motorSpec(id: FrontierSignal, dm40: Int, what: String) = FrontierSignalSpec(
-        id = id,
-        important = false,
-        candidates = listOf(
-            FidCandidate(device = 1039, fid = dm40, range = TEMP_C, pinnedFor = setOf(LEOPARD5), source = "_DM40 $what"),
-        ),
-    )
-
     fun spec(id: FrontierSignal): FrontierSignalSpec = specs.first { it.id == id }
 
     /**
@@ -135,9 +117,4 @@ object FrontierRegistry {
     fun candidateEligible(c: FidCandidate, kind: VehicleKind): Boolean =
         c.requires == null || kind == c.requires || kind == VehicleKind.UNKNOWN
 
-    /** Сигналы температур моторов/инверторов — читаются из _DM40-кадра, когда он разрешён. */
-    val MOTOR_SIGNALS: Set<FrontierSignal> = setOf(
-        FrontierSignal.MOTOR_T_FRONT, FrontierSignal.MOTOR_T_REAR,
-        FrontierSignal.INVERTER_T_FRONT, FrontierSignal.INVERTER_T_REAR,
-    )
 }

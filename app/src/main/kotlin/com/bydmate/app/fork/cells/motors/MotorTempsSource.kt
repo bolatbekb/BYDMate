@@ -21,14 +21,15 @@ private const val STOP_TIMEOUT_MS = 5_000L
 private const val TAG = "MotorTempsSource"
 
 /**
- * fork: the single exit point for motor and inverter °C, for every theme (Tech panel, Layers, the bricks). When the
- * frontier resolver found the _DM40 frame ([dm40Available]) it polls [reader] (frame 0x4DA) every [pollMs], only while
- * someone collects [temps]; otherwise it maps [live] (the author's fids). The choice itself is [motorTempsFor].
+ * fork: the single exit point for motor and inverter °C, for every theme (Tech panel, Layers, the bricks). By default it
+ * maps [live] (the author's fids). Only when [MotorFrameChoice] picked the 0x4DA frame ([dm40Available]: a Leopard 5 / 8
+ * whose author values fail) it polls [reader] every [pollMs], only while someone collects [temps]. The rule itself is
+ * [motorTempsFor].
  * [frontAbsent] / [rearAbsent]: the #426 verdict of [com.bydmate.app.data.nativestack.MotorPresence], dashing an
  * absent axle on either source. One per process (MotorTempsModule), shared by all collectors.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
-@Suppress("LongParameterList") // the resolver gate, the two inputs, the #426 verdict and the plumbing
+@Suppress("LongParameterList") // the frame choice, the two inputs, the #426 verdict and the plumbing
 class MotorTempsSource(
     dm40Available: Flow<Boolean>,
     live: Flow<DiParsData?>,
