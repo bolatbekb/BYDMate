@@ -1110,7 +1110,7 @@ class SplitSessionManager(
             // freeform flag, so the flip can never land, and killing the app process (navigator
             // guidance, music session) as the opening act of the once-per-boot self-healing retry
             // buys nothing. Pre-latch attempts keep the historic behaviour.
-            if (verdict?.unsupported() != true) helper.forceStop(pkg)
+            if (verdict?.unsupported() != true && !com.bydmate.app.fork.split.SplitKeepAlive.protects(pkg)) helper.forceStop(pkg) // fork: never kill a navigator
         }
     }
 
@@ -1258,6 +1258,7 @@ class SplitSessionManager(
             journal.append("relaunch $pkg suppressed: freeform unsupported on this firmware")
             return FreeformLaunchResult.UNAVAILABLE
         }
+        if (com.bydmate.app.fork.split.SplitKeepAlive.protects(pkg)) { journal.append("relaunch $pkg: $reason — navigator kept running"); return launchPaneLocked(pkg, bounds) } // fork: never kill a navigator
         Log.w(TAG, "placePane: $reason for $pkg — force-stopping and relaunching")
         journal.append("relaunch $pkg: $reason")
         if (!helper.forceStop(pkg)) {

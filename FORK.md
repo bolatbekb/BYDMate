@@ -149,6 +149,7 @@ git grep -n "fork" -- app/src/main/kotlin | grep -v "/fork/\|/demo/\|/ui/home/"
 | `data/backup/AutoBackupRunner.kt` | автокопии `bydmate_fork_backup_auto_*` |
 | `ui/settings/SettingsAppVoice.kt` | скины |
 | `ui/navigation/AppNavigation.kt` | `ForkHome`, `hidesBottomBar` (прячет и боковую панель автора), `DONATION_PROMPT`, `ForkUpdateGate()`, `ConsumeForkTab`; скины; `skinRailCard` (боковая панель — карточка схемы, как у плиток); `railKey` (залитый пункт меню на светлых схемах) |
+| `split/SplitSessionManager.kt` | навигатор в сплите не останавливается принудительно (`SplitKeepAlive`) |
 | `di/AppModule.kt` | демо-подмены; `screenOn` |
 | `di/NativeModule.kt` | `DemoAwareParsReader` |
 | `service/TrackingService.kt` | `AlertWatcher.start`/`stop` |
