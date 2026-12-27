@@ -48,8 +48,9 @@ import com.bydmate.app.fork.automation.YAMUSIC_CAR_PACKAGE
 import com.bydmate.app.fork.automation.ui.MinVersionNote
 import com.bydmate.app.fork.automation.YAMUSIC_CAR_SEARCH
 import com.bydmate.app.fork.voicequery.MAX_QUERY
+import com.bydmate.app.fork.voicequery.prefilledSearch
 import com.bydmate.app.fork.voicequery.ui.LocalRuleHasVoiceQuery
-import com.bydmate.app.fork.voicequery.ui.QueryTokenField
+import com.bydmate.app.fork.voicequery.ui.SearchQueryInput
 import com.bydmate.app.fork.automation.YamusicCarId
 import com.bydmate.app.fork.automation.yamusicCarCommand
 import com.bydmate.app.fork.automation.YamusicCarPayload
@@ -136,6 +137,7 @@ private fun YamusicCarEditDialog(
     onSave: (YamusicCarPayload) -> Unit,
 ) {
     var draft by remember { mutableStateOf(initial) }
+    val hasVoiceQuery = LocalRuleHasVoiceQuery.current
     var dropdownExpanded by remember { mutableStateOf(false) }
     val command = yamusicCarCommand(draft.command)
     val canSave = yamusicCarUriFromPayload(draft.toPayload()) != null
@@ -179,7 +181,7 @@ private fun YamusicCarEditDialog(
                                 DropdownMenuItem(
                                     text = { Text(stringResource(c.nameRes), fontSize = 16.sp) },
                                     onClick = {
-                                        draft = draft.withCommand(c.id)
+                                        draft = draft.withCommand(c.id).prefilledSearch(hasVoiceQuery)
                                         dropdownExpanded = false
                                     },
                                 )
@@ -234,10 +236,9 @@ private fun YamusicCarEditDialog(
                 }
                 if (command?.id == YAMUSIC_CAR_SEARCH) {
                     Spacer(Modifier.height(8.dp))
-                    QueryTokenField(
+                    SearchQueryInput(
                         value = draft.text,
                         onValueChange = { draft = draft.copy(text = it.take(MAX_QUERY)) },
-                        tokenAllowed = LocalRuleHasVoiceQuery.current,
                         placeholder = stringResource(R.string.yamusic_car_field_query),
                         modifier = Modifier.fillMaxWidth(),
                         isError = draft.text.isNotEmpty() && draft.text.isBlank(),

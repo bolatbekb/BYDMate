@@ -101,6 +101,8 @@ class BackupManager(
             com.bydmate.app.fork.widget.WidgetMusicPanelPrefs.PREFS, // fork: the widget player panel (switch, look, side)
             "bydmate_weather_location", // fork: the weather's city or GPS
             "bydmate_youtube_app", // fork: voice query — the YouTube app choice
+            com.bydmate.app.fork.look.LookSnapshots.PREFS, // fork: the saved looks of «Моя панель» and «Внешний вид»
+            com.bydmate.app.fork.library.ScenarioLibraryAdded.PREFS, // fork: which library scenarios were added, and their versions
         )
 
         /** SharedPreferences files carried by a backup. */

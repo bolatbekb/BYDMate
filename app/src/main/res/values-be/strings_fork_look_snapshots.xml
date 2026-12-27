@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fork_look_snap_header">Захаваны выгляд</string>
+    <string name="fork_look_snap_save_title">Захаваць бягучы выгляд</string>
+    <string name="fork_look_snap_save_desc">«Мая панэль», тэма, каляровая схема і «Афармленне». Да %1$d здымкаў, самы стары сыходзіць.</string>
+    <string name="fork_look_snap_save">Захаваць</string>
+    <string name="fork_look_snap_restore">Вярнуць</string>
+    <string name="fork_look_snap_delete">Выдаліць</string>
+    <string name="fork_look_snap_name">Назва</string>
+    <string name="fork_look_snap_restore_title">Вярнуць «%1$s»?</string>
+    <string name="fork_look_snap_restore_desc">Бягучы выгляд панэлі і афармлення заменіцца захаваным, праграма перазапусціцца.</string>
+</resources>

@@ -27,6 +27,7 @@
     <string name="yamusic_car_result_play">Odtwórz od razu</string>
     <string name="yamusic_car_result_show">Pokaż listę</string>
     <string name="fork_vq_token_label">🎤 zapytanie</string>
+    <string name="fork_vq_spoken_query">to, co powiesz po początku frazy</string>
     <string name="fork_vq_add_token">+ 🎤 zapytanie</string>
     <string name="fork_vq_phrase_start">Początek frazy</string>
     <string name="fork_vq_example_label">Przykładowe zapytanie</string>

@@ -230,3 +230,36 @@ fun QueryChip(modifier: Modifier = Modifier) {
         Text(stringResource(R.string.fork_vq_token_label), fontSize = EDITOR_TEXT, color = colors.accentGreen)
     }
 }
+
+/**
+ * The query of a search action (YouTube, Я.Музыка Car). In a «Голос с запросом» rule there is nothing to type: the
+ * spoken tail is the query, so a fixed line shows the «🎤 запрос» chip and [value] is kept as `{query}`. In any other
+ * rule it is a plain field for a fixed query (a leftover block is dropped).
+ */
+@Composable
+fun SearchQueryInput(
+    value: String,
+    onValueChange: (String) -> Unit,
+    placeholder: String,
+    modifier: Modifier = Modifier,
+    isError: Boolean = false,
+) {
+    val voice = LocalRuleHasVoiceQuery.current
+    androidx.compose.runtime.LaunchedEffect(voice, value) {
+        val wanted = if (voice) QUERY_TOKEN else value.replace(QUERY_TOKEN, "").trim()
+        if (wanted != value) onValueChange(wanted)
+    }
+    if (voice) {
+        Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+            QueryChip()
+            Spacer(Modifier.width(10.dp))
+            Text(
+                stringResource(R.string.fork_vq_spoken_query),
+                fontSize = EDITOR_TEXT,
+                color = BydTheme.colors.textSecondary,
+            )
+        }
+    } else {
+        QueryTokenField(value, onValueChange, tokenAllowed = false, placeholder = placeholder, modifier = modifier, isError = isError)
+    }
+}

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fork_look_snap_header">Сохранённый вид</string>
+    <string name="fork_look_snap_save_title">Сохранить текущий вид</string>
+    <string name="fork_look_snap_save_desc">«Моя панель», тема, цветовая схема и «Оформление». До %1$d снимков, самый старый уходит.</string>
+    <string name="fork_look_snap_save">Сохранить</string>
+    <string name="fork_look_snap_restore">Вернуть</string>
+    <string name="fork_look_snap_delete">Удалить</string>
+    <string name="fork_look_snap_name">Название</string>
+    <string name="fork_look_snap_restore_title">Вернуть «%1$s»?</string>
+    <string name="fork_look_snap_restore_desc">Текущий вид панели и оформления заменится сохранённым, приложение перезапустится.</string>
+</resources>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fork_look_snap_header">Aparências salvas</string>
+    <string name="fork_look_snap_save_title">Salvar a aparência atual</string>
+    <string name="fork_look_snap_save_desc">«Meu painel», tema, esquema de cores e «Estilo». Até %1$d cópias, a mais antiga sai.</string>
+    <string name="fork_look_snap_save">Salvar</string>
+    <string name="fork_look_snap_restore">Restaurar</string>
+    <string name="fork_look_snap_delete">Excluir</string>
+    <string name="fork_look_snap_name">Nome</string>
+    <string name="fork_look_snap_restore_title">Restaurar «%1$s»?</string>
+    <string name="fork_look_snap_restore_desc">O painel e a aparência atuais são substituídos pelos salvos; o app reinicia.</string>
+</resources>

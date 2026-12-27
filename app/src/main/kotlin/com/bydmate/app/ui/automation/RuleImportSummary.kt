@@ -149,7 +149,7 @@ internal object RuleImportSummary {
                 lc.getString(if (action.payload == "1") R.string.auto_enum_on else R.string.auto_enum_off)
             TELEGRAM_REPORT_KIND -> (action.reportFields().map { lc.getString(it.labelRes) } + action.reportText())
                 .filter { it.isNotBlank() }.joinToString(", ")
-            else -> launchDetail(action.kind, json, lc, autoGo) ?: ACTION_TEXT_FIELDS[action.kind]?.let { json.optString(it) }
+            else -> launchDetail(action.kind, json, lc, autoGo) ?: ACTION_TEXT_FIELDS[action.kind]?.let { com.bydmate.app.fork.voicequery.queryForDisplay(json.optString(it), lc) } // fork: voice query — {query} reads as the block
         }
     }
 

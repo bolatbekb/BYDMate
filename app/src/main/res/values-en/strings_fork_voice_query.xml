@@ -27,6 +27,7 @@
     <string name="yamusic_car_result_play">Play at once</string>
     <string name="yamusic_car_result_show">Show the list</string>
     <string name="fork_vq_token_label">🎤 query</string>
+    <string name="fork_vq_spoken_query">what is said after the phrase start</string>
     <string name="fork_vq_add_token">+ 🎤 query</string>
     <string name="fork_vq_phrase_start">Start of the phrase</string>
     <string name="fork_vq_example_label">Sample query</string>

@@ -18,9 +18,22 @@ internal fun yamusicCarDetail(payload: String?, lc: Context): String? {
     val p = YamusicCarPayload.fromPayload(payload) ?: return null
     val name = yamusicCarCommandName(payload, lc) ?: return null
     val c = yamusicCarCommand(p.command)
-    return listOfNotNull(
-        name,
+    val tail = listOfNotNull(
         p.idValue()?.takeIf { it.isNotBlank() && it != "_" }?.let { lc.getString(R.string.yamusic_car_detail_id, it) },
         lc.getString(R.string.yamusic_car_detail_show).takeIf { p.show && c?.allowsShow != false },
-    ).joinToString(", ")
+    )
+    return (listOf(name) + searchDetail(p, lc) + tail).joinToString(", ")
+}
+
+/** The search's what, how and text for the import preview: «трек, играть сразу, «Группа крови»» / «🎤 запрос». */
+private fun searchDetail(p: YamusicCarPayload, lc: Context): List<String> {
+    if (p.command != YAMUSIC_CAR_SEARCH) return emptyList()
+    val type = when (p.type) {
+        "album" -> R.string.yamusic_car_type_album
+        "artist" -> R.string.yamusic_car_type_artist
+        else -> R.string.yamusic_car_type_track
+    }
+    val result = if (p.result == "show") R.string.yamusic_car_result_show else R.string.yamusic_car_result_play
+    val text = com.bydmate.app.fork.voicequery.queryForDisplay(p.text, lc).takeIf { it.isNotBlank() }?.let { "«$it»" }
+    return listOfNotNull(lc.getString(type).lowercase(), lc.getString(result).lowercase(), text)
 }

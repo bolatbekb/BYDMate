@@ -27,6 +27,7 @@
     <string name="yamusic_car_result_play">立即播放</string>
     <string name="yamusic_car_result_show">显示列表</string>
     <string name="fork_vq_token_label">🎤 查询</string>
+    <string name="fork_vq_spoken_query">短语开头之后说出的内容</string>
     <string name="fork_vq_add_token">+ 🎤 查询</string>
     <string name="fork_vq_phrase_start">短语开头</string>
     <string name="fork_vq_example_label">查询示例</string>

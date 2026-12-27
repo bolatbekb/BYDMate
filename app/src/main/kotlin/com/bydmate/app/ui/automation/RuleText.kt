@@ -347,7 +347,8 @@ internal fun actionText(a: ActionDef, lc: Context): String = when (a.kind) {
     "app_close" -> quoted(R.string.automation_action_app_close, a.appLaunchLabel(), lc)
     "call" -> quoted(R.string.automation_action_call, a.callName().ifBlank { a.callPhone() }, lc)
     "navigate" -> quoted(R.string.automation_action_navigate, a.navigateName(), lc)
-    "url" -> quoted(R.string.automation_action_url, a.urlString(), lc)
+    "url" -> quoted(R.string.automation_action_url, com.bydmate.app.fork.voicequery.queryForDisplay(a.urlString(), lc), lc) // fork: voice query — {query} reads as the block
+    "youtube" -> com.bydmate.app.fork.voicequery.youtubeLine(a.payload, lc) ?: a.displayName // fork: voice query
     "yamusic_car" -> com.bydmate.app.fork.automation.yamusicCarLine(a.payload, lc) ?: a.displayName // fork: yamusic_car
     TELEGRAM_REPORT_KIND -> lc.getString(R.string.automation_action_tg_report)
     "sentry" -> onOffText(

@@ -20,8 +20,7 @@ import com.bydmate.app.fork.automation.STREAMTUBE_MIN_VERSION
 import com.bydmate.app.fork.automation.STREAMTUBE_PACKAGE
 import com.bydmate.app.fork.automation.youtubeTargetFor
 import com.bydmate.app.fork.voicequery.MAX_QUERY
-import com.bydmate.app.fork.voicequery.ui.LocalRuleHasVoiceQuery
-import com.bydmate.app.fork.voicequery.ui.QueryTokenField
+import com.bydmate.app.fork.voicequery.ui.SearchQueryInput
 import com.bydmate.app.ui.automation.ChoiceChip
 import com.bydmate.app.ui.skin.Text
 import com.bydmate.app.ui.theme.BydTheme
@@ -49,7 +48,8 @@ fun YoutubeActionControls(action: ActionDef, onUpdate: (ActionDef) -> Unit, modi
     val json = remember(action.payload) { action.youtubeJson() }
     val query = json.optString("query")
     val mode = if (json.optString("mode") == "search") "search" else "play"
-    val target = remember(context) { youtubeTargetFor(context) }
+    val resumed = resumeCount()
+    val target = remember(context, resumed) { youtubeTargetFor(context) } // re-read: StreamTube may be installed while away
     Column(modifier) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             ChoiceChip(stringResource(R.string.fork_yt_mode_play), selected = mode == "play") {
@@ -60,10 +60,9 @@ fun YoutubeActionControls(action: ActionDef, onUpdate: (ActionDef) -> Unit, modi
             }
         }
         Spacer(Modifier.height(4.dp))
-        QueryTokenField(
+        SearchQueryInput(
             value = query,
             onValueChange = { onUpdate(action.withYoutube(it.take(MAX_QUERY), mode)) },
-            tokenAllowed = LocalRuleHasVoiceQuery.current,
             placeholder = stringResource(R.string.fork_yt_query_hint),
             modifier = Modifier.fillMaxWidth(),
         )

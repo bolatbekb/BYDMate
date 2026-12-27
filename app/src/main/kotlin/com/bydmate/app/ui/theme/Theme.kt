@@ -37,7 +37,8 @@ object BydTheme {
     val polish: BydPolishColors
         @Composable
         @ReadOnlyComposable
-        get() = bydPolishColors(LocalBydColors.current.isLight)
+        get() = com.bydmate.app.ui.skin.skinPolishColors(LocalBydColors.current) // fork: the fork's schemes keep their own look
+            ?: bydPolishColors(LocalBydColors.current.isLight)
 }
 
 private fun BydColors.toDarkColorScheme(): ColorScheme = darkColorScheme(

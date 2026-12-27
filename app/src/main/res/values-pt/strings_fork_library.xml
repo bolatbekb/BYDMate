@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fork_lib_button">Biblioteca</string>
+    <string name="fork_lib_title">Biblioteca de cenários</string>
+    <string name="fork_lib_refresh">Atualizar</string>
+    <string name="fork_lib_close">Fechar</string>
+    <string name="fork_lib_loading">Carregando…</string>
+    <string name="fork_lib_newer">A biblioteca é mais nova que este BYDMate — atualize o app</string>
+    <string name="fork_lib_offline_empty">Sem rede e ainda sem lista salva</string>
+    <string name="fork_lib_offline">Sem rede — mostrando a lista salva</string>
+    <string name="fork_lib_newer_version">Nova versão disponível</string>
+    <string name="fork_lib_added">Adicionado</string>
+    <string name="fork_lib_checking">Verificando…</string>
+    <string name="fork_lib_file_failed">Não foi possível ler o cenário</string>
+    <string name="fork_lib_fits">Serve para este carro</string>
+    <string name="fork_lib_warn">Serve com ressalvas</string>
+    <string name="fork_lib_block">Não serve</string>
+    <string name="fork_lib_unknown">Não foi possível verificar os sensores</string>
+    <string name="fork_lib_needs">Precisa: %1$s</string>
+    <string name="fork_lib_added_off">O cenário é adicionado desligado — ligue-o depois de verificar.</string>
+    <string name="fork_lib_add">Adicionar</string>
+    <string name="fork_lib_f_app_old">Precisa do BYDMate %1$s ou mais novo</string>
+    <string name="fork_lib_f_vehicle">Feito para %1$s</string>
+    <string name="fork_lib_f_sensor">Sensor não encontrado: %1$s</string>
+    <string name="fork_lib_f_no_data">Sem dados do carro — sensores não verificados</string>
+    <string name="fork_lib_f_command">Comando desconhecido para esta versão: %1$s</string>
+    <string name="fork_lib_f_app_missing">Não instalado: %1$s</string>
+    <string name="fork_lib_f_app_version">%1$s: instalada %2$s, precisa %3$s</string>
+</resources>
