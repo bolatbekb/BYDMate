@@ -41,10 +41,10 @@ data class MotorTemps(
 internal fun motorTempOrNull(raw: Int): Int? = if (raw in MIN_C..MAX_C) raw else null
 
 /**
- * The one rule for motor and inverter °C, whatever the theme ([MotorTempsSource] feeds them all). When the frontier
- * resolver found the _DM40 frame ([dm40Available], frame 0x4DA, [MOTOR_TEMP_ITEMS]) the values come from [dm40] and
- * never from [live]: the author's fids read −40 or 182–209 on that car, so a failed _DM40 read is dashes, not those
- * numbers. Otherwise the values come from [live] (the author's fids, correctly catalog-remapped in the main poll).
+ * The one rule for motor and inverter °C, whatever the theme ([MotorTempsSource] feeds them all). By default the values
+ * come from [live] (the author's fids, catalog-remapped in the main poll). When [MotorFrameChoice] picked the 0x4DA
+ * frame ([dm40Available], [MOTOR_TEMP_ITEMS]: a Leopard 5 / 8 whose author values fail) they come from [dm40] and never
+ * from [live]: the author's fids read −40 or 182–209 there, so a failed 0x4DA read is dashes, not those numbers.
  * An axle [com.bydmate.app.data.nativestack.MotorPresence] judged absent (#426) is dashes on either source
  * (single-motor cars). Every value passes [motorTempOrNull].
  */

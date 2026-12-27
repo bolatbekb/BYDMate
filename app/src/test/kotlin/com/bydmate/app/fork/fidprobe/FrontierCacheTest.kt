@@ -21,7 +21,7 @@ class FrontierCacheTest {
             FrontierSignal.COOLANT_C to Resolution.Accepted(
                 FrontierRegistry.spec(FrontierSignal.COOLANT_C).candidates.first(), confirmed = true,
             ),
-            FrontierSignal.MOTOR_T_FRONT to Resolution.Unsupported,
+            FrontierSignal.ELEC_AEC_50KM to Resolution.Unsupported,
         )
 
     @Test

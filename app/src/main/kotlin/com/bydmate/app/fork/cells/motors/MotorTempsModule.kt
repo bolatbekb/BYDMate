@@ -1,9 +1,7 @@
 package com.bydmate.app.fork.cells.motors
 
+import com.bydmate.app.data.dtc.CarAutoType
 import com.bydmate.app.data.nativestack.MotorPresence
-import com.bydmate.app.fork.fidprobe.FrontierRegistry
-import com.bydmate.app.fork.fidprobe.FrontierResolverManager
-import com.bydmate.app.fork.fidprobe.Resolution
 import com.bydmate.app.fork.safeScope
 import com.bydmate.app.service.TrackingService
 import dagger.Module
@@ -17,17 +15,26 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 object MotorTempsModule {
-    /** One per process, shared by every theme. The _DM40 frame is used when the frontier resolver found it. */
+    /** Author's fids first; the 0x4DA frame only on a Leopard 5 / 8 whose author values do not work. */
+    @Provides @Singleton
+    fun provideMotorFrameChoice(presence: MotorPresence): MotorFrameChoice =
+        MotorFrameChoice(
+            leopard = CarAutoType.detected.map(::isLeopardMotorFrameCar),
+            live = TrackingService.lastData,
+            frontAbsent = { presence.frontAbsent },
+            rearAbsent = { presence.rearAbsent },
+            scope = safeScope("MotorFrameChoice"),
+        )
+
+    /** One per process, shared by every theme. */
     @Provides @Singleton
     fun provideMotorTempsSource(
         reader: MotorTempsReader,
         presence: MotorPresence,
-        manager: FrontierResolverManager,
+        choice: MotorFrameChoice,
     ): MotorTempsSource =
         MotorTempsSource(
-            dm40Available = manager.resolved.map { r ->
-                FrontierRegistry.MOTOR_SIGNALS.any { r[it] is Resolution.Accepted }
-            },
+            dm40Available = choice.dm40,
             live = TrackingService.lastData,
             reader = reader,
             frontAbsent = { presence.frontAbsent },

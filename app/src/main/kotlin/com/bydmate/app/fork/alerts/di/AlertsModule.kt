@@ -4,9 +4,6 @@ import android.content.Context
 import com.bydmate.app.data.remote.DiParsData
 import com.bydmate.app.demo.DemoMode
 import com.bydmate.app.fork.alerts.center.AlertCenter
-import com.bydmate.app.fork.fidprobe.FrontierRegistry
-import com.bydmate.app.fork.fidprobe.FrontierResolverManager
-import com.bydmate.app.fork.fidprobe.Resolution
 import com.bydmate.app.fork.safeScope
 import com.bydmate.app.fork.alerts.center.AlertSettings
 import com.bydmate.app.fork.alerts.center.freshFlow
@@ -26,6 +23,7 @@ import com.bydmate.app.fork.alerts.source.VolumeInfo
 import com.bydmate.app.fork.alerts.source.WheelAlertSource
 import com.bydmate.app.fork.cells.coolant.CoolantTemps
 import com.bydmate.app.fork.cells.data.CellsSettings
+import com.bydmate.app.fork.cells.motors.MotorTemps
 import com.bydmate.app.fork.cells.motors.MotorTempsSource
 import com.bydmate.app.fork.cells.verdict.LatestCellVerdict
 import com.bydmate.app.service.TrackingService
@@ -41,6 +39,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.scan
 import kotlinx.coroutines.delay
 import javax.inject.Singleton
 
@@ -68,12 +67,11 @@ object AlertsModule {
         cellsSettings: CellsSettings,
         coolant: CoolantTemps, // fork: coolant alert source
         verdict: LatestCellVerdict, // fork: cell alert source
-        frontier: FrontierResolverManager,
     ): Set<@JvmSuppressWildcards AlertSource> =
         if (DemoMode.isOn(ctx)) {
             setOf(DemoAlertSource())
         } else {
-            realSources(ctx, settings, motorTemps, cellsSettings, coolant, verdict, frontier)
+            realSources(ctx, settings, motorTemps, cellsSettings, coolant, verdict)
         }
 
     @Provides @Singleton
@@ -100,11 +98,10 @@ object AlertsModule {
         cellsSettings: CellsSettings,
         coolant: CoolantTemps, // fork: coolant alert source
         verdict: LatestCellVerdict, // fork: cell alert source
-        frontier: FrontierResolverManager,
     ): Set<AlertSource> {
         val now = System::currentTimeMillis
-        val motorsAvailable = frontier.resolved
-            .map { r -> FrontierRegistry.MOTOR_SIGNALS.any { r[it] is Resolution.Accepted } }
+        // Motor alerts on every car: on once the one source has shown a real temperature, for the process.
+        val motorsAvailable = motorTemps.temps.map { it != MotorTemps.NONE }.scan(false) { seen, shown -> seen || shown }
         return storageSources(ctx, settings, now) + liveSignalSources(liveFresh(), now) +
             MotorAlertSource(motorTemps.temps, motorsAvailable, now) +
             CoolantAlertSource(coolant.tempC, coolant.visible, now) + // fork: coolant alert source

@@ -15,9 +15,9 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.scan
 
 /**
- * Motor and inverter temperatures. [available] is true when the frontier resolver found the _DM40 frame on this car;
- * elsewhere the author's fids read garbage, so the source is silent and reports itself unavailable. Each of the four
- * items keeps its own hysteresis and first-seen time.
+ * Motor and inverter temperatures, on every car. [available] turns true once the one source
+ * ([com.bydmate.app.fork.cells.motors.MotorTempsSource]) has shown a real temperature; until then the source is silent
+ * and reports itself unavailable. Each of the four items keeps its own hysteresis and first-seen time.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class MotorAlertSource(
