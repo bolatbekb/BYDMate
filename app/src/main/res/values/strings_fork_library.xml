@@ -9,7 +9,7 @@
     <string name="fork_lib_offline_empty">Нет сети, а сохранённого списка ещё нет</string>
     <string name="fork_lib_offline">Нет сети — показан сохранённый список</string>
     <string name="fork_lib_newer_version">Есть новая версия</string>
-    <string name="fork_lib_added">Добавлен</string>
+    <string name="fork_lib_added">Уже есть</string>
     <string name="fork_lib_checking">Проверка…</string>
     <string name="fork_lib_file_failed">Не удалось прочитать сценарий</string>
     <string name="fork_lib_fits">Подходит этой машине</string>
@@ -26,4 +26,7 @@
     <string name="fork_lib_f_command">Команда не знакома этой версии: %1$s</string>
     <string name="fork_lib_f_app_missing">Не установлено: %1$s</string>
     <string name="fork_lib_f_app_version">%1$s: установлена %2$s, нужна %3$s</string>
+    <string name="fork_lib_builtin_badge">Есть в BYDMate</string>
+    <string name="fork_lib_exists_rule">Уже есть сценарий «%1$s» — он делает то же самое.</string>
+    <string name="fork_lib_add_anyway">Всё равно добавить</string>
 </resources>

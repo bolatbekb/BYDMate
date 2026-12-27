@@ -9,7 +9,7 @@
     <string name="fork_lib_offline_empty">无网络且尚无已保存的列表</string>
     <string name="fork_lib_offline">无网络——显示已保存的列表</string>
     <string name="fork_lib_newer_version">有新版本</string>
-    <string name="fork_lib_added">已添加</string>
+    <string name="fork_lib_added">已存在</string>
     <string name="fork_lib_checking">检查中…</string>
     <string name="fork_lib_file_failed">无法读取场景</string>
     <string name="fork_lib_fits">适合此车</string>
@@ -26,4 +26,7 @@
     <string name="fork_lib_f_command">此版本不认识该命令：%1$s</string>
     <string name="fork_lib_f_app_missing">未安装：%1$s</string>
     <string name="fork_lib_f_app_version">%1$s：已安装 %2$s，需要 %3$s</string>
+    <string name="fork_lib_builtin_badge">BYDMate 已内置</string>
+    <string name="fork_lib_exists_rule">场景「%1$s」已实现相同功能。</string>
+    <string name="fork_lib_add_anyway">仍然添加</string>
 </resources>

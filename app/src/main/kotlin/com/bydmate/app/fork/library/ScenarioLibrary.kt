@@ -25,6 +25,8 @@ data class LibraryItem(
     /** Apps with the least version, as written: «Я.Музыка Car 1.1.50». */
     val needs: List<String>,
     val author: String,
+    /** What BYDMate already does without this scenario (a built-in voice command, the alerts…); null when nothing. */
+    val builtin: LibraryText? = null,
 )
 
 data class LibraryGroup(val id: String, val title: LibraryText, val items: List<LibraryItem>)
@@ -83,6 +85,7 @@ object ScenarioLibrary {
             },
             needs = o.optJSONArray("needs")?.let { a -> (0 until a.length()).map(a::optString).filter(String::isNotBlank) }.orEmpty(),
             author = o.optString("author"),
+            builtin = o.optJSONObject("builtin")?.let(::text)?.takeIf { it.byLang.isNotEmpty() },
         )
     }
 

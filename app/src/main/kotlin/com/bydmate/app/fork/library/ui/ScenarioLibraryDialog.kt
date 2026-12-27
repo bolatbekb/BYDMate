@@ -47,6 +47,8 @@ import com.bydmate.app.fork.library.LibraryLoad
 import com.bydmate.app.fork.library.LibraryVehicle
 import com.bydmate.app.fork.library.ScenarioCompat
 import com.bydmate.app.fork.library.ScenarioLibraryAdded
+import com.bydmate.app.fork.library.ScenarioMatch
+import com.bydmate.app.data.local.entity.RuleEntity
 import com.bydmate.app.fork.library.ScenarioLibrarySource
 import com.bydmate.app.fork.library.liveCompatEnv
 import com.bydmate.app.fork.library.localizedRuleFile
@@ -67,11 +69,11 @@ import java.io.File
 private data class CardState(val rule: SharedRule?, val findings: List<CompatFinding>, val failed: Boolean = false)
 
 /**
- * The library window. [ruleNames] — names of the rules already there («Добавлен»). [onImport] gets the rule file (its
+ * The library window. [rules] — the rules already there: one doing the same as a scenario marks it «Уже есть». [onImport] gets the rule file (its
  * name already in the app language) and opens the usual import preview; the window closes first.
  */
 @Composable
-fun ScenarioLibraryDialog(ruleNames: Set<String>, onImport: (File) -> Unit, onDismiss: () -> Unit) {
+fun ScenarioLibraryDialog(rules: List<RuleEntity>, onImport: (File) -> Unit, onDismiss: () -> Unit) {
     val context = LocalContext.current
     val colors = BydTheme.colors
     val lang = remember { context.appLanguageTag() }
@@ -127,7 +129,7 @@ fun ScenarioLibraryDialog(ruleNames: Set<String>, onImport: (File) -> Unit, onDi
                             items(current?.items.orEmpty(), key = { it.id }) { item ->
                                 ItemCard(
                                     item = item, lang = lang, state = cards[item.id],
-                                    added = item.title.of(lang) in ruleNames,
+                                    existing = cards[item.id]?.rule?.let { r -> ScenarioMatch.existing(r, rules)?.name },
                                     newer = ScenarioLibraryAdded.hasNewer(context, item),
                                     onOpen = { open = item },
                                 )
@@ -140,7 +142,8 @@ fun ScenarioLibraryDialog(ruleNames: Set<String>, onImport: (File) -> Unit, onDi
     }
 
     open?.let { item ->
-        ItemDetails(item, lang, cards[item.id], onDismiss = { open = null }) {
+        val existing = cards[item.id]?.rule?.let { r -> ScenarioMatch.existing(r, rules)?.name }
+        ItemDetails(item, lang, cards[item.id], existing, onDismiss = { open = null }) {
             val text = texts[item.id] ?: return@ItemDetails
             val file = localizedRuleFile(context, item, text, lang) ?: return@ItemDetails
             ScenarioLibraryAdded.record(context, item)
@@ -175,7 +178,7 @@ private fun GroupRow(group: LibraryGroup, lang: String, selected: Boolean, onCli
 }
 
 @Composable
-private fun ItemCard(item: LibraryItem, lang: String, state: CardState?, added: Boolean, newer: Boolean, onOpen: () -> Unit) {
+private fun ItemCard(item: LibraryItem, lang: String, state: CardState?, existing: String?, newer: Boolean, onOpen: () -> Unit) {
     val colors = BydTheme.colors
     Card(
         onClick = onOpen,
@@ -187,8 +190,9 @@ private fun ItemCard(item: LibraryItem, lang: String, state: CardState?, added: 
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(item.title.of(lang), fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = colors.textPrimary, modifier = Modifier.weight(1f))
                 when {
-                    added && newer -> Badge(stringResource(R.string.fork_lib_newer_version), colors.accentOrange)
-                    added -> Badge(stringResource(R.string.fork_lib_added), colors.textMuted)
+                    existing != null && newer -> Badge(stringResource(R.string.fork_lib_newer_version), colors.accentOrange)
+                    existing != null -> Badge(stringResource(R.string.fork_lib_added), colors.textMuted)
+                    item.builtin != null -> Badge(stringResource(R.string.fork_lib_builtin_badge), colors.textMuted)
                 }
             }
             Spacer(Modifier.height(4.dp))
@@ -221,9 +225,13 @@ private fun Verdict(state: CardState?) {
 }
 
 @Composable
-private fun ItemDetails(item: LibraryItem, lang: String, state: CardState?, onDismiss: () -> Unit, onAdd: () -> Unit) {
+@Suppress("LongMethod") // one dialog: texts, findings, the «already there» notes and the buttons
+private fun ItemDetails(item: LibraryItem, lang: String, state: CardState?, existing: String?, onDismiss: () -> Unit, onAdd: () -> Unit) {
     val context = LocalContext.current
     val colors = BydTheme.colors
+    // A rule doing the same, or a built-in feature: the first «Добавить» shows it, the second adds anyway.
+    val overlaps = existing != null || item.builtin != null
+    var confirming by remember(item.id) { mutableStateOf(false) }
     val blocked = state == null || state.failed || ScenarioCompat.verdict(state.findings) == CompatLevel.BLOCK
     Dialog(onDismissRequest = onDismiss) {
         Card(shape = RoundedCornerShape(14.dp), colors = CardDefaults.cardColors(containerColor = colors.cardSurface)) {
@@ -243,13 +251,19 @@ private fun ItemDetails(item: LibraryItem, lang: String, state: CardState?, onDi
                 state?.findings?.forEach { f ->
                     Text("• " + findingText(f, context), fontSize = 14.sp, color = levelColor(f.level))
                 }
+                if (existing != null || item.builtin != null) Spacer(Modifier.height(8.dp))
+                val noteColor = if (confirming) colors.accentOrange else colors.textSecondary
+                existing?.let { Text(stringResource(R.string.fork_lib_exists_rule, it), fontSize = 14.sp, color = noteColor) }
+                item.builtin?.let { Text(it.of(lang), fontSize = 14.sp, color = noteColor) }
                 Spacer(Modifier.height(6.dp))
                 Text(stringResource(R.string.fork_lib_added_off), fontSize = 13.sp, color = colors.textMuted)
                 Spacer(Modifier.height(14.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                     TextButton(onClick = onDismiss) { Text(stringResource(R.string.fork_lib_close)) }
                     Spacer(Modifier.width(8.dp))
-                    Button(onClick = onAdd, enabled = !blocked) { Text(stringResource(R.string.fork_lib_add)) }
+                    Button(onClick = { if (overlaps && !confirming) confirming = true else onAdd() }, enabled = !blocked) {
+                        Text(stringResource(if (confirming) R.string.fork_lib_add_anyway else R.string.fork_lib_add))
+                    }
                 }
             }
         }

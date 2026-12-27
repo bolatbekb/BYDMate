@@ -9,7 +9,7 @@
     <string name="fork_lib_offline_empty">Sin red y aún sin lista guardada</string>
     <string name="fork_lib_offline">Sin red: se muestra la lista guardada</string>
     <string name="fork_lib_newer_version">Hay una versión nueva</string>
-    <string name="fork_lib_added">Añadido</string>
+    <string name="fork_lib_added">Ya existe</string>
     <string name="fork_lib_checking">Comprobando…</string>
     <string name="fork_lib_file_failed">No se pudo leer el escenario</string>
     <string name="fork_lib_fits">Apto para este coche</string>
@@ -26,4 +26,7 @@
     <string name="fork_lib_f_command">Comando desconocido para esta versión: %1$s</string>
     <string name="fork_lib_f_app_missing">No instalado: %1$s</string>
     <string name="fork_lib_f_app_version">%1$s: instalada %2$s, se necesita %3$s</string>
+    <string name="fork_lib_builtin_badge">Ya en BYDMate</string>
+    <string name="fork_lib_exists_rule">El escenario «%1$s» ya hace lo mismo.</string>
+    <string name="fork_lib_add_anyway">Añadir de todos modos</string>
 </resources>
