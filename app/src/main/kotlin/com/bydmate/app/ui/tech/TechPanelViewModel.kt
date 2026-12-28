@@ -358,6 +358,10 @@ class TechPanelViewModel @Inject constructor(
                 .catch { Log.w(TAG, "pressure unit observe failed: ${it.message}") }
                 .collect { unit -> _uiState.update { it.copy(pressureUnit = unit) } }
         }
+        viewModelScope.launch {
+            settingsRepository.observeFuelTankLitersFor(vehicleKindMonitor.kind)
+                .collect { tank -> _uiState.update { it.copy(fuelTankLiters = tank) } }
+        }
     }
 
     private suspend fun loadAvgSoc() {

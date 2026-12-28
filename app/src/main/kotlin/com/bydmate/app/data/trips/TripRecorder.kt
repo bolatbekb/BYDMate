@@ -64,15 +64,22 @@ class TripRecorder @Inject @Suppress("LongParameterList") constructor( // inject
     /** DM-i: the trip's end edge, one ON tick with its time, counters and odometer. */
     private val endEdge = ReadableOnTick()
 
+    private var lastPersistedOn: PersistedLastOn? = null
+    private var wasHybridOn = false
+
     private var nullPowerStreak = 0
     private suspend fun ignitionOn(data: DiParsData): Boolean {
         if (kind() == VehicleKind.HYBRID) {
             val nowMs = now()
+            val prevOn = wasHybridOn
             val on = hybridEdge.update(data, nowMs)
-            if (endEdge.update(data, nowMs, isOnTick = on && hybridEdge.lastOnMs == nowMs)) {
-                // Kept in last_state too, where the next cold start finds the trip's end edge.
-                lastStateDao.setLastOn(nowMs, endEdge.fuelTotalL, endEdge.mileageHevKm, endEdge.odometerKm)
-            }
+            wasHybridOn = on
+            val isOnTick = on && hybridEdge.lastOnMs == nowMs
+            endEdge.update(data, nowMs, isOnTick = isOnTick)
+            lastPersistedOn = maybePersistHybridLastOn(
+                lastStateDao, endEdge, lastPersistedOn, nowMs,
+                isTransition = !prevOn && on, isOnTick = isOnTick,
+            )
             return on
         }
         if (data.powerState != null) { nullPowerStreak = 0; return data.powerState == 2 }
@@ -275,6 +282,7 @@ class TripRecorder @Inject @Suppress("LongParameterList") constructor( // inject
             "ext_temp=${open.startExteriorTemp}/${end.exteriorTemp} odo=$odoStart/$odoEnd")
         this.open = null
         endEdge.clear()
+        lastPersistedOn = null
         lastStateDao.clearOpenTrip()
     }
 
@@ -294,7 +302,10 @@ class TripRecorder @Inject @Suppress("LongParameterList") constructor( // inject
                 )
                 // The new edge starts off with an empty odometer window; without the seed the
                 // first silent tick would close the trip that was running a moment ago.
-                if (kind() == VehicleKind.HYBRID) resumeHybrid(hybridEdge, endEdge, state, now())
+                if (kind() == VehicleKind.HYBRID) {
+                    wasHybridOn = true
+                    lastPersistedOn = resumeHybrid(hybridEdge, endEdge, state, now())
+                }
                 Log.i(TAG, "trip resume (cold start): ts=${state.tripStartTs} ext_temp=${state.tripStartExteriorTemp}")
             }
             return
@@ -348,8 +359,10 @@ class TripRecorder @Inject @Suppress("LongParameterList") constructor( // inject
             "ext_temp=${state.tripStartExteriorTemp} odo=$odoStart/$odoEnd")
     }
 
-    private companion object {
-        const val TAG = "TripRecorder"
+    internal companion object {
+        private const val TAG = "TripRecorder"
+        /** Min interval between persisted DM-i setLastOn writes while driving. */
+        const val SET_LAST_ON_INTERVAL_MS = 15_000L
     }
 }
 
@@ -379,17 +392,66 @@ private fun lastOnOfOpenTrip(state: LastStateEntity, hybrid: Boolean): LastState
 private fun round1(v: Double): Double = (v * 10.0).roundToLong() / 10.0
 
 
+private data class PersistedLastOn(
+    val writeMs: Long,
+    val edgeMs: Long,
+    val fuelTotalL: Double?,
+    val mileageHevKm: Double?,
+    val odometerKm: Double?,
+) {
+    fun matches(edge: ReadableOnTick, currentEdgeMs: Long): Boolean =
+        edgeMs == currentEdgeMs &&
+            fuelTotalL == edge.fuelTotalL &&
+            mileageHevKm == edge.mileageHevKm &&
+            odometerKm == edge.odometerKm
+}
+
+/**
+ * DM-i: persists [endEdge] to `last_state` on the first ON tick / ignition transition, every
+ * [TripRecorder.SET_LAST_ON_INTERVAL_MS] while the car stays ON (even if counters are stationary,
+ * so a sudden power cut while idling still has a fresh `onTs`), and immediately on the first
+ * non-ON tick when any timestamp or counter update is unpersisted. Subsequent silent OFF ticks
+ * with unchanged [endEdge] perform zero writes.
+ */
+@Suppress("LongParameterList") // DAO + edge + cache + clock + edge flags
+private suspend fun maybePersistHybridLastOn(
+    lastStateDao: LastStateDao,
+    endEdge: ReadableOnTick,
+    prev: PersistedLastOn?,
+    nowMs: Long,
+    isTransition: Boolean,
+    isOnTick: Boolean,
+): PersistedLastOn? {
+    val edgeMs = endEdge.tickMs ?: return prev
+    if (prev != null && prev.matches(endEdge, edgeMs)) return prev
+    val shouldWrite = when {
+        prev == null || isTransition -> true
+        !isOnTick -> true
+        else -> nowMs - prev.writeMs !in 0L until TripRecorder.SET_LAST_ON_INTERVAL_MS
+    }
+    if (!shouldWrite) return prev
+    com.bydmate.app.diagnostics.PerfMetrics.recordSqlWrite()
+    lastStateDao.setLastOn(edgeMs, endEdge.fuelTotalL, endEdge.mileageHevKm, endEdge.odometerKm)
+    return PersistedLastOn(nowMs, edgeMs, endEdge.fuelTotalL, endEdge.mileageHevKm, endEdge.odometerKm)
+}
+
 /**
  * DM-i resume after a process restart. The trip was running when the old process died: the
  * ignition edge starts on, so the OFF silence counts from [nowMs] instead of closing the trip on
  * the first tick. The end edge the old process saved comes back too: silent ticks alone then
  * close the trip at that tick with its litres instead of with none.
  */
-private fun resumeHybrid(edge: HybridIgnitionEdge, endEdge: ReadableOnTick, state: LastStateEntity, nowMs: Long) {
+private fun resumeHybrid(
+    edge: HybridIgnitionEdge,
+    endEdge: ReadableOnTick,
+    state: LastStateEntity,
+    nowMs: Long,
+): PersistedLastOn? {
     edge.seedOn(nowMs)
-    val saved = lastOnOfOpenTrip(state, hybrid = true) ?: return
-    val onTs = saved.onTs ?: return
+    val saved = lastOnOfOpenTrip(state, hybrid = true) ?: return null
+    val onTs = saved.onTs ?: return null
     endEdge.seed(onTs, saved.onFuelTotal, saved.onMileageHev, saved.onMileage)
+    return PersistedLastOn(onTs, onTs, saved.onFuelTotal, saved.onMileageHev, saved.onMileage)
 }
 
 /** Distinguishes an unread/cold `powerState == null` or moving tick from a confirmed ACC/OFF state. */

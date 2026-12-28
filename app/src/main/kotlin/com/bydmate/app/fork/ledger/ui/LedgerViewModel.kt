@@ -97,7 +97,8 @@ class LedgerViewModel @Inject constructor(
                 repo.expenses.observeAll(),
                 repo.categories.observeActive(),
                 settingsVersion,
-            ) { r, e, _, _ -> r to e }
+                repo.observeTankCapacityL(), // the tank volume is also typed in «Мой автомобиль» and the author's settings
+            ) { r, e, _, _, _ -> r to e }
                 // an upstream Room failure (e.g. the ledger file swapped by a restore) must not crash Main
                 .catch { ex -> Log.w(TAG, "ledger flows failed: ${ex.message}", ex) }
                 .collectLatest { (r, e) ->

@@ -57,6 +57,8 @@ private data class WidgetHybrid(
     val fuelPercent: Int? = null,
     val fuelRangeKm: Int? = null,
     val evRangeKm: Int? = null,
+    val fuelTankLiters: Double? = null,
+    val fuelUnit: WidgetFuelUnit = WidgetFuelUnit.PERCENT,
 ) {
     fun rangeKm(estimatedRangeKm: Double?): Double? =
         if (kind == VehicleKind.HYBRID) evRangeKm?.toDouble() else estimatedRangeKm
@@ -77,6 +79,21 @@ private suspend fun collectVehicleKind(appCtx: Context, onKind: (VehicleKind) ->
         throw e
     } catch (e: Exception) {
         Log.w("WidgetController", "vehicle kind subscription failed: ${e.message}")
+    }
+}
+
+/** Hybrid fuel tank capacity from settings; on failure or non-hybrid the widget simply shows fuel %. */
+@Suppress("TooGenericExceptionCaught") // runs on the widget scope, which has no exception handler
+private suspend fun collectFuelTankLiters(appCtx: Context, onTank: (Double?) -> Unit) {
+    try {
+        val entryPoint = EntryPointAccessors.fromApplication(appCtx, SplitWidgetEntryPoint::class.java)
+        entryPoint.settingsRepository()
+            .observeFuelTankLitersFor(entryPoint.vehicleKindMonitor().kind)
+            .collect { onTank(it) }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        Log.w("WidgetController", "fuel tank subscription failed: ${e.message}")
     }
 }
 
@@ -179,8 +196,7 @@ private fun resolveStartPosition(
         // Default: centered on screen so user notices it immediately.
         (metrics.widthPixels - widgetWpx) / 2 to (metrics.heightPixels - widgetHpx) / 2
     } else {
-        (savedX - com.bydmate.app.fork.widget.SantaHatWindow.dx) to // fork: new-year hat: saved = card position
-            (savedY - com.bydmate.app.fork.widget.SantaHatWindow.dy) // fork: new-year hat
+        (savedX - com.bydmate.app.fork.widget.SantaHatWindow.dx) to (savedY - com.bydmate.app.fork.widget.SantaHatWindow.dy) // fork: new-year hat: saved = card position
     }
     return DragGestureLogic.clampToScreen(
         x = targetX,
@@ -208,6 +224,7 @@ private fun dpFromMetrics(metrics: DisplayMetrics, dp: Int): Int =
  * lifecycle. Called from TrackingService when the preference + permission
  * allow, and from ActivityLifecycleCallbacks to show/hide across fore/back.
  */
+@Suppress("LargeClass") // fork: the widget range, new-year hat and player panel lines push the author's class over the limit
 object WidgetController {
 
     private const val TAG = "WidgetController"
@@ -317,6 +334,7 @@ object WidgetController {
         val initialScale = prefs.getScale()
         scaleState.value = initialScale
         lookState.value = prefs.getLook()
+        hybridState.value = WidgetHybrid()
         val hat = com.bydmate.app.fork.widget.SantaHatWindow.decide(viewCtx, initialScale, metrics.density) // fork: new-year hat
         val widgetWpx = WidgetButtonLayout.scaledPx(WIDGET_WIDTH_DP, metrics.density, initialScale) + hat.dx // fork: new-year hat: window = card + hat margin
         val widgetHpx = WidgetButtonLayout.scaledPx(WIDGET_HEIGHT_DP, metrics.density, initialScale) + hat.dy // fork: new-year hat
@@ -353,10 +371,7 @@ object WidgetController {
             setContent {
                 BYDMateOverlayTheme(context = viewCtx, applyFontScale = false) {
                     val hybrid = hybridState.value
-                    // fork: widget range — the car's number or the BYDMate forecast, per the widget setting
-                    val (forkRangeKm, forkFuelKm) = com.bydmate.app.fork.widget.widgetRangeSlots( // fork: widget range
-                        hybrid.kind, hybrid.rangeKm(rangeState.value), hybrid.fuelRangeKm, // fork: widget range
-                    ) // fork: widget range
+                    val (forkRangeKm, forkFuelKm) = com.bydmate.app.fork.widget.widgetRangeSlots(hybrid.kind, hybrid.rangeKm(rangeState.value), hybrid.fuelRangeKm) // fork: widget range — the car's number or the forecast, per the widget setting
                     com.bydmate.app.fork.widget.WithSantaHat(lookState.value.alpha) { // fork: new-year hat
                     FloatingWidgetView(
                         soc = socState.value,
@@ -374,6 +389,8 @@ object WidgetController {
                         kind = hybrid.kind,
                         fuelPercent = hybrid.fuelPercent,
                         fuelRangeKm = forkFuelKm, // fork: widget range
+                        fuelTankLiters = hybrid.fuelTankLiters,
+                        fuelUnit = hybrid.fuelUnit,
                         theme = lookState.value.theme,
                     )
                     } // fork: new-year hat
@@ -518,6 +535,7 @@ object WidgetController {
         widgetParams = null
         expandedState.value = false
         listeningState.value = false
+        hybridState.value = WidgetHybrid()
         wm = null
         if (wasAttached) {
             Log.i(TAG, "widget: detached ($reason)")
@@ -628,6 +646,22 @@ object WidgetController {
         }
 
         scope.launch { collectVehicleKind(appCtx) { hybridState.value = hybridState.value.copy(kind = it) } }
+        scope.launch { collectFuelTankLiters(appCtx) { hybridState.value = hybridState.value.copy(fuelTankLiters = it) } }
+        scope.launch {
+            try {
+                val kindFlow = EntryPointAccessors
+                    .fromApplication(appCtx, SplitWidgetEntryPoint::class.java)
+                    .vehicleKindMonitor()
+                    .kind
+                WidgetPreferences(appCtx).fuelUnitFlowFor(kindFlow).collect {
+                    hybridState.value = hybridState.value.copy(fuelUnit = it)
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "fuel unit subscription failed: ${e.message}")
+            }
+        }
 
         // Voice-session listening indicator (Wave B): reuses the existing ClusterEntryPoint Hilt
         // bridge (already used by SteeringWheelKeyService) to reach the @Singleton VoiceController
@@ -1118,9 +1152,7 @@ object WidgetController {
                         val width = v.width
                         val buttonsEnabled = prefs.isButtonsEnabled()
                         val leftTap = WidgetGestureLogic.isLeftZone(
-                            eventX = event.x - com.bydmate.app.fork.widget.SantaHatWindow.dx, // fork: new-year hat: zones of the card
-                            viewWidth = width - com.bydmate.app.fork.widget.SantaHatWindow.dx, // fork: new-year hat
-                            fraction = LEFT_TAP_FRACTION, // fork: new-year hat
+                            eventX = event.x - com.bydmate.app.fork.widget.SantaHatWindow.dx, viewWidth = width - com.bydmate.app.fork.widget.SantaHatWindow.dx, fraction = LEFT_TAP_FRACTION, // fork: new-year hat: zones of the card
                         ) && prefs.isLeftTapZoningEnabled()
 
                         if (leftTap) {
@@ -1160,10 +1192,7 @@ object WidgetController {
                         } else {
                             collapsedX = params.x
                             collapsedY = params.y
-                            prefs.savePosition( // fork: new-year hat: save the card's position, not the window's
-                                params.x + com.bydmate.app.fork.widget.SantaHatWindow.dx,
-                                params.y + com.bydmate.app.fork.widget.SantaHatWindow.dy,
-                            )
+                            prefs.savePosition(params.x + com.bydmate.app.fork.widget.SantaHatWindow.dx, params.y + com.bydmate.app.fork.widget.SantaHatWindow.dy) // fork: new-year hat: the card's position, not the window's
                         }
                         hideTrashZone()
                     }

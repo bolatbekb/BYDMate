@@ -83,10 +83,14 @@ class SettingsViewModelConnectionsTest {
     private val agentOrchestrator: AgentOrchestrator = mockk(relaxed = true)
     private val llmConnectionResolver: LlmConnectionResolver = mockk(relaxed = true)
     private val openRouterClient: OpenRouterClient = mockk(relaxed = true)
+    private var continuousAsrOverride: com.bydmate.app.voice.ContinuousAsr? = null
+    private var asrManagerOverride: ((com.bydmate.app.voice.AsrModelSpec) -> com.bydmate.app.voice.GigaAmModelManager)? = null
 
     @Before
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
+        continuousAsrOverride = null
+        asrManagerOverride = null
         // The bare test Application does not run the app's locale bootstrap: pin the language the assertions read.
         LocalePreferences(ApplicationProvider.getApplicationContext<Context>()).setLanguage("en")
     }
@@ -111,6 +115,7 @@ class SettingsViewModelConnectionsTest {
     private class StubTripDao : TripDao {
         override suspend fun insert(trip: TripEntity): Long = 0L
         override suspend fun update(trip: TripEntity) {}
+        override suspend fun updateCost(id: Long, cost: Double?, fuelCost: Double?) = Unit
         override fun getAll(): Flow<List<TripEntity>> = flowOf(emptyList())
         override suspend fun getById(id: Long): TripEntity? = null
         override fun getByDateRange(from: Long, to: Long): Flow<List<TripEntity>> = flowOf(emptyList())
@@ -124,6 +129,12 @@ class SettingsViewModelConnectionsTest {
         override suspend fun getLiveTrips(): List<TripEntity> = emptyList()
         override suspend fun getSameTripByTime(startTs: Long, windowMs: Long): TripEntity? = null
         override suspend fun getAllSnapshot(): List<TripEntity> = emptyList()
+        override suspend fun getInRangeSnapshot(from: Long, to: Long): List<TripEntity> = emptyList()
+        override suspend fun getLinkedTripsProjection(): List<com.bydmate.app.data.local.dao.LinkedTripRef> = emptyList()
+        override suspend fun getLinkedTripStats(): com.bydmate.app.data.local.dao.LinkedTripStats =
+            com.bydmate.app.data.local.dao.LinkedTripStats(null, null, null, 0)
+        override suspend fun getEnergyDataTripsWithoutOdometer(since: Long, sinceStart: Long): List<TripEntity> = emptyList()
+        override suspend fun getSocSpans(): List<com.bydmate.app.data.local.dao.TripSocSpan> = emptyList()
         override suspend fun unlinkBydId(id: Long, bydId: Long): Int = 0
         override suspend fun getWithEnergyInRange(from: Long, to: Long): List<TripEntity> = emptyList()
         override suspend fun deleteById(id: Long) {}
@@ -132,6 +143,9 @@ class SettingsViewModelConnectionsTest {
         override suspend fun getRecentForEma(limit: Int): List<TripEntity> = emptyList()
         override suspend fun getRecentForEmaFiltered(minKm: Double, limit: Int): List<TripEntity> = emptyList()
         override fun observeCounterStats(from: Long, sessionStart: Long): Flow<TripCounterStats> = flowOf(TripCounterStats(0.0, 0.0, 0.0, 0.0, 0.0, 0, 0L, 0.0, 0.0, 0L, 0, 0.0, 0.0, 0L))
+        override suspend fun getLandedSessionTotals(sessionStart: Long): com.bydmate.app.data.local.dao.LandedSessionTotals =
+            com.bydmate.app.data.local.dao.LandedSessionTotals(0.0, 0.0, 0L)
+        override suspend fun getTripWindowsInRange(minTs: Long, maxTs: Long): List<com.bydmate.app.data.local.dao.TripWindow> = emptyList()
         override fun observeHasDrivingTripInRange(from: Long, to: Long, minKm: Double, maxKm: Double): Flow<Boolean> = flowOf(false)
     }
 
@@ -140,7 +154,9 @@ class SettingsViewModelConnectionsTest {
         override suspend fun getByTripId(tripId: Long): List<TripPointEntity> = emptyList()
         override suspend fun getCount(): Int = 0
         override suspend fun unattachedRange(): com.bydmate.app.data.local.dao.UnattachedPointRange? = null
+        override suspend fun getUnattachedTimestamps(): List<Long> = emptyList()
         override suspend fun thinOldPoints(cutoff: Long, intervalMs: Long): Int = 0
+        override suspend fun thinOldPointsInRange(fromTs: Long, cutoffTs: Long, intervalMs: Long): Int = 0
         override suspend fun attachToTrip(tripId: Long, from: Long, to: Long): Int = 0
         override suspend fun deleteByTripId(tripId: Long): Int = 0
     }
@@ -148,11 +164,15 @@ class SettingsViewModelConnectionsTest {
     private class StubChargeDao : ChargeDao {
         override suspend fun insert(charge: ChargeEntity): Long = 0L
         override suspend fun update(charge: ChargeEntity) {}
+        override suspend fun updateCost(id: Long, cost: Double?) = Unit
         override fun getAll(): Flow<List<ChargeEntity>> = flowOf(emptyList())
         override suspend fun getById(id: Long): ChargeEntity? = null
         override fun getByDateRange(from: Long, to: Long): Flow<List<ChargeEntity>> = flowOf(emptyList())
         override suspend fun getPeriodSummary(from: Long, to: Long): ChargeSummary = ChargeSummary(0, 0.0, 0.0)
         override suspend fun getAllAutoserviceCharges(): List<ChargeEntity> = emptyList()
+        override suspend fun getAutoserviceLifetimeAggregate(): com.bydmate.app.data.local.dao.AutoserviceLifetimeAggregate =
+            com.bydmate.app.data.local.dao.AutoserviceLifetimeAggregate(0.0, 0.0, 0)
+        override suspend fun getSocSpans(): List<com.bydmate.app.data.local.dao.ChargeSocSpan> = emptyList()
         override suspend fun hasLegacyCharges(): Boolean = false
         override suspend fun deleteEmpty(): Int = 0
         override suspend fun getCompletedSince(since: Long): List<ChargeEntity> = emptyList()
@@ -213,14 +233,16 @@ class SettingsViewModelConnectionsTest {
 
         val backupManager = mockk<BackupManager>(relaxed = true)
         val ttsEngine = mockk<com.bydmate.app.voice.TtsEngine>(relaxed = true)
-        val gigaAmModelManager = mockk<com.bydmate.app.voice.GigaAmModelManager>(relaxed = true)
-        val continuousAsr = mockk<com.bydmate.app.voice.ContinuousAsr>(relaxed = true)
+        val asrMgrFn = asrManagerOverride ?: { mockk(relaxed = true) }
+        val gigaAmModelManager = asrMgrFn(com.bydmate.app.voice.AsrModelSpec.GIGAAM_V3_RU)
+        val continuousAsr = continuousAsrOverride ?: mockk(relaxed = true)
         val voiceModelDownloads = com.bydmate.app.voice.VoiceModelDownloads(
             tts = ttsModelManager,
             gigaAm = gigaAmModelManager,
             ruStressMarker = com.bydmate.app.voice.RuStressMarker { null },
             continuousAsr = continuousAsr,
             scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + testDispatcher),
+            asrManager = asrMgrFn,
         )
 
         // Real recorder with an exec seam that would blow up: these tests never record.
@@ -1003,5 +1025,57 @@ class SettingsViewModelConnectionsTest {
         assertEquals("ruslan", voicePrefs.getString("tts_voice", null))
         assertEquals(TtsRouter.OFFLINE, voicePrefs.getString("tts_source", null))
         coVerify(exactly = 0) { tts.download(any(), any()) }
+    }
+
+    @Test fun `anyAgentConnConfigured matches LlmConnectionResolver primary when custom is set while primaryConn is blank openrouter`() = runTest {
+        val vm = buildViewModel(useRealResolver = true)
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        // Default primaryConn is openrouter (unconfigured), while custom connection is fully set.
+        settingsRepo.setString(SettingsRepository.KEY_CUSTOM_BASE_URL, "https://llm.example/v1")
+        settingsRepo.setString(SettingsRepository.KEY_CUSTOM_API_KEY, "sk-custom")
+        settingsRepo.setString(SettingsRepository.KEY_CUSTOM_MODEL, "custom-model")
+        vm.reloadConnections()
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        val ui = vm.uiState.value
+        val resolved = LlmConnectionResolver(settingsRepo).primary()
+        assertEquals(LlmConnectionResolver.ID_CUSTOM, resolved?.id)
+        assertTrue(ui.anyAgentConnConfigured)
+
+        val needs = languageNeeds(
+            language = com.bydmate.app.voice.VoiceLanguage.DE,
+            openRouterKeySet = ui.openRouterApiKey.isNotBlank(),
+            asrReady = setOf(com.bydmate.app.voice.AsrModelSpec.TINYASR_DE.id),
+            vadReady = true,
+            ttsSource = TtsRouter.OFFLINE,
+            ttsVoice = "mark",
+            ttsReady = setOf("mark"),
+            agentConnConfigured = ui.anyAgentConnConfigured,
+        )
+        assertEquals(emptyList<LanguageNeed>(), needs)
+    }
+
+    @Test fun `setVoiceLanguage refreshes asrReady when warmUp marks model load-failed`() = runTest {
+        var plLoadFailed = false
+        val plMgr = mockk<com.bydmate.app.voice.GigaAmModelManager>(relaxed = true) {
+            io.mockk.every { isReady() } answers { !plLoadFailed }
+            io.mockk.every { hasLoadFailed() } answers { plLoadFailed }
+        }
+        val failingAsr = mockk<com.bydmate.app.voice.ContinuousAsr>(relaxed = true) {
+            io.mockk.every { warmUp() } answers { plLoadFailed = true }
+        }
+        continuousAsrOverride = failingAsr
+        asrManagerOverride = { spec ->
+            if (spec == com.bydmate.app.voice.AsrModelSpec.TINYASR_PL) plMgr else mockk(relaxed = true)
+        }
+        val vm = buildViewModel().apply { ioDispatcher = testDispatcher }
+        testDispatcher.scheduler.advanceUntilIdle()
+        assertTrue(com.bydmate.app.voice.AsrModelSpec.TINYASR_PL.id in vm.uiState.value.asrReady)
+
+        vm.setVoiceLanguage("pl")
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        assertFalse(com.bydmate.app.voice.AsrModelSpec.TINYASR_PL.id in vm.uiState.value.asrReady)
     }
 }

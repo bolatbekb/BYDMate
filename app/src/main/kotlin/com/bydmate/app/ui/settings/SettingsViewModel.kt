@@ -64,9 +64,12 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest // fork: one tank field
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -135,6 +138,7 @@ data class SpaceShortfall(val requiredMb: Long, val availableMb: Long) {
 
 data class SettingsUiState(
     val batteryCapacity: String = SettingsRepository.DEFAULT_BATTERY_CAPACITY,
+    val fuelTankLiters: String = "",
     val homeTariff: String = SettingsRepository.DEFAULT_HOME_TARIFF,
     val dcTariff: String = SettingsRepository.DEFAULT_DC_TARIFF,
     val units: String = SettingsRepository.DEFAULT_UNITS,
@@ -331,7 +335,9 @@ data class SettingsUiState(
         LlmConnectionResolver.ID_CUSTOM -> customConfigured
         else -> openRouterConfigured
     }
-    /** Online-only voice languages depend on cloud recognition and the agent, so the agent stays on. */
+    /** Matches [LlmConnectionResolver.primary]: true whenever any LLM connection slot is usable. */
+    val anyAgentConnConfigured: Boolean get() = openRouterConfigured || googleConfigured || customConfigured
+    /** Non-offline voice languages have no local command table, so the AI agent stays on. */
     val agentLocked: Boolean get() = !VoiceLanguage.fromCode(voiceLanguage).offline
     /** The saved log can go to the user's own bot: a finished recording, none running, a bot bound, not already sent (#324, #417). */
     val canSendLogToTelegram: Boolean get() = lastLogPath != null && !isRecordingLogs && tgBackupBinding != null && !lastLogSent
@@ -448,12 +454,34 @@ class SettingsViewModel @Inject @Suppress("LongParameterList") constructor( // H
 
     init {
         loadSettings()
+        observeHybridFuelTankSetting()
         observeVoiceModelDownloads()
         observeAutoBackup()
         loadTariffPeriods()
         observeLogRecorder()
         observeLogSender()
         refreshFidRecorder()
+    }
+
+    @Volatile private var forkTankTypedAt = -1_000_000L // fork: one tank field — when the field here was last typed in
+
+    /** Loads hybrid fuel tank capacity only when the car is confirmed HYBRID (zero Room reads on EV). */
+    private fun observeHybridFuelTankSetting() {
+        viewModelScope.launch {
+            vehicleKindMonitor.kind
+                .map { it == com.bydmate.app.data.nativestack.VehicleKind.HYBRID }
+                .distinctUntilChanged()
+                .collectLatest { isHybrid -> // fork: one tank field — follow it, «Мой автомобиль» and the ledger write it too
+                    if (!isHybrid) { _uiState.update { it.copy(fuelTankLiters = "") }; return@collectLatest } // fork: one tank field
+                    runCatching { // fork: one tank field
+                        settingsRepository.observeString(SettingsRepository.KEY_FUEL_TANK_LITERS).collect { raw -> // fork: one tank field
+                            val value = raw.orEmpty() // fork: one tank field
+                            val typing = android.os.SystemClock.elapsedRealtime() - forkTankTypedAt < 2_000L // fork: the echo of a keystroke must not overwrite the next one
+                            if (!typing) _uiState.update { it.copy(fuelTankLiters = value) } // fork: one tank field
+                        } // fork: one tank field
+                    }.onFailure { if (it is CancellationException) throw it } // fork: one tank field
+                }
+        }
     }
 
     /** Mirrors the app-wide model download state so progress survives closing Settings. */
@@ -851,6 +879,15 @@ class SettingsViewModel @Inject @Suppress("LongParameterList") constructor( // H
         _uiState.update { it.copy(batteryCapacity = value) }
         viewModelScope.launch {
             settingsRepository.setString(SettingsRepository.KEY_BATTERY_CAPACITY, value)
+        }
+    }
+
+    /** Save hybrid fuel tank capacity in liters (empty clears the estimate). */
+    fun saveFuelTankLiters(value: String) {
+        forkTankTypedAt = android.os.SystemClock.elapsedRealtime() // fork: one tank field
+        _uiState.update { it.copy(fuelTankLiters = value) }
+        viewModelScope.launch {
+            settingsRepository.setString(SettingsRepository.KEY_FUEL_TANK_LITERS, value.trim())
         }
     }
 
@@ -1710,14 +1747,14 @@ class SettingsViewModel @Inject @Suppress("LongParameterList") constructor( // H
     fun downloadAsrModel(spec: AsrModelSpec) = voiceModelDownloads.downloadAsr(spec)
 
     fun downloadLanguageAsrModel() {
-        val spec = AsrModelSpec.forLanguage(VoiceLanguage.fromCode(_uiState.value.voiceLanguage)) ?: return
+        val spec = AsrModelSpec.forLanguage(VoiceLanguage.fromCode(_uiState.value.voiceLanguage))
         voiceModelDownloads.downloadAsr(spec)
     }
 
     fun deleteLanguageAsrModel() {
         val state = _uiState.value
         val lang = VoiceLanguage.fromCode(state.voiceLanguage)
-        val spec = AsrModelSpec.runnableForLanguage(lang) { it.id in state.asrReady } ?: return
+        val spec = AsrModelSpec.runnableForLanguage(lang) { it.id in state.asrReady }
         voiceModelDownloads.deleteAsr(spec)
     }
 
@@ -1824,7 +1861,10 @@ class SettingsViewModel @Inject @Suppress("LongParameterList") constructor( // H
             else -> null
         }
         reconcileVoiceForLanguage(target)
-        viewModelScope.launch(ioDispatcher) { runCatching { continuousAsr.warmUp() } }
+        viewModelScope.launch(ioDispatcher) {
+            runCatching { continuousAsr.warmUp() }
+            voiceModelDownloads.refresh()
+        }
         return agentToPersist
     }
 

@@ -1,21 +1,30 @@
 package com.bydmate.app.fork.ledger.data
 
+import com.bydmate.app.fork.tank.MemoryTankVolumeStore
+import com.bydmate.app.fork.tank.TankVolume
+import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Suppress("TooManyFunctions") // one getter and setter per ledger setting
 @Singleton
-open class LedgerRepository @Inject constructor(private val db: LedgerDatabase) {
+open class LedgerRepository @Inject constructor(
+    private val db: LedgerDatabase,
+    /** The tank volume lives in the author's setting; tests get one in memory. */
+    private val tank: TankVolume = TankVolume(MemoryTankVolumeStore(), db),
+) {
 
     open val refuels: RefuelDao get() = db.refuelDao()
     val expenses: ExpenseDao get() = db.expenseDao()
     val categories: ExpenseCategoryDao get() = db.categoryDao()
     private val settings: LedgerSettingDao get() = db.settingDao()
 
-    open suspend fun tankCapacityL(): Double? = settings.get(KEY_TANK_CAPACITY)?.toDoubleOrNull()
+    open suspend fun tankCapacityL(): Double? = tank.liters()
 
-    suspend fun setTankCapacityL(v: Double?) =
-        settings.set(LedgerSettingEntity(KEY_TANK_CAPACITY, v?.toString()))
+    suspend fun setTankCapacityL(v: Double?) = tank.setLiters(v)
+
+    /** The tank volume and its changes, wherever it was typed (here or in the author's settings). */
+    fun observeTankCapacityL(): Flow<Double?> = tank.observe()
 
     open suspend fun detectThresholdPp(): Int =
         settings.get(KEY_DETECT_THRESHOLD)?.toIntOrNull() ?: DEFAULT_DETECT_THRESHOLD_PP
@@ -48,6 +57,7 @@ open class LedgerRepository @Inject constructor(private val db: LedgerDatabase) 
         settings.set(LedgerSettingEntity(KEY_DETECTOR_STATE, json))
 
     companion object {
+        /** Where older builds kept the tank volume; now only read once, to move it to the author's setting. */
         const val KEY_TANK_CAPACITY = "tank_capacity_l"
         const val KEY_DETECT_THRESHOLD = "detect_threshold_pp"
         const val KEY_MISMATCH_THRESHOLD = "mismatch_threshold_pct"

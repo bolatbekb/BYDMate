@@ -96,6 +96,8 @@ fun SettingsScreen(
 ) {
     val colors = BydTheme.colors
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val vehicleKind by viewModel.vehicleKind.collectAsStateWithLifecycle()
+    val isHybrid = vehicleKind == com.bydmate.app.data.nativestack.VehicleKind.HYBRID
 
     // The fid recorder runs in the daemon, so its switch is re-read every time the screen opens.
     LaunchedEffect(Unit) { viewModel.refreshFidRecorder() }
@@ -268,7 +270,9 @@ fun SettingsScreen(
                         .fillMaxHeight(),
                 )
                 if (searchQuery.isNotBlank()) {
-                    val results = remember(searchQuery) { SettingsSearchIndex.search(searchQuery) }
+                    val results = remember(searchQuery, isHybrid) {
+                        SettingsSearchIndex.search(searchQuery, isHybrid = isHybrid)
+                    }
                     SettingsSearchResultsPane(
                         results = results,
                         useRussianTitles = useRussianSearchTitles,
@@ -302,7 +306,9 @@ fun SettingsScreen(
                 }
             }
         } else if (searchQuery.isNotBlank()) {
-            val results = remember(searchQuery) { SettingsSearchIndex.search(searchQuery) }
+            val results = remember(searchQuery, isHybrid) {
+                SettingsSearchIndex.search(searchQuery, isHybrid = isHybrid)
+            }
             SettingsSearchResultsPane(
                 results = results,
                 useRussianTitles = useRussianSearchTitles,

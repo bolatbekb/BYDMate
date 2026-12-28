@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import org.osmdroid.util.GeoPoint
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -69,6 +70,16 @@ data class DayGroup(
     val key: String = date,    // locale-independent ISO day key, e.g. "2026-12-05"
 )
 
+/** Precomputed off-main data for [TripDetailDialog], ready to render without main-thread stalls. */
+class PreparedTripDetail(
+    val tripId: Long,
+    val tileSource: String,
+    val scrubData: ScrubData?,
+    val geoPoints: List<GeoPoint>,
+    val movingTimeMs: Long?,
+    val maxSpeedKmh: Double,
+)
+
 data class TripsUiState(
     val period: TripPeriod = TripPeriod.WEEK,
     val filter: TripFilter = TripFilter.ALL,
@@ -79,11 +90,14 @@ data class TripsUiState(
     val expandedDays: Set<String> = emptySet(),
     val selectedTrip: TripEntity? = null,
     val selectedTripPoints: List<TripPointEntity> = emptyList(),
+    val selectedTripDetail: PreparedTripDetail? = null,
     val selectedTripForAction: TripEntity? = null,
     val deleteConfirmTrip: TripEntity? = null,
     val currencySymbol: String = "BYN",
     val chartMetric: ChartMetric = ChartMetric.PER_100,
     val chartBars: List<ChartBar> = emptyList(),
+    /** Metric used to calculate [chartBars], or null while a newer chart is being computed. */
+    val chartBarsMetric: ChartMetric? = ChartMetric.PER_100,
     val selectedBarIndex: Int? = null,
     // Legacy compat
     val trips: List<TripEntity> = emptyList(),
@@ -125,6 +139,10 @@ class TripsViewModel @Suppress("LongParameterList") constructor(
     private var loadJob: Job? = null
     private var chartJob: Job? = null
     private var localeJob: Job? = null
+    private var selectTripJob: Job? = null
+    // True while loadTrips() has not yet emitted trips for the active period/filter;
+    // prevents setChartMetric() from rebuilding bars out of the previous query's trips.
+    private var awaitingTripsLoad: Boolean = false
     private val chartRevision = java.util.concurrent.atomic.AtomicLong(0L)
     private val localeRevision = java.util.concurrent.atomic.AtomicLong(0L)
     private val localePrefs = appContext.getSharedPreferences(LocalePreferences.FILE, Context.MODE_PRIVATE)
@@ -137,7 +155,8 @@ class TripsViewModel @Suppress("LongParameterList") constructor(
         viewModelScope.launch {
             val symbol = settingsRepository.getCurrencySymbol()
             val tileSource = settingsRepository.getMapTileSource()
-            _uiState.update { it.copy(currencySymbol = symbol, mapTileSource = tileSource) }
+            _uiState.update { it.copy(currencySymbol = symbol) }
+            updateMapTileSource(tileSource)
         }
         loadTrips()
         viewModelScope.launch {
@@ -151,15 +170,17 @@ class TripsViewModel @Suppress("LongParameterList") constructor(
     }
 
     fun setPeriod(period: TripPeriod) {
-        _uiState.update { it.copy(period = period) }
+        chartRevision.incrementAndGet()
+        _uiState.update { it.copy(period = period, chartBarsMetric = null, selectedBarIndex = null) }
         loadTrips()
     }
 
     fun setFilter(filter: TripFilter) {
+        chartRevision.incrementAndGet()
         _uiState.update { state ->
             val newMetric = if (filter == TripFilter.STOPS_ONLY && state.chartMetric == ChartMetric.PER_100)
                 ChartMetric.KWH else state.chartMetric
-            state.copy(filter = filter, chartMetric = newMetric)
+            state.copy(filter = filter, chartMetric = newMetric, chartBarsMetric = null, selectedBarIndex = null)
         }
         loadTrips()
     }
@@ -181,18 +202,83 @@ class TripsViewModel @Suppress("LongParameterList") constructor(
     }
 
     fun selectTrip(trip: TripEntity) {
-        _uiState.update { it.copy(selectedTrip = trip, selectedTripPoints = emptyList()) }
-        viewModelScope.launch {
+        selectTripJob?.cancel()
+        _uiState.update {
+            it.copy(
+                selectedTrip = trip,
+                selectedTripPoints = emptyList(),
+                selectedTripDetail = null,
+            )
+        }
+        selectTripJob = viewModelScope.launch {
             val points = tripPointDao.getByTripId(trip.id)
+            val tileSource = settingsRepository.getMapTileSource()
+            val prepared = kotlinx.coroutines.withContext(computeDispatcher) {
+                buildPreparedTripDetail(trip, points, tileSource)
+            }
             _uiState.update { state ->
-                if (state.selectedTrip?.id == trip.id) state.copy(selectedTripPoints = points)
-                else state
+                if (state.selectedTrip?.id == trip.id) {
+                    state.copy(
+                        mapTileSource = tileSource,
+                        selectedTripPoints = points,
+                        selectedTripDetail = prepared,
+                    )
+                } else {
+                    state
+                }
             }
         }
     }
 
     fun clearSelectedTrip() {
-        _uiState.update { it.copy(selectedTrip = null, selectedTripPoints = emptyList()) }
+        selectTripJob?.cancel()
+        _uiState.update {
+            it.copy(
+                selectedTrip = null,
+                selectedTripPoints = emptyList(),
+                selectedTripDetail = null,
+            )
+        }
+    }
+
+    internal fun updateMapTileSource(tileSource: String) {
+        var rebuildTarget: Pair<TripEntity, List<TripPointEntity>>? = null
+        var existingDetail: PreparedTripDetail? = null
+        _uiState.update { state ->
+            val detail = state.selectedTripDetail
+            if (state.selectedTrip != null && detail != null && detail.tileSource != tileSource) {
+                rebuildTarget = state.selectedTrip to state.selectedTripPoints
+                existingDetail = detail
+            }
+            state.copy(mapTileSource = tileSource)
+        }
+        rebuildTarget?.let { (trip, points) ->
+            selectTripJob?.cancel()
+            selectTripJob = viewModelScope.launch {
+                val rebuilt = kotlinx.coroutines.withContext(computeDispatcher) {
+                    val prev = existingDetail
+                    if (prev != null && prev.tripId == trip.id) {
+                        PreparedTripDetail(
+                            tripId = trip.id,
+                            tileSource = tileSource,
+                            scrubData = prev.scrubData,
+                            geoPoints = if (points.size >= 2) buildTripGeoPoints(points, tileSource) else emptyList(),
+                            movingTimeMs = prev.movingTimeMs,
+                            maxSpeedKmh = prev.maxSpeedKmh,
+                        )
+                    } else {
+                        buildPreparedTripDetail(trip, points, tileSource)
+                    }
+                }
+                _uiState.update { state ->
+                    if (state.selectedTrip?.id == trip.id && state.mapTileSource == tileSource) {
+                        state.copy(selectedTripDetail = rebuilt)
+                    } else {
+                        state
+                    }
+                }
+            }
+        }
     }
 
     fun onLongPressTrip(trip: TripEntity) {
@@ -221,7 +307,7 @@ class TripsViewModel @Suppress("LongParameterList") constructor(
 
     fun setChartMetric(metric: ChartMetric) {
         chartRevision.incrementAndGet()
-        _uiState.update { it.copy(chartMetric = metric, selectedBarIndex = null) }
+        _uiState.update { it.copy(chartMetric = metric, chartBarsMetric = null, selectedBarIndex = null) }
         rebuildChart()
     }
 
@@ -233,6 +319,7 @@ class TripsViewModel @Suppress("LongParameterList") constructor(
         loadJob?.cancel()
         chartJob?.cancel()
         localeJob?.cancel()
+        awaitingTripsLoad = true
         loadJob = viewModelScope.launch {
             val period = _uiState.value.period
             val (from, to) = dateRangeFor(period)
@@ -247,12 +334,13 @@ class TripsViewModel @Suppress("LongParameterList") constructor(
                     val filtered = filterTripsByType(allTrips, stateSnap.filter)
                     val months = groupIntoMonths(filtered)
                     val bars = buildChartBars(filtered, period, stateSnap.chartMetric, stateSnap.filter)
-                    buildComputedTripsState(filtered, months, bars)
+                    buildComputedTripsState(filtered, months, bars, stateSnap.chartMetric)
                 }
 
                 val localeStale = localeRevision.get() != localeRevBefore
                 val chartStale = localeStale || chartRevision.get() != chartRevBefore
                 _uiState.update { applyComputedTripsState(it, computed, allTrips.isNotEmpty(), chartStale) }
+                awaitingTripsLoad = false
                 if (localeStale) {
                     refreshLocalizedDates()
                 } else if (chartStale) {
@@ -265,13 +353,16 @@ class TripsViewModel @Suppress("LongParameterList") constructor(
     private fun rebuildChart() {
         chartJob?.cancel()
         val rev = chartRevision.incrementAndGet()
+        if (awaitingTripsLoad) return
         val state = _uiState.value
         chartJob = viewModelScope.launch {
             val bars = kotlinx.coroutines.withContext(computeDispatcher) {
                 buildChartBars(state.trips, state.period, state.chartMetric, state.filter)
             }
             if (chartRevision.get() == rev) {
-                _uiState.update { it.copy(chartBars = bars, selectedBarIndex = null) }
+                _uiState.update {
+                    it.copy(chartBars = bars, chartBarsMetric = state.chartMetric, selectedBarIndex = null)
+                }
             }
         }
     }
@@ -280,7 +371,7 @@ class TripsViewModel @Suppress("LongParameterList") constructor(
         localeJob?.cancel()
         val locRev = localeRevision.incrementAndGet()
         val state = _uiState.value
-        if (state.trips.isEmpty()) return
+        if (awaitingTripsLoad || state.trips.isEmpty()) return
         // Reformat list months on its own job so setChartMetric() never cancels locale refresh,
         // and trigger rebuildChart() so bar labels always match both the latest locale and metric.
         localeJob = viewModelScope.launch {
@@ -467,6 +558,7 @@ private data class ComputedTripsState(
     val avgConsumption: Double,
     val totalCost: Double,
     val chartBars: List<ChartBar>,
+    val chartMetric: ChartMetric,
     val autoExpandMonth: String?,
     val autoExpandDay: String?,
 )
@@ -482,6 +574,7 @@ private fun buildComputedTripsState(
     filtered: List<TripEntity>,
     months: List<MonthGroup>,
     bars: List<ChartBar>,
+    chartMetric: ChartMetric,
 ): ComputedTripsState = ComputedTripsState(
     months = months,
     filtered = filtered,
@@ -490,6 +583,7 @@ private fun buildComputedTripsState(
     avgConsumption = periodKwhPer100(filtered) ?: 0.0,
     totalCost = filtered.sumOf { it.cost ?: 0.0 },
     chartBars = bars,
+    chartMetric = chartMetric,
     autoExpandMonth = months.firstOrNull()?.yearMonth,
     autoExpandDay = months.firstOrNull()?.days?.firstOrNull()?.key,
 )
@@ -508,9 +602,31 @@ private fun applyComputedTripsState(
     avgConsumption = computed.avgConsumption,
     totalCost = computed.totalCost,
     chartBars = if (chartStale) s.chartBars else computed.chartBars,
+    chartBarsMetric = if (chartStale) null else computed.chartMetric,
     selectedBarIndex = if (chartStale) s.selectedBarIndex else null,
     expandedMonths = if (s.expandedMonths.isEmpty() && computed.autoExpandMonth != null)
         setOf(computed.autoExpandMonth) else s.expandedMonths,
     expandedDays = if (s.expandedDays.isEmpty() && computed.autoExpandDay != null)
         setOf(computed.autoExpandDay) else s.expandedDays,
 )
+
+private fun buildPreparedTripDetail(
+    trip: TripEntity,
+    points: List<TripPointEntity>,
+    tileSource: String,
+): PreparedTripDetail {
+    val scrub = if (points.size >= 2) ScrubData(points) else null
+    val geoPoints = if (points.size >= 2) buildTripGeoPoints(points, tileSource) else emptyList()
+    val moving = TripDetailStats.movingTimeMs(points, trip.startTs, trip.endTs)
+    val maxSpeed = scrub?.maxSpeedIndex?.let { points[it].speedKmh ?: 0.0 }
+        ?: points.maxOfOrNull { it.speedKmh ?: 0.0 }
+        ?: 0.0
+    return PreparedTripDetail(
+        tripId = trip.id,
+        tileSource = tileSource,
+        scrubData = scrub,
+        geoPoints = geoPoints,
+        movingTimeMs = moving,
+        maxSpeedKmh = maxSpeed,
+    )
+}

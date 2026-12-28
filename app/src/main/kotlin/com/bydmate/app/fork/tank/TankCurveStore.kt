@@ -2,35 +2,37 @@ package com.bydmate.app.fork.tank
 
 import androidx.room.withTransaction
 import com.bydmate.app.fork.ledger.data.LedgerDatabase
-import com.bydmate.app.fork.ledger.data.LedgerRepository
 import com.bydmate.app.fork.ledger.data.LedgerSettingEntity
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
 
 /** Tank curve settings: tank volume ([tankL]), reset time, and the volume the observations belong to. */
 data class TankCurveSettings(val tankL: Double?, val resetMs: Long, val volumeL: Double?)
 
-/** The tank curve's keys in the ledger settings (`ledger_settings`), next to the tank volume. */
+/** The tank curve's keys in the ledger settings (`ledger_settings`); the tank volume itself is the author's setting. */
 @Singleton
-class TankCurveStore @Inject constructor(private val db: LedgerDatabase) {
+class TankCurveStore @Inject constructor(private val db: LedgerDatabase, private val tank: TankVolume) {
     private val settings get() = db.settingDao()
 
     /**
-     * Tank volume and the curve's reset state, read together: a volume change writes two keys in one
-     * transaction, so separate reads could pair the new volume with the old reset time. Repeats are dropped.
+     * Tank volume (the author's setting, [TankVolume]) and the curve's reset state. The reset time and the
+     * curve's volume are read together: a restart writes both in one transaction, so separate reads could
+     * pair the new volume with the old reset time. Repeats are dropped.
      */
-    fun settings(): Flow<TankCurveSettings> =
-        settings.observe(listOf(LedgerRepository.KEY_TANK_CAPACITY, KEY_RESET, KEY_VOLUME)).map { rows ->
-            val v = rows.associate { it.key to it.value }
-            TankCurveSettings(
-                tankL = v[LedgerRepository.KEY_TANK_CAPACITY]?.toDoubleOrNull(),
-                resetMs = v[KEY_RESET]?.toLongOrNull() ?: 0L,
-                volumeL = v[KEY_VOLUME]?.toDoubleOrNull(),
-            )
-        }.distinctUntilChanged()
+    fun settings(): Flow<TankCurveSettings> = combine(
+        tank.observe(),
+        settings.observe(listOf(KEY_RESET, KEY_VOLUME)),
+    ) { tankL, rows ->
+        val v = rows.associate { it.key to it.value }
+        TankCurveSettings(
+            tankL = tankL,
+            resetMs = v[KEY_RESET]?.toLongOrNull() ?: 0L,
+            volumeL = v[KEY_VOLUME]?.toDoubleOrNull(),
+        )
+    }.distinctUntilChanged()
 
     /** Observations up to this moment are ignored (0 = never reset). */
     suspend fun resetMs(): Long = settings.get(KEY_RESET)?.toLongOrNull() ?: 0L

@@ -6,7 +6,6 @@ import androidx.room.Query
 import androidx.room.Update
 import com.bydmate.app.data.local.entity.TripEntity
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.firstOrNull
 
 @Dao
 interface TripDao {
@@ -15,6 +14,10 @@ interface TripDao {
 
     @Update
     suspend fun update(trip: TripEntity)
+
+    /** Targeted cost-only update for bulk tariff recalculation inside a single transaction. */
+    @Query("UPDATE trips SET cost = :cost, fuel_cost = :fuelCost WHERE id = :id")
+    suspend fun updateCost(id: Long, cost: Double?, fuelCost: Double?)
 
     @Query("SELECT * FROM trips ORDER BY start_ts DESC")
     fun getAll(): Flow<List<TripEntity>>
@@ -27,6 +30,14 @@ interface TripDao {
 
     @Query("SELECT * FROM trips ORDER BY start_ts DESC LIMIT :limit")
     fun getRecent(limit: Int = 5): Flow<List<TripEntity>>
+
+    /** Lightweight completed trip time windows overlapping `[minTs, maxTs]`, newest start first. */
+    @Query(
+        "SELECT id, start_ts AS startTs, end_ts AS endTs FROM trips " +
+            "WHERE end_ts IS NOT NULL AND end_ts >= :minTs AND start_ts <= :maxTs " +
+            "ORDER BY start_ts DESC"
+    )
+    suspend fun getTripWindowsInRange(minTs: Long, maxTs: Long): List<TripWindow>
 
     @Query("SELECT COUNT(*) FROM trips")
     suspend fun getCount(): Int
@@ -96,6 +107,44 @@ interface TripDao {
 
     @Query("SELECT * FROM trips ORDER BY start_ts")
     suspend fun getAllSnapshot(): List<TripEntity>
+
+    /** Chronological trip snapshot in [from]..[to]; uses index_trips_start_ts. */
+    @Query("SELECT * FROM trips WHERE start_ts >= :from AND start_ts <= :to ORDER BY start_ts ASC")
+    suspend fun getInRangeSnapshot(from: Long, to: Long): List<TripEntity>
+
+    /** Lightweight projection of energydata-linked trips for #348 recycled-ID checks and bulk prefetch. */
+    @Query("SELECT id, byd_id AS bydId, start_ts AS startTs FROM trips WHERE byd_id IS NOT NULL")
+    suspend fun getLinkedTripsProjection(): List<LinkedTripRef>
+
+    /** Single-row aggregate of energydata-linked trips for the steady-state sync fast path. */
+    @Query("""
+        SELECT MAX(byd_id) AS maxBydId,
+               MAX(start_ts) AS maxStartTs,
+               MIN(start_ts) AS minStartTs,
+               COUNT(*) AS cnt
+        FROM trips
+        WHERE byd_id IS NOT NULL
+    """)
+    suspend fun getLinkedTripStats(): LinkedTripStats
+
+    /** Unfilled energydata trips inside the odometer marks window; start_ts lower bound hits index_trips_start_ts. */
+    @Query("""
+        SELECT * FROM trips
+        WHERE source = 'energydata'
+          AND end_ts >= :since
+          AND start_ts >= :sinceStart
+          AND odometer_start_km IS NULL
+          AND odometer_end_km IS NULL
+    """)
+    suspend fun getEnergyDataTripsWithoutOdometer(since: Long, sinceStart: Long): List<TripEntity>
+
+    /** Narrow SOC projection for time-weighted average SOC calculation. */
+    @Query("""
+        SELECT start_ts AS startTs, end_ts AS endTs, soc_start AS socStart, soc_end AS socEnd
+        FROM trips
+        WHERE soc_start IS NOT NULL OR soc_end IS NOT NULL
+    """)
+    suspend fun getSocSpans(): List<TripSocSpan>
 
     /** Recalculation input: trips inside the range that carry kWh or (DM-i) litres to price. */
     @Query("""
@@ -192,25 +241,25 @@ interface TripDao {
                COALESCE(SUM(CASE WHEN COALESCE(end_ts, start_ts) >= :from AND start_ts < :from AND COALESCE(distance_km, 0) > 0 AND kwh_consumed IS NOT NULL THEN distance_km ELSE 0.0 END), 0.0) AS straddlingKwhKm,
                COALESCE(SUM(CASE WHEN start_ts >= :sessionStart AND COALESCE(distance_km, 0) > 0 AND kwh_consumed IS NOT NULL THEN distance_km ELSE 0.0 END), 0.0) AS landedSessionKwhKm,
                COALESCE(SUM(CASE WHEN COALESCE(end_ts, start_ts) >= :from AND distance_km IS NOT NULL THEN COALESCE(kwh_consumed, 0) ELSE 0 END), 0.0) AS knownDistKwh
-        FROM trips WHERE COALESCE(end_ts, start_ts) >= :from OR start_ts >= :sessionStart
+        FROM trips WHERE end_ts >= :from OR (end_ts IS NULL AND start_ts >= :from) OR start_ts >= :sessionStart
         """
     )
     fun observeCounterStats(from: Long, sessionStart: Long): Flow<TripCounterStats>
 
     /**
      * Driving totals already landed in Room for the current live session ([sessionStart]).
-     * Implemented as a default interface method delegating to [observeCounterStats] so existing
-     * manual test stubs keep compiling while real Room queries run the exact SQL aggregate.
+     * Queries [trips] directly via `index_trips_start_ts` without running the full counter query.
      */
-    suspend fun getLandedSessionTotals(sessionStart: Long): LandedSessionTotals {
-        val stats = observeCounterStats(from = Long.MAX_VALUE, sessionStart = sessionStart).firstOrNull()
-            ?: return LandedSessionTotals(km = 0.0, kwh = 0.0, ms = 0L)
-        return LandedSessionTotals(
-            km = stats.landedSessionKm,
-            kwh = stats.landedSessionKwh,
-            ms = stats.landedSessionMs,
-        )
-    }
+    @Query(
+        """
+        SELECT COALESCE(SUM(CASE WHEN COALESCE(distance_km, 0) > 0 THEN COALESCE(distance_km, 0) ELSE 0 END), 0.0) AS km,
+               COALESCE(SUM(CASE WHEN COALESCE(distance_km, 0) > 0 THEN COALESCE(kwh_consumed, 0) ELSE 0 END), 0.0) AS kwh,
+               COALESCE(SUM(CASE WHEN COALESCE(distance_km, 0) > 0 AND end_ts IS NOT NULL THEN end_ts - start_ts ELSE 0 END), 0) AS ms
+        FROM trips
+        WHERE start_ts >= :sessionStart
+        """
+    )
+    suspend fun getLandedSessionTotals(sessionStart: Long): LandedSessionTotals
 
     @Query(
         "SELECT EXISTS(SELECT 1 FROM trips WHERE start_ts >= :from AND start_ts <= :to " +
@@ -224,10 +273,36 @@ interface TripDao {
     ): Flow<Boolean>
 }
 
+data class TripWindow(
+    val id: Long,
+    val startTs: Long,
+    val endTs: Long,
+)
+
 data class LandedSessionTotals(
     val km: Double,
     val kwh: Double,
     val ms: Long,
+)
+
+data class LinkedTripRef(
+    val id: Long,
+    val bydId: Long,
+    val startTs: Long,
+)
+
+data class LinkedTripStats(
+    val maxBydId: Long?,
+    val maxStartTs: Long?,
+    val minStartTs: Long?,
+    val cnt: Int,
+)
+
+data class TripSocSpan(
+    val startTs: Long,
+    val endTs: Long?,
+    val socStart: Int?,
+    val socEnd: Int?,
 )
 
 data class TripSummary(

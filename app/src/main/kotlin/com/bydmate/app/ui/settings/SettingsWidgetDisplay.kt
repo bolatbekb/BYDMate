@@ -70,8 +70,11 @@ import com.bydmate.app.ui.theme.BydTheme
 import android.Manifest
 import android.content.pm.PackageManager
 import androidx.core.content.ContextCompat
+import com.bydmate.app.data.nativestack.VehicleKind
 import com.bydmate.app.hud.HudController
 import com.bydmate.app.split.SplitFreeformVerdict
+import com.bydmate.app.ui.widget.SplitWidgetEntryPoint
+import com.bydmate.app.ui.widget.WidgetFuelUnit
 
 @StringRes
 internal fun widgetThemeLabelRes(theme: WidgetTheme): Int = when (theme) {
@@ -87,33 +90,57 @@ internal fun WidgetSection() {
         onDispose { WidgetController.setPreviewMode(context, false) }
     }
     val prefs = remember { WidgetPreferences(context) }
-    val enabled by prefs.enabledFlow().collectAsStateWithLifecycle(initialValue = prefs.isEnabled())
+    val enabledFlow = remember(prefs) { prefs.enabledFlow() }
+    val enabled by enabledFlow.collectAsStateWithLifecycle(initialValue = prefs.isEnabled())
     // Read split feature state once at composition time to gate the left-tap mode chip.
     val splitFeatureEnabled = remember {
         EntryPointAccessors.fromApplication(context.applicationContext, ClusterEntryPoint::class.java)
             .splitPreferences().isFeatureEnabled()
     }
-    val look by prefs.lookFlow().collectAsStateWithLifecycle(initialValue = prefs.getLook())
-    val scale by prefs.scaleFlow().collectAsStateWithLifecycle(initialValue = prefs.getScale())
-    val leftTapApp by prefs.leftTapAppFlow().collectAsStateWithLifecycle(
+    val splitEntryPoint = remember {
+        EntryPointAccessors.fromApplication(context.applicationContext, SplitWidgetEntryPoint::class.java)
+    }
+    val vehicleKind by splitEntryPoint.vehicleKindMonitor().kind
+        .collectAsStateWithLifecycle(initialValue = VehicleKind.UNKNOWN)
+    val fuelTankFlow = remember(splitEntryPoint) {
+        splitEntryPoint.settingsRepository()
+            .observeFuelTankLitersFor(splitEntryPoint.vehicleKindMonitor().kind)
+    }
+    val fuelTankLiters by fuelTankFlow.collectAsStateWithLifecycle(initialValue = null)
+    val fuelUnitFlow = remember(prefs, splitEntryPoint) {
+        prefs.fuelUnitFlowFor(splitEntryPoint.vehicleKindMonitor().kind)
+    }
+    val fuelUnit by fuelUnitFlow.collectAsStateWithLifecycle(initialValue = WidgetFuelUnit.PERCENT)
+    val lookFlow = remember(prefs) { prefs.lookFlow() }
+    val look by lookFlow.collectAsStateWithLifecycle(initialValue = prefs.getLook())
+    val scaleFlow = remember(prefs) { prefs.scaleFlow() }
+    val scale by scaleFlow.collectAsStateWithLifecycle(initialValue = prefs.getScale())
+    val leftTapAppFlow = remember(prefs) { prefs.leftTapAppFlow() }
+    val leftTapApp by leftTapAppFlow.collectAsStateWithLifecycle(
         initialValue = WidgetPreferences.LeftTapAppState(
             enabled = prefs.isLeftTapZoningEnabled(),
             packageName = prefs.getLeftTapAppPackage(),
             label = prefs.getLeftTapAppLabel(),
         ),
     )
-    val buttonsEnabled by prefs.buttonsEnabledFlow().collectAsStateWithLifecycle(
+    val buttonsEnabledFlow = remember(prefs) { prefs.buttonsEnabledFlow() }
+    val buttonsEnabled by buttonsEnabledFlow.collectAsStateWithLifecycle(
         initialValue = prefs.isButtonsEnabled(),
     )
-    val hideOnYoutube by prefs.hideOnYoutubeFlow()
+    val hideOnYoutubeFlow = remember(prefs) { prefs.hideOnYoutubeFlow() }
+    val hideOnYoutube by hideOnYoutubeFlow
         .collectAsStateWithLifecycle(initialValue = prefs.isHideOnYoutube())
-    val visibilityMode by prefs.visibilityModeFlow()
+    val visibilityModeFlow = remember(prefs) { prefs.visibilityModeFlow() }
+    val visibilityMode by visibilityModeFlow
         .collectAsStateWithLifecycle(initialValue = prefs.getVisibilityMode())
-    val hideInApps by prefs.hideInAppsFlow()
+    val hideInAppsFlow = remember(prefs) { prefs.hideInAppsFlow() }
+    val hideInApps by hideInAppsFlow
         .collectAsStateWithLifecycle(initialValue = prefs.getHideInApps())
-    val showInApps by prefs.showInAppsFlow()
+    val showInAppsFlow = remember(prefs) { prefs.showInAppsFlow() }
+    val showInApps by showInAppsFlow
         .collectAsStateWithLifecycle(initialValue = prefs.getShowInApps())
-    val whitelistHome by prefs.whitelistHomeFlow()
+    val whitelistHomeFlow = remember(prefs) { prefs.whitelistHomeFlow() }
+    val whitelistHome by whitelistHomeFlow
         .collectAsStateWithLifecycle(initialValue = prefs.isWhitelistHome())
     var showLeftTapPicker by remember { mutableStateOf(false) }
     var showHideInAppsPicker by remember { mutableStateOf(false) }
@@ -224,6 +251,27 @@ internal fun WidgetSection() {
                 },
                 enabled = enabled,
             )
+            if (vehicleKind == VehicleKind.HYBRID) {
+                val fuelUnitLabels = mapOf(
+                    WidgetFuelUnit.PERCENT to stringResource(R.string.settings_widget_fuel_unit_percent),
+                    WidgetFuelUnit.LITERS to stringResource(R.string.settings_widget_fuel_unit_liters),
+                )
+                SettingDropdownRow(
+                    title = stringResource(R.string.settings_widget_fuel_unit_label),
+                    options = WidgetFuelUnit.entries,
+                    selected = fuelUnit,
+                    optionLabel = { fuelUnitLabels.getValue(it) },
+                    onSelect = { chosen ->
+                        Trace.event(TraceArea.USER, "choice", "id" to "widget_fuel_unit", "unit" to chosen.key)
+                        if (enabled) WidgetController.setPreviewMode(context, true)
+                        prefs.setFuelUnit(chosen)
+                    },
+                    enabled = enabled,
+                )
+                if (fuelUnit == WidgetFuelUnit.LITERS && fuelTankLiters == null) {
+                    SettingHint(stringResource(R.string.settings_widget_fuel_unit_needs_tank))
+                }
+            }
             SettingSliderRow(
                 title = stringResource(R.string.settings_widget_opacity_label),
                 value = look.alpha,

@@ -837,8 +837,8 @@ class VoiceModelDownloadsTest {
         advanceUntilIdle()
         assertTrue(AsrModelSpec.GIGAAM_V3_RU.id in holder.state.value.asrReady)
 
-        holder.migrateRussianAsr()
-        holder.migrateRussianAsr() // second call while in flight starts nothing
+        holder.migrateLegacyAsr()
+        holder.migrateLegacyAsr() // second call while in flight starts nothing
         advanceUntilIdle()
 
         coVerify(exactly = 1) { v4Manager.download(any()) }
@@ -885,7 +885,7 @@ class VoiceModelDownloadsTest {
         )
         advanceUntilIdle()
 
-        holder.migrateRussianAsr()
+        holder.migrateLegacyAsr()
         advanceUntilIdle()
 
         coVerify(exactly = 0) { v3Manager.delete() }
@@ -919,7 +919,7 @@ class VoiceModelDownloadsTest {
         )
         advanceUntilIdle()
 
-        holder.migrateRussianAsr()
+        holder.migrateLegacyAsr()
         advanceUntilIdle()
 
         coVerify(exactly = 0) { v4Manager.download(any()) }
@@ -954,7 +954,7 @@ class VoiceModelDownloadsTest {
         )
         advanceUntilIdle()
 
-        holder.migrateRussianAsr()
+        holder.migrateLegacyAsr()
         advanceUntilIdle()
 
         coVerify(exactly = 0) { v4Manager.download(any()) }
@@ -980,7 +980,7 @@ class VoiceModelDownloadsTest {
         every { v4Manager.isVadReady() } returns vadReady
         every { v4Manager.isReady() } returns true
         every { v4Manager.hasLoadedOk() } returns true
-        coEvery { v3Manager.delete() } coAnswers { v3OnDisk = false }
+        coEvery { v3Manager.deleteIfReplacedBy(v4Manager) } coAnswers { v3OnDisk = false; true }
 
         val holder = buildHolder(
             gigaAm = v3Manager,
@@ -994,11 +994,11 @@ class VoiceModelDownloadsTest {
         )
         advanceUntilIdle()
 
-        holder.migrateRussianAsr()
+        holder.migrateLegacyAsr()
         advanceUntilIdle()
 
         coVerify(exactly = 0) { v4Manager.download(any()) }
-        coVerify(exactly = 1) { v3Manager.delete() }
+        coVerify(exactly = 1) { v3Manager.deleteIfReplacedBy(v4Manager) }
         coVerify(exactly = 0) { v3Manager.deleteVad() }
         coVerify(exactly = 0) { v4Manager.deleteVad() }
         val state = holder.state.value
@@ -1021,7 +1021,7 @@ class VoiceModelDownloadsTest {
         every { v4Manager.isVadReady() } returns true
         every { v4Manager.isReady() } returns true
         every { v4Manager.hasLoadedOk() } returns true
-        coEvery { v3Manager.delete() } coAnswers { v3OnDisk = false }
+        coEvery { v3Manager.deleteIfReplacedBy(v4Manager) } coAnswers { v3OnDisk = false; true }
 
         val holder = buildHolder(
             gigaAm = v3Manager,
@@ -1035,11 +1035,11 @@ class VoiceModelDownloadsTest {
         )
         advanceUntilIdle()
 
-        holder.migrateRussianAsr()
+        holder.migrateLegacyAsr()
         advanceUntilIdle()
 
         coVerify(exactly = 0) { v4Manager.download(any()) }
-        coVerify(exactly = 1) { v3Manager.delete() }
+        coVerify(exactly = 1) { v3Manager.deleteIfReplacedBy(v4Manager) }
         coVerify(exactly = 0) { v3Manager.deleteVad() }
         coVerify(exactly = 0) { v4Manager.deleteVad() }
         assertFalse(AsrModelSpec.GIGAAM_V3_RU.id in holder.state.value.asrReady)
@@ -1073,10 +1073,172 @@ class VoiceModelDownloadsTest {
         )
         advanceUntilIdle()
 
-        holder.migrateRussianAsr()
+        holder.migrateLegacyAsr()
         advanceUntilIdle()
 
         coVerify(exactly = 0) { v4Manager.download(any()) }
         coVerify(exactly = 0) { v3Manager.delete() }
+    }
+
+    // --- Spanish ASR migration (Canary 180M -> TinyASR) ---
+
+    @Test
+    fun `migrateLegacyAsr downloads tinyasr-es while keeping canary-es until first successful load`() = runTest {
+        val canary = mockk<GigaAmModelManager>(relaxed = true)
+        val tinyEs = mockk<GigaAmModelManager>(relaxed = true)
+        var tinyReady = false
+        every { canary.spec } returns AsrModelSpec.CANARY_ES
+        every { tinyEs.spec } returns AsrModelSpec.TINYASR_ES
+        every { canary.isReady() } returns true
+        every { canary.hasFilesOnDisk() } returns true
+        every { tinyEs.isReady() } answers { tinyReady }
+        every { tinyEs.hasLoadedOk() } returns false
+        coEvery { tinyEs.download(any()) } coAnswers {
+            tinyReady = true
+            Result.success(Unit)
+        }
+
+        val holder = buildHolder(
+            asrManager = { spec ->
+                when (spec) {
+                    AsrModelSpec.CANARY_ES -> canary
+                    AsrModelSpec.TINYASR_ES -> tinyEs
+                    else -> mockk(relaxed = true)
+                }
+            },
+        )
+        advanceUntilIdle()
+
+        holder.migrateLegacyAsr()
+        advanceUntilIdle()
+
+        coVerify(exactly = 1) { tinyEs.download(any()) }
+        coVerify(exactly = 0) { canary.delete() }
+        assertTrue(AsrModelSpec.TINYASR_ES.id in holder.state.value.asrReady)
+        assertTrue(AsrModelSpec.CANARY_ES.id in holder.state.value.asrReady)
+    }
+
+    @Test
+    fun `migrateLegacyAsr deletes leftover canary-es once tinyasr-es has loaded ok`() = runTest {
+        val canary = mockk<GigaAmModelManager>(relaxed = true)
+        val tinyEs = mockk<GigaAmModelManager>(relaxed = true)
+        var canaryOnDisk = true
+        every { canary.spec } returns AsrModelSpec.CANARY_ES
+        every { tinyEs.spec } returns AsrModelSpec.TINYASR_ES
+        every { canary.isReady() } answers { canaryOnDisk }
+        every { canary.hasFilesOnDisk() } answers { canaryOnDisk }
+        every { tinyEs.isReady() } returns true
+        every { tinyEs.hasLoadedOk() } returns true
+        coEvery { canary.deleteIfReplacedBy(tinyEs) } coAnswers { canaryOnDisk = false; true }
+
+        val holder = buildHolder(
+            asrManager = { spec ->
+                when (spec) {
+                    AsrModelSpec.CANARY_ES -> canary
+                    AsrModelSpec.TINYASR_ES -> tinyEs
+                    else -> mockk(relaxed = true)
+                }
+            },
+        )
+        advanceUntilIdle()
+
+        holder.migrateLegacyAsr()
+        advanceUntilIdle()
+
+        coVerify(exactly = 0) { tinyEs.download(any()) }
+        coVerify(exactly = 1) { canary.deleteIfReplacedBy(tinyEs) }
+        assertTrue(AsrModelSpec.TINYASR_ES.id in holder.state.value.asrReady)
+        assertFalse(AsrModelSpec.CANARY_ES.id in holder.state.value.asrReady)
+    }
+
+    @Test
+    fun `migrateLegacyAsr keeps canary-es and deletes broken tinyasr-es when load failed`() = runTest {
+        val canary = mockk<GigaAmModelManager>(relaxed = true)
+        val tinyEs = mockk<GigaAmModelManager>(relaxed = true)
+        var tinyReady = true
+        every { canary.spec } returns AsrModelSpec.CANARY_ES
+        every { tinyEs.spec } returns AsrModelSpec.TINYASR_ES
+        every { canary.isReady() } returns true
+        every { canary.hasFilesOnDisk() } returns true
+        every { tinyEs.isReady() } answers { tinyReady }
+        every { tinyEs.hasLoadedOk() } returns false
+        every { tinyEs.hasLoadFailed() } returns true
+        coEvery { tinyEs.delete() } coAnswers { tinyReady = false }
+
+        val holder = buildHolder(
+            asrManager = { spec ->
+                when (spec) {
+                    AsrModelSpec.CANARY_ES -> canary
+                    AsrModelSpec.TINYASR_ES -> tinyEs
+                    else -> mockk(relaxed = true)
+                }
+            },
+        )
+        advanceUntilIdle()
+
+        // readAsrReady() excludes load-failed tinyasr-es so UI/routing stay on canary-es.
+        assertTrue(AsrModelSpec.CANARY_ES.id in holder.state.value.asrReady)
+        assertFalse(AsrModelSpec.TINYASR_ES.id in holder.state.value.asrReady)
+
+        holder.migrateLegacyAsr()
+        advanceUntilIdle()
+
+        coVerify(exactly = 0) { canary.delete() }
+        coVerify(exactly = 1) { tinyEs.delete() }
+        assertTrue(AsrModelSpec.CANARY_ES.id in holder.state.value.asrReady)
+        assertFalse(AsrModelSpec.TINYASR_ES.id in holder.state.value.asrReady)
+    }
+
+    @Test
+    fun `migrateLegacyAsr never deletes canary-es when tinyasr-es has both loadedOk and loadFailed`() = runTest {
+        val canary = mockk<GigaAmModelManager>(relaxed = true)
+        val tinyEs = mockk<GigaAmModelManager>(relaxed = true)
+        var tinyReady = true
+        every { canary.spec } returns AsrModelSpec.CANARY_ES
+        every { tinyEs.spec } returns AsrModelSpec.TINYASR_ES
+        every { canary.isReady() } returns true
+        every { canary.hasFilesOnDisk() } returns true
+        every { tinyEs.isReady() } answers { tinyReady }
+        every { tinyEs.hasLoadedOk() } returns true
+        every { tinyEs.hasLoadFailed() } returns true
+        coEvery { tinyEs.delete() } coAnswers { tinyReady = false }
+
+        val holder = buildHolder(
+            asrManager = { spec ->
+                when (spec) {
+                    AsrModelSpec.CANARY_ES -> canary
+                    AsrModelSpec.TINYASR_ES -> tinyEs
+                    else -> mockk(relaxed = true)
+                }
+            },
+        )
+        advanceUntilIdle()
+
+        holder.migrateLegacyAsr()
+        advanceUntilIdle()
+
+        coVerify(exactly = 0) { canary.delete() }
+        coVerify(exactly = 1) { tinyEs.delete() }
+    }
+
+    @Test
+    fun `failed re-download of load-failed model does not restore it into asrReady`() = runTest {
+        val tinyPl = mockk<GigaAmModelManager>(relaxed = true)
+        every { tinyPl.spec } returns AsrModelSpec.TINYASR_PL
+        every { tinyPl.isReady() } returns true
+        every { tinyPl.hasLoadFailed() } returns true
+        coEvery { tinyPl.download(any()) } returns Result.failure(java.io.IOException("offline"))
+
+        val holder = buildHolder(
+            asrManager = { spec -> if (spec == AsrModelSpec.TINYASR_PL) tinyPl else mockk(relaxed = true) },
+        )
+        advanceUntilIdle()
+        assertFalse(AsrModelSpec.TINYASR_PL.id in holder.state.value.asrReady)
+
+        holder.downloadAsr(AsrModelSpec.TINYASR_PL)
+        advanceUntilIdle()
+
+        assertFalse(AsrModelSpec.TINYASR_PL.id in holder.state.value.asrReady)
+        assertTrue(AsrModelSpec.TINYASR_PL.id in holder.state.value.asrFailure)
     }
 }

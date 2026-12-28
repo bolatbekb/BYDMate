@@ -65,7 +65,7 @@
 | Новогодняя шапочка на виджете в декабре | Настройки → «Виджет» | `fork/widget` (`santa_hat`) |
 
 ### Своя база учёта `fork_ledger.db`
-Отдельная Room-база (`fork/ledger/data`, `LedgerDatabase`, не связана с `AppDatabase`): схема автора не меняется. Версия 2 (`MIGRATION_1_2`) добавила `trip_tank` — процент бака на краях поездок на бензине. В демо — своя копия, без бэкапа. Бэкап — `LedgerBackup` (`fork/ledger/backup`): `BackupManager` кладёт снимок в zip как `fork_ledger.db`, при восстановлении проверяет его во временном файле и подменяет после базы автора. `LedgerLiveWatcher` стартует в `BYDMateApp.onCreate`, кроме демо.
+Отдельная Room-база (`fork/ledger/data`, `LedgerDatabase`, не связана с `AppDatabase`): схема автора не меняется. Версия 2 (`MIGRATION_1_2`) добавила `trip_tank` — процент бака на краях поездок на бензине. В демо — своя копия, без бэкапа. Бэкап — `LedgerBackup` (`fork/ledger/backup`): `BackupManager` кладёт снимок в zip как `fork_ledger.db`, при восстановлении проверяет его во временном файле и подменяет после базы автора. Объём бака хранится не в учёте, а в настройке автора «Объём бака» (`fuel_tank_liters`, `fork/tank/TankVolume.kt`): одно значение для «Моего автомобиля», учёта и настроек автора; объём, записанный старыми сборками в учёт, переносится туда один раз. `LedgerLiveWatcher` стартует в `BYDMateApp.onCreate`, кроме демо.
 
 ### Своя база ячеек `fork_cells.db`
 Room-база `fork/cells/data` (`CellsDatabase`, схема `app/schemas/com.bydmate.app.fork.cells.data.CellsDatabase/1.json`), в демо — `fork_cells_demo.db`; prefs `bydmate_fork_cells` / `bydmate_fork_cells_demo`. В бэкап не входит, VIN не хранится, снимки удаляет только «Очистить». CSV — `Download/bydmate-cells-<yyyyMMdd-HHmmss>.csv` (UTF-8 с BOM, `;`). Запуск — `CellsStartup.start(this)` в `BYDMateApp.onCreate`.
@@ -153,7 +153,7 @@ git grep -n "fork" -- app/src/main/kotlin | grep -v "/fork/\|/demo/\|/ui/home/"
 | `di/NativeModule.kt` | `DemoAwareParsReader` |
 | `service/TrackingService.kt` | `AlertWatcher.start`/`stop` |
 | `service/UpdateChecker.kt` | `ForkConfig.UPDATE_REPO`, `nightly_enabled`, `ReleasePicker` |
-| `ui/settings/SettingsViewModel.kt` | `nightlyUpdates`; `FID_RECORDER_ENABLED` |
+| `ui/settings/SettingsViewModel.kt` | `nightlyUpdates`; `FID_RECORDER_ENABLED`; поле «Объём бака» следит за значением (его пишут и «Мой автомобиль», и учёт) |
 | `res/xml/file_paths.xml` | `update_apks` |
 | `ui/settings/DiagnosticDumpWriter.kt` | `DisplayInfo.lines()`, `LiveTripDiagnostics.lines()` |
 | `data/autoservice/AdbOnDeviceClient.kt` | `screencap()` |
@@ -175,6 +175,9 @@ git grep -n "fork" -- app/src/main/kotlin | grep -v "/fork/\|/demo/\|/ui/home/"
 | `test/.../AutomationEngineVoiceFireTest.kt` | ожидание ответов моков через `CountDownLatch` (гонка на CI) |
 | `test/.../LogDownloadServerTest.kt` | закрытый порт ждётся до 5 с (JDK закрывает его не сразу) |
 | `test/.../NativeParsReaderHybridTest.kt` | двенадцать гибридных fid, запасные обороты ДВС |
+| `test/.../NativeParsReaderHybridTangTest.kt` | обороты ДВС ищутся по имени: `engineRpmGb` теперь последний fid 1012 |
+| `test/.../HybridProbeDiagnosticsTest.kt` | в гибридной таблице на один fid больше (`engineRpmGb`) |
+| `test/.../TenX03DbBatchCostHistoryBenchTest.kt` | ждёт отписку перед остановкой пула базы (гонка при полном прогоне) |
 | `ui/automation/AutomationScreen.kt` | скины, фон; кнопка и окно «Библиотека» |
 | `ui/charges/ChargesScreen.kt` | скины, фон |
 | `ui/dashboard/DashboardScreen.kt` | скины, фон; `FilterChip` с полным именем |

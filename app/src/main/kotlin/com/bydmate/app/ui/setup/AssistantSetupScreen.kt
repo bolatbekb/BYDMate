@@ -24,6 +24,7 @@ import com.bydmate.app.ui.skin.RoundedCornerShape // fork: skin
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.QrCode2
 import com.bydmate.app.ui.skin.HorizontalDivider // fork: skin
 import androidx.compose.material3.Icon
@@ -142,7 +143,6 @@ fun AssistantSetupScreen(
                 val (question, hint) = stepQuestionAndHint(
                     step = state.step,
                     connection = state.connection,
-                    onlineOnly = state.isOnlineOnlyLanguage,
                 )
                 Column(
                     modifier = Modifier
@@ -188,7 +188,6 @@ fun AssistantSetupScreen(
                             )
                             SetupStep.CONNECTION -> ConnectionStepContent(
                                 selected = state.connection,
-                                onlineOnly = state.isOnlineOnlyLanguage,
                                 onChoose = { conn ->
                                     Trace.event(TraceArea.USER, "setup_connection", "conn" to conn)
                                     setupVm.chooseConnection(conn)
@@ -201,24 +200,10 @@ fun AssistantSetupScreen(
                                 onTestSaved = { settingsVm.testConnection(state.connection) },
                                 onStored = { settingsVm.reloadConnections() },
                             )
-                            SetupStep.VOICE -> VoiceChooser(
-                                agentGender = settings.agentGender,
-                                selectedVoiceId = settings.ttsVoice,
-                                selectedSource = settings.ttsSource,
-                                readyVoices = settings.ttsReadyVoices,
-                                downloadProgress = settings.ttsDownloadProgress,
-                                downloadFailed = settings.ttsDownloadFailed,
-                                openRouterKeySet = settings.openRouterApiKey.isNotBlank(),
-                                minimaxKeySet = settings.minimaxKeySet,
-                                onSelectGender = settingsVm::setAgentGender,
-                                onSelectOffline = { voiceId ->
-                                    settingsVm.setTtsVoice(voiceId)
-                                    settingsVm.setTtsSource(TtsRouter.OFFLINE)
-                                },
-                                onSelectOnline = settingsVm::setTtsSource,
-                                onListenOffline = settingsVm::listenOfflineVoice,
-                                onListenOnline = settingsVm::listenOnlineVoice,
-                                voiceLanguage = selectedLanguage,
+                            SetupStep.VOICE -> VoiceStepContent(
+                                settings = settings,
+                                settingsVm = settingsVm,
+                                selectedLanguage = selectedLanguage,
                                 showOnline = state.mode != SetupMode.OFFLINE,
                             )
                             SetupStep.RECOGNITION -> LanguageRecognitionPanel(
@@ -457,7 +442,6 @@ private fun ModeStepContent(
 @Composable
 private fun ConnectionStepContent(
     selected: String,
-    onlineOnly: Boolean,
     onChoose: (String) -> Unit,
 ) {
     val colors = BydTheme.colors
@@ -469,12 +453,6 @@ private fun ConnectionStepContent(
     }
     LaunchedEffect(selected) {
         if (getKeyUrl == null) showGetKeyQr = false
-    }
-
-    val onlineDisabledReason = if (onlineOnly) {
-        stringResource(R.string.setup_conn_disabled_online_lang)
-    } else {
-        null
     }
 
     Column(
@@ -493,16 +471,12 @@ private fun ConnectionStepContent(
             description = stringResource(R.string.setup_conn_google_desc),
             warning = stringResource(R.string.setup_conn_google_warn),
             selected = selected == LlmConnectionResolver.ID_GOOGLE,
-            enabled = !onlineOnly,
-            disabledReason = onlineDisabledReason,
             onClick = { onChoose(LlmConnectionResolver.ID_GOOGLE) },
         )
         SetupOptionCard(
             title = stringResource(R.string.setup_conn_custom_title),
             description = stringResource(R.string.setup_conn_custom_desc),
             selected = selected == LlmConnectionResolver.ID_CUSTOM,
-            enabled = !onlineOnly,
-            disabledReason = onlineDisabledReason,
             onClick = { onChoose(LlmConnectionResolver.ID_CUSTOM) },
         )
 
@@ -574,6 +548,47 @@ private fun ConnectionStepContent(
 }
 
 @Composable
+private fun VoiceStepContent(
+    settings: SettingsUiState,
+    settingsVm: SettingsViewModel,
+    selectedLanguage: VoiceLanguage,
+    showOnline: Boolean,
+) {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        VoiceChooser(
+            agentGender = settings.agentGender,
+            selectedVoiceId = settings.ttsVoice,
+            selectedSource = settings.ttsSource,
+            readyVoices = settings.ttsReadyVoices,
+            downloadProgress = settings.ttsDownloadProgress,
+            downloadFailed = settings.ttsDownloadFailed,
+            openRouterKeySet = settings.openRouterApiKey.isNotBlank(),
+            minimaxKeySet = settings.minimaxKeySet,
+            onSelectGender = settingsVm::setAgentGender,
+            onSelectOffline = { voiceId ->
+                settingsVm.setTtsVoice(voiceId)
+                settingsVm.setTtsSource(TtsRouter.OFFLINE)
+            },
+            onSelectOnline = settingsVm::setTtsSource,
+            onListenOffline = settingsVm::listenOfflineVoice,
+            onListenOnline = settingsVm::listenOnlineVoice,
+            voiceLanguage = selectedLanguage,
+            showOnline = showOnline,
+        )
+        if (showOnline && settings.openRouterApiKey.isBlank()) {
+            SetupStatusBanner(
+                icon = Icons.Outlined.Info,
+                title = stringResource(R.string.settings_tts_keys_openrouter_hint),
+                tone = SetupBannerTone.Neutral,
+            )
+        }
+    }
+}
+
+@Composable
 private fun KeyStepContent(
     connection: String,
     settings: SettingsUiState,
@@ -626,7 +641,6 @@ private fun stepRailLabelRes(step: SetupStep): Int = when (step) {
 private fun stepQuestionAndHint(
     step: SetupStep,
     connection: String,
-    onlineOnly: Boolean,
 ): Pair<String, String> = when (step) {
     SetupStep.LANGUAGE -> stringResource(R.string.setup_lang_q) to stringResource(R.string.setup_lang_hint)
     SetupStep.MODE -> stringResource(R.string.setup_mode_q) to stringResource(R.string.setup_mode_hint)
@@ -640,9 +654,7 @@ private fun stepQuestionAndHint(
         stringResource(titleRes) to stringResource(R.string.setup_key_hint)
     }
     SetupStep.VOICE -> stringResource(R.string.setup_voice_q) to stringResource(R.string.setup_voice_hint)
-    SetupStep.RECOGNITION -> stringResource(R.string.setup_asr_q) to stringResource(
-        if (onlineOnly) R.string.setup_asr_hint_online else R.string.setup_asr_hint,
-    )
+    SetupStep.RECOGNITION -> stringResource(R.string.setup_asr_q) to stringResource(R.string.setup_asr_hint)
     SetupStep.BUTTON -> stringResource(R.string.setup_btn_q) to stringResource(R.string.setup_btn_hint)
     SetupStep.TEST -> stringResource(R.string.setup_test_q) to stringResource(R.string.setup_test_hint)
 }
