@@ -37,8 +37,9 @@ class TankCurveSourceTest {
     @Before fun setUp() {
         val ctx = ApplicationProvider.getApplicationContext<Context>()
         db = Room.inMemoryDatabaseBuilder(ctx, LedgerDatabase::class.java).build()
-        repo = LedgerRepository(db)
-        store = TankCurveStore(db)
+        val tank = TankVolume(MemoryTankVolumeStore(), db)
+        repo = LedgerRepository(db, tank)
+        store = TankCurveStore(db, tank)
         source = TankCurveSource(repo, store, db.tripTankDao(), scope, now::get, settleMs = 300L)
     }
 

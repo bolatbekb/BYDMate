@@ -58,6 +58,7 @@ app/src/main/kotlin/com/bydmate/app/data/automation/AutomationEngine.kt
 app/src/main/kotlin/com/bydmate/app/data/automation/AutomationParamEval.kt
 app/src/main/kotlin/com/bydmate/app/data/automation/BluetoothConnectionTracker.kt
 app/src/main/kotlin/com/bydmate/app/data/automation/BtMacRedaction.kt
+app/src/main/kotlin/com/bydmate/app/data/automation/CompiledRulePlan.kt
 app/src/main/kotlin/com/bydmate/app/data/automation/ConfirmOverlayManager.kt
 app/src/main/kotlin/com/bydmate/app/data/automation/ConstraintReason.kt
 app/src/main/kotlin/com/bydmate/app/data/automation/DriveModeCondition.kt
@@ -167,6 +168,7 @@ app/src/main/kotlin/com/bydmate/app/data/local/EnergyDataLivenessStore.kt
 app/src/main/kotlin/com/bydmate/app/data/local/EnergyDataReader.kt
 app/src/main/kotlin/com/bydmate/app/data/local/GpsPointAttacher.kt
 app/src/main/kotlin/com/bydmate/app/data/local/HistoryImporter.kt
+app/src/main/kotlin/com/bydmate/app/data/local/HistoryImporterBatchSupport.kt
 app/src/main/kotlin/com/bydmate/app/data/local/LocaleBootstrap.kt
 app/src/main/kotlin/com/bydmate/app/data/local/LocalePreferences.kt
 app/src/main/kotlin/com/bydmate/app/data/local/TripEnergySanity.kt
@@ -244,6 +246,7 @@ app/src/main/kotlin/com/bydmate/app/data/remote/InsightStats.kt
 app/src/main/kotlin/com/bydmate/app/data/remote/InsightStatsAggregator.kt
 app/src/main/kotlin/com/bydmate/app/data/remote/InsightsManager.kt
 app/src/main/kotlin/com/bydmate/app/data/remote/InsightsModels.kt
+app/src/main/kotlin/com/bydmate/app/data/remote/InsightsWindowBuilder.kt
 app/src/main/kotlin/com/bydmate/app/data/remote/IternioErrors.kt
 app/src/main/kotlin/com/bydmate/app/data/remote/IternioIntervalPolicy.kt
 app/src/main/kotlin/com/bydmate/app/data/remote/IternioTelemetryClient.kt
@@ -336,6 +339,7 @@ app/src/main/kotlin/com/bydmate/app/domain/battery/CellBlobCodec.kt
 app/src/main/kotlin/com/bydmate/app/domain/battery/DailyBatteryTracker.kt
 app/src/main/kotlin/com/bydmate/app/domain/calculator/BigNumberCalculator.kt
 app/src/main/kotlin/com/bydmate/app/domain/calculator/ConsumptionAggregator.kt
+app/src/main/kotlin/com/bydmate/app/domain/calculator/FuelTankEstimate.kt
 app/src/main/kotlin/com/bydmate/app/domain/calculator/LiveTripBuffer.kt
 app/src/main/kotlin/com/bydmate/app/domain/calculator/ManualRangeCalculator.kt
 app/src/main/kotlin/com/bydmate/app/domain/calculator/OdometerConsumptionBuffer.kt
@@ -681,6 +685,7 @@ app/src/main/kotlin/com/bydmate/app/util/LocaleContext.kt
 app/src/main/kotlin/com/bydmate/app/util/SystemProperty.kt
 app/src/main/kotlin/com/bydmate/app/voice/AgentNameMatcher.kt
 app/src/main/kotlin/com/bydmate/app/voice/AgentPersona.kt
+app/src/main/kotlin/com/bydmate/app/voice/AsrArchiveIo.kt
 app/src/main/kotlin/com/bydmate/app/voice/AsrForLanguage.kt
 app/src/main/kotlin/com/bydmate/app/voice/AsrGuardRecovery.kt
 app/src/main/kotlin/com/bydmate/app/voice/AsrLoadGuard.kt
@@ -703,6 +708,8 @@ app/src/main/kotlin/com/bydmate/app/voice/SelfEchoFilter.kt
 app/src/main/kotlin/com/bydmate/app/voice/SherpaTtsEngine.kt
 app/src/main/kotlin/com/bydmate/app/voice/SpeechPreRoll.kt
 app/src/main/kotlin/com/bydmate/app/voice/SpokenTextSanitizer.kt
+app/src/main/kotlin/com/bydmate/app/voice/TinyAsrNative.kt
+app/src/main/kotlin/com/bydmate/app/voice/TinyAsrRecognizer.kt
 app/src/main/kotlin/com/bydmate/app/voice/TtsEngine.kt
 app/src/main/kotlin/com/bydmate/app/voice/TtsModelManager.kt
 app/src/main/kotlin/com/bydmate/app/voice/TtsTuning.kt
@@ -714,6 +721,8 @@ app/src/main/kotlin/com/bydmate/app/voice/VoiceCommandLabels.kt
 app/src/main/kotlin/com/bydmate/app/voice/VoiceCommandSpec.kt
 app/src/main/kotlin/com/bydmate/app/voice/VoiceController.kt
 app/src/main/kotlin/com/bydmate/app/voice/VoiceDictionary.kt
+app/src/main/kotlin/com/bydmate/app/voice/VoiceDictionaryAst.kt
+app/src/main/kotlin/com/bydmate/app/voice/VoiceDictionaryEnumerator.kt
 app/src/main/kotlin/com/bydmate/app/voice/VoiceDictionaryLoader.kt
 app/src/main/kotlin/com/bydmate/app/voice/VoiceEarcon.kt
 app/src/main/kotlin/com/bydmate/app/voice/VoiceGate.kt
@@ -735,7 +744,6 @@ app/src/main/kotlin/com/bydmate/app/voice/online/MiniMaxTtsBackend.kt
 app/src/main/kotlin/com/bydmate/app/voice/online/OnlineTtsBackend.kt
 app/src/main/kotlin/com/bydmate/app/voice/online/OnlineTtsFailure.kt
 app/src/main/kotlin/com/bydmate/app/voice/online/OnlineVoiceCatalog.kt
-app/src/main/kotlin/com/bydmate/app/voice/online/OpenRouterSttClient.kt
 app/src/main/kotlin/com/bydmate/app/voice/online/OpenRouterTtsBackend.kt
 app/src/main/kotlin/com/bydmate/app/voice/online/PhraseDiskCache.kt
 app/src/main/kotlin/com/bydmate/app/voice/online/TtsRouter.kt
