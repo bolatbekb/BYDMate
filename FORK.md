@@ -175,6 +175,7 @@ git grep -n "fork" -- app/src/main/kotlin | grep -v "/fork/\|/demo/\|/ui/home/"
 | `test/.../AutomationEngineVoiceFireTest.kt` | ожидание ответов моков через `CountDownLatch` (гонка на CI) |
 | `test/.../LogDownloadServerTest.kt` | закрытый порт ждётся до 5 с (JDK закрывает его не сразу) |
 | `test/.../NativeParsReaderHybridTest.kt` | двенадцать гибридных fid, запасные обороты ДВС |
+| `test/.../NativeParsReaderHybridTangTest.kt` | обороты ДВС ищутся по имени: `engineRpmGb` теперь последний fid 1012 |
 | `ui/automation/AutomationScreen.kt` | скины, фон; кнопка и окно «Библиотека» |
 | `ui/charges/ChargesScreen.kt` | скины, фон |
 | `ui/dashboard/DashboardScreen.kt` | скины, фон; `FilterChip` с полным именем |

@@ -52,7 +52,7 @@ class NativeParsReaderHybridTangTest {
             tangBatch.drop(evSize).map(::triple),
         )
         // engineRpm has no catalog symbol: it stays on its compiled address.
-        assertEquals(Triple(5, 1012, 339738642), triple(tangBatch.last { it.dev == 1012 }))
+        assertEquals(Triple(5, 1012, 339738642), triple(tangBatch[evSize + FidMap.hybrid.indexOfFirst { it.field == "engineRpm" }])) // fork: engineRpmGb is now the last 1012 entry
     }
 
     @Test fun `with the default table the hybrid tail is the compiled addresses`() = runTest {
