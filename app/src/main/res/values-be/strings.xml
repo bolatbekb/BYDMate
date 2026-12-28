@@ -1408,7 +1408,6 @@
     <string name="voice_listening">Слухаю</string>
     <string name="voice_thinking">Думаю</string>
     <string name="voice_error_model_missing">Галасавая мадэль не загружана. Спампуйце яе ў Наладах, раздзел Памочнік.</string>
-    <string name="voice_error_cloud_stt_missing">Для распазнавання маўлення на гэтай мове патрэбны ключ OpenRouter і дэтэктар маўлення. Адкрыйце старонку «Мова» ў Наладах, раздзел Памочнік.</string>
     <string name="voice_block_park_required">Патрэбны паркінг</string>
 
     <!-- GigaAM v3: free-form Russian speech recognition (offline) -->
@@ -2625,6 +2624,7 @@
     <string name="tts_seed_voice_natasha">Наташа</string>
     <string name="setup_asr_desc">Мадэль распазнавання рускай і англійскай мовы, 153 МБ. Спампоўваецца адзін раз.</string>
     <string name="setup_asr_desc_es">Мадэль распазнавання іспанскай мовы Canary 180M, 147 МБ. Спампоўваецца адзін раз.</string>
+    <string name="setup_asr_desc_tinyasr">Лакальная мадэль распазнавання маўлення TinyASR, %1$d МБ. Спампоўваецца адзін раз.</string>
     <string name="setup_asr_background_hint">Можна ісці далей: спампоўванне працягнецца само.</string>
     <string name="setup_asr_done">Гатова</string>
     <string name="setup_asr_retry">Паўтарыць</string>
@@ -2683,17 +2683,14 @@
     <string name="setup_lang_hint">Змяніць можна потым у наладах.</string>
     <string name="setup_lang_online_badge">праз інтэрнэт</string>
     <string name="setup_mode_offline_disabled_lang">Для гэтай мовы толькі з інтэрнэтам</string>
-    <string name="setup_conn_disabled_online_lang">Для гэтай мовы распазнаванне маўлення працуе праз ключ OpenRouter</string>
-    <string name="setup_asr_desc_online">Маўленне на гэтай мове распазнаецца ў воблаку праз ключ OpenRouter. Спампуем толькі дэтэктар маўлення, 2 МБ.</string>
-    <string name="setup_asr_hint_online">Каб памочнік чуў пачатак і канец фразы.</string>
-    <string name="setup_asr_vad_ready">Дэтэктар маўлення гатовы</string>
     <string name="setup_asr_vad_failed">Не ўдалося спампаваць дэтэктар маўлення</string>
     <string name="settings_assistant_lang_offline_and_online">без інтэрнэту і з інтэрнэтам</string>
     <string name="settings_assistant_lang_online_only">толькі з інтэрнэтам</string>
     <string name="settings_assistant_lang_page_title">Мова памочніка</string>
     <string name="settings_lang_need_recognition">Патрэбна распазнаванне маўлення для гэтай мовы, %1$d МБ</string>
     <string name="settings_lang_need_vad">Патрэбны дэтэктар маўлення, 2 МБ</string>
-    <string name="settings_lang_need_openrouter">Патрэбны ключ OpenRouter: маўленне на гэтай мове распазнаецца ў воблаку</string>
+    <string name="settings_lang_need_llm_connection">Патрэбна падключэнне AI-агента: каманды на гэтай мове выконвае разумны памочнік</string>
+    <string name="settings_lang_need_openrouter">Патрэбны ключ OpenRouter для выбранага анлайн-голасу</string>
     <string name="settings_lang_need_voice">Трэба спампаваць голас</string>
     <string name="settings_lang_action_download">Спампаваць</string>
     <string name="settings_lang_ready">Усё гатова для гэтай мовы</string>
@@ -3110,4 +3107,16 @@
     <string name="auto_ui_test_wait_skip">Прапусціць чаканне</string>
     <string name="auto_msg_wait_invalid">Дзеянне #%1$d: запоўніце ўмову і час чакання ад 5 да 300 с</string>
     <string name="auto_ui_err_hold_invalid">Умова %1$d: трымацца можа толькі параметр машыны, не даўжэй за 10 хв</string>
+    <!-- Hybrid fuel tank volume & liters estimate -->
+    <string name="settings_fuel_tank_liters_label">Аб\'ём бака (л)</string>
+    <string name="settings_fuel_tank_liters_desc">З інструкцыі да машыны (20-150 л). Дазваляе ацэньваць рэшту і аб\'ём да поўнага ў літрах. Пакіньце пустым, каб паказваць толькі працэнты</string>
+    <string name="settings_fuel_tank_liters_invalid">Увядзіце лік ад 20 да 150 л або пакіньце поле пустым</string>
+    <string name="settings_widget_fuel_unit_label">Паліва на віджэце</string>
+    <string name="settings_widget_fuel_unit_percent">Працэнты (%)</string>
+    <string name="settings_widget_fuel_unit_liters">Літры (~л)</string>
+    <string name="settings_widget_fuel_unit_needs_tank">Укажыце аб\'ём бака ў раздзеле «Аўто і тарыфы», каб бачыць літры. Пакуль паказваюцца працэнты</string>
+    <string name="dashboard_fuel_popup_to_full">Да поўнага</string>
+    <string name="dashboard_fuel_approx_liters">~%1$d л</string>
+    <string name="dashboard_fuel_tank_with_liters">%1$d %% (~%2$d л)</string>
+    <string name="dashboard_fuel_compact_with_liters">%1$d%% · ~%2$d л</string>
 </resources>

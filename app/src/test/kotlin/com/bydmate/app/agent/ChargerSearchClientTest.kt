@@ -280,6 +280,38 @@ class ChargerSearchClientTest {
         assertEquals(ChargerSource.BETA, again.source)
         assertEquals(1, beta.requestCount)
     }
+
+    @Test fun beta_completing_right_as_headstart_expires_is_not_dropped_when_gateway_fails() = runBlocking {
+        // Warm BETA snapshot so beta.stations() completes immediately from cache even when
+        // betaHeadStartMs = 0L causes withTimeoutOrNull(0L) to return null before checking betaJob.isCompleted.
+        beta.dispatcher = QueueDispatcher()
+        beta.enqueue(MockResponse().setBody(betaFixture))
+        client.find(libLat, libLon, 30_000, ChargeConnector.GBT).getOrThrow()
+
+        client.betaHeadStartMs = 0L
+        val found = client.find(libLat, libLon, 30_000, ChargeConnector.GBT).getOrThrow()
+        assertEquals(ChargerSource.BETA, found.source)
+        assertTrue(found.stations.isNotEmpty())
+    }
+
+    @Test fun raceHedged_never_loses_primary_result_at_hedge_timeout_boundary() = runBlocking {
+        // Hammer the exact hedgeDelayMs boundary: task 0 resolves right around 5ms while task 1
+        // always fails. select(onReceive, onTimeout) must never drop task 0's answer.
+        repeat(60) { i ->
+            val winner = com.bydmate.app.data.charging.raceHedged(
+                listOf(
+                    com.bydmate.app.data.charging.HedgedTask(0L) {
+                        kotlinx.coroutines.delay((i % 7).toLong())
+                        "ok-$i"
+                    },
+                    com.bydmate.app.data.charging.HedgedTask(3L) {
+                        throw java.io.IOException("secondary down")
+                    },
+                )
+            )
+            assertEquals("ok-$i", winner)
+        }
+    }
 }
 
 /** Overpass as seen on 28.09: 406 for an `okhttp/x.y.z` User-Agent, [body] for any other. */

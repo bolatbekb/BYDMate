@@ -57,6 +57,8 @@ private data class WidgetHybrid(
     val fuelPercent: Int? = null,
     val fuelRangeKm: Int? = null,
     val evRangeKm: Int? = null,
+    val fuelTankLiters: Double? = null,
+    val fuelUnit: WidgetFuelUnit = WidgetFuelUnit.PERCENT,
 ) {
     fun rangeKm(estimatedRangeKm: Double?): Double? =
         if (kind == VehicleKind.HYBRID) evRangeKm?.toDouble() else estimatedRangeKm
@@ -77,6 +79,21 @@ private suspend fun collectVehicleKind(appCtx: Context, onKind: (VehicleKind) ->
         throw e
     } catch (e: Exception) {
         Log.w("WidgetController", "vehicle kind subscription failed: ${e.message}")
+    }
+}
+
+/** Hybrid fuel tank capacity from settings; on failure or non-hybrid the widget simply shows fuel %. */
+@Suppress("TooGenericExceptionCaught") // runs on the widget scope, which has no exception handler
+private suspend fun collectFuelTankLiters(appCtx: Context, onTank: (Double?) -> Unit) {
+    try {
+        val entryPoint = EntryPointAccessors.fromApplication(appCtx, SplitWidgetEntryPoint::class.java)
+        entryPoint.settingsRepository()
+            .observeFuelTankLitersFor(entryPoint.vehicleKindMonitor().kind)
+            .collect { onTank(it) }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        Log.w("WidgetController", "fuel tank subscription failed: ${e.message}")
     }
 }
 
@@ -317,6 +334,7 @@ object WidgetController {
         val initialScale = prefs.getScale()
         scaleState.value = initialScale
         lookState.value = prefs.getLook()
+        hybridState.value = WidgetHybrid()
         val hat = com.bydmate.app.fork.widget.SantaHatWindow.decide(viewCtx, initialScale, metrics.density) // fork: new-year hat
         val widgetWpx = WidgetButtonLayout.scaledPx(WIDGET_WIDTH_DP, metrics.density, initialScale) + hat.dx // fork: new-year hat: window = card + hat margin
         val widgetHpx = WidgetButtonLayout.scaledPx(WIDGET_HEIGHT_DP, metrics.density, initialScale) + hat.dy // fork: new-year hat
@@ -374,6 +392,8 @@ object WidgetController {
                         kind = hybrid.kind,
                         fuelPercent = hybrid.fuelPercent,
                         fuelRangeKm = forkFuelKm, // fork: widget range
+                        fuelTankLiters = hybrid.fuelTankLiters,
+                        fuelUnit = hybrid.fuelUnit,
                         theme = lookState.value.theme,
                     )
                     } // fork: new-year hat
@@ -518,6 +538,7 @@ object WidgetController {
         widgetParams = null
         expandedState.value = false
         listeningState.value = false
+        hybridState.value = WidgetHybrid()
         wm = null
         if (wasAttached) {
             Log.i(TAG, "widget: detached ($reason)")
@@ -628,6 +649,22 @@ object WidgetController {
         }
 
         scope.launch { collectVehicleKind(appCtx) { hybridState.value = hybridState.value.copy(kind = it) } }
+        scope.launch { collectFuelTankLiters(appCtx) { hybridState.value = hybridState.value.copy(fuelTankLiters = it) } }
+        scope.launch {
+            try {
+                val kindFlow = EntryPointAccessors
+                    .fromApplication(appCtx, SplitWidgetEntryPoint::class.java)
+                    .vehicleKindMonitor()
+                    .kind
+                WidgetPreferences(appCtx).fuelUnitFlowFor(kindFlow).collect {
+                    hybridState.value = hybridState.value.copy(fuelUnit = it)
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "fuel unit subscription failed: ${e.message}")
+            }
+        }
 
         // Voice-session listening indicator (Wave B): reuses the existing ClusterEntryPoint Hilt
         // bridge (already used by SteeringWheelKeyService) to reach the @Singleton VoiceController

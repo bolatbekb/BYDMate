@@ -4,18 +4,24 @@ import com.bydmate.app.data.backup.AutoBackupPeriod
 import com.bydmate.app.data.backup.BackupPart
 import com.bydmate.app.data.backup.TgBackupConfig
 import com.bydmate.app.data.charging.ChargeConnector
+import com.bydmate.app.data.nativestack.VehicleKind
 import com.bydmate.app.data.telegram.ReportField
 import com.bydmate.app.data.local.LocalePreferences
 import com.bydmate.app.data.local.dao.SettingsDao
 import com.bydmate.app.data.local.entity.SettingEntity
 import com.bydmate.app.data.trips.TripAutoResetMode
 import com.bydmate.app.data.trips.TripResetState
+import com.bydmate.app.domain.calculator.FuelTankMath
 import com.bydmate.app.ui.tech.TyrePressureUnit
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.sync.Mutex
@@ -40,6 +46,7 @@ open class SettingsRepository @Inject constructor(
     companion object {
         const val KEY_BATTERY_CAPACITY = "battery_capacity_kwh"
         const val KEY_BATTERY_RESERVE_PCT = "battery_reserve_pct" // fork: realistic-range — EV reserve floor %
+        const val KEY_FUEL_TANK_LITERS = "fuel_tank_liters"
         const val KEY_HOME_TARIFF = "home_tariff"
         const val KEY_DC_TARIFF = "dc_tariff"
         const val KEY_UNITS = "units" // "km" or "miles"
@@ -284,6 +291,10 @@ open class SettingsRepository @Inject constructor(
     private val cache = ConcurrentHashMap<String, CachedEntry>()
     private val keyFlows = ConcurrentHashMap<String, MutableStateFlow<CachedEntry?>>()
     private val writeMutex = Mutex()
+    private val tgBackupKeys = listOf(
+        KEY_TG_BACKUP_TOKEN, KEY_TG_BACKUP_CHAT_ID, KEY_TG_BACKUP_BOT_NAME, KEY_TG_BACKUP_CHAT_NAME,
+    )
+    @Volatile private var tgBackupConfigCache: TgBackupConfig? = null
     // Monotonic counter bumped whenever a privacy/destination webhook setting is revoked or
     // changed, so off -> on toggles between 30 s parked ticks still clear buffered GPS points.
     private val webhookResetEpoch = java.util.concurrent.atomic.AtomicLong(0L)
@@ -333,6 +344,7 @@ open class SettingsRepository @Inject constructor(
             settingsDao.set(SettingEntity(key, value))
             val entry = CachedEntry(value)
             cache[key] = entry
+            if (key in tgBackupKeys) tgBackupConfigCache = null
             keyFlows[key]?.value = entry
             // Publish the bumped epoch AFTER cache update so any reader observing the new epoch is
             // guaranteed (via AtomicLong happens-before) to read the updated setting value too.
@@ -360,6 +372,7 @@ open class SettingsRepository @Inject constructor(
                     val prev = if (k == KEY_WEBHOOK_URL) prevUrl else null
                     if (shouldResetWebhookOutbox(k, prev, v)) shouldBumpEpoch = true
                 }
+                if (values.keys.any { it in tgBackupKeys }) tgBackupConfigCache = null
                 if (shouldBumpEpoch) webhookResetEpoch.incrementAndGet()
             }
         }
@@ -371,6 +384,28 @@ open class SettingsRepository @Inject constructor(
     // fork: realistic-range — the honest EV range needs the usable SOC floor (reserve kept for the engine)
     suspend fun getBatteryReservePct(): Int =
         com.bydmate.app.fork.range.parseReservePct(getString(KEY_BATTERY_RESERVE_PCT, DEFAULT_BATTERY_RESERVE_PCT))
+
+    /** User-configured hybrid fuel tank volume in liters, or null when unset or invalid. */
+    suspend fun getFuelTankLiters(): Double? =
+        FuelTankMath.parseTankLiters(getString(KEY_FUEL_TANK_LITERS, ""))
+
+    /** Reactive stream of the user-configured hybrid fuel tank volume in liters (null when unset/invalid). */
+    fun observeFuelTankLiters(): Flow<Double?> =
+        observeString(KEY_FUEL_TANK_LITERS).map { FuelTankMath.parseTankLiters(it) }
+
+    /**
+     * Reactive hybrid fuel tank volume that subscribes to storage only while [kindFlow] is
+     * [VehicleKind.HYBRID], avoiding unnecessary SQLite reads on EV/UNKNOWN and emitting null
+     * on error or whenever the vehicle kind leaves HYBRID.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun observeFuelTankLitersFor(kindFlow: Flow<VehicleKind>): Flow<Double?> =
+        kindFlow
+            .map { it == VehicleKind.HYBRID }
+            .distinctUntilChanged()
+            .flatMapLatest { isHybrid ->
+                if (isHybrid) observeFuelTankLiters().catch { emit(null) } else flowOf(null)
+            }
 
     suspend fun getHomeTariff(): Double =
         getString(KEY_HOME_TARIFF, DEFAULT_HOME_TARIFF).parseNumericSetting() ?: 0.20
@@ -673,19 +708,20 @@ open class SettingsRepository @Inject constructor(
     suspend fun getTgBackupBotName(): String =
         getString(KEY_TG_BACKUP_BOT_NAME, "")
 
-    /** Token, chat and names read in one query, so a run never pairs a new token with an old chat. */
+    /** Token, chat and names read in one query, cached atomically under [writeMutex]. */
     suspend fun getTgBackupConfig(): TgBackupConfig {
-        val keys = listOf(KEY_TG_BACKUP_TOKEN, KEY_TG_BACKUP_CHAT_ID, KEY_TG_BACKUP_BOT_NAME, KEY_TG_BACKUP_CHAT_NAME)
-        // Always read atomically from SQLite via getMany so a concurrent saveTgBackup can never
-        // yield a mixed (new token + old chatId) pair from per-key cache updates.
-        com.bydmate.app.diagnostics.PerfMetrics.recordSqlRead()
-        val values = settingsDao.getMany(keys).associate { it.key to it.value.orEmpty() }
-        return TgBackupConfig(
-            token = values[KEY_TG_BACKUP_TOKEN].orEmpty(),
-            chatId = values[KEY_TG_BACKUP_CHAT_ID]?.toLongOrNull(),
-            botName = values[KEY_TG_BACKUP_BOT_NAME].orEmpty(),
-            chatName = values[KEY_TG_BACKUP_CHAT_NAME].orEmpty(),
-        )
+        tgBackupConfigCache?.let { return it }
+        return writeMutex.withLock {
+            tgBackupConfigCache?.let { return@withLock it }
+            com.bydmate.app.diagnostics.PerfMetrics.recordSqlRead()
+            val values = settingsDao.getMany(tgBackupKeys).associate { it.key to it.value.orEmpty() }
+            TgBackupConfig(
+                token = values[KEY_TG_BACKUP_TOKEN].orEmpty(),
+                chatId = values[KEY_TG_BACKUP_CHAT_ID]?.toLongOrNull(),
+                botName = values[KEY_TG_BACKUP_BOT_NAME].orEmpty(),
+                chatName = values[KEY_TG_BACKUP_CHAT_NAME].orEmpty(),
+            ).also { tgBackupConfigCache = it }
+        }
     }
 
     /** A checked bot in one transaction, so a half-checked token never pairs with an old chat. */

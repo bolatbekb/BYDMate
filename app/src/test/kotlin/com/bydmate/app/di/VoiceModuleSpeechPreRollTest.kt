@@ -3,11 +3,11 @@ package com.bydmate.app.di
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import com.bydmate.app.voice.AsrLoadGuard
+import com.bydmate.app.voice.AsrModelSpec
 import com.bydmate.app.voice.AsrModels
 import com.bydmate.app.voice.GigaAmAsrEngine
 import com.bydmate.app.voice.GigaAmModelManager
 import com.bydmate.app.voice.VoiceLanguage
-import com.bydmate.app.voice.online.OpenRouterSttClient
 import io.mockk.every
 import io.mockk.mockk
 import org.junit.Assert.assertEquals
@@ -31,27 +31,25 @@ class VoiceModuleSpeechPreRollTest {
         assertEquals(400, configuredDuration())
     }
 
-    @Test @Config(sdk = [32]) fun `cloud STT production provider enables 400 ms pre-roll on Android 12`() {
+    @Test @Config(sdk = [32]) fun `TinyASR production provider enables 400 ms pre-roll on Android 12`() {
         val ctx = ApplicationProvider.getApplicationContext<Context>()
         ctx.getSharedPreferences("voice", Context.MODE_PRIVATE)
             .edit()
             .putString(VoiceLanguage.PREF_KEY, VoiceLanguage.PL.code)
             .commit()
         val models = mockk<AsrModels> {
-            every { runnableSpec(any()) } returns null
-            every { vadManager() } returns mockk(relaxed = true)
+            every { runnableSpec(any()) } returns AsrModelSpec.TINYASR_PL
+            every { manager(any()) } returns mockk(relaxed = true)
         }
         val routed = VoiceModule.provideContinuousAsr(
             ctx,
             models,
             mockk<AsrLoadGuard>(),
-            mockk<OpenRouterSttClient>(relaxed = true),
         )
-        // Trigger LanguageRoutedAsr engine resolution for the null-spec cloud branch.
         routed.requiresWarmBeforeListening()
         val engines = routed.javaClass.getDeclaredField("engines").apply { isAccessible = true }.get(routed) as Map<*, *>
-        val cloudEngine = engines[null] as GigaAmAsrEngine
-        val preRollMs = cloudEngine.javaClass.getDeclaredField("preRollMs").apply { isAccessible = true }.getInt(cloudEngine)
+        val tinyEngine = engines[AsrModelSpec.TINYASR_PL] as GigaAmAsrEngine
+        val preRollMs = tinyEngine.javaClass.getDeclaredField("preRollMs").apply { isAccessible = true }.getInt(tinyEngine)
         assertEquals(400, preRollMs)
     }
 }

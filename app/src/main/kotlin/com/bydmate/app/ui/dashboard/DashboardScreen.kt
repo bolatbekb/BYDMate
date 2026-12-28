@@ -128,6 +128,9 @@ fun DashboardScreen(
     LaunchedEffect(state.adbVerdict) {
         if (state.adbVerdict == null || state.adbVerdict == AdbVerdict.OK) openAdbVerdict = null
     }
+    LaunchedEffect(state.vehicleKind) {
+        if (state.vehicleKind != VehicleKind.HYBRID) fuelExpanded = false
+    }
 
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner, viewModel) {
@@ -433,8 +436,22 @@ fun DashboardScreen(
                             onClick = onOpenTechPanel
                         )
                         if (state.vehicleKind == VehicleKind.HYBRID) {
+                            val fuelPct = state.fuelPercent
+                            val tankEst = com.bydmate.app.domain.calculator.FuelTankMath.estimate(
+                                fuelPct,
+                                state.fuelTankLiters,
+                            )
+                            val tankText = when {
+                                fuelPct == null -> "—"
+                                tankEst != null -> stringResource(
+                                    R.string.dashboard_fuel_compact_with_liters,
+                                    fuelPct,
+                                    tankEst.remainingLiters,
+                                )
+                                else -> "$fuelPct%"
+                            }
                             FuelCompactCard(
-                                tankText = state.fuelPercent?.let { "$it%" } ?: "—",
+                                tankText = tankText,
                                 rangeText = state.fuelRangeKm
                                     ?.let { "$it ${stringResource(R.string.dashboard_unit_km)}" } ?: "—",
                                 onClick = { fuelExpanded = true },
@@ -457,7 +474,7 @@ fun DashboardScreen(
                     }
 
                     // Pop-up dialogs
-                    if (fuelExpanded) {
+                    if (fuelExpanded && state.vehicleKind == VehicleKind.HYBRID) {
                         FuelDetailDialog(
                             state = state,
                             onEditPrice = { fuelExpanded = false; onOpenTariffPeriods() },

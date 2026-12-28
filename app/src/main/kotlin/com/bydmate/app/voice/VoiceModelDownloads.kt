@@ -102,7 +102,10 @@ class VoiceModelDownloads @Suppress("LongParameterList") internal constructor(
     }
 
     private fun readAsrReady(): Set<String> =
-        AsrModelSpec.ALL.filter { asrManager(it).isReady() }.map { it.id }.toSet()
+        AsrModelSpec.ALL
+            .filter { asrManager(it).let { mgr -> mgr.isReady() && !mgr.hasLoadFailed() } }
+            .map { it.id }
+            .toSet()
 
     /** Re-reads on-disk readiness from the managers without clearing progress of downloads in flight. */
     fun refresh() {
@@ -270,41 +273,37 @@ class VoiceModelDownloads @Suppress("LongParameterList") internal constructor(
     }
 
     /**
-     * Migrates an existing Russian GigaAM v3 install to v4 in the background:
-     * - v4 already ready: deletes leftover v3 files (keeping shared VAD) only once v4 has loaded
-     *   successfully in native code, so a corrupt v4 unpack can still fall back to v3.
-     * - v3 ready and v4 missing: downloads v4 silently and leaves v3 on disk until the next
-     *   session start sees v4 loaded ok.
+     * Migrates legacy ASR installs in the background:
+     * - Russian: GigaAM v3 -> GigaAM v4
+     * - Spanish: Canary 180M -> TinyASR
+     * Keeps the legacy model on disk until the replacement has loaded successfully in native code.
      */
-    fun migrateRussianAsr() {
+    fun migrateLegacyAsr() {
         synchronized(jobsLock) {
             if (migrationJob?.isActive == true) return
             migrationJob = scope.launch {
                 val me = coroutineContext[Job]
                 try {
-                    val v3 = asrManager(AsrModelSpec.GIGAAM_V3_RU)
-                    val v4 = asrManager(AsrModelSpec.GIGAAM_V4_RU_EN)
-                    when {
-                        v4.isReady() -> when {
-                            v4.hasLoadedOk() && v3.hasFilesOnDisk() -> {
-                                Log.i(TAG, "migrate ru asr: v4 loaded ok, deleting leftover v3")
-                                deleteAsr(AsrModelSpec.GIGAAM_V3_RU)
+                    for ((legacySpec, targetSpec, label) in LEGACY_MIGRATIONS) {
+                        val legacy = asrManager(legacySpec)
+                        val target = asrManager(targetSpec)
+                        when {
+                            target.hasLoadFailed() && legacy.isReady() -> {
+                                Log.w(TAG, "migrate $label asr: ${targetSpec.id} load failed, keeping ${legacySpec.id} and clearing broken replacement")
+                                deleteAsr(targetSpec)
                             }
-                            v3.hasFilesOnDisk() ->
-                                Log.i(TAG, "migrate ru asr: v4 ready but not loaded ok yet, keeping v3")
-                            else ->
-                                Log.d(TAG, "migrate ru asr: v4 ready, no v3 on disk")
-                        }
-                        v3.isReady() -> {
-                            Log.i(TAG, "migrate ru asr: start v3 -> v4")
-                            startAsrDownload(AsrModelSpec.GIGAAM_V4_RU_EN, recordFailure = false).join()
-                            if (v4.isReady()) {
-                                Log.i(TAG, "migrate ru asr: v4 downloaded, keeping v3 until first load")
-                            } else {
-                                Log.w(TAG, "migrate ru asr: failed, keeping v3")
+                            target.isReady() && target.hasLoadedOk() && legacy.hasFilesOnDisk() ->
+                                if (legacy.deleteIfReplacedBy(target)) {
+                                    Log.i(TAG, "migrate $label asr: ${targetSpec.id} loaded ok, deleted leftover ${legacySpec.id}")
+                                    refresh()
+                                }
+                            target.isReady() ->
+                                Log.d(TAG, "migrate $label asr: ${targetSpec.id} ready, keeping ${legacySpec.id} if present")
+                            legacy.isReady() -> {
+                                Log.i(TAG, "migrate $label asr: start ${legacySpec.id} -> ${targetSpec.id}")
+                                startAsrDownload(targetSpec, recordFailure = false).join()
                             }
                         }
-                        else -> Log.d(TAG, "migrate ru asr: skip (neither v3 nor v4 ready)")
                     }
                 } finally {
                     synchronized(jobsLock) { if (migrationJob === me) migrationJob = null }
@@ -326,7 +325,7 @@ class VoiceModelDownloads @Suppress("LongParameterList") internal constructor(
                         _state.update { it.withAsrProgress(spec.id, phase, pct) }
                     }
                     coroutineContext.ensureActive()
-                    val ready = manager.isReady()
+                    val ready = manager.isReady() && !manager.hasLoadFailed()
                     val vadReady = gigaAm.isVadReady() || manager.isVadReady()
                     val refreshedAsrReady = if (result.isSuccess) readAsrReady() else null
                     val err = result.exceptionOrNull()
@@ -346,7 +345,12 @@ class VoiceModelDownloads @Suppress("LongParameterList") internal constructor(
                             }
                         }
                     }
-                    if (result.isSuccess) scope.launch { runCatching { continuousAsr.warmUp() } }
+                    if (result.isSuccess) {
+                        scope.launch {
+                            runCatching { continuousAsr.warmUp() }
+                            if (!manager.isReady() || manager.hasLoadFailed()) refresh()
+                        }
+                    }
                 } finally {
                     synchronized(jobsLock) { if (asrJobs[spec.id] === me) asrJobs.remove(spec.id) }
                 }
@@ -377,5 +381,9 @@ class VoiceModelDownloads @Suppress("LongParameterList") internal constructor(
 
     companion object {
         private const val TAG = "VoiceModelDownloads"
+        private val LEGACY_MIGRATIONS = listOf(
+            Triple(AsrModelSpec.GIGAAM_V3_RU, AsrModelSpec.GIGAAM_V4_RU_EN, "ru"),
+            Triple(AsrModelSpec.CANARY_ES, AsrModelSpec.TINYASR_ES, "es"),
+        )
     }
 }

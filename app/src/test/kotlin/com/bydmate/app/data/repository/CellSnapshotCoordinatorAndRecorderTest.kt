@@ -25,6 +25,7 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -120,6 +121,18 @@ class CellSnapshotCoordinatorAndRecorderTest {
 
         override suspend fun getRecentWith12v(limit: Int): List<BatterySnapshotEntity> =
             batteryDao.snapshotsFlow.value.filter { it.voltage12v != null }.take(limit)
+
+        override suspend fun getLastValidSoh(): Double? =
+            batteryDao.snapshotsFlow.value
+                .sortedByDescending { it.timestamp }
+                .firstOrNull { it.sohPercent != null && it.sohPercent in 50.0..100.0 }
+                ?.sohPercent
+
+        override suspend fun getLatestSohInRange(from: Long, to: Long): Double? =
+            batteryDao.snapshotsFlow.value
+                .sortedByDescending { it.timestamp }
+                .firstOrNull { it.timestamp in from..to && it.sohPercent != null }
+                ?.sohPercent
     }
 
     private class FakeVehicleApi(private val reading: BatteryReading? = null) : VehicleApi {
@@ -706,7 +719,8 @@ class CellSnapshotCoordinatorAndRecorderTest {
 
     @Test
     fun `N2 ChargesViewModel updates v12DailySeries reactively when new snapshot is emitted`() = runTest {
-        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        val testDispatcher = StandardTestDispatcher(testScheduler)
+        Dispatchers.setMain(testDispatcher)
         try {
             val day1 = Calendar.getInstance().apply { set(2026, Calendar.DECEMBER, 16, 12, 0, 0); set(Calendar.MILLISECOND, 0) }.timeInMillis
             val day2 = Calendar.getInstance().apply { set(2026, Calendar.DECEMBER, 17, 12, 0, 0); set(Calendar.MILLISECOND, 0) }.timeInMillis
@@ -740,6 +754,7 @@ class CellSnapshotCoordinatorAndRecorderTest {
                 settingsRepository = settingsRepo,
                 batteryStateRepository = batteryStateRepo,
                 costCalculator = costCalc,
+                computeDispatcher = testDispatcher,
             )
             advanceUntilIdle()
             assertEquals(listOf(12.7f, 12.6f), vm.uiState.value.v12DailySeries)
@@ -757,7 +772,8 @@ class CellSnapshotCoordinatorAndRecorderTest {
 
     @Test
     fun `R3-M1 ChargesViewModel omits sohOdometerRange when edge SoH point lacks odometer`() = runTest {
-        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        val testDispatcher = StandardTestDispatcher(testScheduler)
+        Dispatchers.setMain(testDispatcher)
         try {
             val day1 = noonMs(2026, Calendar.DECEMBER, 16)
             val day2 = noonMs(2026, Calendar.DECEMBER, 17)
@@ -770,7 +786,7 @@ class CellSnapshotCoordinatorAndRecorderTest {
                     sohRow(id = 1, timestamp = day1, soh = 96.0, odometerKm = null),
                 ),
             )
-            val vm = newChargesViewModel(batteryDao)
+            val vm = newChargesViewModel(batteryDao, testDispatcher)
             advanceUntilIdle()
 
             assertEquals(listOf(96.0f, 95.5f, 95.0f), vm.uiState.value.sohSeries)
@@ -808,7 +824,10 @@ private fun sohRow(id: Long, timestamp: Long, soh: Double, odometerKm: Double?):
         odometerKm = odometerKm,
     )
 
-private fun newChargesViewModel(batteryDao: BatterySnapshotDao): ChargesViewModel {
+private fun newChargesViewModel(
+    batteryDao: BatterySnapshotDao,
+    computeDispatcher: CoroutineDispatcher,
+): ChargesViewModel {
     val chargeRepo = mockk<ChargeRepository>(relaxed = true) {
         coEvery { getChargesByDateRange(any(), any()) } returns flowOf(emptyList())
         coEvery { hasLegacyCharges() } returns false
@@ -830,5 +849,6 @@ private fun newChargesViewModel(batteryDao: BatterySnapshotDao): ChargesViewMode
         settingsRepository = settingsRepo,
         batteryStateRepository = batteryStateRepo,
         costCalculator = costCalc,
+        computeDispatcher = computeDispatcher,
     )
 }
