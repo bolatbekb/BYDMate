@@ -30,6 +30,7 @@ import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancelAndJoin // fork: the race fix below
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -127,7 +128,7 @@ class TenX03DbBatchCostHistoryBenchTest {
                 val elapsedMs = (System.nanoTime() - t0) / 1_000_000.0
                 Thread.sleep(100)
                 val recalcEmissions = emissions.get() - initialEmissions
-                collectorJob.cancel()
+                collectorJob.cancelAndJoin() // fork: wait for the unsubscribe before the executor shuts down (it raced under the full suite)
 
                 assertEquals(500, res.charges)
                 assertEquals(2000, res.trips)

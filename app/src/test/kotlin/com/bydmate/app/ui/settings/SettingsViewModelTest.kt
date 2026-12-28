@@ -1365,6 +1365,8 @@ class SettingsViewModelTest {
             val header = awaitDiagnosticHeader(until = "===============================")
             // The only lines the set-up cannot fix; everything else is compared character for character.
             val normalized = normalizePinnedHeader(header)
+                .replace("  engineRpmGb (no symbol) dev=1012 fid=282066952 const now=1\n", "") // fork: the PHEV rpm fallback fid (#75) is not in the author's reference
+                .replace("8 const, 0 catalog, 0 rejected, 2 no-symbol", "7 const, 0 catalog, 0 rejected, 1 no-symbol") // fork: the same fid in the count
             val reference = javaClass.getResourceAsStream("/diagnostic-dump/reference-header.txt")!!
                 .bufferedReader().use { it.readText() }
             assertEquals(reference, normalized)

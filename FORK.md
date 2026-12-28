@@ -153,7 +153,7 @@ git grep -n "fork" -- app/src/main/kotlin | grep -v "/fork/\|/demo/\|/ui/home/"
 | `di/NativeModule.kt` | `DemoAwareParsReader` |
 | `service/TrackingService.kt` | `AlertWatcher.start`/`stop` |
 | `service/UpdateChecker.kt` | `ForkConfig.UPDATE_REPO`, `nightly_enabled`, `ReleasePicker` |
-| `ui/settings/SettingsViewModel.kt` | `nightlyUpdates`; `FID_RECORDER_ENABLED` |
+| `ui/settings/SettingsViewModel.kt` | `nightlyUpdates`; `FID_RECORDER_ENABLED`; поле «Объём бака» следит за значением (его пишут и «Мой автомобиль», и учёт) |
 | `res/xml/file_paths.xml` | `update_apks` |
 | `ui/settings/DiagnosticDumpWriter.kt` | `DisplayInfo.lines()`, `LiveTripDiagnostics.lines()` |
 | `data/autoservice/AdbOnDeviceClient.kt` | `screencap()` |
@@ -176,6 +176,8 @@ git grep -n "fork" -- app/src/main/kotlin | grep -v "/fork/\|/demo/\|/ui/home/"
 | `test/.../LogDownloadServerTest.kt` | закрытый порт ждётся до 5 с (JDK закрывает его не сразу) |
 | `test/.../NativeParsReaderHybridTest.kt` | двенадцать гибридных fid, запасные обороты ДВС |
 | `test/.../NativeParsReaderHybridTangTest.kt` | обороты ДВС ищутся по имени: `engineRpmGb` теперь последний fid 1012 |
+| `test/.../HybridProbeDiagnosticsTest.kt` | в гибридной таблице на один fid больше (`engineRpmGb`) |
+| `test/.../TenX03DbBatchCostHistoryBenchTest.kt` | ждёт отписку перед остановкой пула базы (гонка при полном прогоне) |
 | `ui/automation/AutomationScreen.kt` | скины, фон; кнопка и окно «Библиотека» |
 | `ui/charges/ChargesScreen.kt` | скины, фон |
 | `ui/dashboard/DashboardScreen.kt` | скины, фон; `FilterChip` с полным именем |

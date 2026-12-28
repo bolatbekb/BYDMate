@@ -64,6 +64,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest // fork: one tank field
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
@@ -462,20 +463,23 @@ class SettingsViewModel @Inject @Suppress("LongParameterList") constructor( // H
         refreshFidRecorder()
     }
 
+    @Volatile private var forkTankTypedAt = -1_000_000L // fork: one tank field — when the field here was last typed in
+
     /** Loads hybrid fuel tank capacity only when the car is confirmed HYBRID (zero Room reads on EV). */
     private fun observeHybridFuelTankSetting() {
         viewModelScope.launch {
             vehicleKindMonitor.kind
                 .map { it == com.bydmate.app.data.nativestack.VehicleKind.HYBRID }
                 .distinctUntilChanged()
-                .collect { isHybrid ->
-                    val value = if (isHybrid) {
-                        runCatching { settingsRepository.getString(SettingsRepository.KEY_FUEL_TANK_LITERS, "") }
-                            .getOrDefault("")
-                    } else {
-                        ""
-                    }
-                    _uiState.update { it.copy(fuelTankLiters = value) }
+                .collectLatest { isHybrid -> // fork: one tank field — follow it, «Мой автомобиль» and the ledger write it too
+                    if (!isHybrid) { _uiState.update { it.copy(fuelTankLiters = "") }; return@collectLatest } // fork: one tank field
+                    runCatching { // fork: one tank field
+                        settingsRepository.observeString(SettingsRepository.KEY_FUEL_TANK_LITERS).collect { raw -> // fork: one tank field
+                            val value = raw.orEmpty() // fork: one tank field
+                            val typing = android.os.SystemClock.elapsedRealtime() - forkTankTypedAt < 2_000L // fork: the echo of a keystroke must not overwrite the next one
+                            if (!typing) _uiState.update { it.copy(fuelTankLiters = value) } // fork: one tank field
+                        } // fork: one tank field
+                    }.onFailure { if (it is CancellationException) throw it } // fork: one tank field
                 }
         }
     }
@@ -880,6 +884,7 @@ class SettingsViewModel @Inject @Suppress("LongParameterList") constructor( // H
 
     /** Save hybrid fuel tank capacity in liters (empty clears the estimate). */
     fun saveFuelTankLiters(value: String) {
+        forkTankTypedAt = android.os.SystemClock.elapsedRealtime() // fork: one tank field
         _uiState.update { it.copy(fuelTankLiters = value) }
         viewModelScope.launch {
             settingsRepository.setString(SettingsRepository.KEY_FUEL_TANK_LITERS, value.trim())
