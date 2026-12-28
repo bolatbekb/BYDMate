@@ -302,6 +302,7 @@ object FidMap {
         FidEntry("motorTempRearDm40",     1039, 1178624040, 5, Decoder.INT_RAW),
         FidEntry("inverterTempFrontDm40", 1039, 1178624016, 5, Decoder.INT_RAW),
         FidEntry("inverterTempRearDm40",  1039, 1178624032, 5, Decoder.INT_RAW),
+        FidEntry("engineRpmGb",           1012, 282066952,  5, Decoder.INT_RPM), // fork: Engine.ENGINE_SPEED_GB, fallback when engineRpm is 8191
     )
 
     /**

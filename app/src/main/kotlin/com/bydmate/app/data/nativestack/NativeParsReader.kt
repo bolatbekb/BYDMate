@@ -531,7 +531,7 @@ class NativeParsReader : ParsReader {
             fuelTotalL          = field<Double>("fuelTotalL"),
             mileageHevKm        = field<Int>("mileageHevKm"),
             mileageEvKm         = field<Int>("mileageEvKm"),
-            engineRpm           = field<Int>("engineRpm"),
+            engineRpm           = field<Int>("engineRpm") ?: field<Int>("engineRpmGb"), // fork: the author's fid is 8191 on some PHEVs
             evRangeKm           = field<Int>("evRangeKm"),
             cruiseMode          = field<Int>("cruiseMode"),
         )
