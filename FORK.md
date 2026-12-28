@@ -159,6 +159,8 @@ git grep -n "fork" -- app/src/main/kotlin | grep -v "/fork/\|/demo/\|/ui/home/"
 | `data/autoservice/AdbOnDeviceClient.kt` | `screencap()` |
 | `data/automation/AutomationEngine.kt` | «Голос с запросом»: `fireVoiceRule(…, query)` подставляет запрос (без голоса — пример), не срабатывает по опросу |
 | `data/local/EnergyDataReader.kt` | кеш `isAvailable()` |
+| `data/nativestack/FidMap.kt` | `engineRpmGb` в `hybrid` (`Engine.ENGINE_SPEED_GB`) |
+| `data/nativestack/NativeParsReader.kt` | обороты ДВС: `engineRpmGb`, когда авторский fid отдаёт 8191 |
 | `ui/widget/WidgetController.kt` | `throttleLatest`; `WithSantaHat`; `widgetRangeSlots` (запас хода: машина или прогноз); `WidgetMusicPanel.follow/stop` (панель плеера) |
 | `ui/widget/FloatingWidgetView.kt` | без тени при неполной непрозрачности; `WidgetMusicPanel.publishEdge` (панель плеера повторяет рамку карточки) |
 | `test/.../OdometerConsumptionBufferTest.kt` | тест: окно читается один раз без новых строк |
@@ -172,6 +174,7 @@ git grep -n "fork" -- app/src/main/kotlin | grep -v "/fork/\|/demo/\|/ui/home/"
 | `test/.../CarAuditBatch1CoreTest.kt` | ожидание условия не короче 15 с (медленный CI) |
 | `test/.../AutomationEngineVoiceFireTest.kt` | ожидание ответов моков через `CountDownLatch` (гонка на CI) |
 | `test/.../LogDownloadServerTest.kt` | закрытый порт ждётся до 5 с (JDK закрывает его не сразу) |
+| `test/.../NativeParsReaderHybridTest.kt` | двенадцать гибридных fid, запасные обороты ДВС |
 | `ui/automation/AutomationScreen.kt` | скины, фон; кнопка и окно «Библиотека» |
 | `ui/charges/ChargesScreen.kt` | скины, фон |
 | `ui/dashboard/DashboardScreen.kt` | скины, фон; `FilterChip` с полным именем |
