@@ -73,7 +73,7 @@ class NativeParsReaderHybridTest {
     }
 
     @Test
-    fun `a HYBRID batch is the EV batch plus the eleven hybrid fids in order`() = runTest {
+    fun `a HYBRID batch is the EV batch plus the twelve hybrid fids in order`() = runTest { // fork: + engineRpmGb
         val helper = mockk<HelperClient>()
         val items = slot<List<BatchReadItem>>()
         coEvery { helper.readBatch(capture(items)) } returns null
@@ -83,7 +83,7 @@ class NativeParsReaderHybridTest {
             auto, settingsWithCapacity(), helper, gateFixedAt(BatchMode.ACTIVE), kindMonitor(VehicleKind.HYBRID),
         ).fetch()
 
-        assertEquals(95 + 11, items.captured.size)
+        assertEquals(95 + 12, items.captured.size) // fork: + engineRpmGb
         assertEquals(
             FidMap.entries.map { Triple(it.transact, it.device, it.fid) },
             items.captured.take(95).map { Triple(it.tx, it.dev, it.fid) },
@@ -95,6 +95,7 @@ class NativeParsReaderHybridTest {
                 Triple(5, 1014, 1246765118),
                 Triple(5, 1039, 1178624024), Triple(5, 1039, 1178624040),
                 Triple(5, 1039, 1178624016), Triple(5, 1039, 1178624032),
+                Triple(5, 1012, 282066952), // fork: engineRpmGb
             ),
             items.captured.drop(95).map { Triple(it.tx, it.dev, it.fid) },
         )
@@ -152,6 +153,20 @@ class NativeParsReaderHybridTest {
         // #492: 0.0 L is a real reading (EV-mode start on Song Plus DM-i), negative values stay null.
         assertEquals(0.0, fetchHybrid(hybridReply(listOf(0, 0, floatRaw(0f), 0, 0, 0, 0))).fuelTotalL!!, 1e-9)
         assertNull(fetchHybrid(hybridReply(listOf(0, 0, floatRaw(-0.1f), 0, 0, 0, 0))).fuelTotalL)
+    }
+
+    // fork: the ENGINE_SPEED_GB fallback
+    @Test
+    fun `engine rpm falls back to ENGINE_SPEED_GB when the author's fid says no data`() = runTest {
+        val tail = listOf(54, 512, floatRaw(302.4f), 3812, 9240)
+        val rest = listOf(46, 0, 0, 0, 0)
+        // the author's fid is 8191 (no data) on some PHEVs: the GB twin carries the rpm, 0 when the engine is off
+        assertEquals(1796, fetchHybrid(hybridReply(tail + 8191 + rest + 1796)).engineRpm)
+        assertEquals(0, fetchHybrid(hybridReply(tail + 8191 + rest + 0)).engineRpm)
+        // the author's value wins whenever it is a number
+        assertEquals(1409, fetchHybrid(hybridReply(tail + 1409 + rest + 1407)).engineRpm)
+        // both silent: a dash, as before
+        assertNull(fetchHybrid(hybridReply(tail + 8191 + rest + 8191)).engineRpm)
     }
 
     @Test
