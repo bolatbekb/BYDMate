@@ -415,6 +415,7 @@ class BackupManager(
     private fun exportUnlocked(parts: Set<BackupPart>): File {
         context.cacheDir.mkdirs()
         val snapshotFile = File.createTempFile("backup_export_", ".db", context.cacheDir)
+        val history = com.bydmate.app.fork.backup.ForkHistoryBackup.snapshot(context, parts) // fork: cells, PM2.5, range — never throws
         try {
             // 1-2. Self-contained snapshot of the live database (write lock held only for raw copy).
             withLiveSnapshotTo(snapshotFile)
@@ -452,7 +453,6 @@ class BackupManager(
                 put(MANIFEST_PARTS, JSONArray(BackupPart.entries.filter { it in parts }.map { it.id }))
             }.toString()
             val ledger = LedgerBackup.snapshot(parts, strings) // fork: ledger, taken before the zip exists
-            val history = com.bydmate.app.fork.backup.ForkHistoryBackup.snapshot(context, parts) // fork: cells, PM2.5, range — never throws
 
             // 6. Write zip to Downloads, streaming the trimmed DB in 64 KB chunks.
             val timestamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
@@ -460,7 +460,6 @@ class BackupManager(
             if (!downloadsDir.exists()) downloadsDir.mkdirs()
             val zipFile = freeBackupFile(downloadsDir, timestamp)
 
-            try { // fork: the history copies are deleted whatever happens to the zip
             ZipOutputStream(BufferedOutputStream(FileOutputStream(zipFile), BackupDatabaseFiles.STREAM_BUFFER_BYTES)).use { zip ->
                 zip.putNextEntry(ZipEntry(if (parts == BackupPart.ALL) ENTRY_DB else ENTRY_PART_DB))
                 FileInputStream(snapshotFile).use { it.copyTo(zip, BackupDatabaseFiles.STREAM_BUFFER_BYTES) }
@@ -476,11 +475,11 @@ class BackupManager(
                 ledger?.writeTo(zip) // fork: ledger
                 history?.writeTo(zip) // fork: cells, PM2.5, range
             }
-            } finally { history?.discard() } // fork: the history copies
 
             return zipFile
         } finally {
             BackupDatabaseFiles.deleteWithSideFiles(snapshotFile)
+            history?.discard() // fork: the history copies are deleted whatever happens to the zip
         }
     }
 

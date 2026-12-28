@@ -196,8 +196,7 @@ private fun resolveStartPosition(
         // Default: centered on screen so user notices it immediately.
         (metrics.widthPixels - widgetWpx) / 2 to (metrics.heightPixels - widgetHpx) / 2
     } else {
-        (savedX - com.bydmate.app.fork.widget.SantaHatWindow.dx) to // fork: new-year hat: saved = card position
-            (savedY - com.bydmate.app.fork.widget.SantaHatWindow.dy) // fork: new-year hat
+        (savedX - com.bydmate.app.fork.widget.SantaHatWindow.dx) to (savedY - com.bydmate.app.fork.widget.SantaHatWindow.dy) // fork: new-year hat: saved = card position
     }
     return DragGestureLogic.clampToScreen(
         x = targetX,
@@ -225,6 +224,7 @@ private fun dpFromMetrics(metrics: DisplayMetrics, dp: Int): Int =
  * lifecycle. Called from TrackingService when the preference + permission
  * allow, and from ActivityLifecycleCallbacks to show/hide across fore/back.
  */
+@Suppress("LargeClass") // fork: the widget range, new-year hat and player panel lines push the author's class over the limit
 object WidgetController {
 
     private const val TAG = "WidgetController"
@@ -371,10 +371,7 @@ object WidgetController {
             setContent {
                 BYDMateOverlayTheme(context = viewCtx, applyFontScale = false) {
                     val hybrid = hybridState.value
-                    // fork: widget range — the car's number or the BYDMate forecast, per the widget setting
-                    val (forkRangeKm, forkFuelKm) = com.bydmate.app.fork.widget.widgetRangeSlots( // fork: widget range
-                        hybrid.kind, hybrid.rangeKm(rangeState.value), hybrid.fuelRangeKm, // fork: widget range
-                    ) // fork: widget range
+                    val (forkRangeKm, forkFuelKm) = com.bydmate.app.fork.widget.widgetRangeSlots(hybrid.kind, hybrid.rangeKm(rangeState.value), hybrid.fuelRangeKm) // fork: widget range — the car's number or the forecast, per the widget setting
                     com.bydmate.app.fork.widget.WithSantaHat(lookState.value.alpha) { // fork: new-year hat
                     FloatingWidgetView(
                         soc = socState.value,
@@ -1155,9 +1152,7 @@ object WidgetController {
                         val width = v.width
                         val buttonsEnabled = prefs.isButtonsEnabled()
                         val leftTap = WidgetGestureLogic.isLeftZone(
-                            eventX = event.x - com.bydmate.app.fork.widget.SantaHatWindow.dx, // fork: new-year hat: zones of the card
-                            viewWidth = width - com.bydmate.app.fork.widget.SantaHatWindow.dx, // fork: new-year hat
-                            fraction = LEFT_TAP_FRACTION, // fork: new-year hat
+                            eventX = event.x - com.bydmate.app.fork.widget.SantaHatWindow.dx, viewWidth = width - com.bydmate.app.fork.widget.SantaHatWindow.dx, fraction = LEFT_TAP_FRACTION, // fork: new-year hat: zones of the card
                         ) && prefs.isLeftTapZoningEnabled()
 
                         if (leftTap) {
@@ -1197,10 +1192,7 @@ object WidgetController {
                         } else {
                             collapsedX = params.x
                             collapsedY = params.y
-                            prefs.savePosition( // fork: new-year hat: save the card's position, not the window's
-                                params.x + com.bydmate.app.fork.widget.SantaHatWindow.dx,
-                                params.y + com.bydmate.app.fork.widget.SantaHatWindow.dy,
-                            )
+                            prefs.savePosition(params.x + com.bydmate.app.fork.widget.SantaHatWindow.dx, params.y + com.bydmate.app.fork.widget.SantaHatWindow.dy) // fork: new-year hat: the card's position, not the window's
                         }
                         hideTrashZone()
                     }
