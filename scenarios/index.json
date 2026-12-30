@@ -820,24 +820,24 @@
         {
           "id": "st-play",
           "file": "video/st-play.json",
-          "version": 1,
+          "version": 2,
           "title": {
-            "ru": "StreamTube: включи на ютубе",
-            "en": "StreamTube: play on YouTube",
-            "zh": "StreamTube：播放YouTube",
-            "pt": "StreamTube: tocar no YouTube",
-            "pl": "StreamTube: włącz na YouTube",
-            "be": "StreamTube: уключы на ютубе",
-            "es": "StreamTube: reproducir en YouTube"
+            "ru": "StreamTube: включи видео",
+            "en": "StreamTube: play a video",
+            "zh": "StreamTube：播放视频",
+            "pt": "StreamTube: tocar vídeo",
+            "pl": "StreamTube: włącz film",
+            "be": "StreamTube: уключы відэа",
+            "es": "StreamTube: reproducir vídeo"
           },
           "description": {
-            "ru": "Скажите «включи / поставь на ютубе …» — StreamTube включает первое видео.",
-            "en": "Say «включи / поставь на ютубе …» (in Russian) — StreamTube plays the first video.",
-            "zh": "说「включи / поставь на ютубе …」（俄语）— StreamTube 播放第一个视频。",
-            "pt": "Diga «включи / поставь на ютубе …» (em russo) — o StreamTube toca o primeiro vídeo.",
-            "pl": "Powiedz «включи / поставь на ютубе …» (po rosyjsku) — StreamTube włącza pierwszy film.",
-            "be": "Скажыце «включи / поставь на ютубе …» — StreamTube уключае першае відэа.",
-            "es": "Diga «включи / поставь на ютубе …» (en ruso): StreamTube reproduce el primer vídeo."
+            "ru": "Скажите «включи / поставь видео …» — StreamTube включает первое видео.",
+            "en": "Say «включи / поставь видео …» (in Russian) — StreamTube plays the first video.",
+            "zh": "说「включи / поставь видео …」（俄语）— StreamTube 播放第一个视频。",
+            "pt": "Diga «включи / поставь видео …» (em russo) — o StreamTube toca o primeiro vídeo.",
+            "pl": "Powiedz «включи / поставь видео …» (po rosyjsku) — StreamTube włącza pierwszy film.",
+            "be": "Скажыце «включи / поставь видео …» — StreamTube уключае першае відэа.",
+            "es": "Diga «включи / поставь видео …» (en ruso): StreamTube reproduce el primer vídeo."
           },
           "min_app": "5.2.1.1",
           "vehicle": "any",
@@ -849,24 +849,24 @@
         {
           "id": "st-find",
           "file": "video/st-find.json",
-          "version": 1,
+          "version": 2,
           "title": {
-            "ru": "StreamTube: найди на ютубе",
-            "en": "StreamTube: find on YouTube",
-            "zh": "StreamTube：搜索YouTube",
-            "pt": "StreamTube: buscar no YouTube",
-            "pl": "StreamTube: znajdź na YouTube",
-            "be": "StreamTube: знайдзі на ютубе",
-            "es": "StreamTube: buscar en YouTube"
+            "ru": "StreamTube: найди видео",
+            "en": "StreamTube: find a video",
+            "zh": "StreamTube：搜索视频",
+            "pt": "StreamTube: buscar vídeo",
+            "pl": "StreamTube: znajdź film",
+            "be": "StreamTube: знайдзі відэа",
+            "es": "StreamTube: buscar vídeo"
           },
           "description": {
-            "ru": "Скажите «найди / поищи на ютубе …» — StreamTube показывает результаты поиска.",
-            "en": "Say «найди / поищи на ютубе …» (in Russian) — StreamTube shows the search results.",
-            "zh": "说「найди / поищи на ютубе …」（俄语）— StreamTube 显示搜索结果。",
-            "pt": "Diga «найди / поищи на ютубе …» (em russo) — o StreamTube mostra os resultados.",
-            "pl": "Powiedz «найди / поищи на ютубе …» (po rosyjsku) — StreamTube pokazuje wyniki.",
-            "be": "Скажыце «найди / поищи на ютубе …» — StreamTube паказвае вынікі пошуку.",
-            "es": "Diga «найди / поищи на ютубе …» (en ruso): StreamTube muestra los resultados."
+            "ru": "Скажите «найди / поищи видео …» — StreamTube показывает результаты поиска.",
+            "en": "Say «найди / поищи видео …» (in Russian) — StreamTube shows the search results.",
+            "zh": "说「найди / поищи видео …」（俄语）— StreamTube 显示搜索结果。",
+            "pt": "Diga «найди / поищи видео …» (em russo) — o StreamTube mostra os resultados.",
+            "pl": "Powiedz «найди / поищи видео …» (po rosyjsku) — StreamTube pokazuje wyniki.",
+            "be": "Скажыце «найди / поищи видео …» — StreamTube паказвае вынікі пошуку.",
+            "es": "Diga «найди / поищи видео …» (en ruso): StreamTube muestra los resultados."
           },
           "min_app": "5.2.1.1",
           "vehicle": "any",

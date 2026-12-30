@@ -3,14 +3,14 @@
   "version": 1,
   "app_version": "5.2.1.1",
   "rule": {
-    "name": "StreamTube: включи на ютубе",
+    "name": "StreamTube: включи видео",
     "trigger_logic": "OR",
     "triggers": [
       {
         "param": "VoiceQuery",
         "chineseName": "语音查询",
         "operator": "==",
-        "value": "включи на ютубе",
+        "value": "включи видео",
         "displayName": "Голос с запросом",
         "kind": "voice_query",
         "example": "обзор BYD Seal"
@@ -19,7 +19,7 @@
         "param": "VoiceQuery",
         "chineseName": "语音查询",
         "operator": "==",
-        "value": "поставь на ютубе",
+        "value": "поставь видео",
         "displayName": "Голос с запросом",
         "kind": "voice_query",
         "example": "обзор BYD Seal"
