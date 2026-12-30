@@ -15,7 +15,7 @@
     <string name="fork_yt_app_auto">Auto</string>
     <string name="fork_yt_app_streamtube">StreamTube</string>
     <string name="fork_yt_app_youtube">YouTube</string>
-    <string name="fork_yt_app_desc">Auto: StreamTube, jeśli jest zainstalowany, w przeciwnym razie YouTube. Dotyczy poleceń „włącz na YouTube…” i „wyszukaj na YouTube…”.</string>
+    <string name="fork_yt_app_desc">Auto: StreamTube, jeśli jest zainstalowany, w przeciwnym razie YouTube. Dotyczy poleceń „włącz film…” i „znajdź film…”.</string>
     <string name="fork_yt_app_missing">StreamTube nie jest zainstalowany.</string>
     <string name="yamusic_car_cmd_search">Szukaj</string>
     <string name="yamusic_car_field_query">Zapytanie</string>
