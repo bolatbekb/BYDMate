@@ -15,7 +15,7 @@
     <string name="fork_yt_app_auto">Авто</string>
     <string name="fork_yt_app_streamtube">StreamTube</string>
     <string name="fork_yt_app_youtube">YouTube</string>
-    <string name="fork_yt_app_desc">Авто: StreamTube, если он установлен, иначе YouTube. Для «включи на ютубе…» и «найди на ютубе…».</string>
+    <string name="fork_yt_app_desc">Авто: StreamTube, если он установлен, иначе YouTube. Для «включи видео…» и «найди видео…».</string>
     <string name="fork_yt_app_missing">StreamTube не установлен.</string>
     <string name="yamusic_car_cmd_search">Поиск</string>
     <string name="yamusic_car_field_query">Запрос</string>
